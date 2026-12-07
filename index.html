@@ -3803,9 +3803,7 @@ function nextEvent(){
   const e = M.ev[M.ei++];
   if(!e){ M.hold = true; return; }
   M.gt = e.t; updClock();
-  M.readT = 0;
-  let dur = playEvent(e);
-  if(dur > 0) dur = Math.max(dur, M.readT || 0);   // v1.1: satır okunmadan yenisi gelmesin (uzun cümle daha uzun kalır)
+  const dur = playEvent(e);   // v1.1'de satır uzunluğuna göre yavaşlatılmıştı; kullanıcı eski hızı istedi
   if(!M.hold) runClock(dur, ["qend","half","end"].includes(e.k));
   renderCtrl();
 }
@@ -3838,7 +3836,6 @@ function bgPlay(e){
   const mine = e.team === "us", big = ["dunk","three","run","andone"].includes(e.k);
   const [a, b] = sayT(e.k === "ft" ? (e.pts === 2 ? "ft2" : "ft1") : e.k, ctxOf(e));
   const el = feed(a, {c:mine ? M.tc[0] : M.oc[0], ic:KIND_IC[e.k], cls:big ? "big" : ""});
-  M.readT = HIT + readSecs(a + " " + (b || ""));
   courtPlay(e);
   at(HIT, ()=>{
     if(b) addTo(el, b);
@@ -3849,10 +3846,7 @@ function bgPlay(e){
   });
   return 1.75;   // sonuç yazıldıktan sonra okumaya yetecek kadar bekle
 }
-// v1.1: bir satırı rahat okumak için gereken süre (saniye, 1x hızda). Kullanıcı: "maç anlatımı çok hızlı akıyor, hiçbir şey okuyamadım".
-const readSecs = html => clamp(1.1 + String(html).replace(/<[^>]*>/g, "").length/17, 2.4, 6);
 function feed(html, o={}){
-  if(M) M.readT = Math.max(M.readT || 0, readSecs(html));
   const el = document.createElement("div"), cls = o.cls || "";
   el.className = "fl " + cls;
   if(o.c) el.style.setProperty("--c", o.c);
