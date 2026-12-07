@@ -1020,7 +1020,8 @@ const STYLES = {
 const SKINS = ["#f1c9a5","#d9a273","#b97b4f","#8d5a3b","#5e3a24"];
 const FIRST = ["Deniz","Emir","Kerem","Arda","Mert","Efe","Ege","Kaan","Barış","Yiğit","Alp","Onur","Tuna","Doruk","Aras","Çınar"];
 const LAST  = ["Kaya","Aksoy","Ateş","Çelik","Yalın","Doğan","Tunç","Aydın","Kılıç","Özer","Sezer","Toprak","Demir","Karaca"];
-const randomName = () => `${FIRST[rndi(0,FIRST.length-1)]} ${LAST[rndi(0,LAST.length-1)]}`;
+const NAME_FAV = ["Kaan Zabun", "Yusuf Elbir", "Berkay Okyay", "Ufuk Yükselen"];   // v1.7: zarda sık çıkan özel isimler
+const randomName = () => Math.random() < 0.35 ? NAME_FAV[rndi(0, NAME_FAV.length-1)] : `${FIRST[rndi(0,FIRST.length-1)]} ${LAST[rndi(0,LAST.length-1)]}`;
 
 function newCareer(o={}){
   const st = STYLES[o.style] || STYLES.sutor;
