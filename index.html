@@ -165,6 +165,7 @@
   .pcard[data-tier=gumus]{--tb:linear-gradient(140deg,#a3afc8 0%,#4d5874 45%,#1b2033 100%);--tl:rgba(225,235,255,.6);--tt:#eef3ff}
   .pcard[data-tier=altin]{--tb:linear-gradient(140deg,#f2c14e 0%,#8a6212 45%,#2e2105 100%);--tl:rgba(255,220,120,.75);--tt:#ffe7a3}
   .pcard[data-tier=platin]{--tb:linear-gradient(140deg,#bfeee8 0%,#3f8f93 45%,#0c2a30 100%);--tl:rgba(200,255,248,.75);--tt:#dffffb}
+  .pcard[data-tier=efsane]{--tb:linear-gradient(140deg,#ffd36b 0%,#ff6a2a 35%,#c0102a 65%,#2a0208 100%);--tl:rgba(255,215,140,.95);--tt:#fff0c8}
   .pcard[data-tier=elmas]{--tb:linear-gradient(140deg,#9fd4ff 0%,#5a4dff 40%,#b14dff 70%,#1a0838 100%);--tl:rgba(200,225,255,.9);--tt:#eaf4ff}
   .natc{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px}
   .natc .nat-tx{flex:1;min-width:0}
@@ -193,6 +194,7 @@
   .tierrow div{flex:1;min-width:0;font-size:12.5px;line-height:1.3}
   .tierrow div em{display:block;font-style:normal;font-weight:800;font-size:15px}
   .tierrow div b{color:#ffe08a}
+  .tierrow .tl-lg{display:block;font-weight:800;color:#8fd3ff;margin:1px 0 2px}
   .tierrow .tag{flex:none}
   .pcard::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px);
     -webkit-mask-image:linear-gradient(180deg,#000 10%,transparent 85%);mask-image:linear-gradient(180deg,#000 10%,transparent 85%)}
@@ -772,7 +774,7 @@
 "use strict";
 /* --- Dil: Türkçe (varsayılan) ve İngilizce. Ayarlardan ya da açılış ekranındaki düğmeden değişir.
        Lg("türkçe", "english") o anki dile göre birini döndürür. Takım adları içeride Türkçe tutulur (arma, renk), ekranda tname() ile çevrilir. --- */
-const LANG_KEY = "potaYildizi_lang", VERSION = "v1.3";
+const LANG_KEY = "potaYildizi_lang", VERSION = "v1.4";
 let LANG = "tr";
 try{ if(localStorage.getItem(LANG_KEY) === "en") LANG = "en"; }catch(e){}
 const Lg = (tr, en) => LANG === "en" ? en : tr;
@@ -785,19 +787,22 @@ const tname = t => LANG === "en" ? (TEAM_EN[t] || t) : t;
 /* =========================================================
    VERİ / KAYIT
    ========================================================= */
-/* v1.3 lig merdiveni: Mahalle → 2. Lig → 1. Lig → Avrupa Ligi → NBA (kullanıcının isteğiyle bu adla). Her lige çıkmak için kart seviyesi gerekir
-   (tier: TIERS sırası; Gümüş → 2. Lig, Altın → 1. Lig, Platin → Avrupa, Elmas → NBA). Takımlar gerçek kulüplerin renklerini taşır, adları farklıdır. */
+/* v1.4 lig merdiveni: Mahalle → Bölgesel → 2. Lig → 1. Lig → Avrupa Ligi → Amerika Ligi. Her lig bir kart seviyesi ister
+   (tier: TIERS sırası; Bronz Mahalle, Gümüş Bölgesel, Altın 2. Lig, Platin 1. Lig, Elmas Avrupa, Efsane Amerika). Takımlar gerçek kulüplerin renklerini taşır, adları farklıdır. */
 const LEAGUES = [
-  {get name(){ return Lg("Mahalle Ligi", "Street League"); },        wage:150,  opp:[60,75],   diff:0.0,  tier:0, crowd:150},
-  {get name(){ return Lg("2. Lig", "Second Division"); },            wage:450,  opp:[70,85],   diff:0.25, tier:1, crowd:800},
-  {get name(){ return Lg("1. Lig", "First Division"); },             wage:1200, opp:[78,92],   diff:0.5,  tier:2, crowd:3200},
-  {get name(){ return Lg("Avrupa Ligi", "European League"); },       wage:3000, opp:[85,100],  diff:0.8,  tier:3, crowd:11000},
-  {get name(){ return Lg("NBA", "NBA"); },   wage:8000, opp:[92,112],  diff:1.0,  tier:4, crowd:19000},
+  {get name(){ return Lg("Mahalle Ligi", "Street League"); },     wage:150,  opp:[60,75],   diff:0.0,  tier:0, crowd:150},
+  {get name(){ return Lg("Bölgesel Lig", "Regional League"); },   wage:300,  opp:[66,80],   diff:0.12, tier:1, crowd:450},
+  {get name(){ return Lg("2. Lig", "Second Division"); },         wage:700,  opp:[72,87],   diff:0.3,  tier:2, crowd:1200},
+  {get name(){ return Lg("1. Lig", "First Division"); },          wage:1600, opp:[80,94],   diff:0.5,  tier:3, crowd:4000},
+  {get name(){ return Lg("Avrupa Ligi", "European League"); },    wage:3500, opp:[86,102],  diff:0.8,  tier:4, crowd:11000},
+  {get name(){ return Lg("Amerika Ligi", "America League"); },    wage:8000, opp:[92,112],  diff:1.0,  tier:5, crowd:19000},
 ];
 // [Türkçe ad, İngilizce ad, ana renk, ikinci renk, arma ikonu]
 const TEAM_DB = [
   [["Mahalle Kartalları","Block Eagles"],["Sokak Kurtları","Street Wolves"],["Park Şimşekleri","Park Lightning"],["Köprüaltı Boğaları","Bridge Bulls"],
    ["Çarşı Tilkileri","Bazaar Foxes"],["Liman Yunusları","Harbor Dolphins"]],
+  [["Sahil Fırtınası","Coast Storm"],["Dağ Kartalları","Mountain Eagles"],["Ova Atları","Plains Stallions"],["Nehir Kaplanları","River Tigers"],
+   ["Vadi Ayıları","Valley Bears"],["Göl Martıları","Lake Gulls"]],
   [["Kayseri Yıldırımları","Kayseri Thunder","#ffd200","#d71920","⚡"],["Samsun Kırmızıları","Samsun Reds","#e30613","#f4f4f4","🌊"],
    ["Trabzon Fırtınası","Trabzon Storm","#7a1631","#3fa9f5","🌪"],["Eskişehir Kızılları","Eskişehir Crimson","#d71920","#17181f","🔥"],
    ["Konya Kartalları","Konya Eagles","#00843d","#f4f4f4","🦅"],["Mersin Dalgaları","Mersin Waves","#d71920","#1b2f6b","🌊"],
@@ -825,7 +830,7 @@ const NATIONS = [["Yunanistan","Greece","#0d5eaf","#f4f4f4"],["Sırbistan","Serb
 TEAM_EN[NAT] = "Türkiye"; TEAM_COL[NAT] = ["#e30a17", "#f4f4f4"]; TEAM_EM[NAT] = "⭐";
 NATIONS.forEach(n => { TEAM_EN[n[0]] = n[1]; TEAM_COL[n[0]] = [n[2], n[3]]; TEAM_EM[n[0]] = "🌍"; });
 const SEASON_GAMES = 10;
-const PROMO = [6.2, 6.5, 6.8, 7.0];   // üst lige çıkmak için gereken sezon ortalaması (kart seviyesi de gerekir, bkz. LEAGUES.tier)
+const PROMO = [6.2, 6.4, 6.6, 6.8, 7.0];   // üst lige çıkmak için gereken sezon ortalaması (kart seviyesi de gerekir, bkz. LEAGUES.tier)
 const promoGoal = () => (PROMO[S.league] ?? 6.5).toFixed(1).replace(".", Lg(",", "."));
 const SKILLS = {
   sut:   {get nm(){ return Lg("Şut İsabeti", "Shot Accuracy"); },   get desc(){ return Lg("Nişan çizgisi uzar, yeşil bölge genişler", "Longer aim line, wider green zone"); }},
@@ -991,6 +996,7 @@ function load(){
     if(s.items) delete s.items.asistan;
     if(!s.acc) s.acc = {};   // v0.15
     s.league = clamp(s.league|0, 0, LEAGUES.length - 1);
+    { const li = TEAMS.findIndex(l => l.includes(s.team)); if(li >= 0) s.league = li; }   // v1.4: Bölgesel Lig geri geldi, lig sırası kaydı takıma göre bulunur
     if(!TEAMS[s.league].includes(s.team)) s.team = TEAMS[s.league][hashStr(String(s.team)) % TEAMS[s.league].length];   // v1.3: lig ve takım adları yenilendi
     if(!s.nat) s.nat = {pts:0, caps:0, calls:0};
     if(Array.isArray(s.sponsors)) s.sponsors = s.sponsors.filter(id => SPONSORS.some(x => x.id === id));   // artık olmayan sponsor kaydı bozmasın
@@ -1075,10 +1081,11 @@ const ovr = () => ovrOf(S.skills);
    ve kalıcı olarak maç kazancına (para ve taraftar) yüzde bonus. Merkezde "Gümüş'e 7 GEN kaldı" ibaresi; dokununca tüm seviyeler açılır. */
 const TIERS = [
   {id:"bronz",  get nm(){ return Lg("BRONZ","BRONZE"); },    min:0,  bonus:0,    money:0,     fans:0},
-  {id:"gumus",  get nm(){ return Lg("GÜMÜŞ","SILVER"); },    min:35, bonus:0.05, money:500,   fans:50},
-  {id:"altin",  get nm(){ return Lg("ALTIN","GOLD"); },      min:50, bonus:0.10, money:1500,  fans:200},
-  {id:"platin", get nm(){ return Lg("PLATİN","PLATINUM"); }, min:65, bonus:0.20, money:5000,  fans:600},
-  {id:"elmas",  get nm(){ return Lg("ELMAS","DIAMOND"); },   min:80, bonus:0.35, money:15000, fans:2000},
+  {id:"gumus",  get nm(){ return Lg("GÜMÜŞ","SILVER"); },    min:32, bonus:0.05, money:400,   fans:40},
+  {id:"altin",  get nm(){ return Lg("ALTIN","GOLD"); },      min:44, bonus:0.10, money:1200,  fans:150},
+  {id:"platin", get nm(){ return Lg("PLATİN","PLATINUM"); }, min:56, bonus:0.18, money:3500,  fans:500},
+  {id:"elmas",  get nm(){ return Lg("ELMAS","DIAMOND"); },   min:68, bonus:0.28, money:10000, fans:1500},
+  {id:"efsane", get nm(){ return Lg("EFSANE","LEGEND"); },   min:80, bonus:0.40, money:30000, fans:5000},   // v1.4: Amerika Ligi için
 ];
 const tierIdx = o => TIERS.reduce((r, t, i) => o >= t.min ? i : r, 0);
 function tierOf(o){ const t = TIERS[tierIdx(o)]; return [t.id, t.nm]; }
@@ -1311,7 +1318,7 @@ function playerCard(p){
 function tierBar(){
   const o = ovr(), i = tierIdx(o), t = TIERS[i], nx = TIERS[i + 1];
   const txt = nx ? Lg(`<b>${nx.nm}</b> seviyeye <b>${nx.min - o} GEN</b> kaldı · ${o}/${nx.min}`, `<b>${nx.min - o} OVR</b> to <b>${nx.nm}</b> · ${o}/${nx.min}`)
-                 : Lg("<b>ELMAS</b> seviyedesin, en tepedesin!", "You're <b>DIAMOND</b>, the very top!");
+                 : Lg("<b>EFSANE</b> seviyedesin, en tepedesin!", "You're a <b>LEGEND</b>, the very top!");
   const pct = nx ? 100*(o - t.min)/(nx.min - t.min) : 100;
   return `<button class="tierbar" data-act="tiers"><img src="assets/shop/tier-${t.id}.svg" alt=""><span class="tb-tx">${txt}${meter("tierm", pct, "gold thin")}</span><span class="tb-go">›</span></button>`;
 }
@@ -1321,8 +1328,9 @@ function showTiers(){
     const what = i === 0 ? Lg("Başlangıç seviyesi. Antrenman yap, genel reytingini yükselt.", "Starting tier. Train to raise your overall rating.")
       : Lg(`Ödül: <b>+${fmt(t.money)}</b> · <b>+${fmtN(t.fans)}</b> taraftar<br>Kalıcı: maç parası ve taraftar <b>+%${Math.round(t.bonus*100)}</b>`,
            `Reward: <b>+${fmt(t.money)}</b> · <b>+${fmtN(t.fans)}</b> fans<br>Forever: game pay and fans <b>+${Math.round(t.bonus*100)}%</b>`);
+    const lgOpen = LEAGUES.find(l => l.tier === i);
     const right = i < ci ? `<span class="tag green sm">${Lg("GEÇİLDİ","DONE")}</span>` : i === ci ? `<span class="tag yellow sm">${Lg("ŞU AN","NOW")}</span>` : `<span class="tag ink sm">${t.min - o} ${Lg("GEN","OVR")}</span>`;
-    return `<div class="tierrow ${i === ci ? "cur" : i > ci ? "tlock" : ""}"><img src="assets/shop/tier-${t.id}.svg" alt=""><div><em>${t.nm} · ${t.min}+ ${Lg("GEN","OVR")}</em>${what}</div>${right}</div>`;
+    return `<div class="tierrow ${i === ci ? "cur" : i > ci ? "tlock" : ""}"><img src="assets/shop/tier-${t.id}.svg" alt=""><div><em>${t.nm} · ${t.min}+ ${Lg("GEN","OVR")}</em>${lgOpen ? `<span class="tl-lg">🏟 ${lgOpen.name}</span>` : ""}${what}</div>${right}</div>`;
   }).join("");
   showModal(Lg("SEVİYELER","TIERS"), Lg(`Genel reytingin <b>${o}</b>. Antrenmanla becerilerini geliştir; genel reyting yükseldikçe kartın bir üst seviyeye çıkar.`,
     `Your overall is <b>${o}</b>. Improve your skills in training; as your overall rises, your card moves up a tier.`),
@@ -4735,7 +4743,7 @@ function showSeasonEnd(r){
   const sub = Lg(`Sezon ${r.season} · ${r.w}G ${r.g-r.w}M · Ort. not ${r.avg.toFixed(1)}`, `Season ${r.season} · ${r.w}W ${r.g-r.w}L · Avg rating ${r.avg.toFixed(1)}`);
   if(r.kind === "offers"){
     const pro = r.offers[0].lg === LEAGUES.length - 1;
-    offerPicker(r.offers, pro ? Lg("NBA'DEN TEKLİFLER!","NBA OFFERS!") : Lg("ÜST LİGDEN TEKLİFLER!","OFFERS FROM ABOVE!"), sub,
+    offerPicker(r.offers, pro ? Lg("AMERİKA'DAN TEKLİFLER!","OFFERS FROM AMERICA!") : Lg("ÜST LİGDEN TEKLİFLER!","OFFERS FROM ABOVE!"), sub,
       Lg(`Harika sezon! <b>${LEAGUES[r.offers[0].lg].name}</b> kulüpleri seni istiyor. Birini seç.`, `What a season! <b>${LEAGUES[r.offers[0].lg].name}</b> clubs want you. Pick one.`),
       Lg(`${tname(S.team)} ile kal`, `Stay with ${tname(S.team)}`), ()=>rejectOffer(r.offers[0]));
     confetti(160); SFX.levelup(); SFX.cheer(true);
