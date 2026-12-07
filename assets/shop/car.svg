@@ -1,23 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
 <defs>
-<linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a4a"/><stop offset=".45" stop-color="#e01e1e"/><stop offset="1" stop-color="#7a0808"/></linearGradient>
-<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fc4e8"/><stop offset=".5" stop-color="#26364f"/><stop offset="1" stop-color="#0c1424"/></linearGradient>
-<radialGradient id="rim" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".6" stop-color="#9aa3b2"/><stop offset="1" stop-color="#4a5262"/></radialGradient>
+<linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset=".4" stop-color="#ffd000"/><stop offset="1" stop-color="#b88400"/></linearGradient>
+<linearGradient id="ws" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe6ff" stop-opacity=".9"/><stop offset="1" stop-color="#3a5578" stop-opacity=".8"/></linearGradient>
+<radialGradient id="rm" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#f4f6fa"/><stop offset=".55" stop-color="#9aa3b2"/><stop offset="1" stop-color="#3a414e"/></radialGradient>
 <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 </defs>
-<ellipse cx="80" cy="82" rx="74" ry="7" fill="url(#sh)"/>
-<path d="M8 66 C8 58 14 55 24 53 L52 47 C62 36 76 31 92 31 C104 31 114 35 124 44 L146 49 C153 51 156 56 156 62 L156 68 C156 71 154 72 151 72 L10 72 C8 72 7 70 8 66Z" fill="url(#bd)"/>
-<path d="M58 47 C67 38 78 35 91 35 C101 35 109 38 116 45 L58 47Z" fill="url(#gl)"/>
-<path d="M86 35.5 L88 46.5" stroke="#7a0808" stroke-width="2.4"/>
-<path d="M20 56 L150 54" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>
-<path d="M12 64 L150 62" stroke="#5a0404" stroke-opacity=".6" stroke-width="1"/>
-<path d="M98 53 L118 53 L114 59 L100 59Z" fill="#2a0606" opacity=".75"/>
-<path d="M124 44 L150 41 L151 45 L130 47Z" fill="#1a1d26"/>
-<path d="M146 41 L148 36 L152 36 L151 41Z" fill="#1a1d26"/>
-<path d="M12 57 L22 55.5 L22 59 L11 60Z" fill="#fff6c8"/>
-<path d="M150 55 L155 55.5 L155 59 L150 59Z" fill="#ff2a2a"/>
-<rect x="8" y="68" width="148" height="4" rx="2" fill="#16181f"/>
-<g><circle cx="38" cy="70" r="14" fill="#14161c"/><circle cx="38" cy="70" r="9.5" fill="url(#rim)"/><g stroke="#3a404c" stroke-width="2.2"><path d="M38 61v18M29 70h18M31.5 63.5l13 13M44.5 63.5l-13 13"/></g><circle cx="38" cy="70" r="2.6" fill="#e01e1e"/><circle cx="38" cy="70" r="9.5" fill="none" stroke="#fff" stroke-opacity=".35"/></g>
-<g><circle cx="126" cy="70" r="14" fill="#14161c"/><circle cx="126" cy="70" r="9.5" fill="url(#rim)"/><g stroke="#3a404c" stroke-width="2.2"><path d="M126 61v18M117 70h18M119.5 63.5l13 13M132.5 63.5l-13 13"/></g><circle cx="126" cy="70" r="2.6" fill="#e01e1e"/><circle cx="126" cy="70" r="9.5" fill="none" stroke="#fff" stroke-opacity=".35"/></g>
-<path d="M60 46 C70 38 80 36 90 36" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" fill="none"/>
+<ellipse cx="80" cy="84" rx="74" ry="6" fill="url(#sh)"/>
+<!-- uzun kaput, kısa arka, üstü açık roadster -->
+<path d="M6 62 C6 56 10 53 18 52 L60 49 L74 44 L84 44 L96 48 L136 49 C148 50 154 54 155 60 L155 68 C155 71 153 72 150 72 L10 72 C7 72 5 69 6 62Z" fill="url(#y)"/>
+<path d="M74 44 L66 30 L69 29 L80 44Z" fill="url(#ws)" stroke="#2a2f38" stroke-width="1.6"/>
+<path d="M84 45 C88 39 104 39 110 46 Z" fill="#1d1f26"/>
+<path d="M86 44 C88 38 92 36 96 37 L98 45Z" fill="#8a3b12"/>
+<path d="M100 45 C102 39 106 37 110 38 L112 46Z" fill="#8a3b12"/>
+<path d="M114 46 C118 42 124 42 126 47" stroke="#2a2f38" stroke-width="3" fill="none"/>
+<path d="M12 57 L150 55" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>
+<path d="M30 52 C40 50 50 50 58 50" stroke="#a87400" stroke-width="1"/>
+<path d="M8 58 L18 56 L18 61 L8 62Z" fill="#ffffff" stroke="#888" stroke-width=".8"/>
+<rect x="150" y="57" width="5" height="4" rx="1" fill="#e0242a"/>
+<path d="M20 64 L34 64" stroke="#1d1f26" stroke-width="2.4"/>
+<path d="M60 60 L72 60" stroke="#8a6000" stroke-width="1.4"/>
+<path d="M140 70 L152 70" stroke="#9aa3b2" stroke-width="2"/>
+<circle cx="36" cy="72" r="12" fill="#0c0d10"/><circle cx="36" cy="72" r="8" fill="url(#rm)"/><path d="M36 64 V80 M28 72 H44 M30.3 66.3 L41.7 77.7 M41.7 66.3 L30.3 77.7" stroke="#6a7282" stroke-width="1.2"/><circle cx="36" cy="72" r="2.2" fill="#2a2f38"/>
+<circle cx="126" cy="72" r="12" fill="#0c0d10"/><circle cx="126" cy="72" r="8" fill="url(#rm)"/><path d="M126 64 V80 M118 72 H134 M120.3 66.3 L131.7 77.7 M131.7 66.3 L120.3 77.7" stroke="#6a7282" stroke-width="1.2"/><circle cx="126" cy="72" r="2.2" fill="#2a2f38"/>
 </svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
+<defs>
+<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a5160"/><stop offset=".35" stop-color="#1c2029"/><stop offset="1" stop-color="#07080b"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8c8e8"/><stop offset=".5" stop-color="#2a3a52"/><stop offset="1" stop-color="#0b1220"/></linearGradient>
+<radialGradient id="r" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#8a93a3"/><stop offset="1" stop-color="#3a414e"/></radialGradient>
+<radialGradient id="s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="80" cy="86" rx="72" ry="6" fill="url(#s)"/>
+<rect x="30" y="14" width="98" height="4" rx="1.5" fill="#2b303a"/>
+<path d="M34 18 L126 18 L132 44 L146 46 C150 46.5 151 49 151 52 L151 72 C151 74 150 75 148 75 L14 75 C12 75 11 74 11 72 L11 50 C11 47 12.5 45.5 15 45 L28 44 Z" fill="url(#b)"/>
+<path d="M38 22 L66 22 L66 43 L32 43 Z" fill="url(#g)"/>
+<path d="M70 22 L96 22 L96 43 L70 43 Z" fill="url(#g)"/>
+<path d="M100 22 L123 22 L128 43 L100 43 Z" fill="url(#g)"/>
+<path d="M12 56 L150 56" stroke="#8a93a3" stroke-opacity=".7" stroke-width="1.6"/>
+<path d="M12 60 L150 60" stroke="#000" stroke-opacity=".5" stroke-width="1"/>
+<rect x="56" y="48" width="8" height="2.2" rx="1" fill="#aab2c0"/>
+<rect x="88" y="48" width="8" height="2.2" rx="1" fill="#aab2c0"/>
+<circle cx="144" cy="51" r="3.6" fill="#fff6d0" stroke="#aab2c0" stroke-width="1.2"/>
+<rect x="146" y="58" width="5" height="3" fill="#ffb347"/>
+<rect x="11" y="49" width="3" height="7" fill="#c0262a"/>
+<rect x="2" y="44" width="9" height="24" rx="4" fill="#15181e" stroke="#3a414e" stroke-width="1.5"/>
+<rect x="8" y="70" width="146" height="5" rx="2" fill="#0a0b0e"/>
+<circle cx="38" cy="74" r="13" fill="#0c0d10"/><circle cx="38" cy="74" r="7.5" fill="url(#r)"/><circle cx="38" cy="74" r="2.4" fill="#2a2f38"/>
+<circle cx="122" cy="74" r="13" fill="#0c0d10"/><circle cx="122" cy="74" r="7.5" fill="url(#r)"/><circle cx="122" cy="74" r="2.4" fill="#2a2f38"/>
+<path d="M36 20 L124 20" stroke="#fff" stroke-opacity=".25" stroke-width="1"/>
+</svg>

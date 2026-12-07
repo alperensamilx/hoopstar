@@ -1,11 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-<defs><linearGradient id="gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".45" stop-color="#e2b13c"/><stop offset="1" stop-color="#8a6212"/></linearGradient>
-<radialGradient id="f" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#2d3b66"/><stop offset="1" stop-color="#0b1024"/></radialGradient></defs>
-<path d="M36 4 H64 L60 26 H40Z" fill="url(#gd)"/><path d="M40 74 H60 L64 96 H36Z" fill="url(#gd)"/>
-<path d="M38 10 H62 M39 16 H61 M41 82 H59 M40 88 H60" stroke="#8a6212" stroke-width="1.4"/>
-<circle cx="50" cy="50" r="27" fill="url(#gd)"/><circle cx="50" cy="50" r="21" fill="url(#f)"/>
-<g stroke="#e2b13c" stroke-width="2.2" stroke-linecap="round"><path d="M50 32 V36 M50 64 V68 M32 50 H36 M64 50 H68"/></g>
-<path d="M50 50 L50 38" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M50 50 L59 55" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
-<circle cx="50" cy="50" r="2" fill="#e2b13c"/><rect x="76" y="46" width="5" height="8" rx="1.5" fill="url(#gd)"/>
-<path d="M33 38 a20 20 0 0 1 12 -9" stroke="#fff" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>
+<defs>
+<linearGradient id="st" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7c8595"/><stop offset=".3" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b4bcc8"/><stop offset=".8" stop-color="#f4f6fa"/><stop offset="1" stop-color="#6e7686"/></linearGradient>
+<radialGradient id="cs" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c4cad4"/><stop offset="1" stop-color="#5e6676"/></radialGradient>
+<radialGradient id="dl" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#2a2d34"/><stop offset="1" stop-color="#050608"/></radialGradient>
+</defs>
+<!-- çelik bilezik: orta halkalar parlak -->
+<path d="M36 4 H64 L62 26 H38Z" fill="url(#st)"/><path d="M38 74 H62 L64 96 H36Z" fill="url(#st)"/>
+<path d="M44 4 V26 M56 4 V26 M44 74 V96 M56 74 V96" stroke="#5e6676" stroke-width=".8"/>
+<path d="M37 10 H63 M37 17 H63 M37 81 H63 M37 88 H63" stroke="#5e6676" stroke-opacity=".6" stroke-width=".6"/>
+<circle cx="50" cy="50" r="30" fill="url(#cs)"/>
+<rect x="78" y="46" width="6" height="8" rx="1.5" fill="url(#cs)"/>
+<!-- dalgıç çerçevesi: siyah, dakika işaretli -->
+<circle cx="50" cy="50" r="27" fill="#0d0f14"/>
+<g stroke="#e8ebf0" stroke-width="1.2">
+<path d="M50 25 V29"/><path d="M62.5 28.3 L60.5 31.8"/><path d="M71.7 37.5 L68.2 39.5"/><path d="M75 50 H71"/><path d="M71.7 62.5 L68.2 60.5"/><path d="M62.5 71.7 L60.5 68.2"/><path d="M50 75 V71"/><path d="M37.5 71.7 L39.5 68.2"/><path d="M28.3 62.5 L31.8 60.5"/><path d="M25 50 H29"/><path d="M28.3 37.5 L31.8 39.5"/>
+</g>
+<path d="M50 24.5 L46.5 29 H53.5Z" fill="#e8ebf0"/>
+<circle cx="50" cy="50" r="20" fill="url(#dl)" stroke="#9aa3b2" stroke-width="1"/>
+<g fill="#f2efe2">
+<circle cx="50" cy="34" r="1.9"/><circle cx="58" cy="36.1" r="1.6"/><circle cx="63.9" cy="42" r="1.6"/><circle cx="63.9" cy="58" r="1.6"/><circle cx="58" cy="63.9" r="1.6"/><circle cx="50" cy="66" r="1.9"/><circle cx="42" cy="63.9" r="1.6"/><circle cx="36.1" cy="58" r="1.6"/><circle cx="34" cy="50" r="1.9"/><circle cx="36.1" cy="42" r="1.6"/><circle cx="42" cy="36.1" r="1.6"/>
+</g>
+<rect x="61.5" y="47" width="5" height="6" rx=".6" fill="#f4f6fa" stroke="#9aa3b2" stroke-width=".6"/>
+<path d="M50 50 L43 41" stroke="#f4f6fa" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="43.5" cy="41.5" r="2.4" fill="#f4f6fa"/>
+<path d="M50 50 L50 36" stroke="#f4f6fa" stroke-width="2" stroke-linecap="round"/>
+<path d="M50 54 L58 60" stroke="#e0242a" stroke-width="1"/>
+<circle cx="50" cy="50" r="1.6" fill="#c8ced8"/>
+<path d="M33 37 C38 30 46 27 52 27" stroke="#fff" stroke-opacity=".25" stroke-width="2" fill="none"/>
 </svg>
