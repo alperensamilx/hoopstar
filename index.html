@@ -166,6 +166,19 @@
   .pcard[data-tier=altin]{--tb:linear-gradient(140deg,#f2c14e 0%,#8a6212 45%,#2e2105 100%);--tl:rgba(255,220,120,.75);--tt:#ffe7a3}
   .pcard[data-tier=platin]{--tb:linear-gradient(140deg,#bfeee8 0%,#3f8f93 45%,#0c2a30 100%);--tl:rgba(200,255,248,.75);--tt:#dffffb}
   .pcard[data-tier=elmas]{--tb:linear-gradient(140deg,#9fd4ff 0%,#5a4dff 40%,#b14dff 70%,#1a0838 100%);--tl:rgba(200,225,255,.9);--tt:#eaf4ff}
+  .natc{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px}
+  .natc .nat-tx{flex:1;min-width:0}
+  .natc small{display:block;margin-top:4px;font-size:12px;line-height:1.3;color:var(--muted)}
+  .natc.scout{box-shadow:inset 0 0 0 2px #ffe08a,0 0 18px rgba(255,224,138,.25)}
+  .ofrs{display:flex;flex-direction:column;gap:7px;margin:8px 0;text-align:left}
+  .ofr{flex:none;display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:14px;background:rgba(0,0,0,.2)}
+  .ofr>div{flex:1;min-width:0}
+  .ofr b{display:block;font-size:15px}
+  .ofr small{display:block;font-size:12px;line-height:1.35;color:#c9d3f5}
+  .ofr em{font-style:normal;font-weight:800;color:#7dffb3}
+  .offerbox .m-btns .btn{min-height:0;padding:9px 10px;font-size:16px}
+  .offerbox .m-btns{gap:6px}
+  .ofr-note{font-size:13px;margin-bottom:4px}
   .tierbar{display:flex;align-items:center;gap:10px;width:100%;margin:-4px 0 10px;padding:8px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:var(--text);font:600 13px/1.25 var(--body);text-align:left;cursor:pointer}
   .tierbar img{width:30px;height:30px;flex:none}
   .tierbar .tb-tx{flex:1;min-width:0}
@@ -758,7 +771,7 @@
 "use strict";
 /* --- Dil: Türkçe (varsayılan) ve İngilizce. Ayarlardan ya da açılış ekranındaki düğmeden değişir.
        Lg("türkçe", "english") o anki dile göre birini döndürür. Takım adları içeride Türkçe tutulur (arma, renk), ekranda tname() ile çevrilir. --- */
-const LANG_KEY = "potaYildizi_lang", VERSION = "v1.2";
+const LANG_KEY = "potaYildizi_lang", VERSION = "v1.3";
 let LANG = "tr";
 try{ if(localStorage.getItem(LANG_KEY) === "en") LANG = "en"; }catch(e){}
 const Lg = (tr, en) => LANG === "en" ? en : tr;
@@ -771,20 +784,47 @@ const tname = t => LANG === "en" ? (TEAM_EN[t] || t) : t;
 /* =========================================================
    VERİ / KAYIT
    ========================================================= */
+/* v1.3 lig merdiveni: Mahalle → 2. Lig → 1. Lig → Avrupa Ligi → Amerikan Pro Ligi. Her lige çıkmak için kart seviyesi gerekir
+   (tier: TIERS sırası; Gümüş → 2. Lig, Altın → 1. Lig, Platin → Avrupa, Elmas → Pro Lig). Takımlar gerçek kulüplerin renklerini taşır, adları farklıdır. */
 const LEAGUES = [
-  {get name(){ return Lg("Mahalle Ligi", "Street League"); },  wage:150,  opp:[60,75],  diff:0.0},
-  {get name(){ return Lg("Bölgesel Lig", "Regional League"); },  wage:450,  opp:[70,85],  diff:0.25},
-  {get name(){ return Lg("2. Lig", "Second Division"); },        wage:1200, opp:[78,92],  diff:0.5},
-  {get name(){ return Lg("Süper Lig", "Super League"); },     wage:3000, opp:[85,100], diff:0.8},
+  {get name(){ return Lg("Mahalle Ligi", "Street League"); },        wage:150,  opp:[60,75],   diff:0.0,  tier:0, crowd:150},
+  {get name(){ return Lg("2. Lig", "Second Division"); },            wage:450,  opp:[70,85],   diff:0.25, tier:1, crowd:800},
+  {get name(){ return Lg("1. Lig", "First Division"); },             wage:1200, opp:[78,92],   diff:0.5,  tier:2, crowd:3200},
+  {get name(){ return Lg("Avrupa Ligi", "European League"); },       wage:3000, opp:[85,100],  diff:0.8,  tier:3, crowd:11000},
+  {get name(){ return Lg("Amerikan Pro Ligi", "US Pro League"); },   wage:8000, opp:[92,112],  diff:1.0,  tier:4, crowd:19000},
 ];
-const TEAMS = [
-  ["Mahalle Kartalları","Sokak Kurtları","Park Şimşekleri","Köprüaltı Boğaları","Çarşı Tilkileri","Liman Yunusları"],
-  ["Sahil Fırtınası","Dağ Kartalları","Ova Atları","Nehir Kaplanları","Vadi Ayıları","Göl Martıları"],
-  ["Demir Yumruk","Kızıl Yıldız","Gece Baykuşları","Mavi Dalga","Altın Aslanlar","Gök Şahinleri"],
-  ["Başkent Titanları","Boğaz Ejderleri","Ege Poseidon","Anadolu Kaplanları","Karadeniz Fırtına","Akdeniz Güneşi"],
+// [Türkçe ad, İngilizce ad, ana renk, ikinci renk, arma ikonu]
+const TEAM_DB = [
+  [["Mahalle Kartalları","Block Eagles"],["Sokak Kurtları","Street Wolves"],["Park Şimşekleri","Park Lightning"],["Köprüaltı Boğaları","Bridge Bulls"],
+   ["Çarşı Tilkileri","Bazaar Foxes"],["Liman Yunusları","Harbor Dolphins"]],
+  [["Kayseri Yıldırımları","Kayseri Thunder","#ffd200","#d71920","⚡"],["Samsun Kırmızıları","Samsun Reds","#e30613","#f4f4f4","🌊"],
+   ["Trabzon Fırtınası","Trabzon Storm","#7a1631","#3fa9f5","🌪"],["Eskişehir Kızılları","Eskişehir Crimson","#d71920","#17181f","🔥"],
+   ["Konya Kartalları","Konya Eagles","#00843d","#f4f4f4","🦅"],["Mersin Dalgaları","Mersin Waves","#d71920","#1b2f6b","🌊"],
+   ["Sakarya Ejderleri","Sakarya Dragons","#0a8f3c","#17181f","🐉"],["Manisa Tarzanları","Manisa Tarzans","#17181f","#f4f4f4","🦁"]],
+  [["Galata Aslanları","Galata Lions","#fdb912","#a90432","🦁"],["Fener Kanaryaları","Fener Canaries","#ffed00","#0a2463","⭐"],
+   ["Boğaziçi Kara Kartalları","Bosphorus Black Eagles","#17181f","#f4f4f4","🦅"],["Anadolu Yıldızları","Anatolia Stars","#0b2a5b","#e41b2c","⭐"],
+   ["Bursa Kaplanları","Bursa Tigers","#0057b8","#f4f4f4","🐅"],["Kafkaf İzmir","Kafkaf Izmir","#0a8f3c","#e30613","🔥"]],
+  [["Madrid Kraliyet","Madrid Royals","#f4f4f8","#5b2d8e","👑"],["Katalan Mavi-Bordo","Catalan Blue-Garnet","#004d98","#a50044","🛡"],
+   ["Pire Kırmızıları","Piraeus Reds","#d71920","#f4f4f4","🔱"],["Atina Baykuşları","Athens Owls","#007a33","#f4f4f4","🦉"],
+   ["Tel Aviv Sarıları","Tel Aviv Yellows","#ffd200","#00338d","⭐"],["Belgrad Siyah-Beyazları","Belgrade Black-Whites","#17181f","#f4f4f4","🐺"],
+   ["Belgrad Yıldızları","Belgrade Stars","#d71920","#f4f4f4","⭐"],["Monako Prensleri","Monaco Princes","#e2001a","#f4f4f4","👑"]],
+  [["Los Angeles Göl Kralları","Los Angeles Lake Kings","#552583","#fdb927","👑"],["Boston Yoncaları","Boston Clovers","#007a33","#f4f4f4","☘"],
+   ["Chicago Mandaları","Chicago Buffaloes","#ce1141","#17181f","🐂"],["Körfez Savaşçıları","Bay Battlers","#1d428a","#ffc72c","⚔"],
+   ["Miami Alevleri","Miami Flames","#98002e","#f9a01b","🔥"],["New York Şövalyeleri","New York Knights","#006bb6","#f58426","🛡"],
+   ["Milwaukee Geyikleri","Milwaukee Elks","#00471b","#eee1c6","🐎"],["Denver Madencileri","Denver Diggers","#0e2240","#fec524","💎"]],
 ];
+const TEAMS = TEAM_DB.map(l => l.map(t => t[0]));
+const TEAM_COL = {}, TEAM_EM = {};
+TEAM_DB.flat().forEach(t => { TEAM_EN[t[0]] = t[1]; if(t[2]) TEAM_COL[t[0]] = [t[2], t[3]]; if(t[4]) TEAM_EM[t[0]] = t[4]; });
+// Milli takım ve rakip ülkeler
+const NAT = "Türkiye";
+const NATIONS = [["Yunanistan","Greece","#0d5eaf","#f4f4f4"],["Sırbistan","Serbia","#c6363c","#0c4076"],["İspanya","Spain","#c60b1e","#ffc400"],
+  ["Fransa","France","#0055a4","#f4f4f4"],["Litvanya","Lithuania","#006a44","#fdb913"],["Slovenya","Slovenia","#005ce5","#f4f4f4"],
+  ["İtalya","Italy","#0066cc","#f4f4f4"],["Almanya","Germany","#17181f","#dd0000"]];
+TEAM_EN[NAT] = "Türkiye"; TEAM_COL[NAT] = ["#e30a17", "#f4f4f4"]; TEAM_EM[NAT] = "⭐";
+NATIONS.forEach(n => { TEAM_EN[n[0]] = n[1]; TEAM_COL[n[0]] = [n[2], n[3]]; TEAM_EM[n[0]] = "🌍"; });
 const SEASON_GAMES = 10;
-const PROMO = [6.4, 6.9, 7.3];   // üst lige çıkmak için gereken sezon ortalaması: yukarıda zorlaşır
+const PROMO = [6.2, 6.5, 6.8, 7.0];   // üst lige çıkmak için gereken sezon ortalaması (kart seviyesi de gerekir, bkz. LEAGUES.tier)
 const promoGoal = () => (PROMO[S.league] ?? 6.5).toFixed(1).replace(".", Lg(",", "."));
 const SKILLS = {
   sut:   {get nm(){ return Lg("Şut İsabeti", "Shot Accuracy"); },   get desc(){ return Lg("Nişan çizgisi uzar, yeşil bölge genişler", "Longer aim line, wider green zone"); }},
@@ -926,7 +966,7 @@ function newCareer(o={}){
     tut:0,   // (eski) ilk şut tanıtımı sayacı
     tips:{},   // v0.14: hangi sahne türünün tek seferlik ipucu gösterildi (bkz. tipKey)
     acc:{},    // v0.15: aksesuarlar {id: {on, c}}
-    wageMult:1, lastOffer:-9, offerSeen:false,   // v0.15: sözleşme maaş çarpanı; son transfer teklifinin maçı; ilk teklif görüldü mü
+    wageMult:1, lastOffer:-9, offerSeen:false, nat:{pts:0, caps:0, calls:0},   // v0.15: sözleşme maaş çarpanı; son transfer teklifinin maçı; ilk teklif görüldü mü
   };
 }
 let S = null;
@@ -950,6 +990,8 @@ function load(){
     if(s.items) delete s.items.asistan;
     if(!s.acc) s.acc = {};   // v0.15
     s.league = clamp(s.league|0, 0, LEAGUES.length - 1);
+    if(!TEAMS[s.league].includes(s.team)) s.team = TEAMS[s.league][hashStr(String(s.team)) % TEAMS[s.league].length];   // v1.3: lig ve takım adları yenilendi
+    if(!s.nat) s.nat = {pts:0, caps:0, calls:0};
     if(Array.isArray(s.sponsors)) s.sponsors = s.sponsors.filter(id => SPONSORS.some(x => x.id === id));   // artık olmayan sponsor kaydı bozmasın
     if((!s.tips || !Object.keys(s.tips).length) && s.career && s.career.g > 0) s.tips = {shot:1, three:1, drive:1, fast:1, double:1, d_sut:1, d_ucluk:1, d_pas:1, d_savunma:1, d_hiz:1};   // v0.14
   } else s = null;
@@ -968,8 +1010,15 @@ function save(){ if(!S) return; try{ localStorage.setItem(SAVE_KEY, PRE_MATCH &&
 const PALETTE = [["#ff7a1a","#9c3d00"],["#2f80ff","#123c8c"],["#e63946","#7a1820"],["#22c17a","#0e5c38"],
                  ["#9b5de5","#43207a"],["#ffc83d","#8a6410"],["#16c1d6","#0b5f69"],["#ff4fa0","#7a1d4c"]];
 function hashStr(s){ let h = 7; for(const c of s) h = (h*31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
-function teamColors(name){ return PALETTE[hashStr(name) % PALETTE.length]; }
-function oppColors(opp){ const i = hashStr(opp) % PALETTE.length, mine = hashStr(S.team) % PALETTE.length; return PALETTE[i === mine ? (i+3) % PALETTE.length : i]; }
+function teamColors(name){ return TEAM_COL[name] || PALETTE[hashStr(name) % PALETTE.length]; }
+const colDist = (a, b) => { const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)); const x = p(a), y = p(b); return Math.hypot(x[0]-y[0], x[1]-y[1], x[2]-y[2]); };
+// Rakip forması seninkine çok benziyorsa (iki sarı, iki kırmızı) rakip deplasman renklerine (ikinci rengi öne) geçer
+function oppColors(opp){
+  const a = teamColors(opp), m = teamColors(S.team);
+  if(colDist(a[0], m[0]) > 110) return a;
+  if(colDist(a[1], m[0]) > 110) return [a[1], a[0]];
+  return PALETTE[(hashStr(opp) + 3) % PALETTE.length];
+}
 /* --- İkonlar: Fluent 3D görselleri (assets/em). Emoji karakteri → dosya adı --- */
 const EM = {"🤝":"handshake","⚡":"bolt","🎯":"target","🩹":"bandage","🏀":"ball","🔥":"fire","🔊":"sound-on","🔇":"sound-off","💥":"boom","🥤":"drink","🛡":"shield","😴":"sleep",
   "🖐":"hand","👥":"megaphone","👟":"shoe","⭐":"star","⏱":"stopwatch","🧱":"brick","🧑‍🏫":"trainer","🦅":"eagle","🥗":"salad","💰":"moneybag","👌":"ok","🏹":"bow","🎲":"die","❌":"cross",
@@ -977,7 +1026,7 @@ const EM = {"🤝":"handshake","⚡":"bolt","🎯":"target","🩹":"bandage","�
   "🕊":"dove","🔱":"trident","🔒":"lock","📱":"phone","📰":"news","📦":"package","📣":"megaphone","📉":"chart-down","📈":"chart-up","📅":"calendar","💸":"money-wings","💪":"biceps","💙":"blue-heart",
   "👨‍👩‍👦":"hug","👋":"wave","👊":"fist","🐻":"bear","🐺":"wolf","🐬":"dolphin","🐎":"horse","🐉":"dragon","🐅":"tiger","🐂":"ox","🏬":"dept-store","🏪":"store","🏦":"bank","🏡":"house-garden",
   "🏠":"house","🏋":"lifter","🏆":"trophy","🎬":"clapper","🎤":"mic","🎙":"studio-mic","🎉":"party","🌪":"tornado","🌍":"globe","🌊":"water","✏":"pencil","✍":"writing","⛹":"baller","⚠":"warning",
-  "⚙":"gear","☀":"sun","⬆":"up","🔁":"repeat","↩":"back-arrow","⏩":"ffwd","⏭":"next","✨":"sparkles"};
+  "⚙":"gear","☀":"sun","👑":"crown","💎":"gem","⚔":"swords","☘":"glow-star","👀":"star-struck","⬆":"up","🔁":"repeat","↩":"back-arrow","⏩":"ffwd","⏭":"next","✨":"sparkles"};
 const shopImg = n => `<img class="shop-img ${n === "car" ? "wide" : ""}" src="assets/shop/${n}.svg" alt="" draggable="false">`;   // v1.2 mağaza çizimleri (assets/shop)
 const im = (n, cls="em") => `<img class="${cls}" src="assets/em/${n}.png" alt="" draggable="false">`;
 const emName = ch => EM[String(ch).replace(/️/g, "")];
@@ -989,7 +1038,7 @@ const gic = n => `<img class="gic" src="assets/ic/${n}.png" alt="">`;           
 const MASCOTS = [["kartal","🦅"],["kurt","🐺"],["şimşek","⚡"],["boğa","🐂"],["tilki","🦊"],["yunus","🐬"],["fırtına","🌪️"],["atlar","🐎"],
   ["kaplan","🐅"],["ayı","🐻"],["martı","🕊️"],["yumruk","👊"],["yıldız","⭐"],["baykuş","🦉"],["dalga","🌊"],["aslan","🦁"],["şahin","🦅"],
   ["titan","🗿"],["ejder","🐉"],["poseidon","🔱"],["güneş","☀️"]];
-function mascot(name){ const n = name.toLocaleLowerCase("tr"); const m = MASCOTS.find(([k])=>n.includes(k)); return m ? m[1] : "🏀"; }
+function mascot(name){ if(TEAM_EM[name]) return TEAM_EM[name]; const n = name.toLocaleLowerCase("tr"); const m = MASCOTS.find(([k])=>n.includes(k)); return m ? m[1] : "🏀"; }
 function crest(name, size=44, colors){
   const [a,b] = colors || teamColors(name);
   return `<svg class="crest" width="${size}" height="${Math.round(size*1.15)}" viewBox="0 0 40 46" aria-hidden="true">
@@ -1304,6 +1353,9 @@ function renderHub(){
       ` <b class="${rtCls(avg)}">${avg.toFixed(1)}</b> · ${SEASON_GAMES-g} ${Lg("maç kaldı.","games left.")}${meter("goal", avg/(PROMO[S.league] ?? 6.5)*100, "gold thin")}`
     : Lg(`<b>Sezon hedefi:</b> ortalama not ${promoGoal()} ve üstü → ${top ? "zirvede kalmak" : `<b>${LEAGUES[S.league+1].name}</b> transferi`}.`,
          `<b>Season goal:</b> average rating ${promoGoal()} or higher → ${top ? "stay at the top" : `a move to the <b>${LEAGUES[S.league+1].name}</b>`}.`);
+  const nxL = S.league + 1 < LEAGUES.length ? S.league + 1 : null;
+  const tierReq = nxL == null ? "" : canLeague(nxL) ? `<br><small>✅ ${Lg(`${LEAGUES[nxL].name} için kart seviyen hazır`, `Your card is ready for the ${LEAGUES[nxL].name}`)}</small>`
+    : `<br><small>🔒 ${Lg(`${LEAGUES[nxL].name} için <b>${TIERS[LEAGUES[nxL].tier].nm}</b> seviye gerek (${TIERS[LEAGUES[nxL].tier].min} GEN, şu an ${ovr()})`, `The ${LEAGUES[nxL].name} needs a <b>${TIERS[LEAGUES[nxL].tier].nm}</b> card (${TIERS[LEAGUES[nxL].tier].min} OVR, now ${ovr()})`)}</small>`;
   const pct = Math.round(100*ss.made/Math.max(1,ss.att));
   const cells = [[Lg("MAÇ","W-L"), g ? `${ss.w}-${g-ss.w}` : "–"], [Lg("SAYI","PTS"), g ? (ss.pts/g).toFixed(1) : "–"], [Lg("ASİST","AST"), g ? (ss.ast/g).toFixed(1) : "–"],
                  [Lg("İSABET","FG%"), g ? Lg(`%${pct}`, `${pct}%`) : "–"], [Lg("NOT","RTG"), g ? avg.toFixed(1) : "–"]];
@@ -1322,6 +1374,7 @@ function renderHub(){
              `PLAY GAME<small>${daysLeft>0 ? `${daysLeft} training day${daysLeft > 1 ? "s" : ""} left before the game` : "You're ready!"} · ${S.coach >= 35 ? "you're starting" : "you start on the bench"}</small>`)}</button>
     </section>
     ${inj ? `<div class="pn red injbox">${im("bandage","")}<div>${Lg(`<b>Sakatsın.</b> ${S.injured} hafta maç yok. Dinlenebilirsin ama antrenman yapamazsın.`, `<b>You're injured.</b> No games for ${S.injured} wk. You can rest but not train.`)}</div></div>` : ""}
+    ${natCard()}
     <div class="rels">
       <div class="pn rel"><div class="rel-h">${im("clipboard","")}<span>${Lg("Koç Güveni","Coach Trust")}</span><b>${Math.round(S.coach)}</b></div>${meter("coach", S.coach, "gold")}<small>${Lg(`Maçta <b>${momentsForCoach()}</b> hamle · ${S.coach >= 35 ? "ilk beş" : "yedek"}`, `<b>${momentsForCoach()}</b> moves per game · ${S.coach >= 35 ? "starter" : "bench"}`)}</small></div>
       <div class="pn rel"><div class="rel-h">${im("handshake","")}<span>${Lg("Takım Uyumu","Chemistry")}</span><b>${Math.round(S.mates)}</b></div>${meter("mates", S.mates, "blue")}<small>${mateNote}</small></div>
@@ -1329,7 +1382,7 @@ function renderHub(){
     <section class="pn season">
       <div class="ribbon"><span class="tag orange">${Lg("Sezon","Season")} ${S.season}</span><b>${g}<i>/${SEASON_GAMES} ${Lg("maç","games")}</i></b></div>
       <div class="stats5">${cells.map(([k,v],i)=>`<div class="inset ${i===4&&g?rtCls(avg):""}"><b>${v}</b><small>${k}</small></div>`).join("")}</div>
-      <div class="goal">${im("trophy","")}<div>${goal}</div></div>
+      <div class="goal">${im("trophy","")}<div>${goal}${tierReq}</div></div>
     </section>
     ${S.news.length ? `<section class="pn white newsbox"><div class="ribbon"><span class="tag royal">${Lg("Son Gelişmeler","Latest News")}</span></div>
       ${S.news.slice(0,4).map(n=>`<div class="nw">${emoBox(n.ic)}<p>${emoHtml(newsText(n))}</p><span class="tag ink sm">${Lg("H","W")}${n.w}</span></div>`).join("")}</section>` : ""}`;
@@ -1485,7 +1538,7 @@ function finishCreate(){
 }
 
 /* --- Kariyer eylemleri --- */
-function play(){ if(!S) return; if(S.injured > 0) skipWeek(); else startMatch(); }
+function play(){ if(!S) return; if(S.natGame && !S.injured) startMatch(); else if(S.injured > 0) skipWeek(); else startMatch(); }
 /* --- Antrenman = çalışma: her beceri DRILL_REPS (3) alıştırmayla gelişir. Alıştırmalar giderek zorlaşır
        (uzaklık, savunmacı, daha hızlı ve dar gösterge); beceri yükseldikçe taban zorluk da artar.
        Kazanım başarıya bağlıdır: hiç puan yoksa eski en düşük kazanımın altı, tam puanda eski en yüksek kazanım. --- */
@@ -2047,9 +2100,11 @@ function startMatch(){
   }
   SFX.unlock();
   PRE_MATCH = JSON.stringify(S);
+  const nat = S.natGame ? {team:S.team, day:S.dayUsed, energy:S.energy} : null;   // milli maç: takım geçici olarak Türkiye, gün harcanmaz
+  if(nat) S.team = NAT;
   S.dayUsed = 3;
-  const L = LEAGUES[S.league];
-  const opp = opponentName();
+  const L = LEAGUES[nat ? Math.max(S.league, 3) : S.league];
+  const opp = nat ? S.natGame.opp : opponentName();
   const nm = S.name.replace(/[^\p{L}\s-]/gu, "").trim() || Lg("Oyuncu","Player");   // spiker cümleleri için temiz isim
   M = {
     opp, tc: teamColors(S.team), oc: oppColors(opp),
@@ -2059,8 +2114,10 @@ function startMatch(){
     teamTotal: rndi(L.opp[0]-14, L.opp[1]-16) + Math.round(S.morale/12) + Math.round((S.mates-50)/8) - (momentsForCoach()-6)*2,
     oppTotal: Math.round(lerp(L.opp[0], L.opp[1], oppStrength()) + rnd(-4, 4)),
     phase: "live", t:0, popups:[], shake:0,
-    energyStart: S.energy, meFull: nm, meN: nm.split(/\s+/).pop(),
+    energyStart: S.energy, meFull: nm, meN: nm.split(/\s+/).pop(), nat,
   };
+  if(nat) M.moments = Math.max(M.moments, 6);
+  else if(scoutWeek()) toast(Lg("👀 Milli takım gözlemcisi tribünde! İyi oyna.", "👀 The national team scout is in the stands! Play well."), "good");
   $("hudHome").textContent = up(nick(S.team));
   $("hudAway").textContent = up(nick(M.opp));
   $("hudHomeC").style.background = M.tc[0];
@@ -2794,7 +2851,7 @@ function dunkSlam(){
   b.held = false; b.x = HOOP_CX; b.y = RIM_Y - 4; b.vx = 0; b.vy = 760; b.spin = 0;
   M.phase = "flight"; M.t = 0;
   P.hang = {t:0}; P.pose = {k:"hang"}; P.landing = false;
-  M.rimT = 0; M.netHit = 380;          // çember eğilir, file aşağı savrulur
+  M.rimT = 0; M.netHit = 380; M.netSway = rnd(-1, 1)*90;          // çember eğilir, file aşağı savrulur
   M.shake = 0.55; M.flash = 0.3; M.flashC = "255,240,200"; M.slow = 0.28; M.cheer = 2.5;
   M.sparks = M.sparks || [];
   for(let i = 0; i < 34; i++){ const a = Math.random()*Math.PI*2, sp = rnd(120, 330);
@@ -2871,7 +2928,7 @@ function physics(dt){
     }
     // basket kontrolü
     if(!b.scored && !b.blocked && py < RIM_Y && b.y >= RIM_Y && b.x > RIM_F+RIM_R && b.x < RIM_B-RIM_R && b.vy > 0){
-      b.scored = true; if(!M.dry) scored();
+      b.scored = true; if(!M.dry){ scored(); M.netHit = Math.max(M.netHit||0, 150); M.netSway = b.vx*0.55; }
     }
     if(b.scored && b.y > RIM_Y && b.y < RIM_Y+40){ b.vx *= 0.96; b.vy *= 0.97; b.x += (HOOP_CX-b.x)*0.08; }
 
@@ -3356,7 +3413,7 @@ function netInit(){
   M.net = [];
   for(let j = 0; j < NET_ROWS; j++){ const t = j/(NET_ROWS - 1), row = [];
     const r0 = RIM_RX*(1 - 0.46*Math.pow(t, 0.85)) + (j === NET_ROWS - 1 ? 1 : 0);   // aşağı doğru daralır, ağız açık kalır
-    for(let i = 0; i < NET_N; i++) row.push({th:2*Math.PI*(i + (j % 2)*0.5)/NET_N, r0, y0:RIM_Y + NET_LEN*t, dr:0, dy:0, vr:0, vy:0, t});
+    for(let i = 0; i < NET_N; i++) row.push({th:2*Math.PI*(i + (j % 2)*0.5)/NET_N, r0, y0:RIM_Y + NET_LEN*t, dr:0, dy:0, dx:0, vr:0, vy:0, vx:0, t});
     M.net.push(row); }
 }
 function rimBend(){   // çemberin ön ucunun aşağı eğilmesi (px)
@@ -3365,23 +3422,26 @@ function rimBend(){   // çemberin ön ucunun aşağı eğilmesi (px)
   return 12*Math.exp(-M.rimT*4.5)*Math.cos(M.rimT*28);
 }
 const rimOff = th => { const rs = M.rimShake ? Math.sin(M.t*80)*M.rimShake*6 : 0; return (rimBend() + rs)*(1 - Math.cos(th))/2; };   // ön taraf (cos=-1) en çok iner
-function netPos(n){ const r = n.r0 + n.dr; return [HOOP_CX + r*Math.cos(n.th), n.y0 + n.dy + r*Math.sin(n.th)*RIM_K + rimOff(n.th)*(1 - n.t*0.5)]; }
+function netPos(n){ const r = n.r0 + n.dr; return [HOOP_CX + r*Math.cos(n.th) + (n.dx||0), n.y0 + n.dy + r*Math.sin(n.th)*RIM_K + rimOff(n.th)*(1 - n.t*0.5)]; }
 function netStep(dt){
   if(!M.net) netInit();
   if(M.rimT != null && !(M.player && M.player.hang)){ M.rimT += dt; if(M.rimT > 1.5) M.rimT = null; }
   const b = M.ball, N = M.net;
-  if(M.netHit){ for(const row of N.slice(1)) for(const n of row){ n.vy += M.netHit*rnd(0.6, 1.1)*n.t; n.vr += M.netHit*0.06*rnd(-1, 1); } M.netHit = 0; }
+  if(M.netHit){ const sw = M.netSway || rnd(-1, 1)*M.netHit*0.25;   // darbe: file aşağı çekilir, yana savrulur, alt uç kamçı gibi açılır
+    for(const row of N.slice(1)) for(const n of row){ n.vy += M.netHit*rnd(0.7, 1.15)*n.t; n.vr += M.netHit*(0.05*rnd(-1, 1) + 0.08*n.t*n.t); n.vx += sw*n.t*rnd(0.7, 1.1); }
+    M.netHit = 0; M.netSway = 0; }
   const h = Math.min(dt, 1/30)/2, R = BALL_R + 2.5, near = b && !b.held && Math.abs(b.x - HOOP_CX) < RIM_RX + 14 && b.y > RIM_Y - 14 && b.y < RIM_Y + NET_LEN + 20;
   for(let it = 0; it < 2; it++) for(let j = 1; j < NET_ROWS; j++) for(let i = 0; i < NET_N; i++){
     const n = N[j][i], nb = [N[j][(i + 1) % NET_N], N[j][(i + NET_N - 1) % NET_N], N[j - 1][i], N[j + 1] ? N[j + 1][i] : null].filter(Boolean);
-    const ar = nb.reduce((a, m) => a + m.dr, 0)/nb.length, ay = nb.reduce((a, m) => a + m.dy, 0)/nb.length;
-    n.vr += (-260*n.dr - 7*n.vr + 150*(ar - n.dr))*h; n.vy += (-200*n.dy - 6*n.vy + 150*(ay - n.dy))*h;
-    n.dr += n.vr*h; n.dy += n.vy*h;
+    const ar = nb.reduce((a, m) => a + m.dr, 0)/nb.length, ay = nb.reduce((a, m) => a + m.dy, 0)/nb.length, ax = nb.reduce((a, m) => a + m.dx, 0)/nb.length;
+    n.vr += (-230*n.dr - 4.2*n.vr + 170*(ar - n.dr))*h; n.vy += (-170*n.dy - 3.6*n.vy + 170*(ay - n.dy))*h;   // daha az sönüm: file birkaç kez sallanır
+    n.vx += (-110*n.dx - 3*n.vx + 160*(ax - n.dx))*h;
+    n.dr += n.vr*h; n.dy += n.vy*h; n.dx += n.vx*h;
     if(near){   // top 3B'de düğüme değiyorsa düğümü dışarı ve topun gittiği yöne iter
       const r = n.r0 + n.dr, hx = HOOP_CX + r*Math.cos(n.th) - b.x, hz = r*Math.sin(n.th), vy = n.y0 + n.dy - b.y, d = Math.hypot(hx, hz, vy);
-      if(d < R){ const o = R - d; n.dr += o*0.7; n.dy += o*0.35*Math.sign(b.vy || 1); n.vy = n.vy*0.5 + b.vy*0.42; n.vr = n.vr*0.5 + Math.abs(b.vy)*0.03; }
+      if(d < R){ const o = R - d; n.dr += o*0.8; n.dy += o*0.4*Math.sign(b.vy || 1); n.vy = n.vy*0.45 + b.vy*0.5; n.vr = n.vr*0.5 + Math.abs(b.vy)*0.04; n.vx = n.vx*0.5 + b.vx*0.45; }
     }
-    n.dr = clamp(n.dr, -6, 12); n.dy = clamp(n.dy, -18, 26);
+    n.dr = clamp(n.dr, -7, 14); n.dy = clamp(n.dy, -24, 30); n.dx = clamp(n.dx, -14, 14);
   }
 }
 function drawRim(half){   // half: "back" (uzak yarım, filenin arkasında) ya da "front"
@@ -3439,8 +3499,8 @@ function drawHoopRig(){
 /* v1.1 AYAKKABI: bilekli basketbol ayakkabısı (yaka, saya, burun, beyaz orta taban, dış taban, bağcık, yan şerit, parlaklık).
    Kullanıcı: "ayakkabılar artık daha havalıyım hissi vermiyor". Modele göre: Retro kırmızı şerit; Neon ışık saçar;
    Altın parlar ve ara ara ışıldar. Sıçrarken (smaç, şut) ayakkabının renginde iz kalır. */
-function drawShoes(legs, m, air, role){
-  const [c1, c2] = shoeCols(m), glow = m >= 3, t = M ? M.t : performance.now()/1000;
+function drawShoes(legs, m, air, role, cols){   // m = -1: sade, herkesin giydiği temel ayakkabı (cols ile renk)
+  const [c1, c2] = cols || shoeCols(m), glow = m >= 3, t = M ? M.t : performance.now()/1000;
   legs.forEach((l, li) => {
     const fx = l[2], fy = l[3] + 1;
     if(air > 18 && role !== "pose" && m >= 1){   // sıçrayış izi
@@ -3516,13 +3576,18 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   if(ac("corap")){ part(legs, 0.6, 1, ac("corap"), 8);   // uzun çorap: üstte iki ince şerit
     const sc = acc.corap.c === 0 ? accCol(2) : "#ffffff"; part(legs, 0.63, 0.66, sc, 8.2); part(legs, 0.69, 0.71, sc, 8.2); }
   if(acc && acc.ayakkabi && acc.ayakkabi.on) drawShoes(legs, acc.ayakkabi.m || 0, air, role);
+  else {   // v1.3: herkes ayakkabıyla oynar; mağazadan alınmadıysa sade bir model (forma rengine göre beyaz ya da siyah, şeridi forma renginde)
+    const dark = hashStr(String(num) + jersey) % 3 === 0;
+    drawShoes(legs, -1, air, role, role === "me" || role === "pose" ? ["#eef1f7", "#aab2c4"] : dark ? ["#1d2029", jersey] : ["#eef1f7", jersey]);
+  }
   ctx.fillStyle = shorts || (role==="def" ? "#26306b" : "#c85a0f");
   ctx.fillRect(x-11, y-58, 22, 16);
   ctx.fillStyle = jersey;
   ctx.beginPath(); ctx.roundRect(x-12, y-94, 24, 40, 6); ctx.fill();
   ctx.font = "800 14px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center";
-  ctx.lineWidth = 3; ctx.strokeStyle = "rgba(0,0,0,.4)"; ctx.strokeText(num, x, y-69);
-  ctx.fillStyle = "#fff"; ctx.fillText(num, x, y-69);
+  const lum = c => { const v = [1,3,5].map(i => parseInt(c.slice(i, i+2), 16)); return v[0]*.299 + v[1]*.587 + v[2]*.114; }, lightJ = /^#[0-9a-f]{6}$/i.test(jersey) && lum(jersey) > 175;   // açık renk formada (beyaz, sarı) numara ikinci renkte/koyu
+  ctx.lineWidth = 3; ctx.strokeStyle = lightJ ? "rgba(255,255,255,.5)" : "rgba(0,0,0,.4)"; ctx.strokeText(num, x, y-69);
+  ctx.fillStyle = lightJ ? (/^#[0-9a-f]{6}$/i.test(shorts || "") && lum(shorts) < 120 ? shorts : "#17181f") : "#fff"; ctx.fillText(num, x, y-69);
   ctx.strokeStyle = skin; ctx.lineWidth = 6;
   ctx.beginPath();
   let arms = pose ? poseArms(pose, x, y) : null;
@@ -3986,8 +4051,9 @@ function bumpScore(mine){
   updMe();
 }
 function introLine(i){
-  const L = LEAGUES[S.league], crowd = [150, 800, 3200, 11000][S.league] + Math.round(S.fans*0.35) + rndi(0, 60);
-  if(i === 0) feed(Lg(`Hoş geldiniz! ${L.name}, ${S.week}. hafta: <b>${nick(S.team)} – ${nick(M.opp)}</b>.`, `Welcome! ${L.name}, week ${S.week}: <b>${nick(S.team)} – ${nick(M.opp)}</b>.`), {noTime:true});
+  const L = LEAGUES[S.league], crowd = (M.nat ? 16000 : L.crowd) + Math.round(S.fans*0.35) + rndi(0, 60);
+  if(i === 0 && M.nat) feed(Lg(`Milli maç! <b>${nick(S.team)} – ${nick(M.opp)}</b>. İstiklal Marşı okundu, salon ayakta.`, `International game! <b>${nick(S.team)} – ${nick(M.opp)}</b>. Anthems done, the arena is on its feet.`), {noTime:true});
+  else if(i === 0) feed(Lg(`Hoş geldiniz! ${L.name}, ${S.week}. hafta: <b>${nick(S.team)} – ${nick(M.opp)}</b>.`, `Welcome! ${L.name}, week ${S.week}: <b>${nick(S.team)} – ${nick(M.opp)}</b>.`), {noTime:true});
   else if(i === 1) feed(Lg(`Salon dolu, tribünlerde <b>${fmtN(crowd)}</b> seyirci var.`, `A packed house: <b>${fmtN(crowd)}</b> fans in the stands.`), {noTime:true});
   else if(i === 2) feed(M.onCourt ? Lg(`<b>${M.meFull}</b> ilk beşte, ${POS[M.meSlot]} olarak sahada.`, `<b>${M.meFull}</b> starts at ${POS[M.meSlot]}.`)
     : Lg(`<b>${M.meFull}</b> maça yedek kulübesinde başlıyor. Koçun güvenini kazanmak lazım.`, `<b>${M.meFull}</b> starts on the bench. Time to earn the coach's trust.`), {noTime:true, cls:"me"});
@@ -4438,6 +4504,7 @@ function endMatch(){
   if(M.us === M.them){ if(Math.random()<0.5) M.us += 1; else M.them += 1; }   // güvenlik: canlı akış beraberliği uzatmada çözer
   const win = M.us > M.them;
   const rating = liveRating(win);
+  if(M.nat) return endNatMatch(win, rating);
   const L = LEAGUES[S.league];
   const bonus = Math.round(L.wage * (win?0.5:0) + (M.myPts + M.ast) * L.wage*0.05);
   const pay = Math.round((L.wage*(S.wageMult||1) + bonus) * (1 + tierBonus()));   // sözleşme (transfer) maaşı + seviye bonusu (Gümüş %5 … Elmas %35)
@@ -4461,6 +4528,7 @@ function endMatch(){
     dCoach:S.coach-res.pre.coach, dMates:S.mates-res.pre.mates, dMorale:S.morale-res.pre.morale};
   addNews(win ? "🏆" : "📉", () => `${shortName(S.team)} ${res.us}-${res.them} ${shortName(res.opp)} · ${res.myPts} ${Lg("sayı, not","pts, rating")} <b>${rating.toFixed(1)}</b>`);
   S.oppIndex++;
+  r.natNote = natAfterGame(rating, r.week);
   r.spon = weekEnd().spon;
   // yorgun oynamak sakatlık riski taşır
   if(lowEnergy && Math.random() < 0.3){ S.injured = rndi(1,2); r.inj = S.injured; addNews("🩹", () => Lg(`Yorgun oynadın ve sakatlandın: ${S.injured} hafta yoksun.`, `You played tired and got injured: out for ${S.injured} wk.`)); }
@@ -4473,6 +4541,21 @@ function endMatch(){
   if(se || !maybeTransfer()) maybeEvent();   // v0.15: transfer teklifi varsa olay kartı o hafta gelmez (sezon sonunda teklif yok)
 }
 
+function endNatMatch(win, rating){
+  const res = M, n = res.nat; M = null; PRE_MATCH = null;
+  S.team = n.team; S.dayUsed = n.day; S.energy = clamp(n.energy - 15, 0, 100); S.natGame = null;
+  if(!S.nat) S.nat = {pts:0, caps:0, calls:0};
+  S.nat.caps = (S.nat.caps||0) + 1; S.nat.pts = clamp((S.nat.pts||0) + (rating >= 7 ? 6 : 0), -10, 40);
+  const fans = Math.round((150 + res.myPts*12 + (rating - 5)*40 + (win ? 120 : 0)) * (1 + S.league*0.7)), money = Math.round(LEAGUES[S.league].wage*(win ? 2 : 1.2));
+  S.fans += Math.max(50, fans); S.money += money; S.morale = clamp(S.morale + (win ? 10 : 4), 5, 100);
+  S.career.best = Math.max(S.career.best, res.myPts);
+  addNews(win ? "🏆" : "⭐", () => `${NAT} ${res.us}-${res.them} ${tname(res.opp)} · ${res.myPts} ${Lg("sayı, not","pts, rating")} <b>${rating.toFixed(1)}</b> · ${Lg("milli maç","international")}`);
+  save(); show("career"); setTab("vHub"); renderCareer(); SFX.buzzer();
+  showModal(win ? Lg("MİLLİ GALİBİYET!","NATIONAL WIN!") : Lg("MİLLİ MAÇ BİTTİ","INTERNATIONAL OVER"), `${NAT} ${res.us} – ${res.them} ${tname(res.opp)}`,
+    Lg(`${res.myPts} sayı · not <b>${rating.toFixed(1)}</b><br><b class="p">+${fmtN(Math.max(50, fans))} taraftar · +${fmt(money)} · moral +${win ? 10 : 4}</b><br><small>${S.nat.caps}. milli maçın. Sezona kaldığın yerden devam.</small>`,
+       `${res.myPts} pts · rating <b>${rating.toFixed(1)}</b><br><b class="p">+${fmtN(Math.max(50, fans))} fans · +${fmt(money)} · morale +${win ? 10 : 4}</b><br><small>Cap #${S.nat.caps}. Back to your season.</small>`),
+    [{t:Lg("DEVAM","CONTINUE")}], {icon:crest(NAT, 72), tag:Lg("MİLLİ TAKIM","NATIONAL TEAM"), cls: win ? "gold" : "", onShow:()=>{ if(win){ confetti(140); SFX.cheer(true); } }});
+}
 function showResult(r){
   const st = Math.round(clamp((r.rating-3)/7*5, 0, 5));
   const d = (nm, v) => { v = Math.round(v); return v ? `<span class="tag ${v>0?"green":"red"} sm">${nm} ${v>0?"+":""}${v}</span>` : ""; };
@@ -4493,6 +4576,7 @@ function showResult(r){
     </div>
     ${r.swishes ? `<div class="res-d"><span class="tag yellow sm">${im("sparkles")}${Lg(`Filesiz basket ×${r.swishes} · not +${(r.swishes*SWISH_RT).toFixed(1).replace(".", ",")}`, `Swish ×${r.swishes} · rating +${(r.swishes*SWISH_RT).toFixed(1)}`)}</span></div>` : ""}
     <div class="res-d">${d(Lg("Koç güveni","Coach trust"), r.dCoach)}${d(Lg("Takım uyumu","Chemistry"), r.dMates)}${d(Lg("Moral","Morale"), r.dMorale)}</div>
+    ${r.natNote ? `<div class="pn res-note natnote"><div>${emoHtml(r.natNote)}</div></div>` : ""}
     ${r.inj ? `<div class="pn red res-note">${im("bandage","")}<div>${Lg(`Yorgun oynadın ve sakatlandın! <b>${r.inj} hafta</b> yoksun.`, `You played tired and got injured! Out for <b>${r.inj} wk</b>.`)}</div></div>` : ""}`;
   showSheet(html, [{t:Lg("DEVAM","CONTINUE")}], {cls:"result", top, onShow: box => {
     box.querySelectorAll("[data-count]").forEach(el=>{
@@ -4547,29 +4631,46 @@ function fxChips(o){
    (en az 3 maç arayla). Ortalaman 7 ve üstündeyse bir üst ligden de gelebilir. İlk sezonun 4. haftasında bir kez mutlaka gelir.
    Kabul: takım (ve gerekirse lig) değişir, maaş çarpanı ve imza parası, role göre koç güveni, yeni takımda uyum düşük.
    Ret: takımın sadakatini sever (uyum ve moral artar). */
+const canLeague = lg => lg < LEAGUES.length && tierIdx(ovr()) >= LEAGUES[lg].tier;   // o lige çıkacak kart seviyesi var mı
+function makeOffer(lg, avg, taken){
+  const team = pick(TEAMS[lg].filter(t => t !== S.team && !taken.includes(t)));
+  return {team, lg, mult:Math.round((1.05 + Math.random()*0.4 + Math.max(0, avg - 6.5)*0.1)*20)/20,
+    bonus:Math.round(LEAGUES[lg].wage*rnd(1.5, 3.2)/10)*10, starter:Math.random() < 0.5 + Math.max(0, avg - 6)*0.2};
+}
+// Teklif kartları: her biri ayrı bir seçenek (takım, lig, maaş, imza parası, rol); en altta "kal" seçeneği
+function offerPicker(offers, title, sub, note, stayTxt, onStay){
+  const now = Math.round(LEAGUES[S.league].wage*(S.wageMult||1));
+  const rows = offers.map(o => { const nw = Math.round(LEAGUES[o.lg].wage*o.mult);
+    return `<div class="ofr">${crest(o.team, 38)}<div><b>${tname(o.team)}</b>
+      <small>${LEAGUES[o.lg].name}${o.lg > S.league ? ` <span class="tag green sm">${Lg("ÜST LİG","UP")}</span>` : ""}</small>
+      <small>${Lg("Maaş","Wage")} <em>${fmt(nw)}</em>/${Lg("maç","game")} · ${Lg("İmza","Bonus")} <em>+${fmt(o.bonus)}</em> · ${o.starter ? Lg("İlk beş","Starter") : Lg("Rotasyon","Rotation")}</small></div></div>`; }).join("");
+  showModal(title, sub, `${note ? `<div class="ofr-note">${note}</div>` : ""}<div class="ofrs">${rows}</div>
+    <small>${Lg(`Şu anki maaşın ${fmt(now)}/maç.`, `Your wage now: ${fmt(now)}/game.`)}</small>`,
+    [...offers.map(o => ({t:`✍️ ${tname(o.team)}`, cls:o.lg > S.league ? "primary" : "royal", f:()=>acceptOffer(o)})),
+     {t:stayTxt, cls:"ghost", f:onStay}], {tag:Lg("TRANSFER","TRANSFER"), cls:"offerbox"});
+  SFX.coin(); buzz([20,30,20]);
+}
+function tierNote(lg){   // üst lig ilgileniyor ama kart seviyesi yetmiyor
+  const t = TIERS[LEAGUES[lg].tier];
+  return Lg(`👀 <b>${LEAGUES[lg].name}</b> kulüpleri seni izliyor ama imza için <b>${t.nm}</b> seviye (${t.min} GEN) olmalısın. Şu an ${ovr()} GEN.`,
+            `👀 <b>${LEAGUES[lg].name}</b> clubs are watching, but they need a <b>${t.nm}</b> card (${t.min} OVR) to sign you. You're at ${ovr()}.`);
+}
+/* Sezon içi teklifler (4. haftadan sonra, iyi oynuyorsan arada bir): iki seçenek gelir. Ortalaman 6,8 üstündeyse ve kart seviyen yetiyorsa biri üst ligden.
+   İlk sezonun 4. haftasında bir kez mutlaka gelir. */
 function maybeTransfer(){
   const ss = S.seasonStats, avg = ss.g ? ss.ratingSum/ss.g : 0;
   if(S.week < 4 || S.injured > 0 || S.career.g - (S.lastOffer ?? -9) < 3) return false;
   const first = !S.offerSeen && S.season === 1;
   if(!first && Math.random() >= clamp((avg - 5.6)*0.22, 0, 0.45)) return false;
-  const up = avg >= 7 && S.league < LEAGUES.length - 1 && Math.random() < 0.5, lg = S.league + (up ? 1 : 0);
-  const o = {team:pick(TEAMS[lg].filter(t => t !== S.team)), lg,
-    mult:Math.round((1.1 + Math.random()*0.35 + Math.max(0, avg - 6.5)*0.1)*20)/20,
-    bonus:Math.round(LEAGUES[lg].wage*rnd(1.5, 3)/10)*10, starter:Math.random() < 0.55 + Math.max(0, avg - 6)*0.2};
+  const nx = S.league + 1, upOk = avg >= 6.8 && nx < LEAGUES.length && canLeague(nx), taken = [];
+  const offers = [];
+  if(upOk){ offers.push(makeOffer(nx, avg, taken)); taken.push(offers[0].team); }
+  offers.push(makeOffer(S.league, avg, taken)); taken.push(offers[offers.length-1].team);
+  if(!upOk) offers.push(makeOffer(S.league, avg, taken));
   S.offerSeen = true; S.lastOffer = S.career.g; save();
-  const now = Math.round(LEAGUES[S.league].wage*(S.wageMult||1)), nw = Math.round(LEAGUES[lg].wage*o.mult);
-  const role = o.starter ? Lg("İlk beş","Starter") : Lg("Rotasyon","Rotation");
-  showModal(Lg("TRANSFER TEKLİFİ","TRANSFER OFFER"), `${tname(o.team)} · ${LEAGUES[lg].name}`,
-    `${up ? `<b class="p">${Lg("Üst ligden teklif!","An offer from a higher league!")}</b><br>` : ""}
-     <div class="offer">
-       <span>${Lg("Maaş","Wage")}</span><b>${fmt(nw)} <small>/ ${Lg("maç","game")}</small></b><i>${Lg("şu an","now")} ${fmt(now)}</i>
-       <span>${Lg("İmza parası","Signing bonus")}</span><b>+${fmt(o.bonus)}</b><i></i>
-       <span>${Lg("Rol","Role")}</span><b>${role}</b><i>${o.starter ? Lg("koç güveni yüksek başlar","coach trust starts high") : Lg("yerini kazanman gerekecek","you'll have to earn minutes")}</i>
-     </div>
-     <small>${Lg("Kabul edersen yeni takımında uyumu sıfırdan kurarsın. Reddedersen takımın sadakatini sever.", "Accept and you'll rebuild chemistry with your new team. Decline and your team will value your loyalty.")}</small>`,
-    [{t:Lg("İMZALA","SIGN"), f:()=>acceptOffer(o)}, {t:Lg("Reddet","Decline"), cls:"ghost", f:()=>rejectOffer(o)}],
-    {icon:crest(o.team, 70), tag:Lg("TRANSFER","TRANSFER")});
-  SFX.coin(); buzz([20,30,20]);
+  offerPicker(offers, Lg("TRANSFER TEKLİFLERİ","TRANSFER OFFERS"), Lg("Kulüpler kapını çalıyor. Birini seç ya da kal.", "Clubs are calling. Pick one or stay."),
+    upOk ? Lg("<b class='p'>Üst ligden teklif var!</b>", "<b class='p'>An offer from a higher league!</b>") : (avg >= 6.8 && nx < LEAGUES.length ? tierNote(nx) : ""),
+    Lg("Takımımda kalıyorum","I'm staying"), ()=>rejectOffer(offers[0]));
   return true;
 }
 function acceptOffer(o){
@@ -4584,7 +4685,7 @@ function acceptOffer(o){
 }
 function rejectOffer(o){
   S.mates = clamp(S.mates + 4, 0, 100); S.morale = clamp(S.morale + 2, 5, 100);
-  addNews("🤝", () => Lg(`${o.team} teklifini reddettin. Takım arkadaşların sadakatini takdir etti.`, `You turned down the ${tname(o.team)}. Your teammates respect your loyalty.`));
+  addNews("🤝", () => Lg(`Teklifleri reddettin, ${S.team} ile devam. Takım arkadaşların sadakatini takdir etti.`, `You turned the offers down and stayed with the ${tname(S.team)}. Your teammates respect your loyalty.`));
   save(); renderCareer(); SFX.tap();
 }
 function maybeEvent(){
@@ -4612,12 +4713,17 @@ function seasonEnd(){
   const avg = ss.g ? ss.ratingSum/ss.g : 5;
   const r = {avg, season:S.season, g:ss.g, w:ss.w};
   const up = PROMO[S.league] ?? 99, moved = S.movedSeason === S.season;   // sezon içinde transferle lig atladıysan aynı sezon ikinci terfi yok
-  if(avg >= up && !moved && S.league < LEAGUES.length-1){ S.league++; S.team = TEAMS[S.league][rndi(0,5)]; r.kind = "up"; S.wageMult = 1; }
-  else if(avg < 4.5 && S.league > 0){ S.league--; S.team = TEAMS[S.league][rndi(0,5)]; r.kind = "down"; S.wageMult = 1; }
-  else r.kind = "stay";
+  const nx = S.league + 1;
+  if(avg >= up && !moved && nx < LEAGUES.length && canLeague(nx)){   // üst ligden teklifler: oyuncu seçer (showSeasonEnd)
+    r.kind = "offers"; const taken = []; r.offers = [0,1,2].map(() => { const o = makeOffer(nx, avg, taken); taken.push(o.team); return o; });
+  }
+  else if(avg < 4.5 && S.league > 0){ S.league--; S.team = pick(TEAMS[S.league]); r.kind = "down"; S.wageMult = 1; }
+  else { r.kind = "stay"; if(avg >= up && nx < LEAGUES.length && !canLeague(nx)) r.tierBlock = nx; }
+  r.natCall = natRoll();
   r.team = S.team;
   addNews(r.kind === "up" ? "🚀" : r.kind === "down" ? "📦" : "📅",
-    () => r.kind === "up" ? Lg(`Transfer! Yeni takımın ${S.team} (${LEAGUES[S.league].name})`, `Transfer! Your new team: ${tname(S.team)} (${LEAGUES[S.league].name})`)
+    () => r.kind === "offers" ? Lg("Üst lig kulüplerinden transfer teklifleri geldi", "Transfer offers arrived from higher-league clubs")
+    : r.kind === "up" ? Lg(`Transfer! Yeni takımın ${S.team} (${LEAGUES[S.league].name})`, `Transfer! Your new team: ${tname(S.team)} (${LEAGUES[S.league].name})`)
     : r.kind === "down" ? Lg(`Kulüp değişti: ${S.team}`, `New club: ${tname(S.team)}`) : Lg(`${S.team} ile yeni sezon başlıyor`, `A new season begins with ${tname(S.team)}`));
   S.season++; S.age++; S.week = 1; S.oppIndex = 1;
   S.seasonStats = {g:0,w:0,pts:0,made:0,att:0,ast:0,ratingSum:0};
@@ -4626,16 +4732,71 @@ function seasonEnd(){
 }
 function showSeasonEnd(r){
   const L = LEAGUES[S.league];
+  const sub = Lg(`Sezon ${r.season} · ${r.w}G ${r.g-r.w}M · Ort. not ${r.avg.toFixed(1)}`, `Season ${r.season} · ${r.w}W ${r.g-r.w}L · Avg rating ${r.avg.toFixed(1)}`);
+  if(r.kind === "offers"){
+    const pro = r.offers[0].lg === LEAGUES.length - 1;
+    offerPicker(r.offers, pro ? Lg("PRO LİGDEN TEKLİFLER!","PRO LEAGUE OFFERS!") : Lg("ÜST LİGDEN TEKLİFLER!","OFFERS FROM ABOVE!"), sub,
+      Lg(`Harika sezon! <b>${LEAGUES[r.offers[0].lg].name}</b> kulüpleri seni istiyor. Birini seç.`, `What a season! <b>${LEAGUES[r.offers[0].lg].name}</b> clubs want you. Pick one.`),
+      Lg(`${tname(S.team)} ile kal`, `Stay with ${tname(S.team)}`), ()=>rejectOffer(r.offers[0]));
+    confetti(160); SFX.levelup(); SFX.cheer(true);
+    if(r.natCall) natCallModal();
+    return;
+  }
   const head = r.kind === "up" ? "TRANSFER!" : r.kind === "down" ? Lg("YENİ KULÜP","NEW CLUB") : Lg("SEZON BİTTİ","SEASON OVER");
   const body = r.kind === "up" ? Lg(`Harika bir sezon! <b>${r.team}</b> seni kadrosuna kattı. Artık <b>${L.name}</b>'desin.<br>Yeni maaşın: <b class="p">${fmt(L.wage)}</b> / maç`,
                                      `What a season! <b>${tname(r.team)}</b> signed you. You're now in the <b>${L.name}</b>.<br>New wage: <b class="p">${fmt(L.wage)}</b> / game`)
     : r.kind === "down" ? Lg(`Zor bir sezondu. Kulübün seni gönderdi; yeni takımın <b>${r.team}</b> (${L.name}).`, `A tough season. Your club let you go; your new team is <b>${tname(r.team)}</b> (${L.name}).`)
+    : r.tierBlock != null ? Lg(`<b>${r.team}</b> ile bir sezon daha.<br>`, `Another season with <b>${tname(r.team)}</b>.<br>`) + tierNote(r.tierBlock)
     : Lg(`<b>${r.team}</b> ile bir sezon daha devam. Üst lig için ortalama <b>${promoGoal()}</b> gerekiyor.`, `Another season with <b>${tname(r.team)}</b>. You need an average of <b>${promoGoal()}</b> to move up.`);
-  showModal(head, Lg(`Sezon ${r.season} · ${r.w}G ${r.g-r.w}M · Ort. not ${r.avg.toFixed(1)}`, `Season ${r.season} · ${r.w}W ${r.g-r.w}L · Avg rating ${r.avg.toFixed(1)}`), body,
+  showModal(head, sub, body,
     [{t: r.kind === "up" ? Lg("YENİ MACERAYA!","NEW ADVENTURE!") : Lg("DEVAM","CONTINUE")}],
     {icon:crest(r.team, 72), tag:Lg("SEZON SONU","SEASON END"), cls: r.kind === "up" ? "gold" : "", onShow: ()=>{ if(r.kind === "up"){ confetti(160); SFX.levelup(); SFX.cheer(true); } }});
+  if(r.natCall) natCallModal();
 }
 
+/* v1.3 MİLLİ TAKIM. Seçilme şansı: genel reyting, lig, sezon ortalaması ve gözlemci puanı (S.nat.pts).
+   Bazı haftalar (SCOUT_WEEKS) milli takım gözlemcisi maçı izler: merkezde önceden uyarılır; iyi oynarsan puan kazanırsın ("dikkatini çektin").
+   Sezon sonunda şansa göre çağrı gelir; milli maç oynanır (sezon istatistiğine sayılmaz, hafta ilerlemez). */
+const SCOUT_WEEKS = [3, 6, 9];
+const scoutWeek = () => !!S && SCOUT_WEEKS.includes(S.week) && !S.injured;
+function natChance(){
+  const ss = S.seasonStats, avg = ss.g ? ss.ratingSum/ss.g : 6, n = S.nat || {pts:0};
+  const c = (ovr() - 30)*1.5 + S.league*10 + (avg - 6)*10 + n.pts;
+  return Math.round(clamp(c, 1, S.league === 0 ? 15 : 95));
+}
+function natRoll(){ return !S.natGame && Math.random()*100 < natChance(); }
+function natCallModal(){
+  const opp = pick(NATIONS)[0];
+  S.natGame = {opp}; S.nat.calls = (S.nat.calls||0) + 1; save();
+  addNews("⭐", () => Lg(`MİLLİ TAKIM! ${NAT} kadrosuna çağrıldın. Rakip: ${opp}.`, `NATIONAL TEAM! You've been called up to ${NAT}. Opponent: ${tname(opp)}.`));
+  showModal(Lg("MİLLİ TAKIM ÇAĞRISI!","NATIONAL TEAM CALL-UP!"), Lg(`${NAT} – ${opp} · Hazırlık maçı`, `${NAT} – ${tname(opp)} · Friendly`),
+    Lg(`Federasyon seni kadroya aldı! Ay-yıldızlı formayı giyeceksin.<br><small>Milli maç sezon istatistiğine sayılmaz; iyi oynarsan bol taraftar, para ve moral kazanırsın.</small>`,
+       `The federation picked you! You'll wear the national jersey.<br><small>Doesn't count toward season stats; play well for big fan, money and morale gains.</small>`),
+    [{t:Lg("MİLLİ MAÇA ÇIK","PLAY FOR YOUR COUNTRY"), f:()=>setTimeout(play, 50)}, {t:Lg("Sonra","Later"), cls:"ghost"}],
+    {icon:crest(NAT, 72), tag:Lg("MİLLİ TAKIM","NATIONAL TEAM"), cls:"gold", onShow:()=>{ confetti(140); SFX.levelup(); SFX.cheer(true); }});
+}
+// maç sonrası: gözlemci haftasında performansa göre puan
+function natAfterGame(rating, week){
+  if(!S.nat) S.nat = {pts:0, caps:0, calls:0};
+  const scout = SCOUT_WEEKS.includes(week);
+  const d = scout ? (rating >= 7 ? 10 : rating >= 5.5 ? 3 : -4) : (rating >= 8 ? 2 : 0);
+  S.nat.pts = clamp((S.nat.pts||0) + d, -10, 40);
+  if(scout && rating >= 7){
+    addNews("👀", () => Lg(`Milli takım gözlemcisi seni not etti. Seçilme şansın %${natChance()}.`, `The national team scout took notes on you. Call-up chance: ${natChance()}%.`));
+    return Lg(`👀 <b>Milli takımın dikkatini çektin!</b> İyi oynamaya devam et. Seçilme şansın <b>%${natChance()}</b>`, `👀 <b>You caught the national team's eye!</b> Keep playing well. Call-up chance <b>${natChance()}%</b>`);
+  }
+  if(scout) return Lg(`👀 Gözlemci tribündeydi. Seçilme şansın <b>%${natChance()}</b>`, `👀 The scout was in the stands. Call-up chance <b>${natChance()}%</b>`);
+  return "";
+}
+function natCard(){
+  const c = natChance(), n = S.nat || {caps:0}, sw = scoutWeek(), next = SCOUT_WEEKS.find(w => w >= S.week);
+  return `<section class="pn natc ${sw ? "scout" : ""}">${crest(NAT, 40)}<div class="nat-tx">
+      <div class="rel-h"><span>${Lg("Milli Takım","National Team")}</span><b>%${c}</b></div>${meter("natm", c, "blue thin")}
+      <small>${S.natGame ? Lg(`<b>Çağrıldın!</b> Rakip: ${S.natGame.opp}. Maç düğmesi milli maçı başlatır.`, `<b>Called up!</b> vs ${tname(S.natGame.opp)}. The game button starts it.`)
+        : sw ? Lg("👀 <b>Bu hafta gözlemci maçında!</b> İyi oynarsan şansın artar.", "👀 <b>A scout is at this week's game!</b> Play well to boost your chance.")
+        : next ? Lg(`Seçilme şansın · gözlemci ${next}. haftada gelecek`, `Call-up chance · scout comes in week ${next}`) : Lg("Seçilme şansın · çağrılar sezon sonunda", "Call-up chance · call-ups at season end")}
+        ${n.caps ? ` · ${Lg(`${n.caps} milli maç`, `${n.caps} caps`)}` : ""}</small></div></section>`;
+}
 /* --- Pencereler sırayla gösterilir (maç sonucu → sezon sonu → olay kartı) --- */
 const modalQueue = [];
 function showModal(t, sub, lines, buttons, o={}){
