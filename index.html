@@ -1041,8 +1041,9 @@ const STYLES = {
 const SKINS = ["#f1c9a5","#d9a273","#b97b4f","#8d5a3b","#5e3a24"];
 const FIRST = ["Deniz","Emir","Kerem","Arda","Mert","Efe","Ege","Kaan","Barış","Yiğit","Alp","Onur","Tuna","Doruk","Aras","Çınar"];
 const LAST  = ["Kaya","Aksoy","Ateş","Çelik","Yalın","Doğan","Tunç","Aydın","Kılıç","Özer","Sezer","Toprak","Demir","Karaca"];
-const NAME_FAV = ["Kaan Zabun", "Yusuf Elbir", "Berkay Okyay", "Ufuk Yükselen"];   // v1.7: zarda sık çıkan özel isimler
-const randomName = () => Math.random() < 0.35 ? NAME_FAV[rndi(0, NAME_FAV.length-1)] : `${FIRST[rndi(0,FIRST.length-1)]} ${LAST[rndi(0,LAST.length-1)]}`;
+const NAME_FAV = ["Kaan Zabun", "Yusuf Elbir", "Berkay Okyay", "Ufuk Yükselen"];   // zar isimleri (kullanıcının listesi)
+let nameI = Math.floor(Math.random()*NAME_FAV.length);
+const randomName = () => NAME_FAV[nameI++ % NAME_FAV.length];   // v2.0: zar yalnızca bu isimleri sırayla getirir
 
 function newCareer(o={}){
   const st = STYLES[o.style] || STYLES.sutor;
@@ -1232,7 +1233,7 @@ const SFX = (()=>{
 
   /* --- Gerçek kayıtlar (assets/sfx). Dosya gelmezse ya da çözülemezse aşağıdaki kodla üretilen sesler çalar. --- */
   const FILES = {swish:1, rim:0.9, board:0.9, bounce:0.95, dunk:1, block:1, pass:0.75, squeak:0.4, whistle:0.5, buzzer:0.55,
-                 cheer:0.6, roar:0.7, groan:0.55, crowd:1, coin:0.55, levelup:0.6};   // ad: ses düzeyi
+                 cheer:0.6, roar:0.7, groan:0.55, crowd:1, coin:0.55, levelup:0.6, bounce_beton:1, bounce_salon:1};   // ad: ses düzeyi
   const raw = {}, smp = {};
   let fetched = false;
   function preload(){   // dosyalar sayfa açılınca iner, ilk dokunuşta (ses açılınca) çözülür
@@ -1347,6 +1348,7 @@ const SFX = (()=>{
       if(!soundOn) return;
       try{ court = venueIdx(); }catch(e){ court = 0; }
       const p = rnd(0.95, 1.05);
+      if(hit(court === 0 ? "bounce_beton" : "bounce_salon", 0.3 + 0.7*v, p)) return;   // v2.0: ElevenLabs kayıtları (beton A, salon B)
       if(court === 0){   // beton: daha sert, kısa, kuru; yankı yok
         tone(165*p, 0.09, "sine", 0.5*v, 0.5); tone(430*p, 0.06, "triangle", 0.06*v, 0.9);
         noise(0.022, 0.16*v, 3200, 0.7, "highpass"); return;
@@ -1448,7 +1450,7 @@ function playerCard(p){
   const attrs = [[Lg("ŞUT","SHT"),p.skills.sut],[Lg("ÜÇLÜK","3PT"),p.skills.ucluk],[Lg("PAS","PASS"),p.skills.pas],[Lg("SAV","DEF"),p.skills.savunma],[Lg("HIZ","SPD"),p.skills.hiz]];
   return `<div class="pcard" data-tier="${tc}">
     <div class="pc-num">${p.num}</div>
-    <div class="pc-left"><b class="ovr">${o}</b><small>${Lg("GÜÇ","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
+    <div class="pc-left"><b class="ovr">${o}</b><small>${Lg("YETENEK","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
     ${avatar(p.skin, teamColors(p.team), p.num, p.acc)}
     <div class="pc-name"><b>${esc(p.name)}</b><small>${crest(p.team,16)} ${tname(p.team)} · ${Lg(`${p.age} yaş`, `age ${p.age}`)}</small></div>
     <div class="pc-attrs">${attrs.map(([k,v])=>`<div><b>${Math.floor(v)}</b><small>${k}</small></div>`).join("")}</div>
@@ -1457,7 +1459,7 @@ function playerCard(p){
 // Kartın altındaki küçük ibare: bir sonraki seviyeye kaç genel reyting kaldı. Dokununca seviye listesi açılır.
 function tierBar(){
   const o = ovr(), i = tierIdx(o), t = TIERS[i], nx = TIERS[i + 1];
-  const txt = nx ? Lg(`<b>${nx.nm}</b> seviyeye <b>${nx.min - o} GÜÇ</b> kaldı · ${o}/${nx.min}`, `<b>${nx.min - o} OVR</b> to <b>${nx.nm}</b> · ${o}/${nx.min}`)
+  const txt = nx ? Lg(`<b>${nx.nm}</b> seviyeye <b>${nx.min - o} YETENEK</b> kaldı · ${o}/${nx.min}`, `<b>${nx.min - o} OVR</b> to <b>${nx.nm}</b> · ${o}/${nx.min}`)
                  : Lg("<b>EFSANE</b> seviyedesin, en tepedesin!", "You're a <b>LEGEND</b>, the very top!");
   const pct = nx ? 100*(o - t.min)/(nx.min - t.min) : 100;
   return `<button class="tierbar" data-act="tiers"><img src="assets/shop/tier-${t.id}.svg" alt=""><span class="tb-tx">${txt}${meter("tierm", pct, "gold thin")}</span><span class="tb-go">›</span></button>`;
@@ -1469,8 +1471,8 @@ function showTiers(){
       : Lg(`Ödül: <b>+${fmt(t.money)}</b> · <b>+${fmtN(t.fans)}</b> taraftar<br>Kalıcı: maç parası ve taraftar <b>+%${Math.round(t.bonus*100)}</b>`,
            `Reward: <b>+${fmt(t.money)}</b> · <b>+${fmtN(t.fans)}</b> fans<br>Forever: game pay and fans <b>+${Math.round(t.bonus*100)}%</b>`);
     const lgOpen = LEAGUES.find(l => l.tier === i);
-    const right = i < ci ? `<span class="tag green sm">${Lg("GEÇİLDİ","DONE")}</span>` : i === ci ? `<span class="tag yellow sm">${Lg("ŞU AN","NOW")}</span>` : `<span class="tag ink sm">${t.min - o} ${Lg("GÜÇ","OVR")}</span>`;
-    return `<div class="tierrow ${i === ci ? "cur" : i > ci ? "tlock" : ""}"><img src="assets/shop/tier-${t.id}.svg" alt=""><div><em>${t.nm} · ${t.min}+ ${Lg("GÜÇ","OVR")}</em>${lgOpen ? `<span class="tl-lg">🏟 ${lgOpen.name}</span>` : ""}${what}</div>${right}</div>`;
+    const right = i < ci ? `<span class="tag green sm">${Lg("GEÇİLDİ","DONE")}</span>` : i === ci ? `<span class="tag yellow sm">${Lg("ŞU AN","NOW")}</span>` : `<span class="tag ink sm">${t.min - o} ${Lg("YETENEK","OVR")}</span>`;
+    return `<div class="tierrow ${i === ci ? "cur" : i > ci ? "tlock" : ""}"><img src="assets/shop/tier-${t.id}.svg" alt=""><div><em>${t.nm} · ${t.min}+ ${Lg("YETENEK","OVR")}</em>${lgOpen ? `<span class="tl-lg">🏟 ${lgOpen.name}</span>` : ""}${what}</div>${right}</div>`;
   }).join("");
   showModal(Lg("SEVİYELER","TIERS"), Lg(`Genel reytingin <b>${o}</b>. Antrenmanla becerilerini geliştir; genel reyting yükseldikçe kartın bir üst seviyeye çıkar.`,
     `Your overall is <b>${o}</b>. Improve your skills in training; as your overall rises, your card moves up a tier.`),
@@ -1504,7 +1506,7 @@ function renderHub(){
          `<b>Season goal:</b> average rating ${promoGoal()} or higher → ${top ? "stay at the top" : `a move to the <b>${LEAGUES[S.league+1].name}</b>`}.`);
   const nxL = S.league + 1 < LEAGUES.length ? S.league + 1 : null;
   const tierReq = nxL == null ? "" : canLeague(nxL) ? `<br><small>✅ ${Lg(`${LEAGUES[nxL].name} için kart seviyen hazır`, `Your card is ready for the ${LEAGUES[nxL].name}`)}</small>`
-    : `<br><small>🔒 ${Lg(`${LEAGUES[nxL].name} için <b>${TIERS[LEAGUES[nxL].tier].nm}</b> seviye gerek (${TIERS[LEAGUES[nxL].tier].min} GÜÇ, şu an ${ovr()})`, `The ${LEAGUES[nxL].name} needs a <b>${TIERS[LEAGUES[nxL].tier].nm}</b> card (${TIERS[LEAGUES[nxL].tier].min} OVR, now ${ovr()})`)}</small>`;
+    : `<br><small>🔒 ${Lg(`${LEAGUES[nxL].name} için <b>${TIERS[LEAGUES[nxL].tier].nm}</b> seviye gerek (${TIERS[LEAGUES[nxL].tier].min} YETENEK, şu an ${ovr()})`, `The ${LEAGUES[nxL].name} needs a <b>${TIERS[LEAGUES[nxL].tier].nm}</b> card (${TIERS[LEAGUES[nxL].tier].min} OVR, now ${ovr()})`)}</small>`;
   const pct = Math.round(100*ss.made/Math.max(1,ss.att));
   const cells = [[Lg("MAÇ","W-L"), g ? `${ss.w}-${g-ss.w}` : "–"], [Lg("SAYI","PTS"), g ? (ss.pts/g).toFixed(1) : "–"], [Lg("ASİST","AST"), g ? (ss.ast/g).toFixed(1) : "–"],
                  [Lg("İSABET","FG%"), g ? Lg(`%${pct}`, `${pct}%`) : "–"], [Lg("NOT","RTG"), g ? avg.toFixed(1) : "–"]];
@@ -1980,7 +1982,7 @@ function sndTest(k){
 function openStory(){
   SFX.bed(0);
   const o = document.createElement("div"); o.id = "storyOv";
-  o.innerHTML = `<iframe src="assets/hikaye.html" title="Hikâye" allow="autoplay"></iframe><button aria-label="${Lg("Kapat","Close")}">✕</button>`;
+  o.innerHTML = `<iframe src="assets/hikaye.html#auto" title="Hikâye" allow="autoplay"></iframe><button aria-label="${Lg("Kapat","Close")}">✕</button>`;
   o.querySelector("button").onclick = () => { o.remove(); SFX.tap(); };
   document.body.appendChild(o);
 }
@@ -5371,7 +5373,7 @@ function offerPicker(offers, title, sub, note, stayTxt, onStay){
 }
 function tierNote(lg){   // üst lig ilgileniyor ama kart seviyesi yetmiyor
   const t = TIERS[LEAGUES[lg].tier];
-  return Lg(`👀 <b>${LEAGUES[lg].name}</b> kulüpleri seni izliyor ama imza için <b>${t.nm}</b> seviye (${t.min} GÜÇ) olmalısın. Şu an ${ovr()} GÜÇ.`,
+  return Lg(`👀 <b>${LEAGUES[lg].name}</b> kulüpleri seni izliyor ama imza için <b>${t.nm}</b> seviye (${t.min} YETENEK) olmalısın. Şu an ${ovr()} YETENEK.`,
             `👀 <b>${LEAGUES[lg].name}</b> clubs are watching, but they need a <b>${t.nm}</b> card (${t.min} OVR) to sign you. You're at ${ovr()}.`);
 }
 /* Sezon içi teklifler (4. haftadan sonra, iyi oynuyorsan arada bir): iki seçenek gelir. Ortalaman 6,8 üstündeyse ve kart seviyen yetiyorsa biri üst ligden.

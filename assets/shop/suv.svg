@@ -1,29 +1,55 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 100">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 130">
 <defs>
-<linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c424e"/><stop offset=".25" stop-color="#16191f"/><stop offset="1" stop-color="#050608"/></linearGradient>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7e93ad"/><stop offset=".5" stop-color="#1e2836"/><stop offset="1" stop-color="#080c14"/></linearGradient>
-<radialGradient id="s" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="sd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c313b"/><stop offset="1" stop-color="#0b0c10"/></linearGradient>
+<linearGradient id="fr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1a1d23"/><stop offset="1" stop-color="#2a2e36"/></linearGradient>
+<linearGradient id="tp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a505c"/><stop offset="1" stop-color="#22262e"/></linearGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6f86a3"/><stop offset=".55" stop-color="#1b2433"/><stop offset="1" stop-color="#0a0f18"/></linearGradient>
+<radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<radialGradient id="hl" cx=".4" cy=".4" r=".6"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#cfd8e6"/><stop offset="1" stop-color="#6b7584"/></radialGradient>
 </defs>
-<ellipse cx="80" cy="86" rx="72" ry="6" fill="url(#s)"/>
-<path d="M30 14 L124 14 L127 18 L28 18 Z" fill="#23272f"/>
-<path d="M30 18 L126 18 L131 44 L150 46 C153 46.5 154 48 154 51 L154 70 L8 70 L8 50 C8 47 9.5 45.5 12 45 L27 44 Z" fill="url(#b)"/>
-<path d="M33 22 L62 22 L62 42 L29 42 Z" fill="url(#g)"/>
-<path d="M66 22 L94 22 L94 42 L66 42 Z" fill="url(#g)"/>
-<path d="M98 22 L122 22 L127 42 L98 42 Z" fill="url(#g)"/>
-<path d="M64 20 V68 M96 20 V68" stroke="#000" stroke-opacity=".6" stroke-width="1.2"/>
-<path d="M130 44 L150 45.5" stroke="#3c424e" stroke-width="1.4"/>
-<rect x="132" y="40.5" width="8" height="4" rx="1.5" fill="#ff9f1a"/>
-<circle cx="150" cy="52" r="3.4" fill="#fff8de" stroke="#3c424e" stroke-width="1.4"/>
-<rect x="148" y="60" width="7" height="8" rx="1" fill="#111"/>
-<path d="M150 61 V67 M152.5 61 V67" stroke="#5b616c" stroke-width=".9"/>
-<rect x="54" y="47" width="7" height="2" rx="1" fill="#5b616c"/><rect x="86" y="47" width="7" height="2" rx="1" fill="#5b616c"/>
-<path d="M10 56 L152 56" stroke="#2f343d" stroke-width="1"/>
-<rect x="2" y="46" width="8" height="20" rx="3" fill="#0d0f12" stroke="#2f343d" stroke-width="1.2"/>
-<rect x="5" y="49" width="4" height="5" fill="#c0262a"/>
-<path d="M20 70 C20 56 50 56 54 70 Z" fill="#0b0c0f"/><path d="M106 70 C108 56 136 56 140 70 Z" fill="#0b0c0f"/>
-<rect x="60" y="68" width="40" height="4" rx="1" fill="#1a1d23"/>
-<rect x="64" y="72" width="14" height="3" rx="1.5" fill="#c8ced8"/><rect x="82" y="72" width="14" height="3" rx="1.5" fill="#c8ced8"/>
-<circle cx="37" cy="74" r="13.5" fill="#0a0b0d"/><circle cx="37" cy="74" r="9" fill="#1c1f25" stroke="#3a3f4a" stroke-width="1"/><g stroke="#40454f" stroke-width="1.6"><path d="M 37 74 l0 -8.5"/><path d="M 37 74 l8.1 -2.6"/><path d="M 37 74 l5 6.9"/><path d="M 37 74 l-5 6.9"/><path d="M 37 74 l-8.1 -2.6"/><path d="M 37 74 l4.2 -7.4"/><path d="M 37 74 l8.4 1.5"/><path d="M 37 74 l0 8.5"/><path d="M 37 74 l-8.4 1.5"/><path d="M 37 74 l-4.2 -7.4"/></g><circle cx="37" cy="74" r="2.6" fill="#555b66"/>
-<circle cx="123" cy="74" r="13.5" fill="#0a0b0d"/><circle cx="123" cy="74" r="9" fill="#1c1f25" stroke="#3a3f4a" stroke-width="1"/><g stroke="#40454f" stroke-width="1.6"><path d="M 123 74 l0 -8.5"/><path d="M 123 74 l8.1 -2.6"/><path d="M 123 74 l5 6.9"/><path d="M 123 74 l-5 6.9"/><path d="M 123 74 l-8.1 -2.6"/><path d="M 123 74 l4.2 -7.4"/><path d="M 123 74 l8.4 1.5"/><path d="M 123 74 l0 8.5"/><path d="M 123 74 l-8.4 1.5"/><path d="M 123 74 l-4.2 -7.4"/></g><circle cx="123" cy="74" r="2.6" fill="#555b66"/>
-<path d="M32 16 L124 16" stroke="#fff" stroke-opacity=".2" stroke-width="1"/>
+<ellipse cx="104" cy="114" rx="92" ry="10" fill="url(#sh)"/>
+<!-- yan gövde -->
+<path d="M70 60 L94 54 L178 47 L182 96 L72 106 Z" fill="url(#sd)"/>
+<!-- kabin yanı (camlar) -->
+<path d="M94 54 L176 47 L172 18 L98 24 Z" fill="#14171c"/>
+<path d="M100 51 L128 49 L127 29 L102 31 Z" fill="url(#gl)"/>
+<path d="M132 48.5 L152 47 L151 27 L131 28.5 Z" fill="url(#gl)"/>
+<path d="M156 46.5 L171 45.3 L168 25 L155 26 Z" fill="url(#gl)"/>
+<!-- tavan -->
+<path d="M44 28 L98 24 L172 18 L120 21 Z" fill="url(#tp)"/>
+<path d="M44 28 L98 24 L172 18" stroke="#5a616e" stroke-width="1.2" fill="none"/>
+<!-- ön cam -->
+<path d="M44 28 L98 24 L94 54 L40 58 Z" fill="url(#gl)" stroke="#0b0c10" stroke-width="2.5"/>
+<path d="M56 31 L48 52 M66 30 L60 44" stroke="#fff" stroke-opacity=".16" stroke-width="3" fill="none"/>
+<!-- kaput -->
+<path d="M14 66 L70 60 L94 54 L40 58 Z" fill="url(#tp)"/>
+<path d="M30 63 L80 57.5" stroke="#5a616e" stroke-width="1"/>
+<!-- çamurluk sinyalleri -->
+<rect x="14" y="61" width="7" height="4" rx="1.5" fill="#d8dde6"/><rect x="62" y="55.5" width="7" height="4" rx="1.5" fill="#d8dde6"/>
+<!-- ön yüz -->
+<path d="M14 66 L70 60 L72 106 L14 103 Z" fill="url(#fr)"/>
+<!-- far halkaları -->
+<circle cx="22" cy="76" r="6.5" fill="#0b0c10" stroke="#aeb6c2" stroke-width="1.6"/><circle cx="22" cy="76" r="4.2" fill="url(#hl)"/>
+<circle cx="63" cy="72" r="6.5" fill="#0b0c10" stroke="#aeb6c2" stroke-width="1.6"/><circle cx="63" cy="72" r="4.2" fill="url(#hl)"/>
+<!-- dikey çubuklu ızgara -->
+<path d="M31 70 L54 67.5 L55 84 L31 86 Z" fill="#07080a"/>
+<g stroke="#8a929e" stroke-width="1.3"><path d="M34 70 V85.5"/><path d="M37.5 69.6 V85.2"/><path d="M41 69.2 V84.9"/><path d="M44.5 68.8 V84.6"/><path d="M48 68.4 V84.3"/><path d="M51.5 68 V84"/></g>
+<circle cx="43" cy="76.5" r="3.3" fill="#1a1d23" stroke="#c8ced8" stroke-width="1"/>
+<g transform="translate(36 102)"><ellipse rx="10" ry="12" fill="#08090b"/><ellipse rx="6" ry="7.5" fill="#1c1f25" stroke="#3a3f4a"/></g>
+<!-- tampon -->
+<path d="M10 90 L72 86 L74 100 L10 104 Z" fill="#101216" stroke="#2c313b" stroke-width="1"/>
+<rect x="16" y="93" width="9" height="3" rx="1" fill="#ff9f1a"/><rect x="58" y="90" width="9" height="3" rx="1" fill="#ff9f1a"/>
+<path d="M26 98 L56 96" stroke="#2c313b" stroke-width="2"/>
+<!-- ayna -->
+<path d="M92 50 L84 49 L83 56 L91 56 Z" fill="#14171c" stroke="#2c313b" stroke-width="1"/>
+<!-- yan detay -->
+<path d="M74 78 L180 70" stroke="#3a404b" stroke-width="1.2"/>
+<path d="M128 52 V100 M154 49 V98" stroke="#000" stroke-opacity=".5" stroke-width="1"/>
+<rect x="110" y="62" width="9" height="2.4" rx="1" fill="#4a505c"/><rect x="138" y="59" width="9" height="2.4" rx="1" fill="#4a505c"/>
+<!-- yan egzozlar -->
+<rect x="134" y="95" width="16" height="3.4" rx="1.7" fill="#c8ced8"/><rect x="134" y="99.5" width="16" height="3.4" rx="1.7" fill="#aeb6c2"/>
+<!-- tekerlekler -->
+<g transform="translate(90 104)"><ellipse rx="13" ry="15" fill="#08090b"/><ellipse rx="8.5" ry="10" fill="#1c1f25" stroke="#3a3f4a"/><g stroke="#454b56" stroke-width="1.5"><path d="M0 0 L0 -9.5 M0 0 L8 -3 M0 0 L5 8 M0 0 L-5 8 M0 0 L-8 -3"/></g><circle r="2.3" fill="#5b616c"/></g>
+<g transform="translate(166 96)"><ellipse rx="12" ry="14" fill="#08090b"/><ellipse rx="7.8" ry="9.2" fill="#1c1f25" stroke="#3a3f4a"/><g stroke="#454b56" stroke-width="1.4"><path d="M0 0 L0 -8.8 M0 0 L7.4 -2.8 M0 0 L4.6 7.4 M0 0 L-4.6 7.4 M0 0 L-7.4 -2.8"/></g><circle r="2.1" fill="#5b616c"/></g>
+
 </svg>
