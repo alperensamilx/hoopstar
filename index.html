@@ -389,6 +389,7 @@
   .tl-chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none}.tl-chips::-webkit-scrollbar{display:none}
   .tl-ch{flex:0 0 auto;border:0;border-radius:999px;padding:6px 10px;font:inherit;font-size:11px;font-weight:800;background:rgba(255,255,255,.1);color:#c9d2ff;cursor:pointer}
   .tl-ch.mine{box-shadow:inset 0 0 0 1.5px #ffd86b}.tl-ch.on{background:#ffd86b;color:#1a1d33}
+  #tblBody{max-height:50vh;overflow:auto;-webkit-overflow-scrolling:touch}
   .tbl-note{font-size:11px;color:#c9d2ff;margin:2px 0 6px;text-align:left}
   .ltbl{width:100%;border-collapse:collapse;font-size:12px;color:#fff}
   .ltbl th{font-size:10px;color:#9fb0e8;font-weight:800;padding:4px 3px;text-align:center}
@@ -838,22 +839,40 @@ const TEAM_DB = [
   [["Mahalle Kartalları","Block Eagles"],["Sokak Kurtları","Street Wolves"],["Park Şimşekleri","Park Lightning"],["Köprüaltı Boğaları","Bridge Bulls"],
    ["Çarşı Tilkileri","Bazaar Foxes"],["Liman Yunusları","Harbor Dolphins"]],
   [["Sahil Fırtınası","Coast Storm"],["Dağ Kartalları","Mountain Eagles"],["Ova Atları","Plains Stallions"],["Nehir Kaplanları","River Tigers"],
-   ["Vadi Ayıları","Valley Bears"],["Göl Martıları","Lake Gulls"]],
+   ["Vadi Ayıları","Valley Bears"],["Göl Martıları","Lake Gulls"],
+   ["Orman Şahinleri","Forest Hawks"],["Kanyon Kurtları","Canyon Wolves"]],
   [["Kayseri Yıldırımları","Kayseri Thunder","#ffd200","#d71920","⚡"],["Samsun Kırmızıları","Samsun Reds","#e30613","#f4f4f4","🌊"],
    ["Trabzon Fırtınası","Trabzon Storm","#7a1631","#3fa9f5","🌪"],["Eskişehir Kızılları","Eskişehir Crimson","#d71920","#17181f","🔥"],
    ["Konya Kartalları","Konya Eagles","#00843d","#f4f4f4","🦅"],["Mersin Dalgaları","Mersin Waves","#d71920","#1b2f6b","🌊"],
-   ["Sakarya Ejderleri","Sakarya Dragons","#0a8f3c","#17181f","🐉"],["Manisa Tarzanları","Manisa Tarzans","#17181f","#f4f4f4","🦁"]],
+   ["Sakarya Ejderleri","Sakarya Dragons","#0a8f3c","#17181f","🐉"],["Manisa Tarzanları","Manisa Tarzans","#17181f","#f4f4f4","🦁"],
+   ["Denizli Horozları","Denizli Roosters","#1b2f6b","#f4f4f4","🐓"],["Malatya Kayısıları","Malatya Apricots","#f28c28","#17181f","🍑"],
+   ["Erzurum Kartopları","Erzurum Snowballs","#3fa9f5","#f4f4f4","❄"]],
   [["Galata Aslanları","Galata Lions","#fdb912","#a90432","🦁"],["Fener Kanaryaları","Fener Canaries","#ffed00","#0a2463","⭐"],
    ["Boğaziçi Kara Kartalları","Bosphorus Black Eagles","#17181f","#f4f4f4","🦅"],["Anadolu Yıldızları","Anatolia Stars","#0b2a5b","#e41b2c","⭐"],
-   ["Bursa Kaplanları","Bursa Tigers","#0057b8","#f4f4f4","🐅"],["Kafkaf İzmir","Kafkaf Izmir","#0a8f3c","#e30613","🔥"]],
+   ["Bursa Kaplanları","Bursa Tigers","#0057b8","#f4f4f4","🐅"],["Kafkaf İzmir","Kafkaf Izmir","#0a8f3c","#e30613","🔥"],
+   ["Ankara Başkentliler","Ankara Capitals","#1b2f6b","#ffd200","🏛"],["Antalya Güneşi","Antalya Sun","#f28c28","#d71920","☀"],
+   ["Gaziantep Şahinleri","Gaziantep Falcons","#d71920","#17181f","🦅"],["Adana Pamukları","Adana Cottons","#3fa9f5","#f4f4f4","☁"],
+   ["Kocaeli Körfezi","Kocaeli Gulf","#00843d","#17181f","🌊"],["Tekirdağ Rüzgarı","Tekirdag Wind","#7a1631","#f4f4f4","🌬"],
+   ["Hatay Zeytinleri","Hatay Olives","#4b7f2a","#f4f4f4","🫒"],["Diyarbakır Surları","Diyarbakir Walls","#17181f","#d71920","🏰"],
+   ["Bodrum Yelkenlileri","Bodrum Sailors","#004d98","#f4f4f4","⛵"],["Kapadokya Balonları","Cappadocia Balloons","#e2001a","#ffd200","🎈"],
+   ["Rize Çaycıları","Rize Tea Pickers","#0a8f3c","#3fa9f5","🍃"]],
   [["Madrid Kraliyet","Madrid Royals","#f4f4f8","#5b2d8e","👑"],["Katalan Mavi-Bordo","Catalan Blue-Garnet","#004d98","#a50044","🛡"],
    ["Pire Kırmızıları","Piraeus Reds","#d71920","#f4f4f4","🔱"],["Atina Baykuşları","Athens Owls","#007a33","#f4f4f4","🦉"],
    ["Tel Aviv Sarıları","Tel Aviv Yellows","#ffd200","#00338d","⭐"],["Belgrad Siyah-Beyazları","Belgrade Black-Whites","#17181f","#f4f4f4","🐺"],
-   ["Belgrad Yıldızları","Belgrade Stars","#d71920","#f4f4f4","⭐"],["Monako Prensleri","Monaco Princes","#e2001a","#f4f4f4","👑"]],
+   ["Belgrad Yıldızları","Belgrade Stars","#d71920","#f4f4f4","⭐"],["Monako Prensleri","Monaco Princes","#e2001a","#f4f4f4","👑"],
+   ["Milano Moda","Milan Fashion","#e2001a","#17181f","👗"],["Bologna Kuleleri","Bologna Towers","#17181f","#f4f4f4","🗼"],
+   ["Münih Biracıları","Munich Brewers","#d71920","#f4f4f4","🍺"],["Berlin Ayıları","Berlin Bears","#ffd200","#004d98","🐻"],
+   ["Paris Işıkları","Paris Lights","#0b2a5b","#e41b2c","🗼"],["Vitoria Mavi-Kızılları","Vitoria Blue-Reds","#004d98","#d71920","🛡"],
+   ["Kaunas Yeşilleri","Kaunas Greens","#007a33","#f4f4f4","🍀"],["Valensiya Turuncuları","Valencia Oranges","#f28c28","#17181f","🍊"],
+   ["Villeurbanne Aslanları","Villeurbanne Lions","#17181f","#f4f4f4","🦁"],["Moskova Ayazı","Moscow Frost","#d71920","#3fa9f5","❄"]],
   [["Los Angeles Göl Kralları","Los Angeles Lake Kings","#552583","#fdb927","👑"],["Boston Yoncaları","Boston Clovers","#007a33","#f4f4f4","☘"],
    ["Chicago Mandaları","Chicago Buffaloes","#ce1141","#17181f","🐂"],["Körfez Savaşçıları","Bay Battlers","#1d428a","#ffc72c","⚔"],
    ["Miami Alevleri","Miami Flames","#98002e","#f9a01b","🔥"],["New York Şövalyeleri","New York Knights","#006bb6","#f58426","🛡"],
-   ["Milwaukee Geyikleri","Milwaukee Elks","#00471b","#eee1c6","🐎"],["Denver Madencileri","Denver Diggers","#0e2240","#fec524","💎"]],
+   ["Milwaukee Geyikleri","Milwaukee Elks","#00471b","#eee1c6","🐎"],["Denver Madencileri","Denver Diggers","#0e2240","#fec524","💎"],
+   ["Phoenix Kızgın Güneşi","Phoenix Scorchers","#1d1160","#e56020","☀"],["Dallas Kovboyları","Dallas Wranglers","#00538c","#b8c4ca","🤠"],
+   ["Teksas Yalnız Yıldızları","Texas Lone Stars","#17181f","#c4ced4","⭐"],["Philadelphia Özgürleri","Philadelphia Liberty","#006bb6","#ed174c","🔔"],
+   ["Toronto Kuzey Kurtları","Toronto North Wolves","#ce1141","#17181f","🐺"],["Memphis Blues Ritmi","Memphis Blues Beat","#5d76a9","#12173f","🎷"],
+   ["Oklahoma Fırtınası","Oklahoma Storm","#007ac1","#ef3b24","🌩"]],
 ];
 const TEAMS = TEAM_DB.map(l => l.map(t => t[0]));
 const TEAM_COL = {}, TEAM_EM = {};
@@ -5211,7 +5230,7 @@ function tblRound(l, T, me, opp, meWin){   // bir hafta: 8 takım → 4 maç
   for(let i = 0; i + 1 < rest.length; i += 2) tblGame(T, rest[i], rest[i+1], l);
 }
 function ensureTbl(){
-  if(S.tbl && S.tbl.s === S.season && S.tbl.L.length === TEAMS.length) return S.tbl;
+  if(S.tbl && S.tbl.s === S.season && S.tbl.L.length === TEAMS.length && S.tbl.L.every((T, l) => Object.keys(T).length === TEAMS[l].length && TEAMS[l].every(t => T[t]))) return S.tbl;
   const L = TEAMS.map(ts => Object.fromEntries(ts.map(t => [t, {g:0, w:0, l:0, pf:0, pa:0}])));
   S.tbl = {s:S.season, L};
   // sezonun ortasında güncelleyen oyuncu: geçmiş haftalar doldurulur, bizim takımın rekoru sezon istatistiğiyle aynı olur
