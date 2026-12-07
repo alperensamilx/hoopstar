@@ -384,6 +384,9 @@
   .dq-n{font:800 13px 'Barlow Condensed',sans-serif;color:#c9d2ff;min-width:34px;text-align:right}.dq-ok{color:#18b86b;font-weight:800;min-width:34px;text-align:center}
   .hubrow{display:flex;gap:8px;margin:8px 0}.hubrow .btn{flex:1}.chemline{font-size:12px;color:#c9d2ff;text-align:center;margin:-2px 0 8px}
   .lrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px}.lr{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}.lr img{width:20px;height:20px}.lr small{font:800 8.5px 'Barlow Condensed',sans-serif;opacity:.8}.lr.past{opacity:.45}.lr.now{background:rgba(255,200,61,.3);box-shadow:inset 0 0 0 2px #ffc83d}
+  #storyOv{position:fixed;inset:0;z-index:9999;background:#05070f}
+  #storyOv iframe{width:100%;height:100%;border:0;display:block}
+  #storyOv button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
   .tblbtn{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 2px;padding:8px 12px;border-radius:12px;border:0;background:rgba(6,12,40,.35);color:#fff;font:inherit;font-weight:800;font-size:13px;letter-spacing:.3px;cursor:pointer}
   .tblbtn b{margin-left:auto;color:#ffd86b;font-weight:800;font-size:12px}.tblbtn i{font-style:normal;opacity:.7;font-size:18px;line-height:1}
   .tl-chips{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px;scrollbar-width:none}.tl-chips::-webkit-scrollbar{display:none}
@@ -811,7 +814,7 @@
 "use strict";
 /* --- Dil: Türkçe (varsayılan) ve İngilizce. Ayarlardan ya da açılış ekranındaki düğmeden değişir.
        Lg("türkçe", "english") o anki dile göre birini döndürür. Takım adları içeride Türkçe tutulur (arma, renk), ekranda tname() ile çevrilir. --- */
-const LANG_KEY = "potaYildizi_lang", VERSION = "v1.7";
+const LANG_KEY = "potaYildizi_lang", VERSION = "v2.0";
 let LANG = "tr";
 try{ if(localStorage.getItem(LANG_KEY) === "en") LANG = "en"; }catch(e){}
 const Lg = (tr, en) => LANG === "en" ? en : tr;
@@ -1936,6 +1939,7 @@ function openSettings(){
     {t:Lg("🏠 Ana menüye dön","🏠 Main menu"), cls:"", f:()=>{ renderTitle(); show("title"); }},
     {t:Lg("🔊 Sesleri dene","🔊 Test sounds"), cls:"", f:openSounds},
     {t:Lg("⭐ Emeği geçenler","⭐ Credits"), cls:"", f:openCredits},
+    {t:Lg("🎬 Hikâyeyi izle","🎬 Watch the story"), cls:"", f:openStory},
     {t:Lg("Kariyeri sil","Delete career"), cls:"danger", f:confirmReset},
     {t:Lg("Kapat","Close"), cls:"ghost"},
   ], {icon:"⚙️"});
@@ -1972,6 +1976,14 @@ function sndTest(k){
   if(k === "bed"){ sndBed = !sndBed; SFX.bed(sndBed ? 0.45 : 0); }
   else if(k === "cheer0" || k === "cheer1") SFX.cheer(k === "cheer1");
   else if(typeof SFX[k] === "function") SFX[k]();
+}
+// v2.0: giriş hikâyesi (beton sahadan ilk adım). Ayrı sayfa olarak tam ekran açılır; ✕ ile kapanır.
+function openStory(){
+  SFX.bed(0);
+  const o = document.createElement("div"); o.id = "storyOv";
+  o.innerHTML = `<iframe src="assets/hikaye.html" title="Hikâye" allow="autoplay"></iframe><button aria-label="${Lg("Kapat","Close")}">✕</button>`;
+  o.querySelector("button").onclick = () => { o.remove(); SFX.tap(); };
+  document.body.appendChild(o);
 }
 function openCredits(){
   showModal(Lg("Emeği Geçenler","Credits"), "Hoop Star: Street to Glory", Lg(`Arayüz parçaları: <b>Kenney UI Pack</b> ve <b>Game Icons</b> (CC0, kenney.nl)<br>İkonlar: <b>Microsoft Fluent Emoji</b> (MIT)<br>Yazı tipi: <b>Baloo 2</b> (SIL OFL)<br>Ses efektleri: <b>ElevenLabs</b> ile üretildi<br><br>İlhamları için teşekkürler: <b>Emre Elbir</b> 🏀`,
@@ -3289,6 +3301,7 @@ function update(dt){
   if(M.perf && (M.perf.t += dt) > 0.7) M.perf = null;
   M.flash = Math.max(0, (M.flash || 0) - dt);
   M.t += dt;
+  if(M.rb) for(const q of [M.rb.us, M.rb.them]) if(q.jv || q.jump > 0){ q.jump += (q.jv || 0)*dt; q.jv = (q.jv || 0) - 1000*dt; if(q.jump <= 0){ q.jump = 0; q.jv = 0; } }   // ribaundcuların zıplaması
   if(M.lunge){ const L = M.lunge; L.t += dt; const k = Math.min(1, L.t/0.32); M.player.x = L.x0 - Math.sin(Math.PI*k)*(L.d || 20); if(k >= 1){ M.player.x = L.x0; M.lunge = null; } }
   for(const [c, who] of [[M.catchA, M.player], [M.atkCatch, M.atk]]){   // ribaund / yerdeki top: koş, zıpla, iki elle al
     if(!c || !who) continue;
@@ -3452,17 +3465,18 @@ function update(dt){
       physics(dt);
       const tx = clamp(b.x - 8, 90, 352);   // uzun seken topun da peşinden koşar
       w.x += clamp(tx - w.x, -320*dt, 320*dt); l.x += clamp(tx + (l === r.us ? 14 : -14) - l.x, -220*dt, 220*dt);
-      const near = b.y > hand - 110;
-      w.jump += ((near ? 42 : 0) - w.jump)*Math.min(1, dt*9); l.jump += ((near ? 30 : 0) - l.jump)*Math.min(1, dt*8);
+      // v1.7b: zıplama gerçek: bir kez sıçrar, yerçekimiyle iner (havada asılı kalmaz)
+      const tFall = Math.max(0, (hand - 40 - b.y))/Math.max(60, b.vy);
+      if(b.vy > 0 && tFall < 0.24 && w.jn !== r.n && !w.jump){ w.jn = r.n; w.jv = 290; }
+      if(b.vy > 0 && tFall < 0.2 && l.jn !== r.n && !l.jump){ l.jn = r.n; l.jv = 240; }
       const dx = Math.abs(b.x - (w.x + 8));
       if((b.y >= hand - w.jump - 6 && dx < 30) || (b.bounces > 0 && dx < 36) || M.t > 2.4){ r.caught = true; r.ct = 0; r.cx = b.x; r.cy = b.y; b.held = true; SFX.bounce(0.5); }   // yanına varmadan alamaz
     } else {
       r.ct += dt; const k = Math.min(1, r.ct/0.12);   // top ele süzülür (sıçramaz)
       b.x = lerp(r.cx, w.x + 8, k); b.y = lerp(r.cy, w.y - 120 - w.jump, k);
-      w.jump = Math.max(0, w.jump - dt*60); l.jump = Math.max(0, l.jump - dt*90);
       if(r.win === "us" && r.ct > 0.28){   // ikinci şans: yakından bırak
         M.shooter = "reb"; M.isThree = false; b.held = false; b.rimHit = false; b.boardHit = false; b.bounces = 0;
-        launchVel(hoopVelocity(b.x, b.y, 30), gauss()*0.05, gauss()*0.025); r.us.jump = 26;
+        launchVel(hoopVelocity(b.x, b.y, 30), gauss()*0.05, gauss()*0.025); if(!r.us.jump) r.us.jv = 200;
         M.phase = "flight"; M.t = 0; r.done = false; r.win = null;   // ikinci şans da kaçarsa top yine birinde kalır
         r.last = "us";
       } else if(r.win === "them" && r.ct > 0.45){ M.phase = "result"; M.t = 0.3; }
@@ -4169,15 +4183,39 @@ function drawTutorDrag(){
   ctx.save(); ctx.strokeStyle = near ? "#5dffb4" : "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5; ctx.setLineDash(near ? [] : [4, 4]);
   ctx.beginPath(); ctx.arc(tx, ty, 17 + (near ? 0 : Math.sin(M.t*8)*2), 0, Math.PI*2); ctx.stroke(); ctx.restore();
   const inG = releaseQuality(meterValue()).grade === "perfect", lx = clamp(tx, 100, W - 100), ly = Math.min(FLOOR + 30, ty + 42);
-  if(!near) tagText(Lg("PARMAĞINI HALKAYA GÖTÜR","DRAG TO THE RING"), lx, ly, "#ffffff");
-  else tagText(inG ? Lg("ŞİMDİ BIRAK!","RELEASE NOW!") : Lg("TUT… YEŞİLİ BEKLE","HOLD… WAIT FOR GREEN"), lx, ly, inG ? "#5dffb4" : "#ffc83d");
+  if(!near) pill(Lg("Parmağını halkaya götür","Drag to the ring"), lx, ly, "#ffffff");
+  else pill(inG ? Lg("Şimdi bırak!","Release now!") : Lg("Tut… yeşili bekle","Hold… wait for green"), lx, ly, inG ? "#5dffb4" : "#ffc83d");
+}
+// v1.7b: rehber yazıları üst üste binmesin: gökyüzünde tek, ferah bir adım kartı; parmak yazıları yumuşak hap içinde
+function pill(txt, x, y, col){
+  ctx.save(); ctx.font = "700 13px 'Baloo 2', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  const w = ctx.measureText(txt).width + 26, h = 26; x = clamp(x, w/2 + 8, W - w/2 - 8);
+  ctx.fillStyle = "rgba(8,14,40,.72)"; ctx.beginPath(); ctx.roundRect(x - w/2, y - h/2, w, h, h/2); ctx.fill();
+  ctx.strokeStyle = col; ctx.globalAlpha = .55; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = 1;
+  ctx.fillStyle = col; ctx.fillText(txt, x, y + 1); ctx.restore();
+}
+function tutorCard(){
+  const step = M.t > 0.3 && ((M.t - 0.3) % 2.1)/2.1 > 0.55 ? 1 : 0;   // hayalet parmak sonuna kadar çekince 2. adım parlar
+  const rows = [Lg("Topa dokun ve geri çek","Touch the ball and pull back"), Lg("Gösterge yeşilken bırak","Release when the meter is green")];
+  const cw = 248, ch = 78, x0 = (W - cw)/2, y0 = 168;
+  ctx.save();
+  ctx.fillStyle = "rgba(8,14,40,.66)"; ctx.beginPath(); ctx.roundRect(x0, y0, cw, ch, 16); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.14)"; ctx.lineWidth = 1; ctx.stroke();
+  ctx.textBaseline = "middle";
+  rows.forEach((t, i) => {
+    const y = y0 + 22 + i*34, on = i === step, col = i === 1 ? "#5dffb4" : "#ffffff";
+    ctx.globalAlpha = on ? 1 : .55;
+    ctx.fillStyle = on ? col : "rgba(255,255,255,.18)"; ctx.beginPath(); ctx.arc(x0 + 24, y, 11, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = on ? "#0b1230" : "#fff"; ctx.font = "800 13px 'Baloo 2', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(i + 1), x0 + 24, y + 1);
+    ctx.fillStyle = on ? col : "#dfe5ff"; ctx.font = `${on ? 800 : 600} 14px 'Baloo 2', sans-serif`; ctx.textAlign = "left"; ctx.fillText(t, x0 + 44, y + 1);
+  });
+  ctx.restore();
 }
 // İlk şut tanıtımı: dokunulmadıkça hayalet parmak topu tutup sonuna kadar geri çeker.
 function drawTutor(){
   const g = M.tutor, b = M.ball;
   tutorPath(0.35);
-  tagText(Lg("1 · TOPA DOKUN VE GERİ ÇEK","1 · TOUCH THE BALL, PULL BACK"), clamp(b.x + 30, 120, W - 120), b.y - 64, "#ffffff");
-  tagText(Lg("2 · GÖSTERGE YEŞİLKEN BIRAK","2 · RELEASE ON GREEN"), clamp(b.x + 30, 120, W - 120), b.y - 44, "#5dffb4");
+  tutorCard();
   ctx.save();
   if(M.t > 0.3){
     const k = ((M.t - 0.3) % 2.1)/2.1;                                   // 0-0.1 belirir, 0.1-0.55 çeker, 0.55-0.85 bekler, sonra solar
