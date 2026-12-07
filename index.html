@@ -585,7 +585,10 @@
   .fl.sys{display:flex;align-items:center;gap:10px;padding:4px 2px;background:none;box-shadow:none}
   .fl.sys::before,.fl.sys::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent)}
   .fl.sys p{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:1.6px;color:#b9c1e6;white-space:nowrap}
-  .fl:nth-child(n+5){opacity:.78}
+  .fl:first-child:not(.sys):not(.me){background:rgba(255,255,255,.085)}   /* v1.1: en yeni satır öne çıkar, gözün nereye bakacağı belli olsun */
+  .fl:first-child p{font-size:15px}
+  .fl:nth-child(n+2){opacity:.86}
+  .fl:nth-child(n+5){opacity:.72}
   .fl:nth-child(n+9){opacity:.55}
   .lv-ctrl{display:flex;gap:8px;padding:6px 12px calc(var(--sbm) + 10px)}
   .lv-b{height:46px;min-width:62px;padding:0 14px;border-radius:14px;font-family:var(--display);font-weight:800;font-style:italic;font-size:18px;letter-spacing:.5px;
@@ -737,7 +740,7 @@
 "use strict";
 /* --- Dil: Türkçe (varsayılan) ve İngilizce. Ayarlardan ya da açılış ekranındaki düğmeden değişir.
        Lg("türkçe", "english") o anki dile göre birini döndürür. Takım adları içeride Türkçe tutulur (arma, renk), ekranda tname() ile çevrilir. --- */
-const LANG_KEY = "potaYildizi_lang", VERSION = "v1.0";
+const LANG_KEY = "potaYildizi_lang", VERSION = "v1.1";
 let LANG = "tr";
 try{ if(localStorage.getItem(LANG_KEY) === "en") LANG = "en"; }catch(e){}
 const Lg = (tr, en) => LANG === "en" ? en : tr;
@@ -2104,8 +2107,8 @@ function setupScene(cfg){
   M.t = 0; M.shotClock = M.type === "drive" || M.type === "defend" ? 4 : M.type === "passdrill" ? 5 : 6; if(M.heave) M.shotClock = 3.2; M.clock0 = M.shotClock; M.warned = false; M.stolen = false; M.picked = false;
   // Tek savunmacılı şutta beklersen savunmacı üstüne gelir (PRESS_AT saniyeden sonra, süre biterken yanında olur).
   M.press = M.type === "shot" && M.defs.length === 1 && !M.fast ? {x0:M.defs[0].x, to:M.player.x + 44} : null;
-  M.drag = null; M.trail = []; M.meterT = 0; M.release = null;
-  M.shooter = "me"; M.dunk = false; M.driveResult = null;
+  M.drag = null; M.trail = []; M.meterT = 0; M.release = null; M.perf = null; M.flash = 0; M.ballGlow = false; M.wasTut = false;
+  M.shooter = "me"; M.dunk = false; M.driveResult = null; M.dunkSt = null; M.rimT = null; M.netHit = 0; netInit();
   M.shotDist = Math.abs(HOOP_CX - (px+14));
   M.isThree = M.type === "shot" || M.type === "double" ? M.shotDist >= THREE_DIST : false;
   M.vmax = Math.min(VMAX, minSpeed(M.ball.x, M.ball.y)*REACH);                                  // tam çekişin hızı (mesafeye göre)
@@ -2136,8 +2139,12 @@ function setupScene(cfg){
   S.tips = S.tips || {};
   const tk = tipKey(); M.tip = !S.tips[tk];
   if(M.tip){ S.tips[tk] = 1; save(); }
-  M.tutor = M.type === "shot" && M.tip ? makeGuide() : null;
-  if(M.tutor) M.mate = null;   // ilk şut tanıtımında yalnızca şut
+  /* v1.1: şut rehberi ilk isabetli şuta kadar (en çok 3 deneme, ilk maçlarda) sürer. Kullanıcı: "ilk şut atarken nasıl atacağına dair yardımcı olmuyor".
+     Önce hayalet parmak çekişi gösterir; parmak ekrandayken hedef halka, topun gideceği yol ve "yeşili bekle / şimdi bırak" yazısı çıkar.
+     Rehberli şutta sapma azalır: ilk deneme başarı hissi versin. */
+  const tutOn = M.type === "shot" && !M.heave && !S.tut2done && (S.tut2 || 0) < 3 && S.career.g < 6;
+  M.tutor = tutOn ? makeGuide() : null;
+  if(M.tutor){ M.mate = null; M.drib = null; }   // rehberde yalnızca şut
   M.aim = null; M.aimA = ""; M.olcDrag = null; M.olcN = 0; M.olcT = 0;
   M.baseHint =
     M.type === "passdrill" ? Lg("Boşa çıkan arkadaşına dokun → pas", "Tap the teammate who gets open → pass") :
@@ -2147,7 +2154,7 @@ function setupScene(cfg){
                                   : Lg("Potaya sür! Gösterge YEŞİL bölgedeyken dokun → smaç", "Drive to the rim! Tap while the marker is in the GREEN zone → dunk")) :
     M.type === "double" ? Lg("Çift savunma, savunma kapanıyor! Hemen at ya da boştaki arkadaşına dokunup pas ver", "Double team, the defense is closing in! Shoot fast or tap your open teammate to pass") :
     M.heave ? Lg("Son saniye! Çok uzaktasın: sonuna kadar çek, gösterge yeşildeyken bırak", "Last second! You're way out: pull all the way, release on green") :
-    M.tutor ? Lg("Parmağını topa koy, geri çek ve gösterge tepedeyken (yeşil) bırak", "Put your finger on the ball, pull back and release when the meter is at the top (green)") :
+    M.tutor ? Lg("Topa dokun, parmağını geri çek. Topun yanındaki gösterge yeşile gelince bırak", "Touch the ball and pull back. Release when the meter next to the ball turns green") :
     M.isThree ? Lg("Üçlük! Geri çek, gösterge tepedeyken (yeşil) bırak", "Three-pointer! Pull back, release when the meter is at the top (green)")
               : Lg("Geri çek, gösterge tepedeyken (yeşil) bırak", "Pull back, release when the meter is at the top (green)");
   if(M.drill && !M.tutor) M.baseHint = DRILLS[M.drill.k].hint;
@@ -2165,7 +2172,7 @@ function setupScene(cfg){
   M.passTut = M.type === "passdrill" && M.tip;   // ilk pas: süre işlemez, boşa çıkış uzun sürer, hayalet parmak AÇIK olana dokunur, yanlış dokunuş affedilir
   if(M.passTut){ M.pw = Math.max(M.pw, 1.8); M.pt = 0.9;
     M.baseHint = Lg("Bekle: arkadaşlarından biri boşa çıkınca üstünde AÇIK! yazar. O an ona dokun → pas", "Wait: when a teammate gets open, OPEN! appears above them. Tap them right then → pass"); }
-  $("hint").textContent = M.tip ? M.baseHint : "";   // yazı yalnızca bu sahne türü ilk kez açıldığında (bkz. tipKey)
+  $("hint").textContent = M.tip || M.tutor ? M.baseHint : "";   // yazı yalnızca bu sahne türü ilk kez açıldığında (bkz. tipKey)
   olc({k:"sahne", tip:(M.drill ? "calisma_" + M.drill.k + "_" : "") + M.type + (M.isThree ? "3" : ""), mesafe:Math.round(M.shotDist), sav:M.defs.map(d=>Math.round(d.x - px)).join("_"), tam:Math.round(M.vmax), yardimci:M.tutor ? "tut" : "yok",
     mac:S.career.g, hamle:M.cur, yet:[S.skills.sut, S.skills.ucluk, S.skills.pas, S.skills.savunma, S.skills.hiz].map(Math.round).join("_"), enerji:Math.round(S.energy),
     ekran:cv.clientWidth + "x" + cv.clientHeight, pencere:innerWidth + "x" + innerHeight, olcek:scale.toFixed(3), kay:Math.round(offX) + "_" + Math.round(offY),
@@ -2230,6 +2237,16 @@ function banner(txt, color){
   banner.t = setTimeout(()=>b.classList.remove("show"), 900);
 }
 function pop(txt, x, y, color){ M.popups.push({txt, x, y, t:0, color: color||"#fff"}); }
+/* v1.1: yeşili tutturunca: top çevresinde yeşil patlama (ışık, halkalar, ışınlar, kıvılcım), ekranda kısa parlama,
+   büyüyüp yerine oturan "MÜKEMMEL!" yazısı, titreşim. Kullanıcı: "yanan parlayan, beni tetikleyen bir şey olmalı". */
+function perfectFx(x, y, txt){
+  M.perf = {t:0, x, y}; M.flash = 0.22; M.flashC = "150,255,205"; M.ballGlow = true;
+  M.popups.push({txt, x:clamp(x, 80, W - 80), y:y - 66, t:0, color:"#5dffb4", big:true});
+  M.sparks = M.sparks || [];
+  for(let i = 0; i < 20; i++){ const a = Math.random()*Math.PI*2, sp = rnd(90, 250);
+    M.sparks.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 60, t:0, life:rnd(0.35, 0.65), r:rnd(1.5, 3.2), col:"#8dffd0"}); }
+  SFX.perfect(); buzz([18, 25, 40]);
+}
 
 /* =========================================================
    GİRDİ
@@ -2349,11 +2366,11 @@ function aimCheck(v){
    Üçlükte yeşil bölge ortadakinden dardır, bu yüzden gösterge de farkı gösterir. */
 // Kullanıcının şutlarıyla beklenen isabet (orta / üçlük): Şut 31 & Üçlük 22 → %57 / %29; yalnız Üçlük 90 → üçlük %53; yalnız Şut 60 → orta %65;
 // 60 & 60 → %63 / %46; 90 & 90 → %70 / %64. (v0.13'te %66 / %62 idi ve beceri artınca neredeyse değişmiyordu.)
-const SHOT_TUNE = {base:0.095, baseK:125, farFrom:146, farLen:130, farA:1.3, farK:150, farMin:1.15, spF:0.6, perfect:0.6, good:0.9, gMid:0.12, gThree:0.09, gK:650, gC:0.72, pk:0.3, pkHi:0.7, gK3:1000, dotA:0.28, dotK:180};
+const SHOT_TUNE = {base:0.095, baseK:125, farFrom:146, farLen:130, farA:1.3, farK:150, farMin:1.15, spF:0.6, perfect:0.6, good:0.9, gMid:0.12, gThree:0.09, gK:650, gC:0.72, pk:0.3, pkHi:0.7, gK3:1000, dotA:0.6, dotK:300};
 // atışın mesafesine göre geçerli beceri: ortada Şut İsabeti, üçlükte çoğunlukla Üçlük Menzili
 const rangeSkillOf = (sk, three) => three ? sk.sut*0.35 + sk.ucluk*0.65 : sk.sut;
 const greenFor = (three, rs) => three ? SHOT_TUNE.gThree + rs/SHOT_TUNE.gK3 : SHOT_TUNE.gMid + rs/SHOT_TUNE.gK;     // gösterge yüksekliğinin yeşil payı
-const dotFracFor = rs => clamp(SHOT_TUNE.dotA + rs/SHOT_TUNE.dotK, 0.3, 0.92);                     // nişan noktaları yolun ne kadarını gösterir
+const dotFracFor = rs => clamp(SHOT_TUNE.dotA + rs/SHOT_TUNE.dotK, 0.6, 0.95);   // v1.1: en yeni oyuncuda da yay tepeyi geçip aşağı kıvrılır ("topun nereye gideceğini anlasın")                     // nişan noktaları yolun ne kadarını gösterir
 function rangeSkill(){ return rangeSkillOf(S.skills, !!(M && M.isThree)); }
 /* v0.15: bırakış göstergesi alttan yukarı ve geri SABİT hızla gider (önceden tepede yavaşlıyordu, yeşil en üstteydi).
    Alt sarı: zayıf (top kısa düşer). Yeşil tepeye yakın ama tepede değil (SHOT_TUNE.gC). Yeşilin üstü turuncu → kırmızı: fazla sert,
@@ -2398,7 +2415,7 @@ function shotError(){
 function shoot(v, meter){
   const q = releaseQuality(meter);
   M.release = q;
-  const err = shotError() * q.mult;
+  const err = shotError() * q.mult * (M.tutor ? 0.45 : 1);   // rehberli şut daha affedici
   const ang = Math.atan2(v.vy, v.vx) + gauss()*err;
   const sl = M.heave ? 0.1 : 0.07, sp = Math.hypot(v.vx,v.vy) * clamp(1 + q.pw + gauss()*err*(0.5 + (M.far||0)*SHOT_TUNE.spF), 1 - sl, 1 + sl);   // uzak şutta en çok %10   // v0.15: top nişandan en çok %7 hızlı/yavaş çıkar   // uzaktan atışta asıl zorluk mesafeyi tutturmak; q.pw: göstergenin zayıf/sert payı
   if(OLC){   // nişan (parmağın yaptığı) ile gerçekleşen atışı yan yana yaz
@@ -2408,14 +2425,14 @@ function shoot(v, meter){
       bas:Math.round(d.sx) + "_" + Math.round(d.sy), bit:Math.round(d.x) + "_" + Math.round(d.y), parmak:(o.cx ?? "?") + "_" + (o.cy ?? "?"), sure_ms:o.ms ?? "?", saat:(6 - M.shotClock).toFixed(1),
       fps:M.olcT > 0 ? Math.round(M.olcN/M.olcT) : "?"});
   }
-  if(M.tutor){ S.tut = (S.tut||0) + 1; M.tutor = null; }   // tanıtım bir kezlik
+  if(M.tutor){ S.tut = (S.tut||0) + 1; S.tut2 = (S.tut2||0) + 1; M.tutor = null; M.wasTut = true; save(); }
   launch(ang, sp);
   M.att++;
   M.player.jt = 0;
   M.defs.forEach(d=>{ d.jumping = true; d.jt = 0; });
   SFX.release(); buzz(12);
   const px = M.player.x, py = FLOOR-150;
-  if(q.grade === "perfect"){ M.perfects++; pop(Lg("MÜKEMMEL","PERFECT"), px, py, "#38d39f"); SFX.perfect(); }
+  if(q.grade === "perfect"){ M.perfects++; perfectFx(M.ball.x, M.ball.y, Lg("MÜKEMMEL!","PERFECT!")); }
   else if(q.grade === "good" || q.grade === "goodHi") pop(Lg("İYİ","GOOD"), px, py, "#cde86b");
   else if(q.grade === "weak") pop(Lg("ZAYIF","WEAK"), px, py, "#ffcc4d");
   else pop(Lg("ÇOK SERT","TOO HARD"), px, py, "#ff5470");
@@ -2515,7 +2532,7 @@ function driveTap(){
   M.isThree = false;
   buzz(10);
   $("hint").textContent = "";
-  if(res === "dunk") pop(Lg("MÜKEMMEL","PERFECT"), M.player.x, FLOOR-150, "#38d39f");
+  if(res === "dunk"){ M.dunkSt = pickDunk(); perfectFx(M.player.x + 14, FLOOR - HAND_Y, Lg("MÜKEMMEL!","PERFECT!")); }
 }
 // savunma: göstergeye dokununca sonuç belli olur, kısa bir canlandırmadan sonra alıştırma biter
 function defendTap(late){   // late: süre doldu, dokunulmadı: gösterge nerede olursa olsun geçilirsin
@@ -2623,12 +2640,8 @@ function finishDrive(){
   const b = M.ball, res = M.driveResult;
   b.held = false;
   M.player.landing = true;
-  if(res === "dunk"){
-    M.dunk = true; M.dunks++;
-    b.x = HOOP_CX; b.y = RIM_Y - 16; b.vx = 0; b.vy = 380;
-    SFX.dunk(); buzz([30,30,60]); M.shake = 0.35;
-    M.phase = "flight"; M.t = 0;
-  } else if(res === "layupGood"){
+  if(res === "dunk"){ dunkSlam(); }
+  else if(res === "layupGood"){
     launchVel(hoopVelocity(b.x, b.y, rnd(45,58)), gauss()*0.006);
     M.player.jt = -1;
   } else if(res === "layupMiss"){
@@ -2642,6 +2655,72 @@ function finishDrive(){
     SFX.block(); buzz(60);
     banner(Lg("BLOK!","BLOCKED!"), "var(--bad)");
   }
+}
+
+/* v1.1 SMAÇ. Kullanıcı: "potaya ulaşmadan smaç oluyor; abartı olmalı, farklı smaçlar, potayı sallayan, gaza getiren".
+   Koşu → sıçrayış (zirvede kısa ağır çekim, top çemberin üstüne çıkar) → stile göre top hareketi → topu çemberden aşağı çakar →
+   oyuncu çembere asılır, çember eğilip titrer, file savrulur, ekran sarsılır ve parlar, kıvılcım, smacın adı. Sonra bırakıp yere iner. */
+const DUNKS = [
+  {k:"tomahawk", get nm(){ return Lg("TOMAHAWK SMAÇ!","TOMAHAWK JAM!"); }},
+  {k:"windmill", get nm(){ return Lg("YEL DEĞİRMENİ!","WINDMILL!"); }},
+  {k:"spin",     get nm(){ return Lg("360 SMAÇ!","360 JAM!"); }},
+  {k:"power",    get nm(){ return Lg("İKİ ELLE BOMBA!","TWO-HAND HAMMER!"); }},
+];
+function pickDunk(){
+  const pool = hizEff() >= 50 ? DUNKS : DUNKS.filter(d => d.k !== "spin");   // 360 hızlı oyuncuya
+  let d; do d = pool[rndi(0, pool.length - 1)]; while(pool.length > 1 && d.k === pickDunk.last);
+  pickDunk.last = d.k; return d;
+}
+const DK = {run:0.42, rise:0.56, slam:0.1, jump:172};   // süreler (sn) ve sıçrayış yüksekliği
+function dunkAnim(){
+  const P = M.player, b = M.ball, st = (M.dunkSt || DUNKS[3]).k, t = M.t, sm = k => k*k*(3 - 2*k);
+  if(P.x0d == null){ P.x0d = P.x; P.pose = null; }
+  const x1 = RIM_F - 84, xA = RIM_F - 16;
+  M.defs.forEach(d => d.x = lerp(d.x, P.x - 30, 0.04));
+  if(t < DK.run){   // koşu: top elde, hafif sürme
+    const k = t/DK.run; P.x = lerp(P.x0d, x1, sm(k)); P.jump = 0;
+    b.x = P.x + 16; b.y = FLOOR - 40 - Math.abs(Math.sin(k*Math.PI*3))*44; P.pose = {k:"to", tx:b.x, ty:b.y, t2:[P.x - 18, FLOOR - 70]};
+    return;
+  }
+  if(!P.tookOff){ P.tookOff = true; dustFx(P.x, FLOOR); SFX.bounce(0.4); }
+  const y = () => FLOOR - P.jump, S0 = () => [P.x + 8, y() - 88];
+  if(t < DK.run + DK.rise){   // sıçrayış
+    const k = (t - DK.run)/DK.rise;
+    P.x = lerp(x1, xA, 1 - Math.pow(1 - k, 2)); P.jump = Math.pow(Math.sin(k*Math.PI/2), 0.75)*DK.jump;
+    if(k > 0.55 && !P.slowed){ P.slowed = true; M.slow = 0.36; }   // zirveye yakın ağır çekim
+    const [sx, sy] = S0(), Y = y();
+    if(st === "windmill"){ const th = 0.15*Math.PI + sm(k)*1.05*Math.PI; b.x = sx - 40*Math.sin(th); b.y = sy + 40*Math.cos(th); P.pose = {k:"to", tx:b.x, ty:b.y, t2:[P.x + 10, Y - 128]}; }
+    else if(st === "tomahawk"){ b.x = lerp(P.x + 14, P.x - 16, sm(k)); b.y = lerp(Y - 96, Y - 132, sm(k)); P.pose = {k:"to", tx:b.x, ty:b.y, t2:[P.x + 24, Y - 120]}; }
+    else { b.x = lerp(P.x + 14, P.x - 4, sm(k)); b.y = lerp(Y - 96, Y - 134, sm(k)); P.pose = {k:"to", tx:b.x, ty:b.y, both:true, sx: st === "spin" ? Math.cos(sm(k)*Math.PI*2) : null}; }
+    P.slamFrom = [b.x, b.y];
+    return;
+  }
+  const k = Math.min(1, (t - DK.run - DK.rise)/DK.slam);   // çakış: top çemberin üstünden aşağı
+  P.x = xA; P.jump = DK.jump;
+  b.x = lerp(P.slamFrom[0], HOOP_CX, k*k); b.y = lerp(P.slamFrom[1], RIM_Y - 6, k*k);
+  P.pose = {k:"to", tx:b.x, ty:b.y, both: st !== "tomahawk" && st !== "windmill", t2: st === "windmill" || st === "tomahawk" ? [P.x + 12, y() - 126] : null};
+  if(k >= 1) finishDrive();
+}
+function dustFx(x, y){
+  const sh = S.acc && S.acc.ayakkabi && S.acc.ayakkabi.on ? shoeCols(S.acc.ayakkabi.m || 0) : null, glow = sh && (S.acc.ayakkabi.m || 0) >= 3;
+  M.sparks = M.sparks || [];
+  for(let i = 0; i < 14; i++) M.sparks.push({x:x + rnd(-14, 14), y:y - 2, vx:rnd(-120, 120), vy:rnd(-160, -40), t:0, life:rnd(0.3, 0.55), r:rnd(1.6, 3.4), col: glow ? (i % 2 ? sh[0] : sh[1]) : "rgba(225,205,175,.85)"});
+}
+function dunkSlam(){
+  const b = M.ball, P = M.player, st = M.dunkSt || DUNKS[3];
+  M.dunk = true; M.dunks++;
+  b.held = false; b.x = HOOP_CX; b.y = RIM_Y - 4; b.vx = 0; b.vy = 760; b.spin = 0;
+  M.phase = "flight"; M.t = 0;
+  P.hang = {t:0}; P.pose = {k:"hang"}; P.landing = false;
+  M.rimT = 0; M.netHit = 900;          // çember eğilir, file aşağı savrulur
+  M.shake = 0.55; M.flash = 0.3; M.flashC = "255,240,200"; M.slow = 0.28; M.cheer = 2.5;
+  M.sparks = M.sparks || [];
+  for(let i = 0; i < 34; i++){ const a = Math.random()*Math.PI*2, sp = rnd(120, 330);
+    M.sparks.push({x:HOOP_CX + rnd(-10, 10), y:RIM_Y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 120, t:0, life:rnd(0.5, 1), r:rnd(1.8, 3.8), col: i % 3 ? "#ffc83d" : "#ff7a1a"}); }
+  M.ring = 0.001;
+  if(st.k === "spin" || st.k === "windmill") confetti(70);
+  M.popups = M.popups.filter(p => !p.big); M.popups.push({txt:st.nm, x:200, y:RIM_Y - 96, t:0, color:"#ffc83d", big:true});
+  SFX.dunk(); SFX.rim(); buzz([50, 30, 90]);
 }
 
 /* =========================================================
@@ -2691,7 +2770,7 @@ function physics(dt){
     const i2 = collideCircle(b, RIM_B, RIM_Y, RIM_R, 0.45);
     if(i1 || i2){
       b.rimHit = true;
-      if(b.lastHit > 0.08 && Math.max(i1,i2) > 60){ SFX.rim(); buzz(15); M.rimShake = 0.2; }
+      if(b.lastHit > 0.08 && Math.max(i1,i2) > 60){ SFX.rim(); buzz(15); M.rimShake = 0.2; M.netHit = 120; }
       b.lastHit = 0;
     }
 
@@ -2754,6 +2833,7 @@ function scored(){
     updateHud(); return;
   }
   M.myPts += pts; M.us += pts; M.made++;
+  if(M.wasTut){ S.tut2done = 1; save(); }   // ilk isabetli şut: rehber biter
   if(M.heave){   // orta sahadan basket: büyük kutlama, not ve taraftar bonusu
     M.heaveMade = (M.heaveMade||0) + 1; M.cheer = 4; burstFx(); confetti(); M.shake = 0.25;
     banner(Lg("UZAKTAN ÜÇLÜK!!!","DEEP THREE!!!"), "var(--gold)"); SFX.swish(); SFX.cheer(true); buzz([40,60,40,60,80]);
@@ -2761,7 +2841,7 @@ function scored(){
   }
   const clean = swish && !M.dunk && M.type !== "drive";   // filesiz (çembere ve tahtaya değmeyen) şut: efekt ve bonus
   if(clean) swishFx();
-  if(M.dunk) banner(Lg("SMAÇ! 💥","DUNK! 💥"), "#ffcc4d");
+  if(M.dunk) banner(Lg("SMAÇ! 💥","DUNK! 💥"), "#ffcc4d");   // smacın adı sahnede büyük yazıyla çıkar (dunkSlam)
   else banner(clean ? (M.isThree ? Lg("ÜÇLÜK! ✨","THREE! ✨") : Lg("FİLE! ✨","SWISH! ✨")) : (M.isThree ? Lg("ÜÇLÜK!","THREE!") : Lg("BASKET!","BUCKET!")), clean ? "var(--gold)" : "var(--good)");
   if(swish || M.drill) SFX.swish();
   if(!M.drill) SFX.cheer(M.isThree || M.dunk || swish);
@@ -2815,6 +2895,12 @@ function stepDefs(dt){
     if(jt >= T) d.jumping = false;
   }
   for(const p of [M.player, M.mate]){
+    if(p && p.hang){   // çembere asılı: kollar çemberde, gövde hafif sallanır, sonra bırakır
+      const h = p.hang; h.t += dt;
+      p.x = RIM_F - 13 - Math.sin(h.t*13)*4*Math.max(0, 1 - h.t/0.6); p.jump = FLOOR - 88 - (RIM_Y + 34) + Math.sin(h.t*13)*3*Math.max(0, 1 - h.t/0.6);
+      if(h.t > 0.62){ p.hang = null; p.pose = null; p.landing = true; }
+      continue;
+    }
     if(p && p.landing){ p.jump = Math.max(0, p.jump - dt*320); if(!p.jump) p.landing = false; continue; }
     if(!p || p.jt < 0) continue;
     p.jt += dt;
@@ -2827,6 +2913,8 @@ function update(dt){
   if(M.slow > 0){ M.slow -= dt; dt *= 0.4; }   // filesiz basketteki kısa ağır çekim
   if(M.sparks){ for(const p of M.sparks){ p.t += dt; p.vy += 420*dt; p.x += p.vx*dt; p.y += p.vy*dt; } M.sparks = M.sparks.filter(p => p.t < p.life); }
   if(M.ring && (M.ring += dt) > 0.55) M.ring = 0;
+  if(M.perf && (M.perf.t += dt) > 0.7) M.perf = null;
+  M.flash = Math.max(0, (M.flash || 0) - dt);
   M.t += dt;
   if(M.lunge){ const L = M.lunge; L.t += dt; const k = Math.min(1, L.t/0.32); M.player.x = L.x0 - Math.sin(Math.PI*k)*20; if(k >= 1){ M.player.x = L.x0; M.lunge = null; } }
   for(const [c, who] of [[M.catchA, M.player], [M.atkCatch, M.atk]]){   // ribaund / yerdeki top: koş, zıpla, iki elle al
@@ -2839,7 +2927,8 @@ function update(dt){
   }
   if(M.blk && M.blk.my != null) M.blk.jt = (M.blk.jt || 0) + dt;   // blokta zıplama süresi (evre değişse de sürer)
   stepDefs(dt);
-  M.popups.forEach(p=>p.t+=dt); M.popups = M.popups.filter(p=>p.t<1.1);
+  netStep(dt);
+  M.popups.forEach(p=>p.t+=dt); M.popups = M.popups.filter(p=>p.t<(p.big ? 1.3 : 1.1));
   M.shake = Math.max(0, M.shake-dt); M.rimShake = Math.max(0, (M.rimShake||0)-dt); M.netSwish = Math.max(0,(M.netSwish||0)-dt); M.cheer = Math.max(0, (M.cheer||0) - dt);
 
   if(M.phase === "aim" || M.phase === "drive" || M.phase === "defend" || M.phase === "passdrill"){
@@ -2940,6 +3029,8 @@ function update(dt){
     else if(M.defRes === "stop"){ o.x = M.oppX0 - k*26; b.x = o.x + 14; b.y = FLOOR - 30 - Math.abs(Math.sin(M.t*6))*40; }
     else { o.x = lerp(M.oppX0, RIM_F - 40, k); b.x = o.x + 18; b.y = FLOOR - HAND_Y - Math.sin(Math.PI/2*k)*70; P.jump = Math.sin(Math.PI*k)*14; }
     if(k >= 1){ M.phase = "result"; M.t = 0; }
+  } else if(M.phase === "driveAnim" && M.driveResult === "dunk"){
+    dunkAnim();
   } else if(M.phase === "driveAnim"){
     const T = 0.7, k = Math.min(1, M.t/T);
     const p = M.player, d = M.defs[0];
@@ -2999,7 +3090,7 @@ function update(dt){
     }
   } else if(M.phase === "result"){
     if(M.ball && !M.ball.held) physics(dt);
-    if(M.t > (M.drill ? 0.7 : 1.0)){ sceneEnd(); return false; }   // canlı anlatıma (çalışmada sıradaki denemeye) dön
+    if(M.t > (M.drill ? 0.7 : 1.0) + (M.dunk ? 0.7 : 0) && !(M.player && (M.player.hang || M.player.landing))){ sceneEnd(); return false; }   // canlı anlatıma (çalışmada sıradaki denemeye) dön
   }
   return true;
 }
@@ -3038,7 +3129,7 @@ function draw(){
   ctx.fillStyle = "rgba(230,240,255,.9)"; ctx.fillRect(BOARD_X, BOARD_TOP, 8, BOARD_BOT-BOARD_TOP);
   ctx.strokeStyle = "#ff3b3b"; ctx.lineWidth = 2; ctx.strokeRect(BOARD_X+1, RIM_Y-38, 6, 32);
 
-  drawNet();
+  drawNet("back");
 
   // oyuncular
   if(M.extras) M.extras.forEach(e => drawPerson(e.x, FLOOR - 10, e.us ? M.tc[0] : M.oc[0], e.us ? "#8d5a3b" : "#e8b48a", "def", e.n, e.us ? M.tc[1] : M.oc[1], null, FLOOR - 10));   // pota çevresindeki diğer oyuncular (geride)
@@ -3069,13 +3160,13 @@ function draw(){
       ctx.beginPath(); ctx.ellipse(m.x, FLOOR+2, 26, 7, 0, 0, Math.PI*2); ctx.stroke();
     }
   });
-  if(M.player) drawPerson(M.player.x, M.player.y - M.player.jump, M.tc[0], S.skin, M.type === "defend" ? "def" : "me", String(S.num), M.tc[1], S.acc, undefined, defPose(M.player));
+  if(M.player) drawPerson(M.player.x, M.player.y - M.player.jump, M.tc[0], S.skin, M.type === "defend" ? "def" : "me", String(S.num), M.tc[1], S.acc, undefined, M.player.pose || defPose(M.player));
 
   // iz
-  ctx.fillStyle = "rgba(255,160,60,.25)";
+  ctx.fillStyle = M.ballGlow ? "rgba(93,255,180,.32)" : "rgba(255,160,60,.25)";
   M.trail.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(p.x,p.y, BALL_R*i/M.trail.length, 0, Math.PI*2); ctx.fill(); });
 
-  if(M.phase === "aim" && M.tutor && !M.drag) drawTutor();
+  if(M.phase === "aim" && M.tutor){ if(M.drag) drawTutorDrag(); else drawTutor(); }
   if(M.phase === "passdrill" && M.passTut){   // ilk pas: biri açıkken parmak ona dokunur, değilse "BEKLE"
     if(M.openIdx >= 0) drawTapGuide(M.mates[M.openIdx].x, FLOOR - 70, Lg("DOKUN → PAS","TAP → PASS"));
     else { const cx = M.mates.reduce((a, m) => a + m.x, 0)/M.mates.length; tagText(Lg("BEKLE…","WAIT…"), cx, FLOOR - 175, "#ffffff"); }
@@ -3091,10 +3182,12 @@ function draw(){
   }
 
   drawBall(M.ball);
+  drawNet("front");   // top filenin içinden geçiyormuş gibi: ön örgü topun üstünde
 
-  // çember (önde)
+  // çember (önde): smaçta ön ucu eğilir ve titrer
+  const bend = rimBend();
   ctx.strokeStyle = "#ff5a1f"; ctx.lineWidth = 4;
-  ctx.beginPath(); ctx.moveTo(RIM_F, RIM_Y+rs); ctx.lineTo(RIM_B, RIM_Y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(RIM_F, RIM_Y + rs + bend); ctx.lineTo(RIM_B, RIM_Y); ctx.stroke();
   ctx.fillStyle="#ff5a1f"; ctx.fillRect(RIM_B, RIM_Y-2, BOARD_X-RIM_B, 4);
 
   if(M.phase==="drive" || M.phase==="defend") drawDriveBar();
@@ -3125,10 +3218,22 @@ function draw(){
     ctx.beginPath(); ctx.ellipse(HOOP_CX, RIM_Y + 4, 18 + k*90, 5 + k*34, 0, 0, Math.PI*2); ctx.stroke();
   }
   if(M.sparks) for(const p of M.sparks){
-    ctx.globalAlpha = Math.max(0, 1 - p.t/p.life); ctx.fillStyle = p.t < 0.12 ? "#fff6cf" : "#ffc83d";
+    ctx.globalAlpha = Math.max(0, 1 - p.t/p.life); ctx.fillStyle = p.t < 0.12 ? "#fff6cf" : p.col || "#ffc83d";
     ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
   }
   ctx.globalAlpha = 1;
+  if(M.perf){   // mükemmel bırakış: ışık, iki halka, dönen ışınlar
+    const k = M.perf.t/0.7, {x, y} = M.perf, R = 70*(0.6 + k);
+    ctx.save(); ctx.globalCompositeOperation = "lighter";
+    const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(120,255,190,${0.55*(1 - k)})`); g.addColorStop(1, "rgba(120,255,190,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI*2); ctx.fill();
+    for(let i = 0; i < 12; i++){ const a = i*Math.PI/6 + k*0.9, r0 = 14 + k*34, r1 = r0 + 24*(1 - k) + 6;
+      ctx.strokeStyle = `rgba(200,255,225,${0.85*(1 - k)})`; ctx.lineWidth = 2.6*(1 - k) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a)*r0, y + Math.sin(a)*r0); ctx.lineTo(x + Math.cos(a)*r1, y + Math.sin(a)*r1); ctx.stroke(); }
+    for(const d of [0, 0.2]){ const kk = (k - d)/(1 - d); if(kk <= 0) continue;
+      ctx.strokeStyle = `rgba(93,255,180,${1 - kk})`; ctx.lineWidth = 4*(1 - kk) + 1; ctx.beginPath(); ctx.arc(x, y, 12 + kk*66, 0, Math.PI*2); ctx.stroke(); }
+    ctx.restore();
+  }
   // uçan yazılar
   ctx.save(); unzoom();
   if(M.drib && M.phase === "aim" && M.drib.left > 0 && !M.drag) for(const b of dribBtns()){   // top sürme: yuvarlak ok düğmeleri
@@ -3141,6 +3246,15 @@ function draw(){
     ctx.globalAlpha = 1;
   }
   for(const p of M.popups){
+    if(p.big){   // büyük yazı: iri başlar, yerine oturur, parlar
+      const s = p.t < 0.14 ? 1.75 - p.t/0.14*0.75 : 1 + Math.sin(Math.min(1, (p.t - 0.14)/0.22)*Math.PI)*0.07;
+      ctx.save(); ctx.font = "900 italic 31px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
+      const tw = ctx.measureText(p.txt).width, fit = Math.min(1, (W - 40)/(tw*s)), hw = tw*fit*s/2 + 14;   // ekrana sığsın
+      ctx.globalAlpha = clamp((1.3 - p.t)/0.35, 0, 1); ctx.translate(clamp(zx(p.x), hw, W - hw), zy(p.y) - p.t*22); ctx.scale(s*fit, s*fit);
+      ctx.shadowColor = p.color; ctx.shadowBlur = 20; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,30,18,.85)"; ctx.strokeText(p.txt, 0, 0);
+      ctx.fillStyle = "#ffffff"; ctx.fillText(p.txt, 0, 0); ctx.shadowBlur = 0; ctx.globalAlpha *= 0.6; ctx.fillStyle = p.color; ctx.fillText(p.txt, 0, 0);
+      ctx.restore(); continue;
+    }
     const a = 1 - p.t/1.1;
     ctx.globalAlpha = a; ctx.fillStyle = p.color; ctx.font = "900 16px sans-serif"; ctx.textAlign="center";
     ctx.fillText(p.txt, zx(p.x), zy(p.y) - p.t*40);
@@ -3148,28 +3262,94 @@ function draw(){
   }
   ctx.restore();
   ctx.restore();
+  if(M.flash > 0){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(${M.flashC || "255,255,255"},${Math.min(0.55, M.flash*1.7)})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); }
 }
 
-function drawNet(){
-  const b = M.ball;
-  let sway = 0;
-  if(b && b.scored && b.y < RIM_Y+60) sway = 6;
-  if(M.dunk && b && b.y < RIM_Y+80) sway = 10;
-  ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.2;
-  const depth = 34;
-  for(let i=0;i<=4;i++){
-    const t=i/4;
-    const x1 = RIM_F + (RIM_B-RIM_F)*t;
-    const x2 = RIM_F+8 + (RIM_B-RIM_F-16)*t;
-    ctx.beginPath(); ctx.moveTo(x1,RIM_Y); ctx.lineTo(x2 + (t-0.5)*sway, RIM_Y+depth+sway); ctx.stroke();
-  }
-  for(let j=1;j<=3;j++){
-    const y = RIM_Y + depth*j/3 + sway*j/3;
-    const inset = 8*j/3;
-    ctx.beginPath(); ctx.moveTo(RIM_F+inset, y); ctx.lineTo(RIM_B-inset, y); ctx.stroke();
+/* v1.1 FİLE: yaylı ağ. Her düğüm kendi dinlenme yerine yayla bağlı, komşularıyla birlikte dalgalanır; top düğümleri iter.
+   Top içinden geçince file aşağı uzar, top çıkınca yukarı sıçrayıp sallanır; smaçta aşağı savrulur; çembere çarpınca titrer.
+   Üst sıra çembere bağlı: çember eğilince file de iner. Kullanıcı: "filenin animasyonunu birebir yakalamaya çalışalım". */
+const NET_C = 7, NET_R = 6, NET_D = 42;
+function netInit(){
+  M.net = [];
+  for(let j = 0; j < NET_R; j++){ const t = j/(NET_R - 1), inset = 8*t, w = (RIM_B - RIM_F) - 2*inset, row = [];
+    for(let i = 0; i < NET_C; i++){ const x = RIM_F + inset + w*i/(NET_C - 1), y = RIM_Y + NET_D*t*(1 + 0.04*Math.sin(i)); row.push({rx:x, ry:y, x, y, vx:0, vy:0}); }
+    M.net.push(row); }
+}
+function rimBend(){   // çemberin ön ucunun aşağı eğilmesi (px)
+  if(M.player && M.player.hang) return 12 + Math.sin(M.player.hang.t*13)*2;
+  if(M.rimT == null) return 0;
+  return 12*Math.exp(-M.rimT*4.5)*Math.cos(M.rimT*28);
+}
+function netStep(dt){
+  if(!M.net) netInit();
+  if(M.rimT != null && !(M.player && M.player.hang)){ M.rimT += dt; if(M.rimT > 1.5) M.rimT = null; }
+  const bend = rimBend(), rs = M.rimShake ? Math.sin(M.t*80)*M.rimShake*6 : 0, b = M.ball;
+  if(M.netHit){ for(const row of M.net.slice(1)) for(const n of row) n.vy += M.netHit*rnd(0.7, 1.1); M.netHit = 0; }
+  const h = Math.min(dt, 1/30)/2;
+  for(let it = 0; it < 2; it++){
+    for(let j = 0; j < NET_R; j++) for(let i = 0; i < NET_C; i++){
+      const n = M.net[j][i], f = 1 - i/(NET_C - 1), off = (bend + rs)*f*(1 - j/(NET_R - 1)*0.35);   // önden eğilme, aşağı doğru azalır
+      if(j === 0){ n.x = n.rx; n.y = n.ry + (bend + rs)*f; continue; }
+      const tx = n.rx, ty = n.ry + off;
+      let nb = 0, ax = 0, ay = 0;   // komşuların sapması: dalga yayılır
+      for(const [a, c] of [[i - 1, j], [i + 1, j], [i, j - 1], [i, j + 1]]){ const m = M.net[c] && M.net[c][a]; if(!m) continue; ax += (m.x - m.rx); ay += (m.y - m.ry); nb++; }
+      const dx = n.x - tx, dy = n.y - ty;
+      n.vx += (-220*dx - 6.5*n.vx + 140*(ax/nb - dx))*h; n.vy += (-220*dy - 6.5*n.vy + 140*(ay/nb - (n.y - n.ry)) + 40)*h;
+      n.x += n.vx*h; n.y += n.vy*h;
+      if(b && !b.held){ const ex = n.x - b.x, ey = n.y - b.y, d = Math.hypot(ex, ey), r = BALL_R + 2;   // top düğümü iter
+        if(d < r && d > 0.01){ n.x = b.x + ex/d*r; n.y = b.y + ey/d*r; n.vx = n.vx*0.4 + b.vx*0.55; n.vy = n.vy*0.4 + b.vy*0.55; } }
+      const sx = n.x - tx, sy = n.y - ty, sd = Math.hypot(sx, sy);   // aşırı uzamasın
+      if(sd > 26){ n.x = tx + sx/sd*26; n.y = ty + sy/sd*26; }
+    }
   }
 }
+function drawNet(side){
+  if(!M.net) netInit();
+  const N = M.net, ln = (a, c) => { ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); };
+  ctx.save(); ctx.lineCap = "round";
+  ctx.strokeStyle = side === "back" ? "rgba(205,215,235,.5)" : "rgba(255,255,255,.88)"; ctx.lineWidth = side === "back" ? 1 : 1.25;
+  ctx.beginPath();
+  for(let j = 0; j < NET_R - 1; j++) for(let i = 0; i < NET_C; i++){   // baklava örgü: arka çaprazlar "/", ön çaprazlar "\"
+    if(side === "back" && i > 0) ln(N[j][i], N[j + 1][i - 1]);
+    if(side !== "back" && i < NET_C - 1) ln(N[j][i], N[j + 1][i + 1]);
+  }
+  if(side !== "back"){ ln(N[0][0], N[1][0]); ln(N[0][NET_C - 1], N[1][NET_C - 1]);   // yan kenarlar ve alt ağız
+    for(let i = 0; i < NET_C - 1; i++) ln(N[NET_R - 1][i], N[NET_R - 1][i + 1]); }
+  ctx.stroke(); ctx.restore();
+}
 
+/* v1.1 AYAKKABI: bilekli basketbol ayakkabısı (yaka, saya, burun, beyaz orta taban, dış taban, bağcık, yan şerit, parlaklık).
+   Kullanıcı: "ayakkabılar artık daha havalıyım hissi vermiyor". Modele göre: Retro kırmızı şerit; Neon ışık saçar;
+   Altın parlar ve ara ara ışıldar. Sıçrarken (smaç, şut) ayakkabının renginde iz kalır. */
+function drawShoes(legs, m, air, role){
+  const [c1, c2] = shoeCols(m), glow = m >= 3, t = M ? M.t : performance.now()/1000;
+  legs.forEach((l, li) => {
+    const fx = l[2], fy = l[3] + 1;
+    if(air > 18 && role !== "pose" && m >= 1){   // sıçrayış izi
+      const g = ctx.createLinearGradient(0, fy, 0, fy + Math.min(70, air*0.45));
+      g.addColorStop(0, glow ? c1 : c2); g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.save(); ctx.globalAlpha = glow ? 0.55 : 0.32; ctx.fillStyle = g; ctx.fillRect(fx - 5, fy, 14, Math.min(70, air*0.45)); ctx.restore();
+    }
+    ctx.save();
+    if(glow){ ctx.shadowColor = c1; ctx.shadowBlur = m === 4 ? 8 + Math.sin(t*5)*3 : 10; }
+    ctx.fillStyle = c1; ctx.beginPath();   // saya: bilekten buruna
+    ctx.moveTo(fx - 6, fy - 10); ctx.lineTo(fx + 2, fy - 10); ctx.quadraticCurveTo(fx + 4, fy - 4, fx + 13, fy - 2);
+    ctx.quadraticCurveTo(fx + 17, fy - 1, fx + 16, fy + 2); ctx.lineTo(fx - 7, fy + 2); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(fx - 6, fy - 10, 8, 2);                          // yaka
+    ctx.fillStyle = m === 1 ? "#f1e6cf" : "#f4f6fb"; ctx.beginPath(); ctx.roundRect(fx - 7.5, fy + 1, 24, 3.2, 1.5); ctx.fill();   // orta taban
+    ctx.fillStyle = m === 4 ? "#c8961e" : "rgba(20,22,30,.85)"; ctx.fillRect(fx - 7, fy + 3.8, 23, 1.6);   // dış taban
+    ctx.strokeStyle = c2; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(fx - 4, fy - 0.5); ctx.quadraticCurveTo(fx + 3, fy - 2, fx + 9, fy - 5.5); ctx.stroke();   // yan şerit
+    ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 0.9;   // bağcık
+    for(let q = 0; q < 3; q++){ ctx.beginPath(); ctx.moveTo(fx + 1.5 + q*2.3, fy - 7.5 + q*1.5); ctx.lineTo(fx + 4.2 + q*2.3, fy - 6.4 + q*1.5); ctx.stroke(); }
+    ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(fx - 4, fy - 9, 4, 1.1); ctx.fillRect(fx + 8, fy - 2.6, 4, 0.9);   // parlaklık
+    if(m === 4 && ((t*1.3 + li*0.5) % 2.2) < 0.25){   // altın: ara ara ışıltı
+      const k = ((t*1.3 + li*0.5) % 2.2)/0.25, r = 5*Math.sin(k*Math.PI), sx = fx + 8, sy = fy - 6;
+      ctx.save(); ctx.fillStyle = "#fffbe6"; ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r*0.25, sy); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r*0.25, sy); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sx - r, sy); ctx.lineTo(sx, sy + r*0.25); ctx.lineTo(sx + r, sy); ctx.lineTo(sx, sy - r*0.25); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+  });
+}
 // v1.0: savunma sahnelerinde kollar duruma göre: savunma duruşu, uzanma, topu sürme, kapma, blok
 function armTo(sx, sy, tx, ty, len){ const dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1, l = Math.min(d, len); return [sx, sy, sx + dx/d*l, sy + dy/d*l]; }
 function poseArms(p, x, y){
@@ -3181,6 +3361,8 @@ function poseArms(p, x, y){
     case "dribble": return [[...L, x-16, y-82], armTo(...R, p.tx, p.ty, 42)];                     // sağ el topa, sol el korur
     case "up":    return [[...L, x-7, y-126], [...R, x+5, y-128]];                                // blok: iki kol dik yukarı
     case "swat":  return [[...L, x-30, y-110], [...R, x+4, y-126]];                               // topa vuruş
+    case "to":    return [p.both ? armTo(...L, p.tx - 5, p.ty + 2, 42) : p.t2 ? armTo(...L, p.t2[0], p.t2[1], 42) : [...L, x-14, y-60], armTo(...R, p.tx, p.ty, 42)];   // smaç: el(ler) topta
+    case "hang":  return [armTo(...L, RIM_F + 3, RIM_Y, 48), armTo(...R, RIM_F + 11, RIM_Y, 48)];   // çembere asılı
   }
   return null;
 }
@@ -3201,6 +3383,7 @@ function defPose(who){
 }
 function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   ctx.save();
+  if(pose && pose.sx != null){ ctx.translate(x, 0); ctx.scale(Math.sign(pose.sx || 1)*Math.max(0.12, Math.abs(pose.sx)), 1); ctx.translate(-x, 0); }   // 360: gövde döner
   const gy = ground ?? FLOOR, air = gy - y;   // ground: geride duranların zemini (derinlik)
   ctx.fillStyle="rgba(0,0,0,.25)";
   ctx.beginPath(); ctx.ellipse(x, gy+2, Math.max(8, 18 - air*0.12), 4, 0, 0, Math.PI*2); ctx.fill();
@@ -3212,10 +3395,9 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   const part = (sg, t0, t1, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();   // bir uzuv parçasını aksesuar renginde boya
     sg.forEach(([a, b, c, d]) => { ctx.moveTo(a + (c - a)*t0, b + (d - b)*t0); ctx.lineTo(a + (c - a)*t1, b + (d - b)*t1); }); ctx.stroke(); };
   const ac = id => acc && acc[id] && acc[id].on ? accCol(acc[id].c) : null;
-  if(ac("corap")) part(legs, 0.62, 1, ac("corap"), 8);
-  if(acc && acc.ayakkabi && acc.ayakkabi.on){ const [c1, c2] = shoeCols(acc.ayakkabi.m || 0);   // ayakkabı: parmak ucu potaya (sağa) bakar
-    legs.forEach(l => { ctx.fillStyle = c1; ctx.beginPath(); ctx.roundRect(l[2] - 6, l[3] - 3, 17, 7, 3); ctx.fill();
-      ctx.fillStyle = c2; ctx.fillRect(l[2] - 1, l[3] - 3, 6, 2.5); ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(l[2] - 6, l[3] + 3, 17, 1.5); }); }
+  if(ac("corap")){ part(legs, 0.6, 1, ac("corap"), 8);   // uzun çorap: üstte iki ince şerit
+    const sc = acc.corap.c === 0 ? accCol(2) : "#ffffff"; part(legs, 0.63, 0.66, sc, 8.2); part(legs, 0.69, 0.71, sc, 8.2); }
+  if(acc && acc.ayakkabi && acc.ayakkabi.on) drawShoes(legs, acc.ayakkabi.m || 0, air, role);
   ctx.fillStyle = shorts || (role==="def" ? "#26306b" : "#c85a0f");
   ctx.fillRect(x-11, y-58, 22, 16);
   ctx.fillStyle = jersey;
@@ -3241,7 +3423,7 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   }
   arms.forEach(a => { ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); });
   ctx.stroke();
-  if(ac("kolluk")) part(arms, 0, 0.8, ac("kolluk"), 7);
+  if(ac("kolluk")){ part(arms, 0, 0.8, ac("kolluk"), 7.5); part(arms, 0.02, 0.7, "rgba(255,255,255,.22)", 2); }   // kolluk ve üstünde kumaş parlaklığı
   if(ac("bileklik")){ const m = acc.bileklik.m || 0;   // İnce / Kalın / Çizgili
     if(m === 1) part(arms, 0.62, 0.92, ac("bileklik"), 9.5);
     else part(arms, 0.74, 0.88, ac("bileklik"), 8);
@@ -3251,6 +3433,7 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   ctx.fillStyle = "#222";
   ctx.beginPath(); ctx.arc(x, y-110, 10, Math.PI, 0); ctx.fill();
   if(ac("bandana")){ ctx.fillStyle = ac("bandana"); ctx.fillRect(x-10.5, y-113, 21, 4.5);   // bandana ve arkada düğüm
+    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.fillRect(x-9, y-112.6, 18, 1);
     const bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff";
     if(bm === 1){ ctx.fillStyle = dark; ctx.fillRect(x-10.5, y-111.2, 21, 1); }                                   // çizgili
     if(bm === 2){ ctx.fillStyle = dark; for(const dx of [-6, 0, 6]){ ctx.beginPath(); ctx.arc(x + dx, y - 110.8, 0.9, 0, Math.PI*2); ctx.fill(); } }   // puantiyeli
@@ -3353,6 +3536,7 @@ function drawFloor(ex, ey){
 function drawBall(b){
   if(!b) return;
   ctx.save();
+  if(M && M.ballGlow && !b.held){ ctx.shadowColor = "#5dffb4"; ctx.shadowBlur = 16; }   // mükemmel bırakılan top yeşil parlar
   ctx.translate(b.x, b.y); ctx.rotate(b.ang);
   ctx.fillStyle = "#f07b22";
   ctx.beginPath(); ctx.arc(0,0,BALL_R,0,Math.PI*2); ctx.fill();
@@ -3375,9 +3559,17 @@ function drawAim(){
     let x=b.x, y=b.y, vx=v.vx, vy=v.vy;
     for(let i=0;i<dots;i++){
       for(let k=0;k<3;k++){ vy += G*step/3; x += vx*step/3; y += vy*step/3; }
-      ctx.fillStyle = `rgba(${rgb},${0.9 - i/dots*0.75})`;
-      ctx.beginPath(); ctx.arc(x,y, 3.2 - i/dots*1.6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = `rgba(${rgb},${0.9 - i/dots*0.6})`;
+      ctx.beginPath(); ctx.arc(x,y, 3.2 - i/dots*1.4, 0, Math.PI*2); ctx.fill();
     }
+    { const a = Math.atan2(vy, vx);   // yayın ucunda topun gideceği yönü gösteren ok
+      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = "rgba(255,255,255,.55)";
+      ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-3, -5); ctx.lineTo(-3, 5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  }
+  if(releaseQuality(meterValue()).grade === "perfect"){   // v1.1: gösterge yeşildeyken top yeşil parlar: "şimdi bırak" hissi
+    const r = BALL_R + 7 + Math.sin(M.t*26)*2;
+    ctx.save(); ctx.shadowColor = "#5dffb4"; ctx.shadowBlur = 18; ctx.strokeStyle = "rgba(93,255,180,.95)"; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, Math.PI*2); ctx.stroke(); ctx.restore();
   }
   ctx.fillStyle="rgba(0,0,0,.4)"; ctx.fillRect(b.x-24, b.y+18, 48, 6);
   ctx.fillStyle = v.u >= 1 ? "#ffc83d" : "#4da3ff"; ctx.fillRect(b.x-24, b.y+18, 48*v.u, 6);   // çekiş çubuğu: dolunca sarı (tam çekiş)
@@ -3401,9 +3593,26 @@ function drawTapGuide(x, y, label){
   ctx.restore();
   tagText(label, clamp(x, 56, W - 56), y + 44, "#ffffff");
 }
+function tutorPath(alpha){   // rehber: sayı olan yay (sarı kesik çizgi)
+  const g = M.tutor; ctx.save(); ctx.strokeStyle = `rgba(255,200,61,${alpha})`; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -M.t*20;
+  ctx.beginPath(); g.pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); ctx.restore();
+}
+// Parmak ekrandayken: nereye çekeceğin (halka) ve ne zaman bırakacağın (gösterge yeşilde)
+function drawTutorDrag(){
+  const g = M.tutor, d = M.drag, tx = d.sx + g.px, ty = d.sy + g.py, near = Math.hypot(d.x - tx, d.y - ty) < 18;
+  tutorPath(0.5);
+  ctx.save(); ctx.strokeStyle = near ? "#5dffb4" : "rgba(255,255,255,.85)"; ctx.lineWidth = 2.5; ctx.setLineDash(near ? [] : [4, 4]);
+  ctx.beginPath(); ctx.arc(tx, ty, 17 + (near ? 0 : Math.sin(M.t*8)*2), 0, Math.PI*2); ctx.stroke(); ctx.restore();
+  const inG = releaseQuality(meterValue()).grade === "perfect", lx = clamp(tx, 100, W - 100), ly = Math.min(FLOOR + 30, ty + 42);
+  if(!near) tagText(Lg("PARMAĞINI HALKAYA GÖTÜR","DRAG TO THE RING"), lx, ly, "#ffffff");
+  else tagText(inG ? Lg("ŞİMDİ BIRAK!","RELEASE NOW!") : Lg("TUT… YEŞİLİ BEKLE","HOLD… WAIT FOR GREEN"), lx, ly, inG ? "#5dffb4" : "#ffc83d");
+}
 // İlk şut tanıtımı: dokunulmadıkça hayalet parmak topu tutup sonuna kadar geri çeker.
 function drawTutor(){
   const g = M.tutor, b = M.ball;
+  tutorPath(0.35);
+  tagText(Lg("1 · TOPA DOKUN VE GERİ ÇEK","1 · TOUCH THE BALL, PULL BACK"), clamp(b.x + 30, 120, W - 120), b.y - 64, "#ffffff");
+  tagText(Lg("2 · GÖSTERGE YEŞİLKEN BIRAK","2 · RELEASE ON GREEN"), clamp(b.x + 30, 120, W - 120), b.y - 44, "#5dffb4");
   ctx.save();
   if(M.t > 0.3){
     const k = ((M.t - 0.3) % 2.1)/2.1;                                   // 0-0.1 belirir, 0.1-0.55 çeker, 0.55-0.85 bekler, sonra solar
@@ -3594,7 +3803,9 @@ function nextEvent(){
   const e = M.ev[M.ei++];
   if(!e){ M.hold = true; return; }
   M.gt = e.t; updClock();
-  const dur = playEvent(e);
+  M.readT = 0;
+  let dur = playEvent(e);
+  if(dur > 0) dur = Math.max(dur, M.readT || 0);   // v1.1: satır okunmadan yenisi gelmesin (uzun cümle daha uzun kalır)
   if(!M.hold) runClock(dur, ["qend","half","end"].includes(e.k));
   renderCtrl();
 }
@@ -3627,6 +3838,7 @@ function bgPlay(e){
   const mine = e.team === "us", big = ["dunk","three","run","andone"].includes(e.k);
   const [a, b] = sayT(e.k === "ft" ? (e.pts === 2 ? "ft2" : "ft1") : e.k, ctxOf(e));
   const el = feed(a, {c:mine ? M.tc[0] : M.oc[0], ic:KIND_IC[e.k], cls:big ? "big" : ""});
+  M.readT = HIT + readSecs(a + " " + (b || ""));
   courtPlay(e);
   at(HIT, ()=>{
     if(b) addTo(el, b);
@@ -3637,7 +3849,10 @@ function bgPlay(e){
   });
   return 1.75;   // sonuç yazıldıktan sonra okumaya yetecek kadar bekle
 }
+// v1.1: bir satırı rahat okumak için gereken süre (saniye, 1x hızda). Kullanıcı: "maç anlatımı çok hızlı akıyor, hiçbir şey okuyamadım".
+const readSecs = html => clamp(1.1 + String(html).replace(/<[^>]*>/g, "").length/17, 2.4, 6);
 function feed(html, o={}){
+  if(M) M.readT = Math.max(M.readT || 0, readSecs(html));
   const el = document.createElement("div"), cls = o.cls || "";
   el.className = "fl " + cls;
   if(o.c) el.style.setProperty("--c", o.c);
