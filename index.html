@@ -360,7 +360,10 @@
   .offer b{font-size:17px}
   .offer b small{font-size:12px;opacity:.7}
   .offer i{grid-column:2;margin-top:-4px;font-style:normal;font-size:12px;opacity:.7}
-  .acc-cols{display:flex;gap:8px;justify-content:center;margin:4px 0 8px}
+  .acc-cols{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:4px 0 8px}
+  .acc-cols button.lk{opacity:.35;position:relative}.acc-cols button.lk::after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:11px}
+  .dol-ch button.lk{opacity:.55}
+  .btn.upg{display:flex;flex-direction:column;align-items:center;margin-top:8px;width:100%}.btn.upg small{font:600 11px var(--ui,inherit);opacity:.85;text-transform:none}
   .dol-pv{display:block;width:180px;height:198px;margin:6px auto 8px;border-radius:14px}
   .dol-ch{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:2px 0 8px}
   .dol-ch button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:700 13px var(--ui,inherit);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
@@ -371,9 +374,13 @@
   .acc-cols button{width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
   .acc-cols button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #2b7cff}
   .scard.acc .s-ic .tag{right:-44px;top:-6px;bottom:auto;white-space:nowrap}
+  .scard.acc .s-ic .tag.lvt{left:-44px;right:auto}
   .scard.acc{cursor:pointer}
-  .slots{display:flex;gap:7px}
-  .slot{width:50px;height:50px;display:grid;place-items:center;background:url(assets/ui/sq-navy.png) center/100% 100% no-repeat;color:#6f7fc4}
+  .slots{display:flex;gap:5px}
+  .vit.tap{cursor:pointer;position:relative}.vit.tap:active{transform:scale(.97)}
+  .vit.tap::after{content:"+";position:absolute;right:6px;top:4px;font:800 14px 'Barlow Condensed',sans-serif;color:#ffc83d}
+  .slot.lk{opacity:.75;grid-template-rows:1fr auto;padding:6px 0 3px}.slot.lk img{width:16px;height:16px}.slot.lk small{font:800 8.5px 'Barlow Condensed',sans-serif;color:#aab4e8;text-transform:uppercase}
+  .slot{width:44px;height:44px;display:grid;place-items:center;background:url(assets/ui/sq-navy.png) center/100% 100% no-repeat;color:#6f7fc4}
   .slot>*{margin-top:-6px}
   .slot.full{background-image:url(assets/ui/sq-white.png)}
   .slot img{width:30px;height:30px}
@@ -877,6 +884,8 @@ const SHOES = [
   {get nm(){ return Lg("Takım","Team"); }, price:300, c:"team"},
   {get nm(){ return Lg("Neon","Neon"); }, price:450, c:["#e9ff4a","#18c98a"]},
   {get nm(){ return Lg("Altın","Gold"); }, price:900, c:["#ffc83d","#ffffff"]},
+  {get nm(){ return Lg("Elmas","Diamond"); }, price:2500, c:["#8ff3ff","#ffffff"]},
+  {get nm(){ return Lg("Efsane","Legend"); }, price:6000, c:["#ff3df0","#ffd86b"]},
 ];
 const ACC = [
   {id:"ayakkabi", ic:"shoe", img:"sneaker", get nm(){ return Lg("Ayakkabı","Sneakers"); }, shoes:true},
@@ -886,7 +895,13 @@ const ACC = [
   {id:"corap", ic:"runner", img:"socks", price:200, get nm(){ return Lg("Uzun Çorap","Tall Socks"); }},
 ];
 const shoeCols = (m, team) => { const c = SHOES[m].c; return c === "team" ? teamColors(team || S.team) : c; };
-const ACC_COLS = ["#ffffff", "#17181f", "team", "#ffc83d", "#ff4d6a"], ACC_FANS = 0.06;
+/* v1.5 aksesuarlar aldıkça güzelleşir: ayakkabılar sırayla açılır (bir öncekini almadan sonraki alınmaz);
+   diğer aksesuarlar Standart → PRO → YILDIZ diye yükseltilir: her seviye yeni renkler açar, taraftar bonusunu artırır,
+   YILDIZ'da aksesuar maçta parlar. Renk listesinin ilk 5'i baştan, 2'si PRO'da, 2'si YILDIZ'da açılır. */
+const ACC_COLS = ["#ffffff", "#17181f", "team", "#ffc83d", "#ff4d6a", "#2ee59d", "#7b5cff", "#ffd86b", "#8ff3ff"], ACC_FANS = 0.06;
+const ACC_LV = [{get nm(){ return Lg("STANDART","STANDARD"); }, cols:5, fans:0.06, k:1}, {get nm(){ return "PRO"; }, get to(){ return Lg("PRO'YA YÜKSELT", "UPGRADE TO PRO"); }, cols:7, fans:0.09, k:3}, {get nm(){ return Lg("YILDIZ","STAR"); }, get to(){ return Lg("YILDIZ'A YÜKSELT", "UPGRADE TO STAR"); }, cols:9, fans:0.13, k:8}];
+const accLv = id => (S && S.acc && S.acc[id] && S.acc[id].lv) || 1;
+const accFans = () => ACC.reduce((t, a) => t + (accOn(a.id) ? (a.shoes ? 0.06 + Math.max(0, ((S.acc.ayakkabi.m || 0) - 2))*0.02 : ACC_LV[accLv(a.id) - 1].fans) : 0), 0);
 const accCol = (c, team) => ACC_COLS[c] === "team" ? teamColors(team || S.team)[0] : ACC_COLS[c];
 const accOn = id => !!(S && S.acc && S.acc[id] && S.acc[id].on);
 const accCount = () => ACC.filter(a => accOn(a.id)).length;
@@ -899,15 +914,23 @@ function weeklyRecovery(){ return 15 + (owns("diyet")?10:0) + houseLv().e; }
 function trainMult(k){ return (owns("hoca")?1.35:1) * (owns("top") && (k==="sut"||k==="ucluk") ? 1.2 : 1); }
 
 /* --- Sponsorlar --- */
+// v1.5: daha çok sponsor (kilitliler de görünür, kullanıcı açılacak çok şey olduğunu görsün) ve seviyeyle artan sponsor yuvası
 const SPONSORS = [
   {id:"bakkal", ic:"🏪", get nm(){ return Lg("Köşe Bakkalı", "Corner Store"); },           fans:40,    pay:60},
   {id:"spor",   ic:"🏬", get nm(){ return Lg("Yerel Spor Mağazası", "Local Sports Shop"); },    fans:180,   pay:220},
+  {id:"mobil",  ic:"📱", get nm(){ return Lg("Hızlı Mobil", "Swift Mobile"); },    fans:350,   pay:420},
   {id:"icecek", ic:"⚡", get nm(){ return Lg("Volt Enerji İçeceği", "Volt Energy Drink"); },    fans:600,   pay:800},
+  {id:"oto",    ic:"🚗", get nm(){ return Lg("Turbo Otomotiv", "Turbo Motors"); },    fans:1000,  pay:1500},
   {id:"ayak",   ic:"👟", get nm(){ return Lg("Sıçra Spor Ayakkabı", "Leap Sneakers"); },    fans:1500,  pay:2600},
+  {id:"tv",     ic:"📺", get nm(){ return Lg("Spor TV", "Sports TV"); },    fans:2500,  pay:4200},
   {id:"banka",  ic:"🏦", get nm(){ return Lg("Ulus Bankası", "Nation Bank"); },           fans:4000,  pay:8000},
+  {id:"hava",   ic:"✈️", get nm(){ return Lg("Gökyüzü Havayolları", "Skyway Airlines"); },    fans:6500,  pay:13000},
   {id:"kuresel",ic:"🌍", get nm(){ return Lg("Zirve Global Spor", "Summit Global Sports"); },      fans:10000, pay:22000},
+  {id:"tac",    ic:"👑", get nm(){ return Lg("Taç Lüks Saat", "Crown Luxury Watches"); },    fans:16000, pay:35000},
+  {id:"imza",   ic:"🚀", get nm(){ return Lg("Kendi İmza Ayakkabın", "Your Signature Shoe"); },    fans:25000, pay:60000},
 ];
-const MAX_SPONSORS = 2;
+const SPON_SLOT_TIER = [0, 0, 2, 4];   // 1-2. yuva baştan, 3. Altın'da, 4. Elmas'ta açılır
+const maxSpon = () => SPON_SLOT_TIER.filter(t => tierIdx(ovr()) >= t).length;
 
 /* --- Olay kartları: her seçenek bir etki uygular ve sonuç metni döner --- */
 function fx(o){ // kısa etki uygulayıcı
@@ -1053,7 +1076,7 @@ const EM = {"🤝":"handshake","⚡":"bolt","🎯":"target","🩹":"bandage","�
   "🧠":"brain","🧊":"ice","🦵":"leg","🦊":"fox","🦉":"owl","🦁":"lion","🚗":"car","🚀":"rocket","😬":"grimace","😤":"steam","😓":"sweat","😊":"smile","🗿":"moai","🗣":"trainer","🗑":"trash",
   "🕊":"dove","🔱":"trident","🔒":"lock","📱":"phone","📰":"news","📦":"package","📣":"megaphone","📉":"chart-down","📈":"chart-up","📅":"calendar","💸":"money-wings","💪":"biceps","💙":"blue-heart",
   "👨‍👩‍👦":"hug","👋":"wave","👊":"fist","🐻":"bear","🐺":"wolf","🐬":"dolphin","🐎":"horse","🐉":"dragon","🐅":"tiger","🐂":"ox","🏬":"dept-store","🏪":"store","🏦":"bank","🏡":"house-garden",
-  "🏠":"house","🏋":"lifter","🏆":"trophy","🎬":"clapper","🎤":"mic","🎙":"studio-mic","🎉":"party","🌪":"tornado","🌍":"globe","🌊":"water","✏":"pencil","✍":"writing","⛹":"baller","⚠":"warning",
+  "🏠":"house","📺":"tv","✈":"airplane","🏋":"lifter","🏆":"trophy","🎬":"clapper","🎤":"mic","🎙":"studio-mic","🎉":"party","🌪":"tornado","🌍":"globe","🌊":"water","✏":"pencil","✍":"writing","⛹":"baller","⚠":"warning",
   "⚙":"gear","☀":"sun","👑":"crown","💎":"gem","⚔":"swords","☘":"glow-star","👀":"star-struck","⬆":"up","🔁":"repeat","↩":"back-arrow","⏩":"ffwd","⏭":"next","✨":"sparkles"};
 const shopImg = n => `<img class="shop-img ${["car", "villa", "bighouse", "house"].includes(n) ? "wide" : ""}" src="assets/shop/${n}.svg" alt="" draggable="false">`;   // v1.2 mağaza çizimleri (assets/shop)
 const im = (n, cls="em") => `<img class="${cls}" src="assets/em/${n}.png" alt="" draggable="false">`;
@@ -1280,7 +1303,7 @@ const SK_IM  = {sut:"target", ucluk:"bow", pas:"handshake", savunma:"shield", hi
 const SK_INK = {sut:"#f06400", ucluk:"#cf8d00", pas:"#7a3fd6", savunma:"#1487c8", hiz:"#0a9f63"};   // açık kartta sayı rengi
 const SK_BAR = {sut:"orange", ucluk:"gold", pas:"purple", savunma:"blue", hiz:""};          // çubuk dolgusu
 const SK_TAG = {sut:"orange", ucluk:"yellow", pas:"royal", savunma:"blue", hiz:"green"};
-const SP_SQ  = {bakkal:"green", spor:"blue", icecek:"yellow", ayak:"red", banka:"royal", kuresel:"purple"};
+const SP_SQ  = {bakkal:"green", spor:"blue", mobil:"navy", icecek:"yellow", oto:"orange", ayak:"red", tv:"blue", banka:"royal", hava:"navy", kuresel:"purple", tac:"yellow", imza:"orange"};
 const DAY_IC = {...SK_IC, rest:"😴"};
 const DAY_IM = {...SK_IM, rest:"sleep"};
 
@@ -1360,7 +1383,7 @@ function showTiers(){
 function vitals(sfx){
   const face = S.morale >= 70 ? "grin" : S.morale >= 40 ? "smile" : "worried";
   return `<div class="vitals">
-    <div class="pn vit">${im("bolt","")}<div><div class="vh"><span>${Lg("Enerji","Energy")}</span><b>${Math.round(S.energy)}</b></div>${meter("en"+sfx, S.energy, S.energy<35?"low":"")}</div></div>
+    <div class="pn vit tap" data-act="energy" role="button" tabindex="0">${im("bolt","")}<div><div class="vh"><span>${Lg("Enerji","Energy")}</span><b>${Math.round(S.energy)}</b></div>${meter("en"+sfx, S.energy, S.energy<35?"low":"")}</div></div>
     <div class="pn vit">${im(face,"")}<div><div class="vh"><span>${Lg("Moral","Morale")}</span><b>${Math.round(S.morale)}</b></div>${meter("mo"+sfx, S.morale, S.morale<35?"low":"blue")}</div></div>
   </div>`;
 }
@@ -1472,20 +1495,23 @@ function renderShop(){
       `Style brings fans: each accessory you wear adds <b>${ACC_FANS*100}%</b> to the fans you win after a game. They show on your player in games.`)}</p>
     <div class="sgrid">${ACC.map(a=>{   // v0.15: karta dokununca dolap açılır (önizleme, model, renk, al/tak)
       const st = S.acc[a.id], owned = a.shoes ? !!(st && st.own && st.own.length) : !!st;
-      const sub = a.shoes ? Lg(`${SHOES.length} model`, `${SHOES.length} models`) : a.models ? Lg(`${a.models.length} model · ${ACC_COLS.length} renk`, `${a.models.length} styles · ${ACC_COLS.length} colors`) : Lg(`${ACC_COLS.length} renk`, `${ACC_COLS.length} colors`);
+      const nxt = !a.shoes && st && accLv(a.id) < ACC_LV.length ? Lg(` · ⬆️ ${ACC_LV[accLv(a.id)].nm} açık`, ` · ⬆️ ${ACC_LV[accLv(a.id)].nm} ready`) : "";
+      const sub = a.shoes ? Lg(`${(st && st.own || []).length}/${SHOES.length} model`, `${(st && st.own || []).length}/${SHOES.length} models`) : a.models ? Lg(`${a.models.length} model · ${ACC_COLS.length} renk`, `${a.models.length} styles · ${ACC_COLS.length} colors`) : Lg(`${ACC_COLS.length} renk`, `${ACC_COLS.length} colors`);
+      const sub2 = sub + nxt;
       return `<div class="pn white scard acc" data-accopen="${a.id}" role="button" tabindex="0">
-        <span class="s-ic">${a.img ? shopImg(a.img) : im(a.ic, "")}${st && st.on ? `<i class="tag green sm">${Lg("TAKILI","ON")}</i>` : ""}</span>
-        <b>${a.nm}</b><small>${sub}</small>
+        <span class="s-ic">${a.img ? shopImg(a.img) : im(a.ic, "")}${st && st.on ? `<i class="tag green sm">${Lg("TAKILI","ON")}</i>` : ""}${st && !a.shoes && accLv(a.id) > 1 ? `<i class="tag ${accLv(a.id) === 3 ? "yellow" : "royal"} sm lvt">${ACC_LV[accLv(a.id) - 1].nm}</i>` : ""}</span>
+        <b>${a.nm}</b><small>${sub2}</small>
         <span class="btn ${owned ? "primary" : "green"} sm">${owned ? Lg("DOLABI AÇ","OPEN") : a.shoes ? Lg(`${fmt(Math.min(...SHOES.map(x => x.price)))}'den`, `from ${fmt(Math.min(...SHOES.map(x => x.price)))}`) : `${im("coin")}${fmt(a.price)}`}</span>
       </div>`; }).join("")}</div>`;
 }
 function renderSpon(){
-  const full = S.sponsors.length >= MAX_SPONSORS;
-  const slots = [0,1].map(i=>{ const sp = SPONSORS.find(s=>s.id===S.sponsors[i]);
+  const full = S.sponsors.length >= maxSpon();
+  const slots = SPON_SLOT_TIER.map((t, i)=>{ const sp = SPONSORS.find(s=>s.id===S.sponsors[i]);
+    if(i >= maxSpon()) return `<div class="slot lk" title="${TIERS[t].nm}"><img src="assets/em/lock.png" alt=""><small>${TIERS[t].nm}</small></div>`;   // kilitli yuva: hangi seviyede açılır
     return sp ? `<div class="slot full">${emo(sp.ic,"")}</div>` : `<div class="slot">${plusGlyph}</div>`; }).join("");
   $("vSpon").innerHTML = `<section class="pn sphead"><div><small>${Lg("HAFTALIK GELİR","WEEKLY INCOME")}</small><b>${fmt(sponsorWeekly())}</b></div><div class="slots">${slots}</div></section>
-    <p class="hint">${Lg(`Taraftarın arttıkça büyük markalar kapını çalar. Aynı anda en fazla ${MAX_SPONSORS} sponsorla çalışabilirsin; ödemeler her hafta yatar.`,
-      `As your fan base grows, bigger brands come knocking. You can have up to ${MAX_SPONSORS} sponsors at a time; they pay every week.`)}</p>
+    <p class="hint">${Lg(`Taraftarın arttıkça büyük markalar kapını çalar. Aynı anda en fazla ${maxSpon()} sponsorla çalışabilirsin; ödemeler her hafta yatar.`,
+      `As your fan base grows, bigger brands come knocking. You can have up to ${maxSpon()} sponsors at a time; they pay every week.`)}</p>
     ${SPONSORS.map(sp=>{
       const mine = S.sponsors.includes(sp.id), open = S.fans >= sp.fans;
       const right = mine ? `<button class="btn grey sm" data-drop="${sp.id}">${Lg("BIRAK","DROP")}</button>`
@@ -1507,7 +1533,7 @@ function renderNav(){
   const badge = (id, v) => { const b = $(id); b.textContent = v || ""; b.classList.toggle("on", !!v); };
   badge("bTrain", !inj && daysLeft > 0 && S.energy >= 20 ? daysLeft : "");
   badge("bShop", SHOP.some(it=>!it.use && !owns(it.id) && S.money >= it.price) ? "!" : "");
-  badge("bSpon", S.sponsors.length < MAX_SPONSORS && SPONSORS.some(sp=>S.fans >= sp.fans && !S.sponsors.includes(sp.id)) ? "!" : "");
+  badge("bSpon", S.sponsors.length < maxSpon() && SPONSORS.some(sp=>S.fans >= sp.fans && !S.sponsors.includes(sp.id)) ? "!" : "");
 }
 function renderCareer(){ renderTop(); renderHub(); renderTrain(); renderShop(); renderSpon(); renderNav(); animateBars(); }
 
@@ -1690,6 +1716,17 @@ function doRest(r){
   toast(Lg("😴 Dinlendin, kendini daha iyi hissediyorsun.", "😴 You rested and feel better."));
   daysFullCheck();
 }
+// v1.5 ana sayfada enerjiye dokununca: içecek iç ya da dinlen (antrenman sekmesine gitmeden)
+function energyMenu(r){
+  if(!S) return;
+  const drinks = S.items.icecek || 0, daysLeft = 3 - S.dayUsed, restE = 35 + (owns("diyet")?10:0), full = S.energy >= 100;
+  const b = [];
+  if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg("+25 enerji · gün harcamaz", "+25 energy · no day used")}</small>`, f:()=>{ if(!full) doDrink(r); }});
+  else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); }});
+  b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
+  b.push({t:Lg("KAPAT","CLOSE"), cls:"ghost"});
+  showModal(Lg("Enerji","Energy"), `${Math.round(S.energy)}/100`, full ? Lg("Enerjin tam dolu!", "You're at full energy!") : S.energy < 35 ? Lg("Yorgunsun: maçta isabetin düşer, sakatlanma riski artar.", "You're tired: worse accuracy in games, higher injury risk.") : Lg("Maça dinç çıkmak için enerjini doldur.", "Top up your energy to be fresh for the game."), b, {icon:"⚡"});
+}
 function doDrink(r){
   if(!(S.items.icecek > 0)) return;
   S.items.icecek--; S.energy = clamp(S.energy + 25, 0, 100);
@@ -1723,17 +1760,22 @@ function dolapAcc(){   // önizlemede giyilenler: kayıttakiler + seçili olan (
 function renderDolap(el){
   const a = ACC.find(x => x.id === DOL.id), st = S.acc[DOL.id];
   let act;
-  if(a.shoes){ const own = !!(st && st.own && st.own.includes(DOL.m)), pr = SHOES[DOL.m].price;
-    act = !own ? `<button class="btn green" data-dact="buy" ${S.money < pr ? "disabled" : ""}>${im("coin")}${Lg("SATIN AL","BUY")} · ${fmt(pr)}</button>`
+  const ownS = i => !!(st && st.own && st.own.includes(i)), shoeLock = i => i > 0 && !ownS(i - 1) && !ownS(i);   // ayakkabılar sırayla açılır
+  if(a.shoes){ const own = ownS(DOL.m), pr = SHOES[DOL.m].price;
+    act = !own && shoeLock(DOL.m) ? `<button class="btn grey" disabled>${Lg(`🔒 ÖNCE ${up(SHOES[DOL.m - 1].nm)} AL`, `🔒 BUY ${up(SHOES[DOL.m - 1].nm)} FIRST`)}</button>`
+      : !own ? `<button class="btn green" data-dact="buy" ${S.money < pr ? "disabled" : ""}>${im("coin")}${Lg("SATIN AL","BUY")} · ${fmt(pr)}</button>`
       : st.on && st.m === DOL.m ? `<button class="btn grey" data-dact="off">${Lg("ÇIKAR","TAKE OFF")}</button>` : `<button class="btn primary" data-dact="on">${Lg("GİY","WEAR")}</button>`; }
   else act = !st ? `<button class="btn green" data-dact="buy" ${S.money < a.price ? "disabled" : ""}>${im("coin")}${Lg("SATIN AL","BUY")} · ${fmt(a.price)}</button>`
-      : `<button class="btn ${st.on ? "grey" : "primary"}" data-dact="${st.on ? "off" : "on"}">${st.on ? Lg("ÇIKAR","TAKE OFF") : Lg("TAK","WEAR")}</button>`;
+      : `<button class="btn ${st.on ? "grey" : "primary"}" data-dact="${st.on ? "off" : "on"}">${st.on ? Lg("ÇIKAR","TAKE OFF") : Lg("TAK","WEAR")}</button>`
+        + (accLv(a.id) < ACC_LV.length ? (() => { const L = ACC_LV[accLv(a.id)], pr = a.price*L.k;   // yükseltme: yeni renkler, daha çok taraftar, YILDIZ'da parlar
+          return `<button class="btn yellow upg" data-dact="lvup" ${S.money < pr ? "disabled" : ""}><span>⬆️ ${L.to} · ${fmt(pr)}</span><small>${Lg(`+${L.cols - ACC_LV[accLv(a.id) - 1].cols} renk · taraftar +%${Math.round(L.fans*100)}${accLv(a.id) === 2 ? " · maçta parlar" : ""}`, `+${L.cols - ACC_LV[accLv(a.id) - 1].cols} colors · fans +${Math.round(L.fans*100)}%${accLv(a.id) === 2 ? " · glows in games" : ""}`)}</small></button>`; })() : `<span class="tag yellow">★ ${ACC_LV[2].nm}</span>`);
   const owns = i => a.shoes && st && st.own && st.own.includes(i);
-  el.innerHTML = `<h3>${a.nm}</h3><div class="m-sub">${Lg(`Takılı her aksesuar taraftar +%${ACC_FANS*100}`, `Each accessory worn: fans +${ACC_FANS*100}%`)}</div>
+  const lv = a.shoes ? 0 : accLv(a.id), ncol = a.shoes ? 5 : ACC_LV[lv - 1].cols;
+  el.innerHTML = `<h3>${a.nm}${st && !a.shoes ? ` <span class="tag ${lv === 3 ? "yellow" : lv === 2 ? "royal" : "grey"} sm">${ACC_LV[lv - 1].nm}</span>` : ""}</h3><div class="m-sub">${a.shoes ? Lg("Üst modeller daha çok taraftar getirir, sırayla açılır", "Higher models bring more fans, unlock in order") : Lg(`Takılıyken taraftar +%${Math.round(ACC_LV[lv - 1].fans*100)}`, `Worn: fans +${Math.round(ACC_LV[lv - 1].fans*100)}%`)}</div>
     <canvas class="dol-pv" width="300" height="330"></canvas>
-    ${a.shoes ? `<div class="dol-ch">${SHOES.map((sh, i) => { const c = shoeCols(i); return `<button class="${DOL.m === i ? "on" : ""}" data-dm="${i}"><i style="background:linear-gradient(90deg,${c[0]} 60%,${c[1]} 60%)"></i>${sh.nm}<small>${owns(i) ? Lg("senin","owned") : fmt(sh.price)}</small></button>`; }).join("")}</div>`
+    ${a.shoes ? `<div class="dol-ch">${SHOES.map((sh, i) => { const c = shoeCols(i); return `<button class="${DOL.m === i ? "on" : ""} ${shoeLock(i) ? "lk" : ""}" data-dm="${i}"><i style="background:linear-gradient(90deg,${c[0]} 60%,${c[1]} 60%)"></i>${sh.nm}<small>${owns(i) ? Lg("senin","owned") : shoeLock(i) ? "🔒" : fmt(sh.price)}</small></button>`; }).join("")}</div>`
       : `${a.models ? `<div class="dol-ch">${a.models.map((m, i) => `<button class="${DOL.m === i ? "on" : ""}" data-dm="${i}">${m}</button>`).join("")}</div>` : ""}
-         <div class="acc-cols">${ACC_COLS.map((c, i) => `<button class="${DOL.c === i ? "on" : ""}" data-dc="${i}" style="--c:${accCol(i)}" aria-label="${Lg("renk","color")}"></button>`).join("")}</div>`}
+         <div class="acc-cols">${ACC_COLS.map((c, i) => `<button class="${DOL.c === i ? "on" : ""} ${i >= ncol ? "lk" : ""}" data-dc="${i}" ${i >= ncol ? "disabled" : ""} style="--c:${accCol(i)}" aria-label="${Lg("renk","color")}"></button>`).join("")}</div>`}
     <div class="dol-act">${act}</div>`;
   drawPreview(el.querySelector(".dol-pv"), dolapAcc());
 }
@@ -1744,6 +1786,7 @@ function dolapClick(e, el){
   else if(b.dataset.dc != null){ DOL.c = +b.dataset.dc; if(st){ st.c = DOL.c; save(); } SFX.tap(); }
   else if(b.dataset.dact === "buy"){
     const pr = a.shoes ? SHOES[DOL.m].price : a.price; if(S.money < pr) return;
+    if(a.shoes && DOL.m > 0 && !(st && st.own && st.own.includes(DOL.m - 1))) return;   // sırayla açılır
     S.money -= pr;
     if(a.shoes){ S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; S.acc.ayakkabi.own = [...new Set([...(S.acc.ayakkabi.own || []), DOL.m])]; Object.assign(S.acc.ayakkabi, {on:true, m:DOL.m}); }
     else S.acc[DOL.id] = {on:true, m:DOL.m, c:DOL.c};
@@ -1752,6 +1795,12 @@ function dolapClick(e, el){
   }
   else if(b.dataset.dact === "on"){ Object.assign(st, {on:true, m:DOL.m, c:a.shoes ? st.c : DOL.c}); SFX.tap(); renderCareer(); }
   else if(b.dataset.dact === "off"){ st.on = false; SFX.tap(); renderCareer(); }
+  else if(b.dataset.dact === "lvup" && st && accLv(a.id) < ACC_LV.length){
+    const L = ACC_LV[accLv(a.id)], pr = a.price*L.k; if(S.money < pr) return;
+    S.money -= pr; st.lv = accLv(a.id) + 1; st.on = true;
+    addNews("✨", () => Lg(`${a.nm} artık ${L.nm}! Yeni renkler açıldı.`, `${a.nm} is now ${L.nm}! New colors unlocked.`));
+    toast(`✨ <b>${a.nm}</b> → ${L.nm}`, "good"); SFX.coin(); buzz([15, 30, 15]); renderCareer();
+  }
   save(); renderDolap(el);
 }
 // Önizleme: maçtaki oyuncu çiziminin aynısı, dolabın tuvalinde (ctx geçici olarak değişir)
@@ -1764,7 +1813,7 @@ function drawPreview(c, acc){
 }
 function doSign(id){
   const sp = SPONSORS.find(s=>s.id === id);
-  if(!sp || S.sponsors.length >= MAX_SPONSORS || S.sponsors.includes(id) || S.fans < sp.fans) return;
+  if(!sp || S.sponsors.length >= maxSpon() || S.sponsors.includes(id) || S.fans < sp.fans) return;
   S.sponsors.push(id); addNews("🤝", () => Lg(`${sp.nm} ile sponsorluk anlaşması imzaladın.`, `You signed a sponsorship deal with ${sp.nm}.`));
   save(); renderCareer(); SFX.coin(); confetti(60); buzz(20);
   toast(Lg(`🤝 <b>${sp.nm}</b> ile anlaştın! Haftalık ${fmt(sp.pay)}`, `🤝 Deal signed with <b>${sp.nm}</b>! ${fmt(sp.pay)} a week`), "good");
@@ -1830,7 +1879,7 @@ function confirmReset(){
 
 const lastAct = {k:"", t:0};
 document.addEventListener("click", e=>{
-  const t = e.target.closest("button, [data-accopen]"); if(!t || t.disabled) return;   // aksesuar kartı (div) da dokunulabilir
+  const t = e.target.closest("button, [data-accopen], [data-act]"); if(!t || t.disabled) return;   // aksesuar kartı (div) da dokunulabilir
   SFX.unlock();
   const ds = t.dataset, r = t.getBoundingClientRect();
   if(ds.rest || ds.drink || ds.buy || ds.train){   // hızlı çift dokunuş: yeniden çizilen aynı düğmeye ikinci dokunuş ikinci kez gün/para harcamasın
@@ -1850,9 +1899,9 @@ document.addEventListener("click", e=>{
   else if(ds.num){ C.num = ((C.num - 1 + (+ds.num) + 99) % 99) + 1; SFX.tap(); renderCreate(); }
   else if(ds.skin){ C.skin = ds.skin; SFX.tap(); renderCreate(); }
   else if(ds.style){ C.style = ds.style; SFX.tap(); renderCreate(); }
-  else if(ds.act) doAct(ds.act);
+  else if(ds.act) doAct(ds.act, r);
 });
-function doAct(a){
+function doAct(a, r){
   if(a === "play"){ SFX.tap(); play(); }
   else if(a === "continue"){ SFX.whoosh(); if(S._legacy) openCreate("edit"); else { enterHub(); setTab("vHub"); } }
   else if(a === "new"){ SFX.tap();
@@ -1864,6 +1913,7 @@ function doAct(a){
   else if(a === "dice"){ C.name = randomName(); $("cName").value = C.name; SFX.tap(); renderCreate(); }
   else if(a === "settings"){ SFX.tap(); openSettings(); }
   else if(a === "tiers"){ SFX.tap(); showTiers(); }
+  else if(a === "energy"){ SFX.tap(); energyMenu(r); }
   else if(a === "sound") toggleSound();
   else if(a === "lang") toggleLang();
   else if(a === "speed") liveSpeed();
@@ -2233,7 +2283,10 @@ function setupScene(cfg){
   }
   M.mates = null; M.passRes = null; M.openIdx = -1;
   // v0.15: maç şutunda pota altında biri bizden biri rakipten iki ribaundcu. Kaçan top aşağı inince ikisi de uzanır.
-  M.rb = !M.drill && (M.type === "shot" || M.type === "double") ? {
+  // v1.5: sürüş ve pas sahnesinde de var (kullanıcı: "top oyuncuların arasına düşüyor, kimse almıyor"); orada top kaçana kadar
+  // görünmezler (late), kaçınca kenardan koşarak gelirler. Kaçan top en fazla iki kez ribaunda gider, her seferinde biri alır.
+  const late = M.type === "drive" || M.type === "passdrill";
+  M.rb = !M.drill && (M.type === "shot" || M.type === "double" || late) ? {late, n:0,
     us:{x:rnd(354, 364), y:FLOOR - 24, jump:0}, them:{x:rnd(316, 328), y:FLOOR - 24, jump:0}, done:false, win:null,
     nm:(M.ru && M.ru.filter((p, i) => i !== M.meSlot).map(p => p.nm).find(n => n !== M.mateNm)) || "" } : null;
   if(M.type === "passdrill"){   // pas: arkadaşlar sağda, her birinin önünde bir savunmacı; sırayla biri kısa süre boşa çıkar
@@ -2653,6 +2706,8 @@ function passToMate(){
   }
   M.phase = "pass"; M.t = 0; M.drag = null; M.tutor = null;
   M.passFrom = {x:M.ball.x, y:M.ball.y};
+  // v1.5 pota dibindeki arkadaşa pas: o, pas havadayken potaya kesip çemberin dibinde bitirir (eskiden durduğu yerden orta mesafe atıyordu)
+  if(M.mate.kick && M.mate.x > 240) M.mate.cut = {x0:M.mate.x, x1:rnd(304, 314)};
   M.ball.held = false;
   SFX.pass(); buzz(10);
   $("hint").textContent = "";
@@ -2670,7 +2725,7 @@ function mateShoot(){
   /* v1.1: önceden isabet açı sapmasıyla belirleniyordu; üçlükte sapma ±8° çıkıyor, kötü denk gelince top dik havaya gidip atanın önüne düşüyordu
      (kullanıcı: "arkadaşlarımın şutları potaya değmeden kendi üstüne gidiyor, üçlükte özellikle"). Şimdi önce girip girmeyeceği belirlenir:
      giren şut potanın ortasına, kaçan şut ön ya da arka çembere / tahtaya gider. Oran öncekiyle aynı düzeyde: boşta orta ~%65, üçlük ~%48. */
-  const pMake = clamp((m.kick ? 0.6 : 0.74) - Math.max(0, M.shotDist - 120)/900 + S.skills.pas/600 + (S.mates - 50)/400, 0.25, 0.86);
+  const pMake = clamp((m.kick ? 0.6 : 0.74) + (m.cut ? 0.1 : 0) - Math.max(0, M.shotDist - 120)/900 + S.skills.pas/600 + (S.mates - 50)/400, 0.25, 0.9);
   const make = Math.random() < pMake;
   launchVel(planShot(b.x, b.y, M.shotDist, make));
   m.jt = 0;
@@ -2703,7 +2758,7 @@ function driveTap(){
   if(M.guarded && res !== "blocked" && res !== "layupMiss" && Math.random() < clamp(0.35 - hizEff()/400, 0.12, 0.35))   // önünde savunmacı varken sürdün
     res = Math.random() < 0.55 ? "blocked" : "layupMiss";
   M.driveResult = res;
-  M.phase = "driveAnim"; M.t = 0; M.att++;
+  M.phase = "driveAnim"; M.t = 0; M.att++; M.dribPh0 = M.dribPh || 0;
   M.isThree = false;
   buzz(10);
   $("hint").textContent = "";
@@ -2760,7 +2815,7 @@ function dribDone(){
   }
   if(a.k === "in"){   // içeri sürüş turnike/smaç sahnesine döner: savunmacını geçtiysen önün boş (hızlı sürüş)
     const keepRb = M.rb, beat = a.res === "beat";
-    setupScene({type:"drive", fast:beat, px:Math.round(P.x), zk:beat ? 1 : DRIVE_GUARDED_ZK}); M.rb = null; M.guarded = !beat;   // geçemediysen bölgeler dar, blok riski var
+    setupScene({type:"drive", fast:beat, px:Math.round(P.x), zk:beat ? 1 : DRIVE_GUARDED_ZK}); M.guarded = !beat;   // geçemediysen bölgeler dar, blok riski var
     if(beat){ pop(Lg("GEÇTİN!","BLOW-BY!"), M.player.x, FLOOR - 160, "#38d39f"); }
     $("hint").textContent = ""; return;
   }
@@ -2818,6 +2873,14 @@ function passTap(p){
   M.mate = M.mates[i]; M.openIdx = -1;
   pop(open ? Lg("MÜKEMMEL","PERFECT") : Lg("GEÇ","LATE"), M.player.x, FLOOR-150, open ? "#38d39f" : "#ffcc4d");
   passToMate();
+}
+// v1.5 top sürme: top elden yere iner, sekip ele döner (ph: tur sayısı, tam sayıda top eldedir); kol topa uzanır, yere değince ses
+function bounceDrib(P, ph){
+  const b = M.ball, k = Math.abs(Math.cos(Math.PI*ph)), top = FLOOR - HAND_Y + 4;
+  b.x = P.x + 16; b.y = lerp(FLOOR - BALL_R, top, k);
+  const f = Math.floor(ph + 0.5); if(f !== M.dribF){ M.dribF = f; if(k < 0.3 && !M.dry) SFX.bounce(0.22); }
+  M.dribPh = ph;
+  P.pose = {k:"to", tx:b.x, ty:Math.min(b.y, FLOOR - 52), t2:[P.x - 16, FLOOR - 74]};
 }
 function finishDrive(){
   const b = M.ball, res = M.driveResult;
@@ -3068,8 +3131,9 @@ function blockRelease(){
 // Ribaund mücadelesi: rakip çoğu zaman kazanır (savunma ribaundu); takım uyumu ve çift savunma dışı şut şansı artırır
 function reboundStart(){
   const r = M.rb, b = M.ball;
-  r.done = true; r.caught = false;
-  const p = clamp(0.3 + (S.mates - 50)/300 + (M.type === "double" ? -0.05 : 0), 0.18, 0.5);
+  r.done = true; r.caught = false; r.n = (r.n || 0) + 1;
+  if(r.late && !r.shown){ r.shown = true; r.us.x = Math.min(W + 24, b.x + 120); r.them.x = Math.max(-24, b.x - 110); }   // kenardan koşup gelirler
+  const p = r.n > 1 ? 0.22 : clamp(0.3 + (S.mates - 50)/300 + (M.type === "double" ? -0.05 : 0), 0.18, 0.5);
   r.win = Math.random() < p ? "us" : "them";
   M.phase = "rebound"; M.t = 0;
   banner(r.win === "us" ? Lg("HÜCUM RİBAUNDU!","OFFENSIVE BOARD!") : Lg("RİBAUND RAKİPTE","THEIR REBOUND"), r.win === "us" ? "var(--blue)" : "var(--muted)");
@@ -3167,7 +3231,7 @@ function update(dt){
     if(M.phase === "drive"){
       // oyuncu potaya doğru yavaşça ilerler
       M.player.x = Math.min(M.player.x + dt*20, RIM_F - 70);
-      M.ball.x = M.player.x + 14;
+      bounceDrib(M.player, M.t*2.2);   // v1.5: sürerken top sektirilir
       if(M.fast) M.defs[0].x = Math.min(M.defs[0].x + dt*24, M.player.x - 30);   // arkadan kovalıyor
       else M.defs[0].x = Math.max(M.defs[0].x, M.player.x + 40);
     }
@@ -3242,23 +3306,24 @@ function update(dt){
     if(M.driveResult === "blocked"){ d.x = lerp(d.x, p.x + 30, 0.15); d.jump = k > 0.4 ? Math.sin(Math.PI*(k-0.4)/0.6)*60 : 0; }
     else d.x = lerp(d.x, p.x - 10, 0.05);
     const handUp = k > 0.45;
-    M.ball.x = p.x + (handUp ? 18 : 14);
-    M.ball.y = FLOOR - p.jump - (handUp ? 128 : HAND_Y);
+    if(handUp){ p.pose = null; M.ball.x = p.x + 18; M.ball.y = FLOOR - p.jump - 128; }
+    else { const a = M.dribPh0, e = Math.ceil(a) + 2; bounceDrib(p, lerp(a, e, k/0.45)); }   // turnikeye kalkana kadar iki kez daha sektirir
     if(k >= 1) finishDrive();
   } else if(M.phase === "pass"){
-    const T = 0.35, k = Math.min(1, M.t/T);
+    const T = M.mate.cut ? 0.5 : 0.35, k = Math.min(1, M.t/T);
+    if(M.mate.cut){ const c = M.mate.cut; M.mate.x = lerp(c.x0, c.x1, k*(2 - k)); }
     M.ball.x = lerp(M.passFrom.x, M.mate.x + 14, k);
     M.ball.y = lerp(M.passFrom.y, FLOOR - HAND_Y, k) - Math.sin(Math.PI*k)*25;
     if(k >= 1){ M.t = 0; M.phase = "mateWait"; }
   } else if(M.phase === "mateWait"){
     M.ball.x = M.mate.x + 14; M.ball.y = FLOOR - HAND_Y;
-    if(M.t > 0.25) mateShoot();
+    if(M.t > (M.mate.cut ? 0.12 : 0.25)) mateShoot();
   } else if(M.phase === "flight"){
     M.ball.flightT = M.t;
     physics(dt);
     M.trail.push({x:M.ball.x, y:M.ball.y}); if(M.trail.length>14) M.trail.shift();
     const b = M.ball;
-    if(M.rb && !M.rb.done && !b.scored && !b.blocked && b.vy > 0 && b.y > RIM_Y + 62 && b.x > 236 && b.x < 400 && (b.rimHit || b.boardHit || b.x > RIM_F - 30)){ reboundStart(); return true; }
+    if(M.rb && !M.rb.done && (M.rb.n || 0) < 2 && !b.scored && !b.blocked && b.vy > 0 && b.y > RIM_Y + 62 && b.x > 40 && b.x < 400 && (b.rimHit || b.boardHit || b.x > RIM_F - 30 || M.t > 0.5)){ reboundStart(); return true; }
     const done = b.bounces >= 2 || M.t > 4 || (b.scored && b.y > FLOOR-BALL_R-2) || (b.blocked && b.bounces>=1);
     if(done){
       if(!b.scored && !b.blocked){
@@ -3284,7 +3349,8 @@ function update(dt){
       if(r.win === "us" && r.ct > 0.28){   // ikinci şans: yakından bırak
         M.shooter = "reb"; M.isThree = false; b.held = false; b.rimHit = false; b.boardHit = false; b.bounces = 0;
         launchVel(hoopVelocity(b.x, b.y, 30), gauss()*0.05, gauss()*0.025); r.us.jump = 26;
-        M.phase = "flight"; M.t = 0;
+        M.phase = "flight"; M.t = 0; r.done = false; r.win = null;   // ikinci şans da kaçarsa top yine birinde kalır
+        r.last = "us";
       } else if(r.win === "them" && r.ct > 0.45){ M.phase = "result"; M.t = 0.3; }
     }
   } else if(M.phase === "result"){
@@ -3330,7 +3396,7 @@ function draw(){
 
   // oyuncular
   if(M.extras) M.extras.forEach(e => drawPerson(e.x, FLOOR - 10, e.us ? M.tc[0] : M.oc[0], e.us ? "#8d5a3b" : "#e8b48a", "def", e.n, e.us ? M.tc[1] : M.oc[1], null, FLOOR - 10));   // pota çevresindeki diğer oyuncular (geride)
-  if(M.rb){   // pota altındaki ribaundcular (biraz geride durur, top kaçınca onlar alır)
+  if(M.rb && (!M.rb.late || M.rb.shown)){   // pota altındaki ribaundcular (biraz geride durur, top kaçınca onlar alır)
     drawPerson(M.rb.them.x, M.rb.them.y - M.rb.them.jump, M.oc[0], "#d9a273", "def", jn(false, 2), M.oc[1], null, M.rb.them.y);
     drawPerson(M.rb.us.x, M.rb.us.y - M.rb.us.jump, M.tc[0], "#5e3a24", "def", jn(true, 3), M.tc[1], null, M.rb.us.y);
   }
@@ -3579,7 +3645,7 @@ function drawHoopRig(){
    Kullanıcı: "ayakkabılar artık daha havalıyım hissi vermiyor". Modele göre: Retro kırmızı şerit; Neon ışık saçar;
    Altın parlar ve ara ara ışıldar. Sıçrarken (smaç, şut) ayakkabının renginde iz kalır. */
 function drawShoes(legs, m, air, role, cols){   // m = -1: sade, herkesin giydiği temel ayakkabı (cols ile renk)
-  const [c1, c2] = cols || shoeCols(m), glow = m >= 3, t = M ? M.t : performance.now()/1000;
+  const [c1, c2] = cols || shoeCols(m), glow = m >= 3, t = M ? M.t : performance.now()/1000, shine = m >= 4;
   legs.forEach((l, li) => {
     const fx = l[2], fy = l[3] + 1;
     if(air > 18 && role !== "pose" && m >= 1){   // sıçrayış izi
@@ -3588,7 +3654,7 @@ function drawShoes(legs, m, air, role, cols){   // m = -1: sade, herkesin giydi�
       ctx.save(); ctx.globalAlpha = glow ? 0.55 : 0.32; ctx.fillStyle = g; ctx.fillRect(fx - 5, fy, 14, Math.min(70, air*0.45)); ctx.restore();
     }
     ctx.save();
-    if(glow){ ctx.shadowColor = c1; ctx.shadowBlur = m === 4 ? 8 + Math.sin(t*5)*3 : 10; }
+    if(glow){ ctx.shadowColor = c1; ctx.shadowBlur = m >= 4 ? 8 + Math.sin(t*5)*3 + (m - 4)*3 : 10; }
     ctx.fillStyle = c1; ctx.beginPath();   // saya: bilekten buruna
     ctx.moveTo(fx - 6, fy - 10); ctx.lineTo(fx + 2, fy - 10); ctx.quadraticCurveTo(fx + 4, fy - 4, fx + 13, fy - 2);
     ctx.quadraticCurveTo(fx + 17, fy - 1, fx + 16, fy + 2); ctx.lineTo(fx - 7, fy + 2); ctx.closePath(); ctx.fill();
@@ -3600,8 +3666,9 @@ function drawShoes(legs, m, air, role, cols){   // m = -1: sade, herkesin giydi�
     ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 0.9;   // bağcık
     for(let q = 0; q < 3; q++){ ctx.beginPath(); ctx.moveTo(fx + 1.5 + q*2.3, fy - 7.5 + q*1.5); ctx.lineTo(fx + 4.2 + q*2.3, fy - 6.4 + q*1.5); ctx.stroke(); }
     ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(fx - 4, fy - 9, 4, 1.1); ctx.fillRect(fx + 8, fy - 2.6, 4, 0.9);   // parlaklık
-    if(m === 4 && ((t*1.3 + li*0.5) % 2.2) < 0.25){   // altın: ara ara ışıltı
-      const k = ((t*1.3 + li*0.5) % 2.2)/0.25, r = 5*Math.sin(k*Math.PI), sx = fx + 8, sy = fy - 6;
+    const per = m >= 5 ? 1.4 : 2.2;
+    if(shine && ((t*1.3 + li*0.5) % per) < 0.25){   // altın ve üstü: ara ara ışıltı
+      const k = ((t*1.3 + li*0.5) % per)/0.25, r = 5*Math.sin(k*Math.PI), sx = fx + 8, sy = fy - 6;
       ctx.save(); ctx.fillStyle = "#fffbe6"; ctx.beginPath(); ctx.moveTo(sx, sy - r); ctx.lineTo(sx + r*0.25, sy); ctx.lineTo(sx, sy + r); ctx.lineTo(sx - r*0.25, sy); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.moveTo(sx - r, sy); ctx.lineTo(sx, sy + r*0.25); ctx.lineTo(sx + r, sy); ctx.lineTo(sx, sy - r*0.25); ctx.closePath(); ctx.fill(); ctx.restore();
     }
@@ -3652,7 +3719,9 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   const part = (sg, t0, t1, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();   // bir uzuv parçasını aksesuar renginde boya
     sg.forEach(([a, b, c, d]) => { ctx.moveTo(a + (c - a)*t0, b + (d - b)*t0); ctx.lineTo(a + (c - a)*t1, b + (d - b)*t1); }); ctx.stroke(); };
   const ac = id => acc && acc[id] && acc[id].on ? accCol(acc[id].c) : null;
-  if(ac("corap")){ part(legs, 0.56, 1, ac("corap"), 8.2);   // v1.5 uzun çorap: kıvrık lastikli ağız, iki şerit, yanda gölge
+  const glo = id => { if(acc && acc[id] && acc[id].lv >= 3){ ctx.shadowColor = ac(id); ctx.shadowBlur = 7 + Math.sin((M ? M.t : performance.now()/1000)*4)*2.5; } };   // YILDIZ seviyesi parlar
+  const glOff = () => { ctx.shadowBlur = 0; };
+  if(ac("corap")){ glo("corap"); part(legs, 0.56, 1, ac("corap"), 8.2); glOff();   // v1.5 uzun çorap: kıvrık lastikli ağız, iki şerit, yanda gölge
     part(legs, 0.56, 0.6, "rgba(0,0,0,.22)", 8.4); part(legs, 0.6, 0.62, "rgba(255,255,255,.25)", 8.4);
     const sc = acc.corap.c === 0 ? accCol(2) : acc.corap.c === 2 ? "#ffffff" : accCol(2); part(legs, 0.65, 0.68, sc, 8.4); part(legs, 0.71, 0.735, sc, 8.4);
     ctx.save(); ctx.translate(-2.4, 0); part(legs, 0.62, 0.98, "rgba(0,0,0,.14)", 2.6); ctx.restore(); }
@@ -3687,11 +3756,11 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   }
   arms.forEach(a => { ctx.moveTo(a[0], a[1]); ctx.lineTo(a[2], a[3]); });
   ctx.stroke();
-  if(ac("kolluk")){ part(arms, 0, 0.82, ac("kolluk"), 7.6);   // v1.5 kolluk: dikiş çizgisi, parlaklık, bilek ağzı ve küçük logo
+  if(ac("kolluk")){ glo("kolluk"); part(arms, 0, 0.82, ac("kolluk"), 7.6); glOff();   // v1.5 kolluk: dikiş çizgisi, parlaklık, bilek ağzı ve küçük logo
     part(arms, 0.05, 0.72, "rgba(255,255,255,.28)", 1.6); part(arms, 0.76, 0.82, "rgba(0,0,0,.25)", 7.8);
     arms.forEach(([a, b, c, d]) => { const lx = a + (c - a)*0.18, ly = b + (d - b)*0.18; ctx.fillStyle = acc.kolluk.c === 0 ? "#17181f" : "#ffffff"; ctx.beginPath(); ctx.arc(lx, ly, 1.3, 0, Math.PI*2); ctx.fill(); }); }
   if(ac("bileklik")){ const m = acc.bileklik.m || 0, t0 = m === 1 ? 0.62 : 0.74, t1 = m === 1 ? 0.92 : 0.88;   // İnce / Kalın / Çizgili
-    part(arms, t0, t1, ac("bileklik"), m === 1 ? 9.8 : 8.6);
+    glo("bileklik"); part(arms, t0, t1, ac("bileklik"), m === 1 ? 9.8 : 8.6); glOff();
     part(arms, t0, t0 + 0.03, "rgba(0,0,0,.22)", m === 1 ? 10 : 8.8); part(arms, t1 - 0.03, t1, "rgba(255,255,255,.3)", m === 1 ? 10 : 8.8);   // havlu kumaş kenarları
     if(m === 2) part(arms, (t0 + t1)/2 - 0.02, (t0 + t1)/2 + 0.02, acc.bileklik.c === 0 ? accCol(2) : "#ffffff", 8.8);
     if(m === 1) arms.forEach(([a, b, c, d]) => { const lx = a + (c - a)*0.77, ly = b + (d - b)*0.77; ctx.fillStyle = acc.bileklik.c === 0 ? "#17181f" : "#ffffff"; ctx.beginPath(); ctx.arc(lx, ly, 1.4, 0, Math.PI*2); ctx.fill(); }); }
@@ -3700,7 +3769,7 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   ctx.fillStyle = "#222";
   ctx.beginPath(); ctx.arc(x, y-110, 10, Math.PI, 0); ctx.fill();
   if(ac("bandana")){   // v1.5 bandana: başı saran kavisli bant, gölge ve parlaklık, ortada logo, arkada rüzgârda dalgalanan iki uç
-    const bc = ac("bandana"), bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff", tt = M ? M.t : performance.now()/1000;
+    glo("bandana"); const bc = ac("bandana"), bm = acc.bandana.m || 0, dark = acc.bandana.c === 0 ? "#17181f" : "#ffffff", tt = M ? M.t : performance.now()/1000;
     const wv = Math.sin(tt*7 + x*0.05)*1.6 + (air > 5 ? 2 : 0);
     ctx.fillStyle = bc; ctx.beginPath();   // uçlar
     ctx.moveTo(x-9, y-112); ctx.quadraticCurveTo(x-15, y-111 + wv*0.4, x-20, y-106 + wv); ctx.lineTo(x-18, y-104 + wv); ctx.quadraticCurveTo(x-13, y-107, x-9, y-108.5); ctx.fill();
@@ -3711,6 +3780,7 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
     if(bm === 1){ ctx.strokeStyle = dark; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x-10.5, y-111.6); ctx.quadraticCurveTo(x, y-114, x+10.5, y-111.6); ctx.stroke(); }   // çizgili
     if(bm === 2){ ctx.fillStyle = dark; for(const dx of [-7, -2.5, 2.5, 7]){ ctx.beginPath(); ctx.arc(x + dx, y - 112 - (1 - Math.abs(dx)/10)*1.4, 0.85, 0, Math.PI*2); ctx.fill(); } }   // puantiyeli
     if(bm === 0){ ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(x + 3, y - 112.6, 1.3, 0, Math.PI*2); ctx.fill(); }   // logo
+    glOff();
   }
   ctx.restore();
 }
@@ -3845,7 +3915,7 @@ function drawHall(V, ex, ey){   // kapalı salon: duvar, pencere / tavan ışık
     ctx.fillStyle = "#6e4d2f"; for(let r = 0; r < 4; r++){ const y = 292 + r*30; ctx.fillRect(-ex, y + 12, W + 2*ex, 8); ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.fillRect(-ex, y + 20, W + 2*ex, 3); ctx.fillStyle = "#6e4d2f"; }   // tahta tribün basamakları
   } else {
     const n = V.k === "hall" ? 3 : 5;   // tavan ışıkları
-    for(let i = 0; i < n; i++){ const x = (i + 0.5)*(W + 2*ex)/n - ex, y = V.top - 40;
+    if(isFinite(ex)) for(let i = 0; i < n; i++){ const x = (i + 0.5)*(W + 2*ex)/n - ex, y = V.top - 40;
       const lg = ctx.createRadialGradient(x, y, 2, x, y, 70); lg.addColorStop(0, "rgba(255,245,220,.35)"); lg.addColorStop(1, "rgba(255,245,220,0)");
       ctx.fillStyle = lg; ctx.fillRect(x - 70, y - 70, 140, 140); ctx.fillStyle = "#fff6dc"; ctx.fillRect(x - 10, y - 2, 20, 4); }
     if(V.k === "hall"){ ctx.fillStyle = "#1c2238"; for(let r = 0; r < 7; r++) ctx.fillRect(-ex, 196 + r*31.5, W + 2*ex, 6); }   // tribün basamakları
@@ -3938,9 +4008,10 @@ function drawAim(){
       ctx.fillStyle = `rgba(${rgb},${0.9 - i/dots*0.6})`;
       ctx.beginPath(); ctx.arc(x,y, 3.2 - i/dots*1.4, 0, Math.PI*2); ctx.fill();
     }
-    { const a = Math.atan2(vy, vx);   // yayın ucunda topun gideceği yönü gösteren ok
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = "rgba(255,255,255,.55)";
-      ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-3, -5); ctx.lineTo(-3, 5); ctx.closePath(); ctx.fill(); ctx.restore(); }
+    for(let j = 0; j < 3; j++){   // v1.5: ok yerine yay, giderek seyrelen ve sönen küçük noktalarla biter (kullanıcı isteği)
+      for(let k = 0; k < 3; k++){ vy += G*step*(1 + j*0.5)/3; x += vx*step*(1 + j*0.5)/3; y += vy*step*(1 + j*0.5)/3; }
+      ctx.fillStyle = `rgba(${rgb},${0.28 - j*0.08})`; ctx.beginPath(); ctx.arc(x, y, 1.6 - j*0.35, 0, Math.PI*2); ctx.fill();
+    }
   }
   if(releaseQuality(meterValue()).grade === "perfect"){   // v1.1: gösterge yeşildeyken top yeşil parlar: "şimdi bırak" hissi
     const r = BALL_R + 7 + Math.sin(M.t*26)*2;
@@ -4174,7 +4245,26 @@ function runClock(dur, still){
   const nx = M.ev[M.ei], to = still || !nx ? M.gt : Math.min(nx.t, periodEnd(M.gt));
   M.clk = {a:M.gt, b:Math.max(M.gt, to), u:0, dur}; M.wait = dur;
 }
-function liveResume(dur){ M.hold = false; runClock(dur); renderCtrl(); updMe(); }
+function liveResume(dur){ M.hold = false; coachCheck(); runClock(dur); renderCtrl(); updMe(); }
+/* v1.5 KOÇ OYUNDAN ALIR: kötü oynuyorsan (en az 3 hamlede not 4,8'in altı) ya da maça çok yorgun başladıysan (enerji < 30, 2. hamleden sonra)
+   koç seni bir süre kenara alır; o aradaki hamlelerin gider, sonra yeniden oyuna sokar. Maçta bir kez olur, son 3,5 dakikada olmaz. */
+function coachCheck(){
+  if(!M || !M.ev || !M.onCourt || M.over || M.subOut || M.gt > GAME - 210) return;
+  const acted = M.att + M.ast + (M.steals||0) + (M.stops||0) + (M.tov||0), r = liveRating();
+  const tired = M.energyStart < 30 && M.cur >= 2, bad = acted >= 3 && r < 4.8;
+  if(!tired && !bad) return;
+  const rest = M.ev.slice(M.ei), lastT = Math.min(...rest.filter(e => e.k === "me" && e.last).map(e => e.t), GAME);
+  const back = Math.min(M.gt + rnd(260, 420), lastT - 25);
+  if(back < M.gt + 90) return;
+  const drop = rest.filter(e => e.k === "me" && !e.last && e.t < back);
+  M.ev = M.ev.filter(e => !drop.includes(e)); M.moments -= drop.length;
+  M.subOut = true; M.onCourt = false;
+  insertEv({k:"subin", t:back, again:true});
+  feed(tired ? Lg(`Koç, yorgun görünen <b>${ek(M.meFull,"i")}</b> dinlendirmek için kenara aldı.`, `The coach pulls a tired-looking <b>${M.meFull}</b> for a breather.`)
+             : Lg(`Koç memnun değil: <b>${M.meFull}</b> kenara alındı. Kulübede kafanı topla!`, `The coach isn't happy: <b>${M.meFull}</b> is subbed out. Regroup on the bench!`), {cls:"me", ic:"🔁"});
+  courtTag(Lg("KENARA ALINDIN","SUBBED OUT"), "var(--bad)", 1.6); if(!M.ff) SFX.whistle();
+  if(bad) S.coach = clamp(S.coach - 2, 0, 100);
+}
 function nextEvent(){
   const e = M.ev[M.ei++];
   if(!e){ M.hold = true; return; }
@@ -4194,7 +4284,8 @@ function playEvent(e){
     case "end": return finalWhistle(e);
     case "me": triggerMoment(e); return 0;
     case "subin": M.onCourt = true;
-      feed(Lg(`Koç kenardan işaret etti: <b>${ek(M.meFull,"i")}</b> oyuna alıyor!`, `The coach waves from the bench: <b>${M.meFull}</b> is checking in!`), {cls:"me", ic:"🔁"});
+      feed(e.again ? Lg(`Koç bir şans daha veriyor: <b>${M.meFull}</b> yeniden oyunda!`, `The coach gives you another shot: <b>${M.meFull}</b> is back in!`)
+        : Lg(`Koç kenardan işaret etti: <b>${ek(M.meFull,"i")}</b> oyuna alıyor!`, `The coach waves from the bench: <b>${M.meFull}</b> is checking in!`), {cls:"me", ic:"🔁"});
       courtTag(Lg("OYUNA GİRİYORSUN!","YOU'RE IN!"), "var(--gold)", 1.5); updMe(); SFX.whistle(); return 1.8;
     case "timeout": feed(sayT("timeout", ctxOf(e))[0], {c:e.team === "us" ? M.tc[0] : M.oc[0], ic:"⏱️"}); courtTag(Lg("MOLA","TIMEOUT")); courtTimeout(); SFX.whistle(); return 1.7;
     case "crowd": feed(sayT("crowd", ctxOf(e))[0], {ic:"📣"}); return 1.3;
@@ -4311,10 +4402,13 @@ function finalWhistle(e){
 
 /* --- Oyuncu şeridi, not ve kontroller --- */
 function liveRating(win){
+  const fin = win !== undefined || M.over;   // takım sonucu yalnızca maç bitince sayılır
   if(win === undefined) win = M.us > M.them;
-  const pct = M.att ? M.made/M.att : 0;
-  return clamp(3.5 + M.myPts*0.22 + M.ast*0.45 + pct*2.5 + M.perfects*0.1 + (M.swishes||0)*SWISH_RT + (M.heaveMade||0)*0.6 + (M.steals||0)*0.4 + (M.stops||0)*0.15 + (M.myBlocks||0)*0.5 + (M.drebs||0)*0.2
-    - (M.tov||0)*0.3 - M.blocks*0.2 + (win ? 0.7 : -0.3), 1, 10);
+  /* v1.5 not performansla orantılı ve yumuşak: 6,0'dan başlar. İsabet oranı "önsel"le hesaplanır (iki hayali %45'lik şut eklenir),
+     böylece ilk şut tek başına notu 3'ten 7'ye zıplatmaz; her hamle notu en fazla ~0,8 oynatır. Takım sonucu yalnızca ±0,3. */
+  const pct = (M.made + 0.9)/(M.att + 2);
+  return clamp(6 + (pct - 0.45)*4 + M.myPts*0.08 + M.ast*0.25 + M.perfects*0.05 + (M.swishes||0)*SWISH_RT + (M.heaveMade||0)*0.3 + (M.steals||0)*0.3 + (M.stops||0)*0.12 + (M.myBlocks||0)*0.35 + (M.drebs||0)*0.12
+    - (M.tov||0)*0.35 - M.blocks*0.15 + (fin ? (win ? 0.3 : -0.3) : 0), 1, 10);
 }
 function renderMe(){
   $("lvMe").innerHTML = `<div class="av">${avatar(S.skin, M.tc, S.num, S.acc)}</div>
@@ -4355,8 +4449,8 @@ const MO_TIME = 12;
 const MOPT = {
   shot: {ic:"🎯", get t(){ return Lg("ŞUT AT", "SHOOT"); },       get d(){ return Lg("Orta mesafeden, kendi atışın", "From mid-range, your own shot"); },   cfg:{type:"shot", range:"mid", open:true}},
   shot3:{ic:"🏹", get t(){ return Lg("ÜÇLÜK DENE", "TRY A THREE"); },   get d(){ return Lg("Çizginin gerisinden, 3 sayı", "From behind the line, 3 points"); },    cfg:{type:"shot", range:"three", open:true}},
-  drive:{ic:"⚡", get t(){ return Lg("POTAYA SÜR", "DRIVE"); },   get d(){ return Lg("Savunmacını geç: turnike ya da smaç", "Beat your man: layup or dunk"); }, cfg:{type:"drive"}},
-  dunk: {ic:"💥", get t(){ return Lg("SMAÇA GİT", "GO FOR THE DUNK"); },    get d(){ return Lg("Önün boş, potaya uç", "Open lane, fly to the rim"); },            cfg:{type:"drive", fast:true}},
+  drive:{ic:"⚡", get t(){ return Lg("POTAYA SÜR", "DRIVE"); },   get d(){ return Lg("Savunmacı önünde: geç, turnike ya da smaç", "Defender in front: beat him, layup or dunk"); }, cfg:{type:"drive"}},
+  dunk: {ic:"💥", get t(){ return Lg("SMAÇA GİT", "GO FOR THE DUNK"); },    get d(){ return Lg("Hızlı hücum, önün boş: smaç bölgesi geniş", "Fast break, open lane: big dunk zone"); },            cfg:{type:"drive", fast:true}},
   heave:{ic:"🚀", get t(){ return Lg("UZAKTAN AT", "DEEP SHOT"); }, get d(){ return Lg("Son saniye! Logodan üç sayı dene", "Last second! Try a logo three"); }, cfg:{type:"shot", heave:true}},
   hold: {ic:"⏱", get t(){ return Lg("TOPU TUT", "HOLD IT"); }, get d(){ return Lg("Risk alma, çeyrek bitsin", "No risk, let the quarter end"); }},
   force:{ic:"🎯", get t(){ return Lg("ZORLA ŞUT", "FORCE A SHOT"); },    get d(){ return Lg("İki savunmacının arasından", "Between two defenders"); },     cfg:{type:"double"}},
@@ -4519,9 +4613,9 @@ function sceneEnd(){
   M.inScene = false; SFX.bed(BED_LIVE);
   const b = M.ball;
   const res = M.heave && M.timeUp && !M.picked ? "heaveTime"
-    : M.heave && !M.picked && !(M.rb && M.rb.win) && M.shooter !== "mate" ? (b.scored ? "heave" : "heaveMiss")   // orta saha: pas, kesilen pas ve ribaund kendi sonucunu anlatır
+    : M.heave && !M.picked && !(M.rb && (M.rb.win || M.rb.last)) && M.shooter !== "mate" ? (b.scored ? "heave" : "heaveMiss")   // orta saha: pas, kesilen pas ve ribaund kendi sonucunu anlatır
     : M.dribLost ? "dribLost" : M.timeUp ? (M.stolen ? "stolen" : "time") : M.picked ? "picked"
-    : M.rb && M.rb.win ? (M.rb.win === "us" ? (b.scored ? "putback" : "putbackMiss") : "dreb")
+    : M.rb && M.rb.win === "them" ? "dreb" : M.rb && M.rb.last === "us" ? (b.scored ? "putback" : "putbackMiss")
     : M.shooter === "mate" ? (b.scored ? "mateAst" : "mateMiss")
     : b.scored ? (M.dunk ? "dunk" : M.isThree ? "three" : M.type === "drive" ? "layup" : "two") : b.blocked ? "block" : "miss";
   const swish = b.scored && !b.rimHit && !b.boardHit;
@@ -4702,7 +4796,7 @@ function endMatch(){
   const L = LEAGUES[S.league];
   const bonus = Math.round(L.wage * (win?0.5:0) + (M.myPts + M.ast) * L.wage*0.05);
   const pay = Math.round((L.wage*(S.wageMult||1) + bonus) * (1 + tierBonus()));   // sözleşme (transfer) maaşı + seviye bonusu (Gümüş %5 … Elmas %35)
-  const newFans = Math.round(Math.max(0, Math.round(M.myPts*3 + M.dunks*8 + (M.heaveMade||0)*25 + (M.swishes||0)*SWISH_FANS + (rating-5)*8 + (win?10:0)) * (1 + S.league*0.8) * (1 + accCount()*ACC_FANS) * (1 + tierBonus())));
+  const newFans = Math.round(Math.max(0, Math.round(M.myPts*3 + M.dunks*8 + (M.heaveMade||0)*25 + (M.swishes||0)*SWISH_FANS + (rating-5)*8 + (win?10:0)) * (1 + S.league*0.8) * (1 + accFans()) * (1 + tierBonus())));
 
   S.money += pay;
   S.fans += newFans;
