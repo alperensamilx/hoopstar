@@ -1154,10 +1154,10 @@ const ovr = () => ovrOf(S.skills);
    ve kalıcı olarak maç kazancına (para ve taraftar) yüzde bonus. Merkezde "Gümüş'e 7 GEN kaldı" ibaresi; dokununca tüm seviyeler açılır. */
 const TIERS = [
   {id:"bronz",  get nm(){ return Lg("BRONZ","BRONZE"); },    min:0,  bonus:0,    money:0,     fans:0},
-  {id:"gumus",  get nm(){ return Lg("GÜMÜŞ","SILVER"); },    min:32, bonus:0.05, money:400,   fans:40},
-  {id:"altin",  get nm(){ return Lg("ALTIN","GOLD"); },      min:44, bonus:0.10, money:1200,  fans:150},
-  {id:"platin", get nm(){ return Lg("PLATİN","PLATINUM"); }, min:56, bonus:0.18, money:3500,  fans:500},
-  {id:"elmas",  get nm(){ return Lg("ELMAS","DIAMOND"); },   min:68, bonus:0.28, money:10000, fans:1500},
+  {id:"gumus",  get nm(){ return Lg("GÜMÜŞ","SILVER"); },    min:27, bonus:0.05, money:400,   fans:40},
+  {id:"altin",  get nm(){ return Lg("ALTIN","GOLD"); },      min:36, bonus:0.10, money:1200,  fans:150},
+  {id:"platin", get nm(){ return Lg("PLATİN","PLATINUM"); }, min:47, bonus:0.18, money:3500,  fans:500},
+  {id:"elmas",  get nm(){ return Lg("ELMAS","DIAMOND"); },   min:61, bonus:0.28, money:10000, fans:1500},
   {id:"efsane", get nm(){ return Lg("EFSANE","LEGEND"); },   min:80, bonus:0.40, money:30000, fans:5000},   // v1.4: Amerika Ligi için
 ];
 const tierIdx = o => TIERS.reduce((r, t, i) => o >= t.min ? i : r, 0);
@@ -1322,17 +1322,19 @@ const SFX = (()=>{
     unlock: A, preload, bed,
     status(){ return {loaded: Object.keys(smp).length, total: Object.keys(FILES).length}; },
     setCourt(i){ court = i | 0; },
-    bounce(v=1){
+    bounce(v=1){   // v1.7b: tamamen sentez: tok gövde + topun içindeki havanın kısa "pung"u + zemine çarpma tıkı
+      if(!soundOn) return;
       try{ court = venueIdx(); }catch(e){ court = 0; }
-      const vol = 0.3 + 0.7*v;
-      if(court === 0){   // beton: kısa, kuru, biraz pürüzlü "tak"
-        if(hitF("bounce", vol*0.85, rnd(1.02, 1.1), {hp:140, lp:2600, cut:3400, len:0.16})) { noise(0.035, 0.05*v, 1800, 0.8); return; }
-        tone(120, 0.08, "sine", 0.4*v, 0.6); noise(0.04, 0.18*v, 1500, 0.9); return;
+      const p = rnd(0.95, 1.05);
+      if(court === 0){   // beton: daha sert, kısa, kuru; yankı yok
+        tone(165*p, 0.09, "sine", 0.5*v, 0.5); tone(430*p, 0.06, "triangle", 0.06*v, 0.9);
+        noise(0.022, 0.16*v, 3200, 0.7, "highpass"); return;
       }
-      const big = court >= 4, mid = court >= 2;   // parke: tok gövde + salon yankısı
-      const fx = {hp:60, lp: big ? 1500 : 1900, low: 5, cut:3000, len:0.3, verb: big ? [0.11, 0.42, 0.5] : mid ? [0.08, 0.32, 0.38] : [0.05, 0.22, 0.25]};
-      if(hitF("bounce", vol, rnd(0.9, 0.97), fx)) { tone(85, 0.12, "sine", 0.18*v, 0.7); return; }
-      tone(90, 0.16, "sine", 0.45*v, 0.55); noise(0.05, 0.12*v, 260, 1);
+      const big = court >= 4, mid = court >= 2;   // parke: daha derin gövde, yumuşak tık, salon yankısı
+      tone(128*p, 0.13, "sine", 0.55*v, 0.48); tone(340*p, 0.08, "triangle", 0.05*v, 0.92);
+      noise(0.03, 0.09*v, 1300, 0.9);
+      const e = big ? [0.12, 0.22] : mid ? [0.09, 0.16] : [0.07, 0.1];
+      tone(120*p, 0.12, "sine", 0.55*v*e[1], 0.5, e[0]); tone(118*p, 0.12, "sine", 0.55*v*e[1]*0.45, 0.5, e[0]*2);
     },
     buy(){   // satın alma: yumuşak, temiz iki notalı çan (kayıt yerine sentez, cızırtısız)
       tone(784, 0.35, "sine", 0.07); tone(1175, 0.5, "sine", 0.06, 1, 0.09); tone(1568, 0.6, "sine", 0.025, 1, 0.09);
@@ -1356,7 +1358,7 @@ const SFX = (()=>{
     rest(){ tone(523, 0.3, "sine", 0.08, 0.8); tone(392, 0.4, "sine", 0.07, 0.8, 0.15); },
     drink(){ noise(0.18, 0.12, 3000, 2); tone(300, 0.2, "sine", 0.08, 2.2, 0.05); },
     levelup(){ if(!hit("levelup")) [523,659,784,1047].forEach((f,i)=>tone(f, 0.22, "triangle", 0.12, 1, i*0.09)); },
-    whoosh(){ noise(0.35, 0.18, 900, 0.6); hit("squeak", 1, rnd(0.95, 1.08)); },
+    whoosh(){ noise(0.35, 0.18, 900, 0.6); let v = 0; try{ v = venueIdx(); }catch(e){} if(v >= 1) hit("squeak", 1, rnd(0.95, 1.08)); },   // v1.7b: ayakkabı gıcırtısı yalnızca kapalı salonda (betonda olmaz)
   };
   return api;
 })();
@@ -1953,8 +1955,8 @@ function sndTest(k){
   else if(typeof SFX[k] === "function") SFX[k]();
 }
 function openCredits(){
-  showModal(Lg("Emeği Geçenler","Credits"), "Hoop Star: Street to Glory", Lg(`Arayüz parçaları: <b>Kenney UI Pack</b> ve <b>Game Icons</b> (CC0, kenney.nl)<br>İkonlar: <b>Microsoft Fluent Emoji</b> (MIT)<br>Yazı tipi: <b>Baloo 2</b> (SIL OFL)<br>Ses efektleri: <b>ElevenLabs</b> ile üretildi`,
-    `UI parts: <b>Kenney UI Pack</b> and <b>Game Icons</b> (CC0, kenney.nl)<br>Icons: <b>Microsoft Fluent Emoji</b> (MIT)<br>Font: <b>Baloo 2</b> (SIL OFL)<br>Sound effects: made with <b>ElevenLabs</b>`),
+  showModal(Lg("Emeği Geçenler","Credits"), "Hoop Star: Street to Glory", Lg(`Arayüz parçaları: <b>Kenney UI Pack</b> ve <b>Game Icons</b> (CC0, kenney.nl)<br>İkonlar: <b>Microsoft Fluent Emoji</b> (MIT)<br>Yazı tipi: <b>Baloo 2</b> (SIL OFL)<br>Ses efektleri: <b>ElevenLabs</b> ile üretildi<br><br>İlhamları için teşekkürler: <b>Emre Elbir</b> 🏀`,
+    `UI parts: <b>Kenney UI Pack</b> and <b>Game Icons</b> (CC0, kenney.nl)<br>Icons: <b>Microsoft Fluent Emoji</b> (MIT)<br>Font: <b>Baloo 2</b> (SIL OFL)<br>Sound effects: made with <b>ElevenLabs</b><br><br>Thanks for the inspiration: <b>Emre Elbir</b> 🏀`),
     [{t:Lg("Kapat","Close"), cls:"ghost"}], {icon:"⭐"});
 }
 function confirmReset(){
