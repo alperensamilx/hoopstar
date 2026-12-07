@@ -907,7 +907,6 @@ const SHOP = [
   {id:"icecek",  ic:"🥤", img:"drink", get nm(){ return Lg("Enerji İçeceği", "Energy Drink"); },  price:120,   use:true, get desc(){ return Lg("+25 enerji (tek kullanımlık)", "+25 energy (single use)"); }},
   {id:"kulaklik",ic:"🎧", img:"headphones", get nm(){ return Lg("Kulaklık", "Headphones"); }, price:600, get desc(){ return Lg("Maç öncesi müzik: her hafta +1 moral", "Pre-game music: +1 morale every week"); }},
   {id:"top",     ic:"🏀", get nm(){ return Lg("Antrenman Topu", "Training Ball"); },  price:450,   get desc(){ return Lg("Şut ve üçlük antrenmanı %20 daha verimli", "Shooting and three-point drills 20% more effective"); }},
-  {id:"ayakkabi",ic:"👟", get nm(){ return Lg("Pro Ayakkabı", "Pro Sneakers"); },    price:900,   get desc(){ return Lg("Maçta +8 hız etkisi", "+8 speed in games"); }},
   {id:"diyet",   ic:"🥗", img:"meal", get nm(){ return Lg("Diyetisyen", "Nutritionist"); },      price:2500,  get desc(){ return Lg("Haftalık +10 enerji toparlanması, dinlenme +10", "+10 weekly energy recovery, rest +10"); }},
   {id:"fizyo",   ic:"🩹", img:"physio", get nm(){ return Lg("Fizyoterapist", "Physio"); },   price:4000,  get desc(){ return Lg("Sakatlık riski yarıya iner, en fazla 1 hafta", "Half the injury risk, max 1 week out"); }},
   {id:"hoca",    ic:"🧑‍🏫", get nm(){ return Lg("Kişisel Antrenör", "Personal Coach"); },price:6000,  get desc(){ return Lg("Tüm antrenmanlar %35 daha verimli", "All training 35% more effective"); }},
@@ -1449,7 +1448,7 @@ function playerCard(p){
   const attrs = [[Lg("ŞUT","SHT"),p.skills.sut],[Lg("ÜÇLÜK","3PT"),p.skills.ucluk],[Lg("PAS","PASS"),p.skills.pas],[Lg("SAV","DEF"),p.skills.savunma],[Lg("HIZ","SPD"),p.skills.hiz]];
   return `<div class="pcard" data-tier="${tc}">
     <div class="pc-num">${p.num}</div>
-    <div class="pc-left"><b class="ovr">${o}</b><small>${Lg("GENEL","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
+    <div class="pc-left"><b class="ovr">${o}</b><small>${Lg("GÜÇ","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
     ${avatar(p.skin, teamColors(p.team), p.num, p.acc)}
     <div class="pc-name"><b>${esc(p.name)}</b><small>${crest(p.team,16)} ${tname(p.team)} · ${Lg(`${p.age} yaş`, `age ${p.age}`)}</small></div>
     <div class="pc-attrs">${attrs.map(([k,v])=>`<div><b>${Math.floor(v)}</b><small>${k}</small></div>`).join("")}</div>
@@ -1458,7 +1457,7 @@ function playerCard(p){
 // Kartın altındaki küçük ibare: bir sonraki seviyeye kaç genel reyting kaldı. Dokununca seviye listesi açılır.
 function tierBar(){
   const o = ovr(), i = tierIdx(o), t = TIERS[i], nx = TIERS[i + 1];
-  const txt = nx ? Lg(`<b>${nx.nm}</b> seviyeye <b>${nx.min - o} GEN</b> kaldı · ${o}/${nx.min}`, `<b>${nx.min - o} OVR</b> to <b>${nx.nm}</b> · ${o}/${nx.min}`)
+  const txt = nx ? Lg(`<b>${nx.nm}</b> seviyeye <b>${nx.min - o} GÜÇ</b> kaldı · ${o}/${nx.min}`, `<b>${nx.min - o} OVR</b> to <b>${nx.nm}</b> · ${o}/${nx.min}`)
                  : Lg("<b>EFSANE</b> seviyedesin, en tepedesin!", "You're a <b>LEGEND</b>, the very top!");
   const pct = nx ? 100*(o - t.min)/(nx.min - t.min) : 100;
   return `<button class="tierbar" data-act="tiers"><img src="assets/shop/tier-${t.id}.svg" alt=""><span class="tb-tx">${txt}${meter("tierm", pct, "gold thin")}</span><span class="tb-go">›</span></button>`;
@@ -1470,8 +1469,8 @@ function showTiers(){
       : Lg(`Ödül: <b>+${fmt(t.money)}</b> · <b>+${fmtN(t.fans)}</b> taraftar<br>Kalıcı: maç parası ve taraftar <b>+%${Math.round(t.bonus*100)}</b>`,
            `Reward: <b>+${fmt(t.money)}</b> · <b>+${fmtN(t.fans)}</b> fans<br>Forever: game pay and fans <b>+${Math.round(t.bonus*100)}%</b>`);
     const lgOpen = LEAGUES.find(l => l.tier === i);
-    const right = i < ci ? `<span class="tag green sm">${Lg("GEÇİLDİ","DONE")}</span>` : i === ci ? `<span class="tag yellow sm">${Lg("ŞU AN","NOW")}</span>` : `<span class="tag ink sm">${t.min - o} ${Lg("GEN","OVR")}</span>`;
-    return `<div class="tierrow ${i === ci ? "cur" : i > ci ? "tlock" : ""}"><img src="assets/shop/tier-${t.id}.svg" alt=""><div><em>${t.nm} · ${t.min}+ ${Lg("GEN","OVR")}</em>${lgOpen ? `<span class="tl-lg">🏟 ${lgOpen.name}</span>` : ""}${what}</div>${right}</div>`;
+    const right = i < ci ? `<span class="tag green sm">${Lg("GEÇİLDİ","DONE")}</span>` : i === ci ? `<span class="tag yellow sm">${Lg("ŞU AN","NOW")}</span>` : `<span class="tag ink sm">${t.min - o} ${Lg("GÜÇ","OVR")}</span>`;
+    return `<div class="tierrow ${i === ci ? "cur" : i > ci ? "tlock" : ""}"><img src="assets/shop/tier-${t.id}.svg" alt=""><div><em>${t.nm} · ${t.min}+ ${Lg("GÜÇ","OVR")}</em>${lgOpen ? `<span class="tl-lg">🏟 ${lgOpen.name}</span>` : ""}${what}</div>${right}</div>`;
   }).join("");
   showModal(Lg("SEVİYELER","TIERS"), Lg(`Genel reytingin <b>${o}</b>. Antrenmanla becerilerini geliştir; genel reyting yükseldikçe kartın bir üst seviyeye çıkar.`,
     `Your overall is <b>${o}</b>. Improve your skills in training; as your overall rises, your card moves up a tier.`),
@@ -1505,7 +1504,7 @@ function renderHub(){
          `<b>Season goal:</b> average rating ${promoGoal()} or higher → ${top ? "stay at the top" : `a move to the <b>${LEAGUES[S.league+1].name}</b>`}.`);
   const nxL = S.league + 1 < LEAGUES.length ? S.league + 1 : null;
   const tierReq = nxL == null ? "" : canLeague(nxL) ? `<br><small>✅ ${Lg(`${LEAGUES[nxL].name} için kart seviyen hazır`, `Your card is ready for the ${LEAGUES[nxL].name}`)}</small>`
-    : `<br><small>🔒 ${Lg(`${LEAGUES[nxL].name} için <b>${TIERS[LEAGUES[nxL].tier].nm}</b> seviye gerek (${TIERS[LEAGUES[nxL].tier].min} GEN, şu an ${ovr()})`, `The ${LEAGUES[nxL].name} needs a <b>${TIERS[LEAGUES[nxL].tier].nm}</b> card (${TIERS[LEAGUES[nxL].tier].min} OVR, now ${ovr()})`)}</small>`;
+    : `<br><small>🔒 ${Lg(`${LEAGUES[nxL].name} için <b>${TIERS[LEAGUES[nxL].tier].nm}</b> seviye gerek (${TIERS[LEAGUES[nxL].tier].min} GÜÇ, şu an ${ovr()})`, `The ${LEAGUES[nxL].name} needs a <b>${TIERS[LEAGUES[nxL].tier].nm}</b> card (${TIERS[LEAGUES[nxL].tier].min} OVR, now ${ovr()})`)}</small>`;
   const pct = Math.round(100*ss.made/Math.max(1,ss.att));
   const cells = [[Lg("MAÇ","W-L"), g ? `${ss.w}-${g-ss.w}` : "–"], [Lg("SAYI","PTS"), g ? (ss.pts/g).toFixed(1) : "–"], [Lg("ASİST","AST"), g ? (ss.ast/g).toFixed(1) : "–"],
                  [Lg("İSABET","FG%"), g ? Lg(`%${pct}`, `${pct}%`) : "–"], [Lg("NOT","RTG"), g ? avg.toFixed(1) : "–"]];
@@ -5372,7 +5371,7 @@ function offerPicker(offers, title, sub, note, stayTxt, onStay){
 }
 function tierNote(lg){   // üst lig ilgileniyor ama kart seviyesi yetmiyor
   const t = TIERS[LEAGUES[lg].tier];
-  return Lg(`👀 <b>${LEAGUES[lg].name}</b> kulüpleri seni izliyor ama imza için <b>${t.nm}</b> seviye (${t.min} GEN) olmalısın. Şu an ${ovr()} GEN.`,
+  return Lg(`👀 <b>${LEAGUES[lg].name}</b> kulüpleri seni izliyor ama imza için <b>${t.nm}</b> seviye (${t.min} GÜÇ) olmalısın. Şu an ${ovr()} GÜÇ.`,
             `👀 <b>${LEAGUES[lg].name}</b> clubs are watching, but they need a <b>${t.nm}</b> card (${t.min} OVR) to sign you. You're at ${ovr()}.`);
 }
 /* Sezon içi teklifler (4. haftadan sonra, iyi oynuyorsan arada bir): iki seçenek gelir. Ortalaman 6,8 üstündeyse ve kart seviyen yetiyorsa biri üst ligden.
