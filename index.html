@@ -384,6 +384,13 @@
   .dq-n{font:800 13px 'Barlow Condensed',sans-serif;color:#c9d2ff;min-width:34px;text-align:right}.dq-ok{color:#18b86b;font-weight:800;min-width:34px;text-align:center}
   .hubrow{display:flex;gap:8px;margin:8px 0}.hubrow .btn{flex:1}.chemline{font-size:12px;color:#c9d2ff;text-align:center;margin:-2px 0 8px}
   .lrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px}.lr{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}.lr img{width:20px;height:20px}.lr small{font:800 8.5px 'Barlow Condensed',sans-serif;opacity:.8}.lr.past{opacity:.45}.lr.now{background:rgba(255,200,61,.3);box-shadow:inset 0 0 0 2px #ffc83d}
+  #adOv{position:fixed;inset:0;z-index:9999;background:rgba(3,6,20,.94);display:flex;align-items:center;justify-content:center}
+  #adOv .ad-box{width:78%;max-width:320px;aspect-ratio:9/12;border-radius:20px;background:linear-gradient(160deg,#ff9a3d,#7a2cff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  #adOv small{position:absolute;top:12px;left:14px;font-weight:800;font-size:11px;letter-spacing:1px;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:8px}
+  #adOv b{font-size:34px;font-weight:900}#adOv span{font-size:14px;opacity:.85}
+  #adOv i{position:absolute;top:10px;right:12px;font-style:normal;font-weight:900;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
+  .tdot-ad{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;font-size:17px}
+  .shop-img.photo{mix-blend-mode:multiply;object-fit:contain}
   #storyOv{position:fixed;inset:0;z-index:9999;background:#05070f}
   #storyOv iframe{width:100%;height:100%;border:0;display:block}
   #storyOv button{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
@@ -911,8 +918,8 @@ const SHOP = [
   {id:"fizyo",   ic:"🩹", img:"physio", get nm(){ return Lg("Fizyoterapist", "Physio"); },   price:4000,  get desc(){ return Lg("Sakatlık riski yarıya iner, en fazla 1 hafta", "Half the injury risk, max 1 week out"); }},
   {id:"hoca",    ic:"🧑‍🏫", get nm(){ return Lg("Kişisel Antrenör", "Personal Coach"); },price:6000,  get desc(){ return Lg("Tüm antrenmanlar %35 daha verimli", "All training 35% more effective"); }},
   {id:"araba",   ic:"🚗", img:"beetle", get nm(){ return Lg("Araba", "Car"); },      price:5000, get desc(){ return Lg("+40 taraftar, her hafta +1 moral", "+40 fans, +1 morale every week"); }},
-  {id:"sporaraba", ic:"🏎️", img:"car", need:"araba", get nm(){ return Lg("Üstü Açık Spor Araba", "Convertible Sports Car"); }, price:22000, get desc(){ return Lg("+150 taraftar, her hafta +3 moral", "+150 fans, +3 morale every week"); }},
-  {id:"suv",     ic:"🚙", img:"suv", need:"sporaraba", get nm(){ return Lg("Lüks Arazi Aracı", "Luxury Off-Roader"); }, price:55000, get desc(){ return Lg("+350 taraftar, her hafta +5 moral", "+350 fans, +5 morale every week"); }},
+  {id:"sporaraba", ic:"🏎️", img:"car", need:"araba", get nm(){ return Lg("Spor Araba", "Sports Car"); }, price:22000, get desc(){ return Lg("+150 taraftar, her hafta +3 moral", "+150 fans, +3 morale every week"); }},
+  {id:"suv",     ic:"🚙", img:"suv", need:"sporaraba", get nm(){ return Lg("Arazi Aracı", "Off-Roader"); }, price:55000, get desc(){ return Lg("+350 taraftar, her hafta +5 moral", "+350 fans, +5 morale every week"); }},
   {id:"saat",    ic:"⌚", img:"watch", get nm(){ return Lg("Lüks Saat", "Luxury Watch"); }, price:12000, get desc(){ return Lg("+250 taraftar, sponsorlar %10 fazla öder", "+250 fans, sponsors pay 10% more"); }},
   {id:"ev",      ic:"🏠", img:"house", get nm(){ return Lg("Kendi Evin", "Your Own House"); },      price:20000, get desc(){ return Lg("Her hafta +2 moral ve +6 enerji", "+2 morale and +6 energy every week"); }},
   {id:"buyukev", ic:"🏡", img:"bighouse", need:"ev", get nm(){ return Lg("Büyük Ev", "Big House"); }, price:60000, get desc(){ return Lg("Her hafta +4 moral ve +10 enerji", "+4 morale and +10 energy every week"); }},
@@ -1041,7 +1048,7 @@ const STYLES = {
 const SKINS = ["#f1c9a5","#d9a273","#b97b4f","#8d5a3b","#5e3a24"];
 const FIRST = ["Deniz","Emir","Kerem","Arda","Mert","Efe","Ege","Kaan","Barış","Yiğit","Alp","Onur","Tuna","Doruk","Aras","Çınar"];
 const LAST  = ["Kaya","Aksoy","Ateş","Çelik","Yalın","Doğan","Tunç","Aydın","Kılıç","Özer","Sezer","Toprak","Demir","Karaca"];
-const NAME_FAV = ["Kaan Zabun", "Yusuf Elbir", "Berkay Okyay", "Ufuk Yükselen"];   // zar isimleri (kullanıcının listesi)
+const NAME_FAV = ["Kaan Zabun", "Yusuf Elbir", "Berkay Okyay", "Ufuk Yükselen", "Hikmet Çağatay"];   // zar isimleri (kullanıcının listesi)
 let nameI = Math.floor(Math.random()*NAME_FAV.length);
 const randomName = () => NAME_FAV[nameI++ % NAME_FAV.length];   // v2.0: zar yalnızca bu isimleri sırayla getirir
 
@@ -1129,7 +1136,8 @@ const EM = {"🤝":"handshake","⚡":"bolt","🎯":"target","🩹":"bandage","�
   "👨‍👩‍👦":"hug","👋":"wave","👊":"fist","🐻":"bear","🐺":"wolf","🐬":"dolphin","🐎":"horse","🐉":"dragon","🐅":"tiger","🐂":"ox","🏬":"dept-store","🏪":"store","🏦":"bank","🏡":"house-garden",
   "🏠":"house","📺":"tv","✈":"airplane","🏋":"lifter","🏆":"trophy","🎬":"clapper","🎤":"mic","🎙":"studio-mic","🎉":"party","🌪":"tornado","🌍":"globe","🌊":"water","✏":"pencil","✍":"writing","⛹":"baller","⚠":"warning",
   "⚙":"gear","☀":"sun","👑":"crown","💎":"gem","⚔":"swords","☘":"glow-star","👀":"star-struck","⬆":"up","🔁":"repeat","↩":"back-arrow","⏩":"ffwd","⏭":"next","✨":"sparkles"};
-const shopImg = n => `<img class="shop-img ${["car", "villa", "bighouse", "house"].includes(n) ? "wide" : ""}" src="assets/shop/${n}.svg" alt="" draggable="false">`;   // v1.2 mağaza çizimleri (assets/shop)
+const SHOP_PHOTO = ["car", "suv", "beetle"];   // v2.0: gerçekçi araç görselleri (PNG, beyaz zemin kart rengine karışır)
+const shopImg = n => `<img class="shop-img ${["car", "suv", "beetle", "villa", "bighouse", "house"].includes(n) ? "wide" : ""} ${SHOP_PHOTO.includes(n) ? "photo" : ""}" src="assets/shop/${n}.${SHOP_PHOTO.includes(n) ? "png" : "svg"}" alt="" draggable="false">`;   // v1.2 mağaza çizimleri (assets/shop)
 const im = (n, cls="em") => `<img class="${cls}" src="assets/em/${n}.png" alt="" draggable="false">`;
 const emName = ch => EM[String(ch).replace(/️/g, "")];
 const emo = (ch, cls) => { const n = emName(ch); return n ? im(n, cls) : ch; };                              // tek ikon
@@ -1554,12 +1562,13 @@ function renderTrain(){
   const why = inj ? Lg("Sakatken antrenman yapamazsın, dinlenebilirsin.", "You can't train while injured, but you can rest.")
     : daysLeft <= 0 ? Lg("Bu haftanın antrenman günleri bitti. Maça çık!", "No training days left this week. Go play the game!")
     : lowE ? Lg("Enerjin çok düşük, önce dinlen.", "Your energy is too low, rest first.")
+    : adLocked() ? Lg("2 ücretsiz antrenmanı yaptın. 📺 Reklam izleyerek 3. antrenmanı aç.", "You've done 2 free trainings. 📺 Watch an ad to unlock the 3rd.")
     : Lg(`Bu hafta <b>${daysLeft}</b> gün hakkın var. İyi çalışırsan daha çok gelişirsin.`, `<b>${daysLeft}</b> day${daysLeft > 1 ? "s" : ""} left this week. Train well to improve more.`);   // v1.3: kısa tutuldu (kartlarda açıklama yok, ayrıntı çalışmanın içinde)
   const restE = 35 + (owns("diyet")?10:0), drinks = S.items.icecek || 0;
   const bonus = [owns("hoca") && ["trainer",Lg("Antrenör +%35","Coach +35%")], owns("top") && ["ball",Lg("Şut ve üçlük +%20","Shooting +20%")], owns("diyet") && ["salad",Lg("Dinlenme +10","Rest +10")], owns("ayakkabi") && ["shoe",Lg("Maçta +8 hız","+8 speed in games")]].filter(Boolean);
   $("vTrain").innerHTML = `
     <section class="pn thead">
-      <div class="th-row"><div><b class="h">${Lg("ANTRENMAN","TRAINING")}</b><small>${why}</small></div><div class="tdots">${[0,1,2].map(i=>`<img src="assets/ui/${i<S.dayUsed?"check-on":"check-off"}.png" alt="">`).join("")}</div></div>
+      <div class="th-row"><div><b class="h">${Lg("ANTRENMAN","TRAINING")}</b><small>${why}</small></div><div class="tdots">${[0,1,2].map(i=>i === 2 && i >= S.dayUsed && !S.adDay ? `<span class="tdot-ad" title="${Lg("Reklamla açılır","Unlocks with an ad")}">📺</span>` : `<img src="assets/ui/${i<S.dayUsed?"check-on":"check-off"}.png" alt="">`).join("")}</div></div>
       <div class="en-row">${im("bolt","")}<div><div class="vh"><span>${Lg("Enerji","Energy")}</span><b>${Math.round(S.energy)}/100</b></div>${meter("en-t", S.energy, S.energy<35?"low":"")}</div></div>
       ${bonus.length ? `<div class="bonus">${bonus.map(([i,t])=>`<span class="tag green">${im(i)}${t}</span>`).join("")}</div>` : ""}
     </section>
@@ -1744,7 +1753,25 @@ function drillCfg(k, i){
   if(k === "savunma") return {type:"defend", dp:[1.15, 1.0, 0.88][i] - lv*0.08, zk:[1.2, 1.0, 0.85][i] - lv*0.1};
   return {type:"drive", fast:i === 0, dp, zk};
 }
+// v2.0: haftada 2 antrenman ücretsiz; 3. gün antrenmanı için kısa bir reklam izlenir (S.adDay, hafta başında sıfırlanır)
+const adLocked = () => S.dayUsed === 2 && !S.adDay;
+function adTrainOffer(k){
+  showModal(Lg("3. ANTRENMAN","3RD TRAINING"), "", Lg("Bu haftanın 2 ücretsiz antrenmanını yaptın. Kısa bir reklam izle, 3. antrenmanın açılsın!", "You've used this week's 2 free trainings. Watch a short ad to unlock the 3rd one!"),
+    [{t:Lg("📺 REKLAM İZLE","📺 WATCH AD"), f:()=>showAd(() => { S.adDay = true; save(); renderCareer(); toast(Lg("✅ 3. antrenman açıldı!","✅ 3rd training unlocked!"), "good"); if(k) setTimeout(() => startDrill(k), 300); })},
+     {t:Lg("Vazgeç","Cancel"), cls:"ghost"}], {icon:"📺"});
+}
+/* Reklam katmanı: mağaza sürümünde gerçek ödüllü reklam SDK'sı window.HoopAds.showRewarded(onDone, onFail) olarak bağlanır.
+   Yoksa (web/test) 5 saniyelik örnek reklam ekranı gösterilir. */
+function showAd(done){
+  if(window.HoopAds && window.HoopAds.showRewarded){ try{ window.HoopAds.showRewarded(done, () => toast(Lg("Reklam yüklenemedi, sonra tekrar dene.","Ad failed to load, try again later."), "bad")); return; }catch(e){} }
+  SFX.bed(0);
+  const o = document.createElement("div"); o.id = "adOv"; let n = 5;
+  o.innerHTML = `<div class="ad-box"><small>${Lg("REKLAM","AD")}</small><b>Hoop Star</b><span>${Lg("Örnek reklam alanı","Sample ad space")}</span><i id="adN">${n}</i></div>`;
+  document.body.appendChild(o);
+  const tm = setInterval(() => { n--; const el = $("adN"); if(el) el.textContent = n; if(n <= 0){ clearInterval(tm); o.remove(); done(); } }, 1000);
+}
 function startDrill(k){
+  if(DRILLS[k] && adLocked() && S.energy >= 20 && S.injured <= 0){ adTrainOffer(k); return; }
   if(!DRILLS[k] || S.dayUsed >= 3 || S.energy < 20 || S.injured > 0) return;
   SFX.unlock();
   M = {drill:{k, n:0, score:0, reps:[], gift:false}, tc:teamColors(S.team), oc:["#7d86ad","#e9edff"], popups:[], shake:0, t:0, cur:0,
@@ -2080,6 +2107,11 @@ function seeded(n){ let h = (n >>> 0) || 1; return () => (h = (Math.imul(h, 1103
 // takımın kalıcı kadrosu (aynı takım hep aynı isimlerle çıkar): 0-4 ilk beş, 5-6 yedek
 function roster(team, avoid, avoidNum){
   const r = seeded(hashStr(team)*7 + 3), used = new Set(avoid), nums = new Set(avoidNum), out = [];
+  // v2.0: kullanıcının verdiği isimler (oyuncunun kendi adı hariç) kadrolarda yer alır: bizim takımda 2, her rakipte 1 kişi
+  const me = S && S.name ? S.name.trim().split(/\s+/).pop() : "";
+  const fav = NAME_FAV.map(n => n.split(" ").pop()).filter(n => n !== me);
+  const pickF = S && team === S.team ? fav.slice(0, 2) : fav.length > 2 ? [fav[2 + hashStr(team) % (fav.length - 2)]] : [];
+  for(const nm of pickF){ if(used.has(nm)) continue; used.add(nm); let num; do num = 1 + Math.floor(r()*45); while(nums.has(num)); nums.add(num); out.push({nm, num}); }
   while(out.length < 7){
     const nm = RLAST[Math.floor(r()*RLAST.length)]; if(used.has(nm)) continue; used.add(nm);
     let num; do num = 1 + Math.floor(r()*45); while(nums.has(num)); nums.add(num);
@@ -4239,9 +4271,55 @@ function drawTutor(){
 
 // v0.15 (kullanıcının seçimi B, sonra "yanda olsun"): bırakış göstergesi oyuncunun solunda dikey ince çubuk. Aşağıdan yukarı dolar ve geri döner:
 // alt sarı (zayıf), yeşil (MÜKEMMEL), üst turuncu → kırmızı (sert). Uzaklaşan kamerada da ekranda aynı boyda çizilir.
+// v2.0: atış barı tasarım seçenekleri (METER_STYLE: 0 mevcut ince dikey, 1 kapsül, 2 yay, 3 yatay, 4 halka, 5 segmentli)
+let METER_STYLE = 0;
+function drawMeterAlt(st, v, g0, g1, q){
+  const bx = zx(M.ball.x), by = zy(M.ball.y), px = zx(M.player.x), hard = q === "hard", perf = q === "perfect";
+  const mk = hard ? "#ff5a6a" : "#ffffff";
+  if(st === 1){   // kapsül: kalın, çentikli, yanında ok
+    const w = 18, h = 130, x = Math.max(10, px - 52), y = zy(FLOOR) - 190, Y = u => y + h*(1 - u);
+    ctx.fillStyle = "rgba(6,10,23,.78)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, h + 8, 13); ctx.fill();
+    const gr = ctx.createLinearGradient(0, y + h, 0, y); gr.addColorStop(0, "#3a4a7a"); gr.addColorStop(1, "#ff4d5e");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w, h, 9); ctx.fill();
+    ctx.fillStyle = "#ffd23f"; ctx.fillRect(x, Y(Math.min(1, g1 + 0.12)), w, h*(Math.min(1, g1 + 0.12) - g1)); ctx.fillRect(x, Y(g0), w, h*Math.min(g0, 0.12));
+    ctx.shadowColor = "#2fd897"; ctx.shadowBlur = perf ? 18 : 10; ctx.fillStyle = "#2fd897"; ctx.beginPath(); ctx.roundRect(x - 2, Y(g1), w + 4, h*(g1 - g0), 4); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1; for(let i = 1; i < 10; i++){ ctx.beginPath(); ctx.moveTo(x + 3, Y(i/10)); ctx.lineTo(x + w - 3, Y(i/10)); ctx.stroke(); }
+    const my = Y(v); ctx.fillStyle = mk; ctx.beginPath(); ctx.moveTo(x + w + 4, my); ctx.lineTo(x + w + 14, my - 7); ctx.lineTo(x + w + 14, my + 7); ctx.fill();
+    ctx.fillRect(x - 3, my - 2, w + 6, 4);
+  } else if(st === 2){   // yay: topun çevresinde 140°lik yay, nokta yay boyunca ilerler
+    const R = 44, a0 = Math.PI*0.85, a1 = Math.PI*0.15 - Math.PI*2, A = u => a0 + (a1 - a0)*u;   // soldan alttan → sağ üste
+    const cx = bx, cy = by;
+    ctx.lineCap = "round"; ctx.lineWidth = 12; ctx.strokeStyle = "rgba(6,10,23,.7)"; ctx.beginPath(); ctx.arc(cx, cy, R, A(0), A(1), true); ctx.stroke();
+    ctx.lineWidth = 8; ctx.strokeStyle = "rgba(255,255,255,.28)"; ctx.beginPath(); ctx.arc(cx, cy, R, A(0), A(1), true); ctx.stroke();
+    ctx.strokeStyle = "#ff4d5e"; ctx.beginPath(); ctx.arc(cx, cy, R, A(Math.min(1, g1 + 0.1)), A(1), true); ctx.stroke();
+    ctx.shadowColor = "#2fd897"; ctx.shadowBlur = perf ? 16 : 8; ctx.strokeStyle = "#2fd897"; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, cy, R, A(g0), A(g1), true); ctx.stroke(); ctx.shadowBlur = 0;
+    const a = A(v); ctx.fillStyle = mk; ctx.strokeStyle = "#0b1230"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx + Math.cos(a)*R, cy + Math.sin(a)*R, 7, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+  } else if(st === 3){   // yatay: başın üstünde geniş hap
+    const w = 130, h = 14, x = clamp(px - w/2 + 10, 8, W - w - 8), y = zy(FLOOR) - 215, X = u => x + w*u;
+    ctx.fillStyle = "rgba(6,10,23,.78)"; ctx.beginPath(); ctx.roundRect(x - 4, y - 4, w + 8, h + 8, 11); ctx.fill();
+    const gr = ctx.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, "#f5c542"); gr.addColorStop(g0, "#bfe36a"); gr.addColorStop(g1, "#bfe36a"); gr.addColorStop(1, "#ff3b4f");
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w, h, 7); ctx.fill();
+    ctx.shadowColor = "#2fd897"; ctx.shadowBlur = perf ? 16 : 8; ctx.fillStyle = "#2fd897"; ctx.beginPath(); ctx.roundRect(X(g0), y - 2, w*(g1 - g0), h + 4, 4); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = mk; ctx.beginPath(); ctx.roundRect(X(v) - 2.5, y - 7, 5, h + 14, 2.5); ctx.fill();
+  } else if(st === 4){   // halka: dış halka topa doğru daralır; yeşil halkayla çakışınca bırak
+    const rr = u => 62 - 46*u, cx = bx, cy = by;
+    ctx.lineWidth = (rr(g0) - rr(g1)); ctx.strokeStyle = perf ? "rgba(47,216,151,.75)" : "rgba(47,216,151,.45)"; ctx.beginPath(); ctx.arc(cx, cy, (rr(g0) + rr(g1))/2, 0, Math.PI*2); ctx.stroke();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = mk; ctx.shadowColor = perf ? "#2fd897" : "transparent"; ctx.shadowBlur = perf ? 12 : 0; ctx.beginPath(); ctx.arc(cx, cy, rr(v), 0, Math.PI*2); ctx.stroke(); ctx.shadowBlur = 0;
+  } else if(st === 5){   // segmentli: 12 dilim alttan dolar, yeşil dilimler parlar
+    const n = 12, sw = 16, sh = 8, gap = 3, x = Math.max(10, px - 46), y0 = zy(FLOOR) - 96;
+    ctx.fillStyle = "rgba(6,10,23,.75)"; ctx.beginPath(); ctx.roundRect(x - 5, y0 - n*(sh + gap) - 3, sw + 10, n*(sh + gap) + 8, 8); ctx.fill();
+    for(let i = 0; i < n; i++){
+      const u = (i + 0.5)/n, on = u <= v, inG = u >= g0 - 0.5/n && u <= g1 + 0.5/n, y = y0 - (i + 1)*(sh + gap);
+      ctx.fillStyle = inG ? (on ? "#2fd897" : "rgba(47,216,151,.35)") : on ? (u > g1 ? "#ff4d5e" : "#ffd23f") : "rgba(255,255,255,.14)";
+      if(inG && on && perf){ ctx.shadowColor = "#2fd897"; ctx.shadowBlur = 12; }
+      ctx.beginPath(); ctx.roundRect(x, y, sw, sh, 3); ctx.fill(); ctx.shadowBlur = 0;
+    }
+  }
+}
 function drawMeter(){
   const v = meterValue(), hw = greenWidth()/2, c = SHOT_TUNE.gC, q = releaseQuality(v).grade;
   ctx.save(); unzoom();
+  if(METER_STYLE){ drawMeterAlt(METER_STYLE, v, c - hw, c + hw, q); ctx.restore(); return; }
   const w = 10, h = 110, x = Math.max(8, zx(M.player.x) - 40), y = zy(FLOOR) - 176, Y = u => y + h*(1 - u);
   const g0 = c - hw, g1 = c + hw, o0 = Math.max(0.01, g0 - hw*1.6), o1 = Math.min(0.99, g1 + hw*0.8);
   ctx.fillStyle = "rgba(6,10,23,.7)"; ctx.beginPath(); ctx.roundRect(x - 3, y - 3, w + 6, h + 6, 8); ctx.fill();
@@ -5316,7 +5394,7 @@ function weekEnd(){
   S.money += spon;
   S.energy = clamp(S.energy + weeklyRecovery(), 0, 100);
   S.morale = clamp(S.morale + weeklyMorale(), 5, 100);
-  S.week++; S.dayUsed = 0; S.dayLog = []; S.oppStr = null;
+  S.week++; S.dayUsed = 0; S.dayLog = []; S.oppStr = null; S.adDay = false;
   return {spon};
 }
 
