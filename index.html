@@ -785,14 +785,14 @@ const tname = t => LANG === "en" ? (TEAM_EN[t] || t) : t;
 /* =========================================================
    VERİ / KAYIT
    ========================================================= */
-/* v1.3 lig merdiveni: Mahalle → 2. Lig → 1. Lig → Avrupa Ligi → Amerikan Pro Ligi. Her lige çıkmak için kart seviyesi gerekir
-   (tier: TIERS sırası; Gümüş → 2. Lig, Altın → 1. Lig, Platin → Avrupa, Elmas → Pro Lig). Takımlar gerçek kulüplerin renklerini taşır, adları farklıdır. */
+/* v1.3 lig merdiveni: Mahalle → 2. Lig → 1. Lig → Avrupa Ligi → NBA (kullanıcının isteğiyle bu adla). Her lige çıkmak için kart seviyesi gerekir
+   (tier: TIERS sırası; Gümüş → 2. Lig, Altın → 1. Lig, Platin → Avrupa, Elmas → NBA). Takımlar gerçek kulüplerin renklerini taşır, adları farklıdır. */
 const LEAGUES = [
   {get name(){ return Lg("Mahalle Ligi", "Street League"); },        wage:150,  opp:[60,75],   diff:0.0,  tier:0, crowd:150},
   {get name(){ return Lg("2. Lig", "Second Division"); },            wage:450,  opp:[70,85],   diff:0.25, tier:1, crowd:800},
   {get name(){ return Lg("1. Lig", "First Division"); },             wage:1200, opp:[78,92],   diff:0.5,  tier:2, crowd:3200},
   {get name(){ return Lg("Avrupa Ligi", "European League"); },       wage:3000, opp:[85,100],  diff:0.8,  tier:3, crowd:11000},
-  {get name(){ return Lg("Amerikan Pro Ligi", "US Pro League"); },   wage:8000, opp:[92,112],  diff:1.0,  tier:4, crowd:19000},
+  {get name(){ return Lg("NBA", "NBA"); },   wage:8000, opp:[92,112],  diff:1.0,  tier:4, crowd:19000},
 ];
 // [Türkçe ad, İngilizce ad, ana renk, ikinci renk, arma ikonu]
 const TEAM_DB = [
@@ -4735,7 +4735,7 @@ function showSeasonEnd(r){
   const sub = Lg(`Sezon ${r.season} · ${r.w}G ${r.g-r.w}M · Ort. not ${r.avg.toFixed(1)}`, `Season ${r.season} · ${r.w}W ${r.g-r.w}L · Avg rating ${r.avg.toFixed(1)}`);
   if(r.kind === "offers"){
     const pro = r.offers[0].lg === LEAGUES.length - 1;
-    offerPicker(r.offers, pro ? Lg("PRO LİGDEN TEKLİFLER!","PRO LEAGUE OFFERS!") : Lg("ÜST LİGDEN TEKLİFLER!","OFFERS FROM ABOVE!"), sub,
+    offerPicker(r.offers, pro ? Lg("NBA'DEN TEKLİFLER!","NBA OFFERS!") : Lg("ÜST LİGDEN TEKLİFLER!","OFFERS FROM ABOVE!"), sub,
       Lg(`Harika sezon! <b>${LEAGUES[r.offers[0].lg].name}</b> kulüpleri seni istiyor. Birini seç.`, `What a season! <b>${LEAGUES[r.offers[0].lg].name}</b> clubs want you. Pick one.`),
       Lg(`${tname(S.team)} ile kal`, `Stay with ${tname(S.team)}`), ()=>rejectOffer(r.offers[0]));
     confetti(160); SFX.levelup(); SFX.cheer(true);
