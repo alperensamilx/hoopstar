@@ -313,6 +313,7 @@
   .t-ic{position:absolute;right:-7px;top:-9px;width:46px;height:46px;filter:drop-shadow(0 3px 3px rgba(40,50,110,.3))}
   .t-v{display:block;font-weight:800;font-size:38px;line-height:.95;color:var(--c)}
   .t-nm{display:block;font-weight:800;font-size:14.5px;line-height:1.1;letter-spacing:.2px;text-transform:uppercase;margin-top:1px}
+  .tcard .t-nm{margin-bottom:8px}
   .tcard>small{display:block;font-weight:600;font-size:11.5px;line-height:1.25;color:var(--ink2);margin:2px 0 7px;min-height:29px}
   .tcard>small i{display:block;font-style:normal;font-weight:800;color:var(--c);margin-top:2px}
   .perks{display:grid;gap:4px;margin:10px auto 0;max-width:270px;text-align:left;font-size:13px}
@@ -1394,8 +1395,7 @@ function renderTrain(){
   const why = inj ? Lg("Sakatken antrenman yapamazsın, dinlenebilirsin.", "You can't train while injured, but you can rest.")
     : daysLeft <= 0 ? Lg("Bu haftanın antrenman günleri bitti. Maça çık!", "No training days left this week. Go play the game!")
     : lowE ? Lg("Enerjin çok düşük, önce dinlen.", "Your energy is too low, rest first.")
-    : Lg(`Bu hafta <b>${daysLeft}</b> gün hakkın var. Her çalışma 20 enerji ve 3 alıştırma; ne kadar iyi yaparsan o kadar gelişirsin.`,
-         `<b>${daysLeft}</b> day${daysLeft > 1 ? "s" : ""} left this week. Each drill costs 20 energy and has 3 rounds; the better you do, the more you improve.`);
+    : Lg(`Bu hafta <b>${daysLeft}</b> gün hakkın var.`, `<b>${daysLeft}</b> day${daysLeft > 1 ? "s" : ""} left this week.`);   // v1.3: kısa tutuldu (kartlarda açıklama yok, ayrıntı çalışmanın içinde)
   const restE = 35 + (owns("diyet")?10:0), drinks = S.items.icecek || 0;
   const bonus = [owns("hoca") && ["trainer",Lg("Antrenör +%35","Coach +35%")], owns("top") && ["ball",Lg("Şut ve üçlük +%20","Shooting +20%")], owns("diyet") && ["salad",Lg("Dinlenme +10","Rest +10")], owns("ayakkabi") && ["shoe",Lg("Maçta +8 hız","+8 speed in games")]].filter(Boolean);
   $("vTrain").innerHTML = `
@@ -1408,7 +1408,7 @@ function renderTrain(){
       const m = trainMult(k);
       return `<button class="pn white tcard" data-train="${k}" style="--c:${SK_INK[k]}" ${daysLeft<=0||inj||lowE?"disabled":""}>
         ${im(SK_IM[k],"t-ic")}
-        <b class="t-v">${Math.floor(S.skills[k])}</b><span class="t-nm">${s.nm}</span><small>${s.desc}<i>${DRILLS[k].what}</i></small>
+        <b class="t-v">${Math.floor(S.skills[k])}</b><span class="t-nm">${s.nm}</span>
         ${meter("sk-"+k, S.skills[k], SK_BAR[k])}
         <span class="t-cost"><span>−20 ${im("bolt")}${m>1 ? ` <em>${Lg(`+%${Math.round((m-1)*100)}`, `+${Math.round((m-1)*100)}%`)}</em>` : ""}</span><span class="tag ${SK_TAG[k]}">${Lg("ÇALIŞ","TRAIN")}</span></span>
       </button>`; }).join("")}</div>
