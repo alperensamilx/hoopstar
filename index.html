@@ -747,11 +747,8 @@
   .res-lgh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
   .res-lgh b{font-family:var(--display);font-weight:800;font-size:14px;letter-spacing:1.2px}
   .res-lgh span{font-size:12px;color:#ffd86b;font-weight:700}
-  #resLg{position:relative;max-height:172px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:10px;
-    -webkit-mask-image:linear-gradient(180deg,#000 0,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 0,#000 82%,transparent)}
-  #resLg.end{-webkit-mask-image:none;mask-image:none}
-  #resLg thead th{position:sticky;top:0;z-index:1;background:#283064}
-  .res-scr{display:block;text-align:center;font-size:10.5px;color:#9aa4d6;margin-top:2px}
+  #resLg{position:relative;border-radius:10px}   /* 8 Aralık 2026 (kullanıcı: "tabloyu kaydırırken ekran kaymıyor, takılıyor"): iç kaydırma alanı kalktı, tablo tam boy; yalnızca sayfa kayar */
+  #resLg thead th{background:#283064}
   .res-lgb{display:flex;gap:8px;margin-top:8px}.res-lgb .btn{flex:1}
   .ltbl.mini td,.ltbl.mini th{padding:3px 4px;font-size:12px}
   .ltbl tr.gap td{text-align:center;color:#7f88b8;padding:0;line-height:1}
@@ -1704,7 +1701,7 @@ function renderTrain(){
       ${bonus.length ? `<div class="bonus">${bonus.map(([i,t])=>`<span class="tag green">${im(i)}${t}</span>`).join("")}</div>` : ""}
     </section>
     <button class="free-card" data-act="free"><span class="fc-ic">${emo("🏀", "em")}</span><div><b>${Lg("SERBEST ÇALIŞMA","FREE PRACTICE")}</b><small>${Lg("Sahayı, saati ve havayı seç: serbest atış, üçlük, smaç · enerji harcamaz", "Pick court, time and weather: free throws, threes, dunks · no energy used")}</small></div><i>›</i></button>
-    <div class="tgrid">${Object.entries(SKILLS).map(([k,s])=>{
+    <div class="tgrid">${Object.entries(SKILLS).filter(([k]) => k !== "pas").map(([k,s])=>{   // 8 Aralık 2026 (kullanıcı): pas antrenmanı kaldırıldı; pas maçtaki asistlerle gelişir
       const m = trainMult(k);
       return `<button class="pn white tcard" data-train="${k}" style="--c:${SK_INK[k]}" ${daysLeft<=0||inj||lowE?"disabled":""}>
         ${im(SK_IM[k],"t-ic")}
@@ -3241,8 +3238,13 @@ function shoot(v, meter){
   M.release = q;
   let err = shotError() * q.mult * (M.tutor ? 0.45 : 1) * (M.wx === "rain" && !M.drill ? 1.12 : 1);   // yağmurda top kaygan   // rehberli şut daha affedici
   const as = releaseAssist(v, q); if(as){ v = as.v; err *= as.k; }
-  const ang = Math.atan2(v.vy, v.vx) + gauss()*err;
-  const sl = M.heave ? 0.1 : 0.07, sp = Math.hypot(v.vx,v.vy) * clamp(1 + q.pw + gauss()*err*(as ? 0.3 : 1)*(0.5 + (M.far||0)*SHOT_TUNE.spF), 1 - sl, 1 + sl);   // uzak şutta en çok %10   // v0.15: top nişandan en çok %7 hızlı/yavaş çıkar   // uzaktan atışta asıl zorluk mesafeyi tutturmak; q.pw: göstergenin zayıf/sert payı
+  const hard = q.grade === "hard" && !M.heave;   // çok sert: hata yönde değil mesafede (top uzun gider), rastgele açı onu kurtarmasın
+  const ang = Math.atan2(v.vy, v.vx) + gauss()*err*(hard ? 0.25 : 1);
+  const sl = M.heave ? 0.1 : 0.07;
+  let sp = Math.hypot(v.vx,v.vy) * clamp(1 + q.pw + gauss()*err*(as ? 0.3 : 1)*(0.5 + (M.far||0)*SHOT_TUNE.spF), 1 - sl, 1 + sl);
+  // 8 Aralık 2026 (kullanıcı: "çok sert demesine rağmen potaya yetişiyor"): ÇOK SERT'te top nişandan en çok %7 hızlı çıkıyordu, orta mesafede yine girebiliyordu.
+  // Artık belirgin uzun gider (%18-28 hızlı, yön sapması az): tahtanın üstünden aşar ya da sert seker; tahtayı aşan top ekran kenarından geri dönmez.
+  if(hard) sp = Math.hypot(v.vx,v.vy) * (1.18 + clamp(q.pw*0.5, 0, 0.06) + Math.abs(gauss())*0.03);   // uzak şutta en çok %10   // v0.15: top nişandan en çok %7 hızlı/yavaş çıkar   // uzaktan atışta asıl zorluk mesafeyi tutturmak; q.pw: göstergenin zayıf/sert payı
   if(OLC){   // nişan (parmağın yaptığı) ile gerçekleşen atışı yan yana yaz
     const o = M.olcDrag || {}, d = o.d || {}, deg = r => (-r*180/Math.PI).toFixed(1), k = (vx, vy) => { const a = arcKind(M.ball.x, M.ball.y, vx, vy); return a.k + (a.xc ? "_" + Math.round(a.xc) : ""); };
     olc({k:"atis", cek:Math.round(v.pull || 0), en_uzun:Math.round(d.top || 0), guc:Math.round((v.u || 0)*100), aci:deg(Math.atan2(v.vy, v.vx)), hiz:Math.round(Math.hypot(v.vx, v.vy)),
@@ -3252,6 +3254,7 @@ function shoot(v, meter){
   }
   if(M.tutor){ S.tut = (S.tut||0) + 1; S.tut2 = (S.tut2||0) + 1; M.tutor = null; M.wasTut = true; save(); }
   launch(ang, sp);
+  M.ball.hard = hard;   // çok sert atış tahtadan sert seker
   M.att++;
   M.player.jt = 0;
   M.defs.forEach(d=>{ d.jumping = true; d.jt = 0; });
@@ -3281,7 +3284,7 @@ function releaseAssist(v, q){
 function launch(ang, sp){
   const b = M.ball;
   b.vx = Math.cos(ang)*sp; b.vy = Math.sin(ang)*sp;
-  b.held = false; b.spin = -8;
+  b.held = false; b.spin = -8; b.over = false;
   M.phase = "flight"; M.t = 0; M.trail = [];
 }
 
@@ -3306,7 +3309,7 @@ function planShot(x0, y0, dist, make){
   return best;
 }
 function dryRun(v){   // topun kopyasıyla atışı sessizce dener; skor, ses ve titreşim yok
-  const real = M.ball, keep = [M.rimShake, M.netHit], b = {...real, vx:v.vx, vy:v.vy, held:false, scored:false, rimHit:false, boardHit:false, blocked:false, bounces:0, flightT:0, lastHit:1};
+  const real = M.ball, keep = [M.rimShake, M.netHit], b = {...real, vx:v.vx, vy:v.vy, held:false, scored:false, rimHit:false, boardHit:false, blocked:false, over:false, hard:false, bounces:0, flightT:0, lastHit:1};
   M.ball = b; M.dry = true; let out;
   try{ for(let t = 0; t < 3 && !b.scored && b.bounces < 1; t += 1/120){ b.flightT = t; physics(1/120); } out = {scored:b.scored, touched:b.rimHit || b.boardHit}; }
   finally{ M.ball = real; M.dry = false; [M.rimShake, M.netHit] = keep; }
@@ -3672,7 +3675,7 @@ function physics(dt){
 
     // pota tahtası
     if(b.x + BALL_R > BOARD_X && b.x < BOARD_X+8 && b.y > BOARD_TOP && b.y < BOARD_BOT && b.vx > 0){
-      b.x = BOARD_X - BALL_R; b.vx *= -0.55; b.vy *= 0.85;
+      b.x = BOARD_X - BALL_R; b.vx *= b.hard ? -0.9 : -0.55; b.vy *= 0.85;
       if(b.lastHit > 0.08 && !M.dry) SFX.board();
       b.lastHit = 0; b.boardHit = true;
     }
@@ -3684,7 +3687,7 @@ function physics(dt){
       b.y = NB + 1; b.vy = Math.abs(b.vy)*0.25; b.vx *= 0.6; if(!M.dry) M.netHit = 40;
     }
     // basket kontrolü
-    if(!b.scored && !b.blocked && py < RIM_Y && b.y >= RIM_Y && b.x > RIM_F+RIM_R && b.x < RIM_B-RIM_R && b.vy > 0){
+    if(!b.scored && !b.blocked && !b.over && py < RIM_Y && b.y >= RIM_Y && b.x > RIM_F+RIM_R && b.x < RIM_B-RIM_R && b.vy > 0){
       b.scored = true; if(!M.dry){ scored(); M.netHit = Math.max(M.netHit||0, 150); M.netSway = b.vx*0.55; }
     }
     if(b.scored && b.y > RIM_Y && b.y < RIM_Y+40){ b.vx *= 0.96; b.vy *= 0.97; b.x += (HOOP_CX-b.x)*0.08; }
@@ -3699,7 +3702,8 @@ function physics(dt){
     }
     if(b.x < BALL_R){ b.x = BALL_R; b.vx = Math.abs(b.vx)*0.6; }
     if(b.scored && b.y > RIM_Y + NET_LEN && b.vx < 70) b.vx += 260*h;   // giren top fileden düşünce sağa, potanın altından dışarı yuvarlanır
-    if(b.x > W - BALL_R && !(b.scored && b.y > BOARD_BOT)){ b.x = W-BALL_R; b.vx = -Math.abs(b.vx)*0.6; }   // giren top direğe çarpıp geri dönmez, ekrandan çıkar
+    if(!b.held && b.x > BOARD_X + 8 && b.y < BOARD_TOP) b.over = true;   // 8 Aralık 2026: tahtanın üstünden aşan top dışarı gider; ekran kenarından geri dönüp potaya düşmez
+    if(b.x > W - BALL_R && !(b.scored && b.y > BOARD_BOT) && !b.over){ b.x = W-BALL_R; b.vx = -Math.abs(b.vx)*0.6; }   // giren top direğe çarpıp geri dönmez, ekrandan çıkar
   }
   // v1.5: top çemberin arkasında (çember ile tahta arasında) takılı kalırsa kısa süre sonra öne doğru düşürülür
   if(!b.held && Math.abs(b.y - RIM_Y) < 26 && b.x > RIM_F - 14 && b.x < BOARD_X + 6 && Math.hypot(b.vx, b.vy) < 70){
@@ -3764,7 +3768,7 @@ function blockRelease(){
   const apex = k.my != null ? k.my + BLK_UP : null, d = apex == null ? 9 : Math.abs(apex - k.rel);
   const early = k.my != null && k.my < k.rise - 0.05;
   k.q = early ? "fake" : d <= k.bw ? "block" : d <= k.cw ? "contest" : "open";
-  b.held = false; b.rimHit = false; b.boardHit = false; b.bounces = 0; b.scored = false;
+  b.held = false; b.rimHit = false; b.boardHit = false; b.bounces = 0; b.scored = false; b.hard = false; b.over = false;
   if(k.q === "block"){   // top elinden çıkar çıkmaz senin eline çarpar
     const P = M.player; b.x = P.x - 6; b.y = FLOOR - 150 - P.jump;
     b.vx = rnd(-160, -60); b.vy = rnd(-40, 60); M.myBlocks = (M.myBlocks||0) + 1; M.shake = 0.15;
@@ -6312,6 +6316,7 @@ function endMatch(){
   ss.g++; ss.w += win?1:0; ss.pts += M.myPts; ss.made += M.made; ss.att += M.att; ss.ast += M.ast; ss.ratingSum += rating;
   const cs = S.career;
   cs.g++; cs.w += win?1:0; cs.pts += M.myPts; cs.ast += M.ast; cs.best = Math.max(cs.best, M.myPts);
+  if(M.ast > 0) S.skills.pas = clamp(S.skills.pas + Math.min(1.2, M.ast*0.4), 0, 99);   // pas antrenmanı yok: her asist pası biraz geliştirir (maç başına en çok +1,2)
   trackMatch(win, rating);
   const recs = recCheck(M, rating); albumSync(M, win);
 
@@ -6378,7 +6383,7 @@ function showResult(r){
     ${r.swishes ? `<div class="res-d"><span class="tag yellow sm">${im("sparkles")}${Lg(`Filesiz basket ×${r.swishes} · not +${(r.swishes*SWISH_RT).toFixed(1).replace(".", ",")}`, `Swish ×${r.swishes} · rating +${(r.swishes*SWISH_RT).toFixed(1)}`)}</span></div>` : ""}
     <div class="res-d">${d(Lg("Koç güveni","Coach trust"), r.dCoach)}${d(Lg("Takım uyumu","Chemistry"), r.dMates)}${d(Lg("Moral","Morale"), r.dMorale)}</div>
     ${r.league === S.league ? `<div class="res-lg"><div class="res-lgh"><b>${Lg("LİG DURUMU","LEAGUE TABLE")}</b><span>${myRank() ? Lg(`${myRank()}. sıradasın`, `You're #${myRank()}`) : ""}</span></div>
-      <div id="resLg" data-v="">${tblAll()}</div><small class="res-scr">↕ ${Lg("Kaydırarak tüm takımları gör", "Scroll to see every team")}</small>
+      <div id="resLg" data-v="">${tblAll()}</div>
       <div class="res-lgb"><button class="btn royal sm" data-act="rfx">📅 ${Lg("FİKSTÜR","FIXTURES")}</button></div></div>` : ""}
     ${r.natNote ? `<div class="pn res-note natnote"><div>${emoHtml(r.natNote)}</div></div>` : ""}
     ${r.inj ? `<div class="pn red res-note">${im("bandage","")}<div>${Lg(`Yorgun oynadın ve sakatlandın! <b>${r.inj} hafta</b> yoksun.`, `You played tired and got injured! Out for <b>${r.inj} wk</b>.`)}</div></div>` : ""}`;
@@ -6734,9 +6739,7 @@ function tblAll(){
   const rows = tblSorted(S.league).map(([t, r], i) => `<tr class="${t === S.team ? "me" : ""}${i === 0 ? " lead" : ""}"><td>${i + 1}</td><td class="tn">${crest(t, 20)}<span>${tname(t)}</span></td><td>${r.w}</td><td>${r.l}</td><td><b>${2*r.w + r.l}</b></td></tr>`).join("");
   return `<table class="ltbl mini"><thead><tr><th>#</th><th class="tn">${Lg("Takım","Team")}</th><th>${Lg("G","W")}</th><th>${Lg("M","L")}</th><th>P</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
-function resLgFocus(){ const el = $("resLg"); if(!el) return;
-  const end = () => el.classList.toggle("end", el.scrollTop + el.clientHeight >= el.scrollHeight - 3); el.onscroll = end;   // en alta inince solma kalkar
-  requestAnimationFrame(() => { const me = el.querySelector("tr.me"); el.scrollTop = me ? Math.max(0, me.offsetTop - el.clientHeight/2 + me.offsetHeight/2) : 0; end(); }); }
+function resLgFocus(){}   // tablo artık tam boy (iç kaydırma yok); eski çağrılar için boş
 // maç sonu küçük tablo: lider ve senin çevren (uzun liglerde aradaki satırlar "…")
 function tblMini(){
   const all = tblSorted(S.league), me = all.findIndex(e => e[0] === S.team), keep = new Set([0, 1, 2, me - 1, me, me + 1].filter(i => i >= 0 && i < all.length));
