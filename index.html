@@ -3307,11 +3307,13 @@ function blockRelease(){
   else pop(k.my == null ? Lg("ZIPLAMADIN","NO JUMP") : Lg("GEÇ","LATE"), M.player.x, FLOOR - 160, "#ffcc4d");
 }
 // Ribaund mücadelesi: rakip çoğu zaman kazanır (savunma ribaundu); takım uyumu ve çift savunma dışı şut şansı artırır
+// v2.0: ikinci şans da kaçarsa top yerde durmasın: yeniden ribaunda gider. En fazla RB_MAX kez; sonuncusunu hep rakip alır ve topu uzaklaştırır.
+const RB_MAX = 3;
 function reboundStart(){
   const r = M.rb, b = M.ball;
   r.done = true; r.caught = false; r.n = (r.n || 0) + 1;
   if(r.late && !r.shown){ r.shown = true; r.us.x = Math.min(W + 24, b.x + 120); r.them.x = Math.max(-24, b.x - 110); }   // kenardan koşup gelirler
-  const p = r.n > 1 ? 0.22 : clamp(0.3 + (S.mates - 50)/300 + (M.type === "double" ? -0.05 : 0), 0.18, 0.5);
+  const p = r.n >= RB_MAX ? 0 : r.n > 1 ? 0.22 : clamp(0.3 + (S.mates - 50)/300 + (M.type === "double" ? -0.05 : 0), 0.18, 0.5);
   r.win = Math.random() < p ? "us" : "them";
   M.phase = "rebound"; M.t = 0;
   banner(r.win === "us" ? Lg("HÜCUM RİBAUNDU!","OFFENSIVE BOARD!") : Lg("RİBAUND RAKİPTE","THEIR REBOUND"), r.win === "us" ? "var(--blue)" : "var(--muted)");
@@ -3502,8 +3504,12 @@ function update(dt){
     physics(dt);
     M.trail.push({x:M.ball.x, y:M.ball.y}); if(M.trail.length>14) M.trail.shift();
     const b = M.ball;
-    if(M.rb && !M.rb.done && (M.rb.n || 0) < 2 && !b.scored && !b.blocked && b.vy > 0 && b.y > RIM_Y + 62 && b.x > 40 && b.x < 400 && (b.rimHit || b.boardHit || b.x > RIM_F - 30 || M.t > 0.5)){ reboundStart(); return true; }
+    if(M.rb && !M.rb.done && (M.rb.n || 0) < RB_MAX && !b.scored && !b.blocked && b.vy > 0 && b.y > RIM_Y + 62 && b.x > 40 && b.x < 400 && (b.rimHit || b.boardHit || b.x > RIM_F - 30 || M.t > 0.5)){ reboundStart(); return true; }
     const done = b.bounces >= 2 || M.t > 4 || (b.scored && b.y > FLOOR-BALL_R-2) || (b.blocked && b.bounces>=1);
+    if(done && M.rb && M.rb.n && !b.scored && !b.blocked){   // v2.0: kaçan ikinci şans ribaund alanının dışına sekti: top yerde kalmasın, rakip koşup alır ve uzaklaştırır
+      const r = M.rb; r.done = true; r.caught = false; r.n++; r.win = "them"; M.phase = "rebound"; M.t = 0;
+      banner(Lg("RİBAUND RAKİPTE","THEIR REBOUND"), "var(--muted)"); return true;
+    }
     if(done){
       if(!b.scored && !b.blocked){
         banner(b.rimHit ? Lg("ÇEMBERDEN DÖNDÜ","RIMMED OUT") : Lg("KAÇTI","MISSED"), "var(--muted)");
@@ -3531,9 +3537,13 @@ function update(dt){
         launchVel(hoopVelocity(b.x, b.y, 30), gauss()*0.05, gauss()*0.025); if(!r.us.jump) r.us.jv = 200;
         M.phase = "flight"; M.t = 0; r.done = false; r.win = null;   // ikinci şans da kaçarsa top yine birinde kalır
         r.last = "us";
-      } else if(r.win === "them" && r.ct > 0.45){ M.phase = "result"; M.t = 0.3; }
+      } else if(r.win === "them" && r.ct > 0.45){ M.phase = "result"; M.t = 0.3; r.clear = true; }
     }
   } else if(M.phase === "result"){
+    if(M.rb && M.rb.clear){   // rakip ribaundu aldı: topu sürerek potadan uzaklaştırır
+      const q = M.rb.them, b = M.ball; q.jump = Math.max(0, q.jump - dt*300); q.x -= 170*dt;
+      b.x = q.x + 8; b.y = q.y - 30 - Math.abs(Math.sin(M.t*9))*44;
+    }
     if(M.ball && !M.ball.held) physics(dt);
     if(M.t > (M.drill ? 0.7 : 1.0) + (M.dunk ? 0.7 : 0) && !(M.player && (M.player.hang || M.player.landing))){ sceneEnd(); return false; }   // canlı anlatıma (çalışmada sıradaki denemeye) dön
   }
