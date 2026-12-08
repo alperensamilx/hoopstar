@@ -8,7 +8,7 @@ Hepsi ticari kullanıma açık lisanslarla dağıtılıyor. Lisans metinleri `li
 | `ic/` | Beyaz simgeler (ayar, artı, ses, ileri sar) | Kenney Game Icons — kenney.nl/assets/game-icons | CC0 (kamu malı) |
 | `em/` | 3D ikonlar (top, ayakkabı, kupa, para, maskotlar…) 160 piksele küçültüldü | Microsoft Fluent Emoji — github.com/microsoft/fluentui-emoji | MIT |
 | `fonts/` | Baloo 2 (değişken ağırlık, Türkçe destekli) | Google Fonts — Ek Type | SIL Open Font License 1.1 |
-| `sfx/` | 16 ses: file, çember, pota tahtası, top sekmesi, smaç, blok, pas, ayakkabı, düdük, korna, tezahürat (2), seyirci, salon uğultusu, para, seviye | ElevenLabs Sound Effects v3 ile üretildi (kendi hesabından) | ElevenLabs kullanım koşulları: ücretli planda ticari kullanım hakkı var |
+| `sfx/` | 19 ses: file, çember, pota tahtası, top sekmesi (3), smaç, blok, pas, ayakkabı, düdük, korna, tezahürat (2), seyirci, salon uğultusu, para, seviye, yağmur (rain.mp3, 8 Aralık 2026, 18 sn dikişsiz döngü) | ElevenLabs Sound Effects v3 ile üretildi (kendi hesabından) | ElevenLabs kullanım koşulları: ücretli planda ticari kullanım hakkı var |
 
 Notlar:
 - `ui/` görselleri `tools/build_assets.py` ile Kenney'nin vektör dosyalarından üretilir (renk takımları dosyanın başında).
