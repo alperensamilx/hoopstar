@@ -1,10 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90">
-<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa0ff"/><stop offset="1" stop-color="#1450b8"/></linearGradient>
+<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb8ff"/><stop offset=".5" stop-color="#2a7cf0"/><stop offset="1" stop-color="#1450b8"/></linearGradient>
+<linearGradient id="t" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d93ff"/><stop offset="1" stop-color="#0f3f99"/></linearGradient>
 <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-<ellipse cx="60" cy="80" rx="46" ry="6" fill="url(#sh)"/>
-<ellipse cx="60" cy="48" rx="44" ry="17" fill="none" stroke="#0e3a8a" stroke-width="16"/>
-<path d="M16 48 A44 17 0 0 0 104 48" fill="none" stroke="url(#b)" stroke-width="16"/>
-<path d="M18 42 A44 15 0 0 0 102 42" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
-<g stroke="#fff" stroke-opacity=".18" stroke-width="1"><path d="M30 52 V66 M40 56 V70 M50 57 V72 M60 58 V73 M70 57 V72 M80 56 V70 M90 52 V66"/></g>
-<circle cx="60" cy="66" r="5.5" fill="#fff"/><path d="M56.5 66 H63.5 M60 62.5 V69.5" stroke="#1450b8" stroke-width="1.5"/>
+<ellipse cx="60" cy="82" rx="44" ry="5" fill="url(#sh)"/>
+<path d="M84 38 C92 46 96 58 92 72 L84 70 C88 58 86 48 80 42 Z" fill="url(#t)"/>
+<path d="M88 36 C100 40 108 50 110 64 L102 66 C100 54 94 46 86 42 Z" fill="url(#t)"/>
+<path d="M10 34 C30 22 90 22 104 34 L104 52 C90 42 30 42 10 52 Z" fill="url(#b)"/>
+<path d="M12 36 C32 26 88 26 102 36" stroke="#fff" stroke-opacity=".55" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M10 50 C30 40 90 40 104 50" stroke="#0b2f73" stroke-opacity=".5" stroke-width="2" fill="none"/>
+<ellipse cx="88" cy="40" rx="8" ry="9" fill="#1d5fd0"/><ellipse cx="86" cy="38" rx="3.5" ry="4" fill="#fff" opacity=".35"/>
+<circle cx="48" cy="38" r="5" fill="#fff"/><path d="M45 38 H51 M48 35 V41" stroke="#1450b8" stroke-width="1.6" stroke-linecap="round"/>
 </svg>
