@@ -401,11 +401,6 @@
   .dq-n{font:800 13px 'Barlow Condensed',sans-serif;color:#c9d2ff;min-width:34px;text-align:right}.dq-ok{color:#18b86b;font-weight:800;min-width:34px;text-align:center}
   .hubrow{display:flex;gap:8px;margin:8px 0}.hubrow .btn{flex:1}.chemline{font-size:12px;color:#c9d2ff;text-align:center;margin:-2px 0 8px}
   .lrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 10px}.lr{background:rgba(255,255,255,.08);border-radius:8px;padding:4px 0;display:flex;flex-direction:column;align-items:center;gap:2px}.lr img{width:20px;height:20px}.lr small{font:800 8.5px 'Barlow Condensed',sans-serif;opacity:.8}.lr.past{opacity:.45}.lr.now{background:rgba(255,200,61,.3);box-shadow:inset 0 0 0 2px #ffc83d}
-  #adOv{position:fixed;inset:0;z-index:9999;background:rgba(3,6,20,.94);display:flex;align-items:center;justify-content:center}
-  #adOv .ad-box{width:78%;max-width:320px;aspect-ratio:9/12;border-radius:20px;background:linear-gradient(160deg,#ff9a3d,#7a2cff);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  #adOv small{position:absolute;top:12px;left:14px;font-weight:800;font-size:11px;letter-spacing:1px;background:rgba(0,0,0,.35);padding:3px 8px;border-radius:8px}
-  #adOv b{font-size:34px;font-weight:900}#adOv span{font-size:14px;opacity:.85}
-  #adOv i{position:absolute;top:10px;right:12px;font-style:normal;font-weight:900;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
   .tdot-ad{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;font-size:17px}
   .shop-img.photo{mix-blend-mode:multiply;object-fit:contain}
   #storyOv{position:fixed;inset:0;z-index:9999;background:#05070f}
@@ -483,8 +478,6 @@
     filter:drop-shadow(0 4px 0 #5a1a00) drop-shadow(0 12px 22px rgba(0,0,0,.6))}
   .l3{margin-top:16px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:4px;color:rgba(255,255,255,.78)}
   .l3 span{color:var(--gold)}
-  html[lang=tr] .l2{font-size:62px;letter-spacing:0}   /* "YILDIZI" uzun: ekrana sığsın */
-  html[lang=tr] .l1{font-size:42px}
   .title-top{position:absolute;top:calc(var(--st) + 12px);right:14px;z-index:3;display:flex;gap:8px}
   .iconbtn.lang{width:auto;min-width:42px;padding:0 12px 0 9px;display:flex;align-items:center;gap:5px;font-family:var(--display);font-weight:800;font-style:italic;font-size:15px;letter-spacing:.6px;color:#fff}
   .iconbtn.lang img.em{width:20px;height:20px}
@@ -714,11 +707,8 @@
   .pv-form{display:flex;gap:4px}.pv-form i{font-style:normal;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800}
   .pv-form i.w{background:#22c27a}.pv-form i.l{background:#e04b5a}.pv-form i.inj{background:#555c80}
   .pv-warn{margin-top:6px;padding:7px 10px;border-radius:10px;background:rgba(255,120,80,.14);font-size:12.5px;font-weight:700}
-  .soc{display:grid;gap:6px;text-align:left;margin-bottom:8px}.soc-p{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.07)}
-  .soc-p b{display:block;font-size:12px;color:#7fb6ff}.soc-p span{display:block;font-size:13.5px;line-height:1.3;margin:2px 0}.soc-p small{font-size:11px;color:#8f98c8}
-  .soc-fx{font-size:13px;font-weight:700}.soc-fx.up b{color:#5dffb4}.soc-fx.down b{color:#ff8a8a}
-  .free-card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;margin:0 0 10px;color:#fff;border-radius:16px;
-    background:linear-gradient(110deg,#ff8a1f 0%,#e2452b 45%,#3b2a7a 100%);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .free-card{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 16px;margin:0 0 14px;color:#fff;border-radius:6px;   /* 8 Aralık 2026: diğer paneller gibi köşeli (açık kenar + alt pervaz), renk aynı */
+    background:linear-gradient(110deg,#ff8a1f 0%,#e2452b 45%,#3b2a7a 100%);box-shadow:inset 0 0 0 4px rgba(255,255,255,.2),0 5px 0 #0b1030}
   .free-card .fc-ic{font-size:30px;line-height:1}.free-card .fc-ic img{width:40px;height:40px;display:block}
   .fchip .fi{font-style:normal;font-size:20px;line-height:24px;height:24px}.fchip .fi img{width:24px;height:24px;display:block}.free-card b{display:block;font-family:var(--display);font-size:20px;font-weight:800;letter-spacing:.5px}
   .free-card small{font-size:12px;opacity:.92}.free-card i{margin-left:auto;font-style:normal;font-size:26px;opacity:.8}
@@ -835,9 +825,9 @@
         <g fill="none" stroke="#3d1300" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M4 100h192M100 4v192"/><path d="M30 32c26 22 26 114 0 136M170 32c-26 22-26 114 0 136"/></g>
         <circle cx="100" cy="100" r="95" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
       </svg>
-      <div class="l1" data-en="HOOP">POTA</div>
-      <div class="l2" data-en="STAR">YILDIZI</div>
-      <div class="l3"><span>★</span> <b data-en="STREET TO GLORY">SOKAKTAN ZİRVEYE</b> <span>★</span></div>
+      <div class="l1">HOOP</div>
+      <div class="l2">STAR</div>
+      <div class="l3"><span>★</span> <b>STREET TO GLORY</b> <span>★</span></div>
       <div class="l4" data-en="From the street court to the Super League">Mahalle sahasından Süper Lig'e</div>
     </div>
     <div class="hero" id="tHero"></div>
@@ -1009,6 +999,12 @@ const SKILLS = {
   hiz:   {get nm(){ return Lg("Hız", "Speed"); },           get desc(){ return Lg("Savunmayı geç, smaç yap", "Beat defenders, dunk"); }},
 };
 const SAVE_KEY = "potaYildizi_v1";
+// iPhone uygulaması köprüsü (Game Center, iCloud, puan penceresi); ayrıntısı "iPhone uygulaması köprüsü" bölümünde
+const HN = {
+  ok: () => !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.hoop),
+  post(m){ if(this.ok()) try{ window.webkit.messageHandlers.hoop.postMessage(m); }catch(e){} },
+  gc: false,
+};
 const SOUND_KEY = "potaYildizi_sound";
 
 /* --- Mağaza --- */
@@ -1229,8 +1225,9 @@ function load(){
 }
 let PRE_MATCH = null;   // maç sürerken kayıt maç öncesi hâli yazar: uygulama maç ortasında kapanırsa maç hiç başlamamış sayılır
 let saveWarned = false;
-function save(){ if(!S) return; try{ localStorage.setItem(SAVE_KEY, PRE_MATCH && M && !M.drill ? PRE_MATCH : JSON.stringify(S)); }catch(e){
-  if(!saveWarned){ saveWarned = true; toast(Lg("⚠️ İlerleme kaydedilemedi: cihazda yer kalmamış olabilir.", "⚠️ Progress couldn't be saved: your device may be out of space."), "bad"); } } }
+function save(){ if(!S) return; S.savedAt = Date.now(); try{ localStorage.setItem(SAVE_KEY, PRE_MATCH && M && !M.drill ? PRE_MATCH : JSON.stringify(S)); }catch(e){
+  if(!saveWarned){ saveWarned = true; toast(Lg("⚠️ İlerleme kaydedilemedi: cihazda yer kalmamış olabilir.", "⚠️ Progress couldn't be saved: your device may be out of space."), "bad"); } }
+  cloudPush(); }
 
 /* --- Takım renkleri, armalar, avatar --- */
 const PALETTE = [["#ff7a1a","#9c3d00"],["#2f80ff","#123c8c"],["#e63946","#7a1820"],["#22c17a","#0e5c38"],
@@ -1655,7 +1652,7 @@ function renderHub(){
   const bc = bestChem(), nB = BADGES.filter(b => S.badges[b.id]).length;
   const extras = `<div class="hubrow"><button class="btn royal sm" data-act="badges">🏅 ${Lg("Rozet","Badges")} ${nB}/${BADGES.length}</button><button class="btn royal sm" data-act="trophies">🏆 ${Lg("Kupa","Trophies")} ${(S.trophies||[]).length}</button></div>`
     + (bc && bc.v >= 10 ? `<div class="chemline">🤝 ${Lg(`En iyi ikilin: <b>${bc.nm}</b> · uyum ${Math.round(bc.v)}`, `Best partner: <b>${bc.nm}</b> · chemistry ${Math.round(bc.v)}`)}</div>` : "");
-  setTimeout(dailyCheck, 0);
+  setTimeout(dailyCheck, 0); setTimeout(reviewCheck, 1500);
   $("vHub").innerHTML = playerCard(S) + tierBar() + vitals("-h") + `
     <section class="pn blue mcard">
       <div class="ribbon"><span class="tag yellow">${L.name}</span><b>${Lg("HAFTA","WEEK")} ${S.week}<i>/${SEASON_GAMES}</i></b></div>
@@ -1702,7 +1699,7 @@ function renderTrain(){
   const bonus = [owns("hoca") && ["trainer",Lg("Antrenör +%35","Coach +35%")], owns("top") && ["ball",Lg("Şut ve üçlük +%20","Shooting +20%")], owns("diyet") && ["salad",Lg("Dinlenme +10","Rest +10")], owns("ayakkabi") && ["shoe",Lg("Maçta +8 hız","+8 speed in games")]].filter(Boolean);
   $("vTrain").innerHTML = `
     <section class="pn thead">
-      <div class="th-row"><div><b class="h">${Lg("ANTRENMAN","TRAINING")}</b><small>${why}</small></div><div class="tdots">${[0,1,2].map(i=>i === 2 && i >= S.dayUsed && !S.adDay ? `<span class="tdot-ad" title="${Lg("Reklamla açılır","Unlocks with an ad")}">📺</span>` : `<img src="assets/ui/${i<S.dayUsed?"check-on":"check-off"}.png" alt="">`).join("")}</div></div>
+      <div class="th-row"><div><b class="h">${Lg("ANTRENMAN","TRAINING")}</b><small>${why}</small></div><div class="tdots">${[0,1,2].map(i=>i === 2 && i >= S.dayUsed && !S.adDay && adsOn() ? `<span class="tdot-ad" title="${Lg("Reklamla açılır","Unlocks with an ad")}">📺</span>` : `<img src="assets/ui/${i<S.dayUsed?"check-on":"check-off"}.png" alt="">`).join("")}</div></div>
       <div class="en-row">${im("bolt","")}<div><div class="vh"><span>${Lg("Enerji","Energy")}</span><b>${Math.round(S.energy)}/100</b></div>${meter("en-t", S.energy, S.energy<35?"low":"")}</div></div>
       ${bonus.length ? `<div class="bonus">${bonus.map(([i,t])=>`<span class="tag green">${im(i)}${t}</span>`).join("")}</div>` : ""}
     </section>
@@ -1719,7 +1716,7 @@ function renderTrain(){
     <div class="rgrid">
       <button class="pn white rcard" data-rest="1" ${daysLeft<=0?"disabled":""}><span class="r-ic">${im("sleep","")}</span><div><b>${Lg("Dinlen","Rest")}</b><small>${Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`)}</small></div></button>
       <button class="pn white rcard" data-drink="1" ${drinks<=0||S.energy>=100?"disabled":""}><span class="r-ic">${shopImg("drink")}${drinks?`<i>${drinks}</i>`:""}</span><div><b>${Lg("Enerji İçeceği","Energy Drink")}</b><small>${drinks ? Lg("+25 enerji · gün harcamaz","+25 energy · no day used") : Lg("Mağazadan alabilirsin","Buy it in the shop")}</small></div></button>
-      <button class="pn white rcard adrest" data-adrest="1" ${S.adRest||S.energy>=100?"disabled":""}><span class="r-ic">📺</span><div><b>${Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${S.adRest ? Lg("Bu hafta kullandın","Used this week") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · haftada 1`,`Watch a short ad: +${AD_REST_E} energy · no day used · once a week`)}</small></div></button>
+      ${adsOn() ? `<button class="pn white rcard adrest" data-adrest="1" ${S.adRest||S.energy>=100?"disabled":""}><span class="r-ic">📺</span><div><b>${Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${S.adRest ? Lg("Bu hafta kullandın","Used this week") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · haftada 1`,`Watch a short ad: +${AD_REST_E} energy · no day used · once a week`)}</small></div></button>` : ""}
     </div>`;
 }
 
@@ -2015,7 +2012,7 @@ function freeEnd(d){
   const pct = d.att ? Math.round(d.score/d.att*100) : 0, F = S.freeCfg;
   S.freeBest = S.freeBest || {}; const k = F.k, nb = d.best > (S.freeBest[k] || 0); if(nb) S.freeBest[k] = d.best;
   if(d.best >= 10) albumAdd("free10", "🔥", "Serbest çalışmada 10'luk seri", "10 in a row in free practice");
-  save(); if(freeSrc === "title"){ show("title"); renderTitle(); } else { show("career"); renderCareer(); } SFX.bed(0);
+  save(); gcSync(); if(freeSrc === "title"){ show("title"); renderTitle(); } else { show("career"); renderCareer(); } SFX.bed(0);
   if(!d.att) return;
   showModal(FREE.nm, `${FREE_K[k][1]()} · ${FREE_V[F.v]()}`, `<div class="free-sum"><div><b>${d.score}/${d.att}</b><small>${Lg("İSABET","MADE")}</small></div><div><b>%${pct}</b><small>${Lg("ORAN","PCT")}</small></div><div><b>${d.best}</b><small>${Lg("EN UZUN SERİ","BEST STREAK")}</small></div></div>
     ${nb ? `<span class="tag yellow sm">🏅 ${Lg("Yeni seri rekorun!","New streak record!")}</span>` : `<small>${Lg(`Rekorun: ${S.freeBest[k] || 0} seri`, `Your record: ${S.freeBest[k] || 0} in a row`)}</small>`}`,
@@ -2064,21 +2061,21 @@ function drillCfg(k, i){
   return {type:"drive", fast:i === 0, dp, zk};
 }
 // v2.0: haftada 2 antrenman ücretsiz; 3. gün antrenmanı için kısa bir reklam izlenir (S.adDay, hafta başında sıfırlanır)
-const adLocked = () => S.dayUsed === 2 && !S.adDay;
+/* 8 Aralık 2026 (kullanıcı: "reklamı kaldıralım"): App Store 1.0 reklamsız. Reklam yalnızca gerçek reklam servisi bağlıysa
+   (window.HoopAds.showRewarded) çıkar; yoksa 3. antrenman serbest, "Reklamla Dinlen" yok, örnek reklam ekranı da kaldırıldı.
+   Reklam sonradan eklenirse 3. antrenmanı yeniden kilitlemek yerine ek ödül olarak vermek önerildi (oyuncudan bir şey geri alınmasın). */
+const adsOn = () => !!(window.HoopAds && window.HoopAds.showRewarded);
+const adLocked = () => adsOn() && S.dayUsed === 2 && !S.adDay;
 function adTrainOffer(k){
   showModal(Lg("3. ANTRENMAN","3RD TRAINING"), "", Lg("Bu haftanın 2 ücretsiz antrenmanını yaptın. Kısa bir reklam izle, 3. antrenmanın açılsın!", "You've used this week's 2 free trainings. Watch a short ad to unlock the 3rd one!"),
     [{t:Lg("📺 REKLAM İZLE","📺 WATCH AD"), f:()=>showAd(() => { S.adDay = true; save(); renderCareer(); toast(Lg("✅ 3. antrenman açıldı!","✅ 3rd training unlocked!"), "good"); if(k) setTimeout(() => startDrill(k), 300); })},
      {t:Lg("Vazgeç","Cancel"), cls:"ghost"}], {icon:"📺"});
 }
 /* Reklam katmanı: mağaza sürümünde gerçek ödüllü reklam SDK'sı window.HoopAds.showRewarded(onDone, onFail) olarak bağlanır.
-   Yoksa (web/test) 2 saniyelik örnek reklam ekranı gösterilir (8 Aralık 2026, kullanıcı: "reklam animasyonu 2 sn olsun"; önceden 5 sn). */
+   Servis yoksa reklam düğmeleri hiç gösterilmez (adsOn); örnek reklam ekranı 8 Aralık 2026'da kaldırıldı. */
 function showAd(done){
-  if(window.HoopAds && window.HoopAds.showRewarded){ try{ window.HoopAds.showRewarded(done, () => toast(Lg("Reklam yüklenemedi, sonra tekrar dene.","Ad failed to load, try again later."), "bad")); return; }catch(e){} }
-  SFX.bed(0);
-  const o = document.createElement("div"); o.id = "adOv"; let n = 2;
-  o.innerHTML = `<div class="ad-box"><small>${Lg("REKLAM","AD")}</small><b>${Lg("Pota Yıldızı","Hoop Star")}</b><span>${Lg("Örnek reklam alanı","Sample ad space")}</span><i id="adN">${n}</i></div>`;
-  document.body.appendChild(o);
-  const tm = setInterval(() => { n--; const el = $("adN"); if(el) el.textContent = n; if(n <= 0){ clearInterval(tm); o.remove(); done(); } }, 1000);
+  if(!adsOn()) return;
+  try{ window.HoopAds.showRewarded(done, () => toast(Lg("Reklam yüklenemedi, sonra tekrar dene.","Ad failed to load, try again later."), "bad")); }catch(e){}
 }
 function startDrill(k){
   if(DRILLS[k] && adLocked() && S.energy >= 20 && S.injured <= 0){ adTrainOffer(k); return; }
@@ -2273,7 +2270,7 @@ function doRest(r){
 // v2.0: haftada bir kez reklam izleyerek dinlen (gün harcamaz). S.adRest hafta başında sıfırlanır.
 const AD_REST_E = 30;
 function adRest(r){
-  if(S.adRest || S.energy >= 100) return;
+  if(!adsOn() || S.adRest || S.energy >= 100) return;
   showAd(() => {
     S.adRest = true; S.energy = clamp(S.energy + AD_REST_E, 0, 100); S.morale = clamp(S.morale + 2, 0, 100);
     save(); renderCareer(); if(r) floatText(r, `+${AD_REST_E} ⚡`); SFX.rest();
@@ -2288,7 +2285,7 @@ function energyMenu(r){
   if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg("+25 enerji · gün harcamaz", "+25 energy · no day used")}</small>`, f:()=>{ if(!full) doDrink(r); }});
   else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); }});
   b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
-  if(!S.adRest && !full) b.push({t:Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
+  if(adsOn() && !S.adRest && !full) b.push({t:Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
   b.push({t:Lg("KAPAT","CLOSE"), cls:"ghost"});
   showModal(Lg("Enerji","Energy"), `${Math.round(S.energy)}/100`, full ? Lg("Enerjin tam dolu!", "You're at full energy!") : S.energy < 35 ? Lg("Yorgunsun: maçta isabetin düşer, sakatlanma riski artar.", "You're tired: worse accuracy in games, higher injury risk.") : Lg("Maça dinç çıkmak için enerjini doldur.", "Top up your energy to be fresh for the game."), b, {icon:"⚡"});
 }
@@ -2392,6 +2389,8 @@ function openSettings(){
     ...(S ? [{t:Lg("✏️ Oyuncuyu düzenle","✏️ Edit player"), cls:"", f:()=>openCreate("edit")}] : []),
     ...(document.querySelector("#title.on") ? (S ? [{t:Lg("🆕 Yeni kariyer","🆕 New career"), cls:"", f:()=>doAct("new")}] : []) : [{t:Lg("🏠 Ana menüye dön","🏠 Main menu"), cls:"", f:()=>{ renderTitle(); show("title"); }}]),
     ...(S ? [{t:Lg("🧑‍🏫 Eğitim","🧑‍🏫 Tutorial"), cls:"", html:`<small>${Lg("Bütün hareketleri bir kez oyna","Play every move once")}</small>`, f:()=>setTimeout(startTutorial, 60)}] : []),
+    ...(HN.gc ? [{t:"🏆 Game Center", cls:"", html:`<small>${Lg("Liderlik tabloları ve başarımlar","Leaderboards and achievements")}</small>`, f:()=>HN.post({t:"gcui"})}] : []),
+    ...(HN.ok() ? [{t:Lg("☁️ iCloud yedeği","☁️ iCloud backup"), cls:"", html:`<small>${Lg("Kariyerin otomatik yedekleniyor · dokun: yedeği kontrol et","Your career is backed up automatically · tap to check")}</small>`, f:()=>cloudOffer(true)}] : []),
     {t:Lg("🔊 Sesleri dene","🔊 Test sounds"), cls:"", f:openSounds},
     {t:Lg("⭐ Emeği geçenler","⭐ Credits"), cls:"", f:openCredits},
     {t:Lg("🎬 Hikâyeyi izle","🎬 Watch the story"), cls:"", f:openStory},
@@ -2413,7 +2412,7 @@ function applyLang(){
     if(el.dataset.tr == null) el.dataset.tr = el.innerHTML;
     el.innerHTML = LANG === "en" ? el.dataset.en : el.dataset.tr;
   });
-  document.title = Lg("Pota Yıldızı: Sokaktan Zirveye", "Hoop Star: Street to Glory");   // TR adı Pota Yıldızı, EN adı Hoop Star
+  document.title = "Hoop Star: Street to Glory";   // 8 Aralık 2026 (kullanıcı): oyunun adı iki dilde de Hoop Star (App Store adıyla aynı)
   $("verTag").textContent = VERSION + (typeof OLC !== "undefined" && OLC ? Lg(" · ölçüm açık", " · measuring") : "");
 }
 const SND_TR = [["swish","File"],["rim","Çember"],["board","Pota tahtası"],["bounce","Top sekmesi"],["dunk","Smaç"],["block","Blok"],["pass","Pas"],["whoosh","Ayakkabı"],
@@ -2443,13 +2442,13 @@ function openStory(){
   document.body.appendChild(o);
 }
 function openCredits(){
-  showModal(Lg("Emeği Geçenler","Credits"), Lg("Pota Yıldızı: Sokaktan Zirveye", "Hoop Star: Street to Glory"), Lg(`Arayüz parçaları: <b>Kenney UI Pack</b> ve <b>Game Icons</b> (CC0, kenney.nl)<br>İkonlar: <b>Microsoft Fluent Emoji</b> (MIT)<br>Yazı tipi: <b>Baloo 2</b> (SIL OFL)<br>Ses efektleri: <b>ElevenLabs</b> ile üretildi<br><br>İlhamları için teşekkürler: <b>Emre Elbir</b> 🏀`,
+  showModal(Lg("Emeği Geçenler","Credits"), "Hoop Star: Street to Glory", Lg(`Arayüz parçaları: <b>Kenney UI Pack</b> ve <b>Game Icons</b> (CC0, kenney.nl)<br>İkonlar: <b>Microsoft Fluent Emoji</b> (MIT)<br>Yazı tipi: <b>Baloo 2</b> (SIL OFL)<br>Ses efektleri: <b>ElevenLabs</b> ile üretildi<br><br>İlhamları için teşekkürler: <b>Emre Elbir</b> 🏀`,
     `UI parts: <b>Kenney UI Pack</b> and <b>Game Icons</b> (CC0, kenney.nl)<br>Icons: <b>Microsoft Fluent Emoji</b> (MIT)<br>Font: <b>Baloo 2</b> (SIL OFL)<br>Sound effects: made with <b>ElevenLabs</b><br><br>Thanks for the inspiration: <b>Emre Elbir</b> 🏀`),
     [{t:Lg("Kapat","Close"), cls:"ghost"}], {icon:"⭐"});
 }
 function confirmReset(){
   showModal(Lg("Kariyer silinsin mi?","Delete your career?"), "", Lg("Tüm ilerlemen, paran ve eşyaların kalıcı olarak silinir. Bu geri alınamaz.", "All your progress, money and items will be deleted for good. This can't be undone."), [
-    {t:Lg("Evet, sil","Yes, delete"), cls:"danger", f:()=>{ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} S = null; renderTitle(); show("title"); }},
+    {t:Lg("Evet, sil","Yes, delete"), cls:"danger", f:()=>{ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} HN.post({t:"save", d:""}); S = null; renderTitle(); show("title"); }},
     {t:Lg("Vazgeç","Cancel"), cls:"ghost"}], {icon:"🗑️"});
 }
 
@@ -2918,7 +2917,7 @@ function setupScene(cfg){
   M.ball = {x:px+14, y:FLOOR-HAND_Y, vx:0, vy:0, held:true, bounces:0, scored:false, rimHit:false, blocked:false, flightT:0, spin:0, ang:0, lastHit:0};
   if(M.alley){ M.ball.x = M.mate.x + 14; M.lob = null; }
   M.phase = M.type === "drive" ? "drive" : M.type === "defend" ? "defend" : M.type === "passdrill" ? "passdrill" : M.type === "block" ? "block" : "aim";
-  M.mirror = !M.drill && (M.type === "defend" || M.type === "block");   // maçta savunma: sahne aynalı, rakip karşı potaya hücum eder
+  M.mirror = M.type === "defend" || M.type === "block";   // savunma: sahne aynalı, rakip karşı potaya hücum eder (8 Aralık 2026: antrenmandaki savunma da, kullanıcının isteği)
   M.t = 0; M.shotClock = M.type === "drive" || M.type === "defend" ? 4 : M.type === "passdrill" ? 5 : 6; if(M.heave) M.shotClock = 3.2; M.clock0 = M.shotClock; M.warned = false; M.stolen = false; M.picked = false;
   // Tek savunmacılı şutta beklersen savunmacı üstüne gelir (PRESS_AT saniyeden sonra, süre biterken yanında olur).
   M.press = M.type === "shot" && M.defs.length === 1 && !M.fast ? {x0:M.defs[0].x, to:M.player.x + 44} : null;
@@ -2988,8 +2987,8 @@ function setupScene(cfg){
   M.passTut = M.type === "passdrill" && M.tip;   // ilk pas: süre işlemez, boşa çıkış uzun sürer, hayalet parmak AÇIK olana dokunur, yanlış dokunuş affedilir
   if(M.passTut){ M.pw = Math.max(M.pw, 1.8); M.pt = 0.9;
     M.baseHint = Lg("Bekle: arkadaşlarından biri boşa çıkınca üstünde AÇIK! yazar. O an ona dokun → pas", "Wait: when a teammate gets open, OPEN! appears above them. Tap them right then → pass"); }
-  if(M.tut){ const st = TUT_STEPS[M.drill.n - 1]; if(st.hint) M.baseHint = st.hint(); M.mirror = M.type === "defend" || M.type === "block";
-    M.shotClock *= 2; M.clock0 = M.shotClock; }   // ipucunu okumaya vakit kalsın: süre iki katı   // eğitimde savunma da maçtaki gibi karşı potada
+  if(M.tut){ const st = TUT_STEPS[M.drill.n - 1]; if(st.hint) M.baseHint = st.hint();
+    M.shotClock *= 2; M.clock0 = M.shotClock; }   // ipucunu okumaya vakit kalsın: süre iki katı
   $("hint").textContent = M.tip || M.tutor ? M.baseHint : "";   // yazı yalnızca bu sahne türü ilk kez açıldığında (bkz. tipKey)
   olc({k:"sahne", tip:(M.drill ? "calisma_" + M.drill.k + "_" : "") + M.type + (M.isThree ? "3" : ""), mesafe:Math.round(M.shotDist), sav:M.defs.map(d=>Math.round(d.x - px)).join("_"), tam:Math.round(M.vmax), yardimci:M.tutor ? "tut" : "yok",
     mac:S.career.g, hamle:M.cur, yet:[S.skills.sut, S.skills.ucluk, S.skills.pas, S.skills.savunma, S.skills.hiz].map(Math.round).join("_"), enerji:Math.round(S.energy),
@@ -4622,7 +4621,7 @@ function drawCrowd(ex, ey){
     ctx.fillStyle = rgba(M.tc[0], led ? .75 : .35); ctx.fillRect(-ex, 410, W + 2*ex, 12);
     if(led){ const sh = ((M.at || 0)*40) % 120; ctx.fillStyle = "rgba(255,255,255,.22)"; for(let x = -ex - 120 + sh; x < W + ex; x += 120) ctx.fillRect(x, 410, 30, 12); }
     ctx.fillStyle = led ? "rgba(255,255,255,.85)" : "rgba(255,255,255,.18)"; ctx.font = "800 9px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center";
-    for(let x = -ex + 40; x < W + ex; x += 120) ctx.fillText(Lg("POTA YILDIZI", "HOOP STAR"), x, 419);
+    for(let x = -ex + 40; x < W + ex; x += 120) ctx.fillText("HOOP STAR", x, 419);
   }
   ctx.fillStyle = V.k === "gym" ? "#2c241f" : "#1b1733"; ctx.fillRect(-ex, 430, W + 2*ex, 100);
   if(M.free) drawPracticeKit(ex);
@@ -4755,20 +4754,30 @@ function drawBolt(ex, ey){
    Üç katman: tepede büyük ve koyu, ufka doğru küçük ve puslu; her bulutun altı gölgeli. Saate göre kararır, gece şehir ışığı bulutların altını hafif turuncu boyar. */
 function cloudPuff(x, y, s, col){ ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, 62*s, 19*s, 0, 0, Math.PI*2); ctx.ellipse(x + 30*s, y - 11*s, 36*s, 19*s, 0, 0, Math.PI*2);
   ctx.ellipse(x - 26*s, y - 6*s, 32*s, 16*s, 0, 0, Math.PI*2); ctx.ellipse(x + 4*s, y - 17*s, 26*s, 16*s, 0, 0, Math.PI*2); ctx.fill(); }
+/* 8 Aralık 2026 (kullanıcı: "yağmurlu ve karlı havada alt taraflarda gökyüzü gözüksün, üstler full bulut kalsın"):
+   önce saate göre gökyüzü (hafif puslu), üstüne yukarıda tam kapalı bulut tavanı; tavanın alt kenarı bulut öbekleriyle tırtıklı, altında gök açık. */
+const OVC_Y = 120, OVC_F = 190;   // tavan bu yüksekliğe kadar tam kapalı, OVC_F'de tamamen açılıyor
 function drawOvercast(ex, ey, k, wx){
   const snow = wx === "snow", d = clamp(k.dark, 0, 1), nt = "#0d111b", t = M.at || 0;
-  const g = ctx.createLinearGradient(0, -ey, 0, 400);
-  g.addColorStop(0, mixHex(snow ? "#7f8898" : "#454c59", nt, d*0.9)); g.addColorStop(0.6, mixHex(snow ? "#a3abb9" : "#5d6573", nt, d*0.86));
-  g.addColorStop(1, mixHex(snow ? "#c6ccd6" : "#7a8290", "#2a2430", d*0.82));
-  ctx.fillStyle = g; ctx.fillRect(-ex, -ey, W + 2*ex, 400 + ey);
-  const glow = 1 - d, hz = ctx.createLinearGradient(0, 240, 0, 400);   // gün doğumu / batımı rengi bulutların arasından çok hafif sızar
-  hz.addColorStop(0, "rgba(0,0,0,0)"); hz.addColorStop(1, k.c[3]); ctx.globalAlpha = 0.16*glow*(k.sunUp ? clamp((0.5 - k.elev)/0.5, 0, 1) : 0.4); ctx.fillStyle = hz; ctx.fillRect(-ex, 240, W + 2*ex, 160); ctx.globalAlpha = 1;
+  const haze = snow ? "#c3c9d3" : "#7b8391", hz = snow ? 0.32 : 0.28;   // gökyüzü: saatin renkleri, biraz griye çekilmiş
+  const sg = ctx.createLinearGradient(0, -ey, 0, 400);
+  sg.addColorStop(0, mixHex(k.c[0], haze, hz)); sg.addColorStop(0.4, mixHex(k.c[1], haze, hz)); sg.addColorStop(0.75, mixHex(k.c[2], haze, hz*0.8)); sg.addColorStop(1, mixHex(k.c[3], haze, hz*0.7));
+  ctx.fillStyle = sg; ctx.fillRect(-ex, -ey, W + 2*ex, 400 + ey);
+  if(k.sunUp && k.elev < 0.35){   // alçak güneş bulutların altından hafifçe parlar
+    const low = clamp((0.35 - k.elev)/0.35, 0, 1), gy = Math.max(k.sy, OVC_F + 20), R = 120;
+    const gg = ctx.createRadialGradient(k.sx, gy, 6, k.sx, gy, R); gg.addColorStop(0, `rgba(${k.am ? "255,205,215" : "255,175,110"},${0.42*low*(1 - d)})`); gg.addColorStop(1, "rgba(255,190,150,0)");
+    ctx.fillStyle = gg; ctx.fillRect(k.sx - R, gy - R, R*2, R*2); }
+  const top = mixHex(snow ? "#7f8898" : "#454c59", nt, d*0.9), mid = mixHex(snow ? "#a3abb9" : "#5d6573", nt, d*0.86);
+  const rgba = (c, a) => `rgba(${hexRgb(c).join(",")},${a})`;
+  const g = ctx.createLinearGradient(0, -ey, 0, OVC_F);
+  g.addColorStop(0, top); g.addColorStop(clamp((OVC_Y + ey)/(OVC_F + ey), 0, 1), mid); g.addColorStop(1, rgba(mid, 0));
+  ctx.fillStyle = g; ctx.fillRect(-ex, -ey, W + 2*ex, OVC_F + ey);
   const span = W + 2*ex + 360;
-  for(let l = 0; l < 3; l++){
-    const n = [6, 8, 10][l], sc = [1.7, 1.25, 0.9][l], sp = [2.2, 3.4, 5][l], y0 = [-ey*0.55 + 30, 150, 250][l], hz2 = l*0.12;
+  for(let l = 0; l < 3; l++){   // 0: en üst, 1: tavanın ortası, 2: tavanın alt kenarı (tırtıklı sınır)
+    const n = [6, 8, 9][l], sc = [1.7, 1.3, 1.05][l], sp = [2.2, 3.4, 4.6][l], y0 = [-ey*0.55 + 30, 70, OVC_Y + 8][l], hz2 = l*0.12;
     const lit = mixHex(snow ? "#b9c0cc" : "#6e7684", nt, d*0.88), sh = mixHex(snow ? "#8d95a4" : "#3f4652", d > 0.6 ? "#2b2326" : "#0a0d15", d*0.85);
     const lit2 = mixHex(lit, snow ? "#d4d9e2" : "#8a919d", hz2), sh2 = mixHex(sh, snow ? "#b3bac6" : "#5f6673", hz2);
-    for(let i = 0; i < n; i++){ const r = hrand(i*7 + l*61), x = ((i*span/n + r*70 + t*sp) % span) - ex - 180, y = y0 + hrand(i*5 + l*37 + 3)*46, s = sc*(0.85 + hrand(i*3 + l*29 + 9)*0.45);
+    for(let i = 0; i < n; i++){ const r = hrand(i*7 + l*61), x = ((i*span/n + r*70 + t*sp) % span) - ex - 180, y = y0 + hrand(i*5 + l*37 + 3)*(l === 2 ? 26 : 46), s = sc*(0.85 + hrand(i*3 + l*29 + 9)*0.45);
       cloudPuff(x, y + 9*s, s*1.02, sh2); cloudPuff(x, y, s, lit2); }
   }
 }
@@ -6325,6 +6334,8 @@ function endMatch(){
   pressConf(r);
   if(se) showSeasonEnd(se);
   badgeCheck();
+  if(win && res.myPts >= 20) reviewWant();
+  gcSync();
   if(se || !maybeTransfer()) maybeEvent();   // v0.15: transfer teklifi varsa olay kartı o hafta gelmez (sezon sonunda teklif yok)
 }
 
@@ -6515,6 +6526,7 @@ function badgeCheck(){
   if(!S) return;
   const nw = BADGES.filter(b => !S.badges[b.id] && b.ok());
   if(!nw.length) return;
+  reviewWant();
   const money = r10(Math.max(200, lgWage()*0.8))*nw.length, fans = 40*(1 + S.league)*nw.length;
   nw.forEach(b => { S.badges[b.id] = S.season; addNews(b.ic, () => Lg(`Rozet kazandın: ${b.nm()}`, `Badge earned: ${b.nm()}`)); });
   S.money += money; S.fans += fans; save();
@@ -6530,8 +6542,8 @@ function showBadges(){
 
 // --- 4) BASIN TOPLANTISI: bazı maçlardan sonra iki-üç cevaptan biri seçilir ---
 /* v2.0 BASIN TOPLANTISI + SOSYAL MEDYA (kullanıcının seçtiği fikir 3): maça göre soru (çok sayı, kötü maç, smaç, alley-oop, galibiyet/yenilgi).
-   Her cevabın bir tonu var (alçakgönüllü / iddialı / sakin / sinirli); ardından taraftarların paylaşımları çıkar ve ton + sonuca göre taraftar ve moral küçük ölçüde değişir. */
-const SOC_H = ["@mahalle_basket", "@potaci_34", "@ucluk_ustasi", "@tribun_sesi", "@smac_kral", "@basket_gunlugu", "@kenar_yorumcu", "@file_sesi"];
+   Her cevabın bir tonu var (alçakgönüllü / iddialı / sakin / sinirli) ve cevabın etkisi hemen uygulanır.
+   8 Aralık 2026 (kullanıcı: "maçlardan sonra gelen sosyal medya bildirimini kaldıralım"): cevaptan sonra açılan taraftar paylaşımları penceresi kaldırıldı. */
 function pressConf(r){
   if(Math.random() > 0.6) return;
   const F = 30*(1 + S.league), me = S.name.split(" ")[0];
@@ -6550,33 +6562,7 @@ function pressConf(r){
   ];
   const Q = ctx.length && Math.random() < 0.75 ? pick(ctx) : pick(pool);
   showModal(Lg("BASIN TOPLANTISI","PRESS CONFERENCE"), "", `<i>“${Q.q}”</i>`,
-    Q.a.map(([t, o, tone]) => ({t, cls:"royal", html:`<small>${fxText(o)}</small>`, f:()=>{ fx(o); save(); renderCareer(); setTimeout(() => socialFeed(r, tone, t, me), 80); }})), {icon:"🎤", tag:Lg("MAÇ SONRASI","POST-GAME")});
-}
-// taraftar paylaşımları: tona ve sonuca göre olumlu/olumsuz yorumlar, beğeni sayıları, küçük taraftar ve moral etkisi
-function socialFeed(r, tone, said, me){
-  const W = r.win, F = 15*(1 + S.league);
-  const good = {
-    humble:[Lg(`${me} hem oynuyor hem ayakları yere basıyor. Bu çocuğu sevdim 👏`, `${me} plays hard and stays humble. Love this kid 👏`), Lg("Takımı öne koyan yıldız, işte bu! 🙌", "A star who puts the team first, that's it! 🙌")],
-    bold:[Lg(`Bu özgüven bambaşka 🔥 ${me} sahnenin sahibi`, `That confidence is something else 🔥 ${me} owns the stage`), Lg("Konuşur ve yapar. Formasını şimdiden aldım 😎", "Talks the talk and walks the walk. Already got the jersey 😎")],
-    calm:[Lg("Olgun cevaplar, olgun oyun. Geleceği parlak.", "Mature answers, mature game. Bright future."), Lg(`${me} soğukkanlı, tam lider adayı 👌`, `${me} stays cool, a real leader in the making 👌`)],
-    angry:[Lg("Haklı, hakemler bugün rezaletti 😤", "He's right, the refs were a disaster today 😤"), Lg("İçinden geleni söyledi, saygı duyarım.", "Said what he felt, respect.")],
-  }, bad = {
-    humble:[Lg("Güzel konuşuyor ama sahada da göstersin.", "Nice words, now show it on the court."), Lg("Alçakgönüllülük iyi de sayı nerede? 🤔", "Humble is nice, but where are the points? 🤔")],
-    bold:[Lg("Kaybedip büyük konuşmak… biraz sakin 🙄", "Losing and talking big… easy there 🙄"), Lg(`${me} önce maçı kazan, sonra konuş.`, `${me}, win the game first, then talk.`)],
-    calm:[Lg("Hep aynı cevaplar. Biraz ateş lazım!", "Same old answers. Need some fire!"), Lg("Sakin ama skor tabelası da sakin 😅", "Calm, but so is the scoreboard 😅")],
-    angry:[Lg("Hakemi suçlamak kolay 🙄 Kendine bak.", "Blaming the refs is easy 🙄 Look in the mirror."), Lg("Bu tavır hiç yakışmadı.", "Not a good look.")],
-  };
-  const pos = W ? tone !== "angry" : tone === "humble" || tone === "calm";
-  const lines = [...(pos ? good : bad)[tone]];
-  lines.push(W ? (r.myPts >= 15 ? Lg(`${r.myPts} sayı! ${me} mahallenin gururu 🏀`, `${r.myPts} points! ${me} is the pride of the block 🏀`) : Lg("Galibiyet galibiyettir, devam! 💪", "A win is a win, keep going! 💪"))
-    : Lg("Bir sonraki maçta toparlanırız, inanıyorum.", "We'll bounce back next game, I believe."));
-  const fxs = pos ? {fans:F*(W ? 2 : 1), morale:2} : {fans:-Math.round(F/2), morale:-2};
-  fx(fxs); save(); renderCareer();
-  const hs = [...SOC_H].sort(() => Math.random() - 0.5);
-  showModal(Lg("SOSYAL MEDYA","SOCIAL MEDIA"), Lg(`“${said}” sözlerin gündemde`, `Your words “${said}” are trending`),
-    `<div class="soc">${lines.map((t, i) => `<div class="soc-p"><b>${hs[i]}</b><span>${t}</span><small>❤️ ${fmtN(rndi(pos ? 40 : 10, pos ? 900 : 300)*(1 + S.league))} · 🔁 ${rndi(3, 120)}</small></div>`).join("")}</div>
-     <div class="soc-fx ${pos ? "up" : "down"}">${pos ? Lg("Taraftarlar seni seviyor!", "The fans love you!") : Lg("Tepkiler karışık…", "Mixed reactions…")} <b>${fxText(fxs)}</b></div>`,
-    [{t:Lg("DEVAM","CONTINUE")}], {icon:"📱", tag:Lg("GÜNDEM","TRENDING")});
+    Q.a.map(([t, o, tone]) => ({t, cls:"royal", html:`<small>${fxText(o)}</small>`, f:()=>{ fx(o); save(); renderCareer(); }})), {icon:"🎤", tag:Lg("MAÇ SONRASI","POST-GAME")});
 }
 
 // --- 5) UYUM: birlikte oynadıkça pas verdiğin arkadaşla uyumun artar (pasın ve onun şutu daha isabetli) ---
@@ -6598,6 +6584,7 @@ function seasonAwards(){
   const ss = S.seasonStats, a = {g:ss.g, w:ss.w, avg:ss.g ? ss.ratingSum/ss.g : 0, ppg:ss.g ? ss.pts/ss.g : 0, apg:ss.g ? ss.ast/ss.g : 0, season:S.season};
   const got = AWARDS.filter(x => x.ok(a)).map(x => ({id:x.id, money:r10(lgWage()*x.k), fans:100*x.k*(1 + S.league)}));
   got.forEach(x => { S.money += x.money; S.fans += x.fans; S.trophies.push({id:x.id, season:S.season, league:S.league}); });
+  if(got.length) reviewWant();
   // 7) her biten sezon yeni bir top deseni açar; MVP altın topu, şampiyonluk elmas topu açar
   const balls = []; const unlock = i => { if(!S.balls.own.includes(i)){ S.balls.own.push(i); balls.push(i); } };
   const nextSeasonal = BALL_SEASON.find(i => !S.balls.own.includes(i)); if(nextSeasonal != null) unlock(nextSeasonal);
@@ -7026,9 +7013,67 @@ function confetti(n=120){
   })(last);
 }
 
+/* ===== 8 Aralık 2026 iPhone uygulaması köprüsü (kullanıcının seçtiği 1, 2, 3) =====
+   Uygulama window.webkit.messageHandlers.hoop'u açar; webde yoktur ve buradaki her şey sessizce atlanır.
+   1) Puan penceresi: büyük bir andan sonra (yeni rozet, sezon ödülü, 20+ sayılı galibiyet) merkeze dönülünce Apple'ın "puanla" penceresi istenir.
+      En çok 3 kez, araları en az 30 gün, en az 5 maç oynanmış olmalı (Apple ayrıca yılda 3 kez ile sınırlar; TestFlight'ta pencere çıkmaz).
+   2) iCloud yedeği: her kayıt iCloud'a da yazılır (uygulamada NSUbiquitousKeyValueStore, anahtar "save"). Açılışta bu cihazda kayıt yoksa
+      ya da iCloud'daki daha yeniyse (S.savedAt) yüklensin mi diye sorulur. Kariyer silinince iCloud'daki de silinir.
+   3) Game Center: liderlik tabloları (kariyer sayısı, bir maçta en çok sayı, serbest atış serisi, üçlük serisi) ve her rozetin başarım karşılığı.
+      Kimlikler uygulamada com.hoopstar.game.lb.<ad> ve com.hoopstar.game.ach.<rozet id>; App Store Connect'te aynı kimliklerle açılmalı.
+   HN (köprü nesnesi) SAVE_KEY'in yanında tanımlı: save() ondan önce de çağrılabilir. */
+// --- 1) puan penceresi ---
+function reviewWant(){ if(S && HN.ok()) S.rvWant = 1; }
+function reviewCheck(){
+  if(!S || !S.rvWant || !HN.ok() || M || $("modal").classList.contains("on") || modalQueue.length || !document.querySelector("#career.on")) return;
+  const now = Date.now(); S.rvWant = 0;
+  if((S.rvN || 0) >= 3 || (S.career.g || 0) < 5 || now - (S.rvAt || 0) < 30*864e5){ save(); return; }
+  S.rvN = (S.rvN || 0) + 1; S.rvAt = now; save(); HN.post({t:"review"});
+}
+// --- 2) iCloud yedeği ---
+var cloudTm = 0;   // var: save() bu satırdan önce de çağrılabilir
+function cloudPush(){
+  if(!HN.ok()) return;
+  clearTimeout(cloudTm); cloudTm = setTimeout(() => { try{ const d = localStorage.getItem(SAVE_KEY); if(d) HN.post({t:"save", d}); }catch(e){} }, 1500);
+}
+window.hoopCloudIn = (d, manual) => { window.HoopCloud = d ? {d} : null; cloudOffer(manual ? 2 : 0); };   // uygulama iCloud'dan yeni veri gelince ya da "kontrol et" yanıtında çağırır
+function cloudOffer(manual){
+  if(manual === true){ HN.post({t:"cloudget"}); return; }   // güncel iCloud verisini iste; yanıt hoopCloudIn(..., true) ile gelir
+  const ask = manual === 2, c = window.HoopCloud;
+  let cs = null; try{ cs = c && c.d ? JSON.parse(c.d) : null; }catch(e){}
+  if(!cs || !cs.skills){ if(ask) toast(Lg("iCloud'da yedek yok. Bir sonraki kayıtta yedeklenecek.", "No backup in iCloud yet. It will be saved with your next save.")); return; }
+  const ct = cs.savedAt || 0, lt = S ? (S.savedAt || 0) : -1;
+  if(!ask && S && !(ct > lt + 5000)) return;                         // bu cihazdaki kayıt aynı ya da daha yeni
+  if(ask && S && Math.abs(ct - lt) <= 5000){ toast(Lg("☁️ iCloud yedeği güncel.", "☁️ Your iCloud backup is up to date."), "good"); return; }
+  if(!ask && (M || !document.querySelector("#title.on"))) return;    // açılışta yalnızca giriş ekranındayken sor
+  if(!ask && $("modal").classList.contains("on")){ setTimeout(cloudOffer, 1500); return; }
+  const L = LEAGUES[clamp(cs.league|0, 0, LEAGUES.length - 1)], when = ct ? new Date(ct).toLocaleString(LANG === "en" ? "en-GB" : "tr-TR", {day:"numeric", month:"short", hour:"2-digit", minute:"2-digit"}) : "";
+  const info = `<b>${cs.name || "?"}</b> · ${L.name} · ${Lg(`Sezon ${cs.season || 1}`, `Season ${cs.season || 1}`)} · ${Lg(`${(cs.career && cs.career.g) || 0} maç`, `${(cs.career && cs.career.g) || 0} games`)}${when ? `<br><small>${Lg("Son yedek", "Last backup")}: ${when}</small>` : ""}`;
+  const older = S && ct < lt;
+  const txt = !S ? Lg("Bu cihazda kayıt yok. iCloud'daki kariyerinle devam etmek ister misin?", "There's no save on this device. Continue your career from iCloud?")
+    : older ? Lg("iCloud'daki yedek bu cihazdaki kayıttan daha eski. Yine de yüklersen bu cihazdaki ilerleme silinir.", "The iCloud backup is older than the save on this device. If you load it anyway, progress on this device is lost.")
+    : Lg("iCloud'da daha yeni bir kayıt var (başka bir cihazda oynamış olabilirsin). Yüklersen bu cihazdaki kayıt onun yerine geçer.", "There's a newer save in iCloud (maybe from another device). Loading it replaces the save on this device.");
+  showModal(Lg("iCloud yedeği", "iCloud backup"), "", `${info}<br><br>${txt}`, [
+    {t:Lg("☁️ YEDEĞİ YÜKLE", "☁️ LOAD BACKUP"), cls:older ? "royal" : "green", f:()=>{
+      try{ localStorage.setItem(SAVE_KEY, c.d); }catch(e){}
+      M = null; load(); renderTitle(); show("title");
+      toast(Lg("☁️ Kariyer iCloud'dan yüklendi.", "☁️ Career loaded from iCloud."), "good"); }},
+    {t:S ? Lg("Bu cihazdakiyle devam et", "Keep this device's save") : Lg("Şimdi değil", "Not now"), cls:"ghost"},
+  ], {icon:"☁️"});
+}
+// --- 3) Game Center ---
+window.hoopGC = on => { HN.gc = !!on; if(on) gcSync(); };   // uygulama Game Center oturumu açılınca çağırır
+function gcSync(){
+  if(!HN.gc || !S) return;
+  const fb = S.freeBest || {};
+  HN.post({t:"scores", s:[["careerpts", S.career.pts], ["gamehigh", S.career.best], ["ftstreak", fb.ft], ["threestreak", fb.three]].map(([k, v]) => [k, Math.round(v || 0)]).filter(x => x[1] > 0)});
+  HN.post({t:"ach", ids:BADGES.filter(b => S.badges && S.badges[b.id]).map(b => b.id)});
+}
+
 /* ========================================================= */
 document.addEventListener("touchstart", ()=>{}, {passive:true});   // iOS'ta :active basma efektleri için
 load(); applyLang(); renderTitle();
+HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
 
 /* Menü görsellerini açılış ekranındayken önbelleğe al: merkeze girince paneller ve ikonlar hazır olsun */
 (function(){
