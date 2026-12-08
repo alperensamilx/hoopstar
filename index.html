@@ -2380,8 +2380,9 @@ function startMatch(){
   };
   if(nat) M.moments = Math.max(M.moments, 6);
   else if(scoutWeek()) toast(Lg("👀 Milli takım gözlemcisi tribünde! İyi oyna.", "👀 The national team scout is in the stands! Play well."), "good");
-  $("hudHome").textContent = up(nick(S.team));
-  $("hudAway").textContent = up(nick(M.opp));
+  const same = nick(S.team) === nick(M.opp), hn = t => up(same ? tname(t).split(" ")[0] : nick(t));   // iki takımın kısa adı aynıysa (Kartallar/Kartallar) ilk kelime gösterilir
+  $("hudHome").textContent = hn(S.team);
+  $("hudAway").textContent = hn(M.opp);
   $("hudHomeC").style.background = M.tc[0];
   $("hudAwayC").style.background = M.oc[0];
   SFX.whistle(); SFX.bed(BED_LIVE);
@@ -4038,7 +4039,7 @@ function drawCrowd(ex, ey){
     ctx.fillStyle = rgba(M.tc[0], led ? .75 : .35); ctx.fillRect(-ex, 410, W + 2*ex, 12);
     if(led){ const sh = (M.t*40) % 120; ctx.fillStyle = "rgba(255,255,255,.22)"; for(let x = -ex - 120 + sh; x < W + ex; x += 120) ctx.fillRect(x, 410, 30, 12); }
     ctx.fillStyle = led ? "rgba(255,255,255,.85)" : "rgba(255,255,255,.18)"; ctx.font = "800 9px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center";
-    for(let x = -ex + 40; x < W + ex; x += 120) ctx.fillText("HOOP STAR", x, 419);
+    for(let x = -ex + 40; x < W + ex; x += 120) ctx.fillText(Lg("POTA YILDIZI", "HOOP STAR"), x, 419);
   }
   ctx.fillStyle = V.k === "gym" ? "#2c241f" : "#1b1733"; ctx.fillRect(-ex, 430, W + 2*ex, 100);
   if(!M.drill){
