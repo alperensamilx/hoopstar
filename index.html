@@ -326,6 +326,8 @@
   .t-cost .em{width:16px;height:16px;vertical-align:-3px}
   .t-cost em{font-style:normal;color:#07935a}
   .sec{margin:20px 0 -2px 2px}
+  .rcard.adrest{grid-column:1/-1}
+  .rcard.adrest .r-ic{display:grid;place-items:center;font-size:26px}
   .rcard{position:relative;display:flex;align-items:center;gap:8px;text-align:left;color:var(--ink);min-width:0;transition:transform .08s,filter .08s}
   .r-ic{position:relative;width:40px;height:40px;flex:none;margin:-3px 0 -3px -4px}
   .r-ic img{width:40px;height:40px;display:block}
@@ -1136,7 +1138,7 @@ const EM = {"🤝":"handshake","⚡":"bolt","🎯":"target","🩹":"bandage","�
   "👨‍👩‍👦":"hug","👋":"wave","👊":"fist","🐻":"bear","🐺":"wolf","🐬":"dolphin","🐎":"horse","🐉":"dragon","🐅":"tiger","🐂":"ox","🏬":"dept-store","🏪":"store","🏦":"bank","🏡":"house-garden",
   "🏠":"house","📺":"tv","✈":"airplane","🏋":"lifter","🏆":"trophy","🎬":"clapper","🎤":"mic","🎙":"studio-mic","🎉":"party","🌪":"tornado","🌍":"globe","🌊":"water","✏":"pencil","✍":"writing","⛹":"baller","⚠":"warning",
   "⚙":"gear","☀":"sun","👑":"crown","💎":"gem","⚔":"swords","☘":"glow-star","👀":"star-struck","⬆":"up","🔁":"repeat","↩":"back-arrow","⏩":"ffwd","⏭":"next","✨":"sparkles"};
-const SHOP_PHOTO = ["car", "suv", "beetle"];   // v2.0: gerçekçi araç görselleri (PNG, beyaz zemin kart rengine karışır)
+const SHOP_PHOTO = [];   // v2.0: kullanıcı fotoğraf gerçekçi araçları beğenmedi, çizimlere dönüldü (PNG dosyaları assets/shop içinde duruyor)
 const shopImg = n => `<img class="shop-img ${["car", "suv", "beetle", "villa", "bighouse", "house"].includes(n) ? "wide" : ""} ${SHOP_PHOTO.includes(n) ? "photo" : ""}" src="assets/shop/${n}.${SHOP_PHOTO.includes(n) ? "png" : "svg"}" alt="" draggable="false">`;   // v1.2 mağaza çizimleri (assets/shop)
 const im = (n, cls="em") => `<img class="${cls}" src="assets/em/${n}.png" alt="" draggable="false">`;
 const emName = ch => EM[String(ch).replace(/️/g, "")];
@@ -1584,6 +1586,7 @@ function renderTrain(){
     <div class="rgrid">
       <button class="pn white rcard" data-rest="1" ${daysLeft<=0?"disabled":""}><span class="r-ic">${im("sleep","")}</span><div><b>${Lg("Dinlen","Rest")}</b><small>${Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`)}</small></div></button>
       <button class="pn white rcard" data-drink="1" ${drinks<=0||S.energy>=100?"disabled":""}><span class="r-ic">${shopImg("drink")}${drinks?`<i>${drinks}</i>`:""}</span><div><b>${Lg("Enerji İçeceği","Energy Drink")}</b><small>${drinks ? Lg("+25 enerji · gün harcamaz","+25 energy · no day used") : Lg("Mağazadan alabilirsin","Buy it in the shop")}</small></div></button>
+      <button class="pn white rcard adrest" data-adrest="1" ${S.adRest||S.energy>=100?"disabled":""}><span class="r-ic">📺</span><div><b>${Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${S.adRest ? Lg("Bu hafta kullandın","Used this week") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · haftada 1`,`Watch a short ad: +${AD_REST_E} energy · no day used · once a week`)}</small></div></button>
     </div>`;
 }
 
@@ -1849,6 +1852,16 @@ function doRest(r){
   toast(Lg("😴 Dinlendin, kendini daha iyi hissediyorsun.", "😴 You rested and feel better."));
   daysFullCheck();
 }
+// v2.0: haftada bir kez reklam izleyerek dinlen (gün harcamaz). S.adRest hafta başında sıfırlanır.
+const AD_REST_E = 30;
+function adRest(r){
+  if(S.adRest || S.energy >= 100) return;
+  showAd(() => {
+    S.adRest = true; S.energy = clamp(S.energy + AD_REST_E, 0, 100); S.morale = clamp(S.morale + 2, 0, 100);
+    save(); renderCareer(); if(r) floatText(r, `+${AD_REST_E} ⚡`); SFX.rest();
+    toast(Lg(`😴 Reklam sonrası dinlendin: +${AD_REST_E} enerji!`, `😴 You rested after the ad: +${AD_REST_E} energy!`), "good");
+  });
+}
 // v1.5 ana sayfada enerjiye dokununca: içecek iç ya da dinlen (antrenman sekmesine gitmeden)
 function energyMenu(r){
   if(!S) return;
@@ -1857,6 +1870,7 @@ function energyMenu(r){
   if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg("+25 enerji · gün harcamaz", "+25 energy · no day used")}</small>`, f:()=>{ if(!full) doDrink(r); }});
   else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); }});
   b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
+  if(!S.adRest && !full) b.push({t:Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
   b.push({t:Lg("KAPAT","CLOSE"), cls:"ghost"});
   showModal(Lg("Enerji","Energy"), `${Math.round(S.energy)}/100`, full ? Lg("Enerjin tam dolu!", "You're at full energy!") : S.energy < 35 ? Lg("Yorgunsun: maçta isabetin düşer, sakatlanma riski artar.", "You're tired: worse accuracy in games, higher injury risk.") : Lg("Maça dinç çıkmak için enerjini doldur.", "Top up your energy to be fresh for the game."), b, {icon:"⚡"});
 }
@@ -2038,6 +2052,7 @@ document.addEventListener("click", e=>{
   else if(ds.train) startDrill(ds.train);
   else if(ds.rest) doRest(r);
   else if(ds.drink) doDrink(r);
+  else if(ds.adrest) adRest(r);
   else if(ds.buy) doBuy(ds.buy, r);
   else if(ds.accopen){ SFX.tap(); openDolap(ds.accopen); }
   else if(ds.sign) doSign(ds.sign);
@@ -2986,9 +3001,9 @@ function dribDone(){
   if(a.res === "beat") pop(Lg("GEÇTİN!","BLOW-BY!"), P.x, FLOOR - 160, "#38d39f");
   else pop(a.to < a.from ? (M.isThree ? Lg("ÜÇLÜK İÇİN GERİDE","BACK FOR THREE") : Lg("BOŞLUK","SPACE")) : Lg("SAVUNMACI ÖNÜNDE","STILL GUARDED"), P.x, FLOOR - 160, a.to < a.from ? "#cde86b" : "#ffcc4d");
 }
-// blok: zıpla (bir kez). Zirveye 0,22 sn sonra ulaşırsın; rakibin bırakış anıyla karşılaştırılır.
+// blok: zıpla. Yere inince tekrar zıplayabilirsin; bırakış anında son zıplaman sayılır. Zirveye 0,22 sn sonra ulaşırsın.
 function blockTap(){
-  const k = M.blk; if(k.my != null) return;
+  const k = M.blk; if(k.my != null && (k.jt || 0) < 0.5) return;   // havadayken ikinci zıplama yok
   k.my = M.t; k.jt = 0; SFX.whoosh(); buzz(12);
 }
 // ribaund: kaçan (ya da bloklanan) top düşerken ona dokun
@@ -4272,7 +4287,7 @@ function drawTutor(){
 // v0.15 (kullanıcının seçimi B, sonra "yanda olsun"): bırakış göstergesi oyuncunun solunda dikey ince çubuk. Aşağıdan yukarı dolar ve geri döner:
 // alt sarı (zayıf), yeşil (MÜKEMMEL), üst turuncu → kırmızı (sert). Uzaklaşan kamerada da ekranda aynı boyda çizilir.
 // v2.0: atış barı tasarım seçenekleri (METER_STYLE: 0 mevcut ince dikey, 1 kapsül, 2 yay, 3 yatay, 4 halka, 5 segmentli)
-let METER_STYLE = 2;
+let METER_STYLE = 3;
 function drawMeterAlt(st, v, g0, g1, q){
   const bx = zx(M.ball.x), by = zy(M.ball.y), px = zx(M.player.x), hard = q === "hard", perf = q === "perfect";
   const mk = hard ? "#ff5a6a" : "#ffffff";
@@ -5447,7 +5462,7 @@ function weekEnd(){
   S.money += spon;
   S.energy = clamp(S.energy + weeklyRecovery(), 0, 100);
   S.morale = clamp(S.morale + weeklyMorale(), 5, 100);
-  S.week++; S.dayUsed = 0; S.dayLog = []; S.oppStr = null; S.adDay = false;
+  S.week++; S.dayUsed = 0; S.dayLog = []; S.oppStr = null; S.adDay = false; S.adRest = false;
   return {spon};
 }
 
