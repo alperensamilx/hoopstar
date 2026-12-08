@@ -468,6 +468,8 @@
     filter:drop-shadow(0 4px 0 #5a1a00) drop-shadow(0 12px 22px rgba(0,0,0,.6))}
   .l3{margin-top:16px;font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:4px;color:rgba(255,255,255,.78)}
   .l3 span{color:var(--gold)}
+  html[lang=tr] .l2{font-size:62px;letter-spacing:0}   /* "YILDIZI" uzun: ekrana sığsın */
+  html[lang=tr] .l1{font-size:42px}
   .title-top{position:absolute;top:calc(var(--st) + 12px);right:14px;z-index:3;display:flex;gap:8px}
   .iconbtn.lang{width:auto;min-width:42px;padding:0 12px 0 9px;display:flex;align-items:center;gap:5px;font-family:var(--display);font-weight:800;font-style:italic;font-size:15px;letter-spacing:.6px;color:#fff}
   .iconbtn.lang img.em{width:20px;height:20px}
@@ -735,9 +737,9 @@
         <g fill="none" stroke="#3d1300" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M4 100h192M100 4v192"/><path d="M30 32c26 22 26 114 0 136M170 32c-26 22-26 114 0 136"/></g>
         <circle cx="100" cy="100" r="95" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
       </svg>
-      <div class="l1">HOOP</div>
-      <div class="l2">STAR</div>
-      <div class="l3"><span>★</span> STREET TO GLORY <span>★</span></div>
+      <div class="l1" data-en="HOOP">POTA</div>
+      <div class="l2" data-en="STAR">YILDIZI</div>
+      <div class="l3"><span>★</span> <b data-en="STREET TO GLORY">SOKAKTAN ZİRVEYE</b> <span>★</span></div>
       <div class="l4" data-en="From the street court to the Super League">Mahalle sahasından Süper Lig'e</div>
     </div>
     <div class="hero" id="tHero"></div>
@@ -1769,7 +1771,7 @@ function showAd(done){
   if(window.HoopAds && window.HoopAds.showRewarded){ try{ window.HoopAds.showRewarded(done, () => toast(Lg("Reklam yüklenemedi, sonra tekrar dene.","Ad failed to load, try again later."), "bad")); return; }catch(e){} }
   SFX.bed(0);
   const o = document.createElement("div"); o.id = "adOv"; let n = 5;
-  o.innerHTML = `<div class="ad-box"><small>${Lg("REKLAM","AD")}</small><b>Hoop Star</b><span>${Lg("Örnek reklam alanı","Sample ad space")}</span><i id="adN">${n}</i></div>`;
+  o.innerHTML = `<div class="ad-box"><small>${Lg("REKLAM","AD")}</small><b>${Lg("Pota Yıldızı","Hoop Star")}</b><span>${Lg("Örnek reklam alanı","Sample ad space")}</span><i id="adN">${n}</i></div>`;
   document.body.appendChild(o);
   const tm = setInterval(() => { n--; const el = $("adN"); if(el) el.textContent = n; if(n <= 0){ clearInterval(tm); o.remove(); done(); } }, 1000);
 }
@@ -2000,6 +2002,7 @@ function applyLang(){
     if(el.dataset.tr == null) el.dataset.tr = el.innerHTML;
     el.innerHTML = LANG === "en" ? el.dataset.en : el.dataset.tr;
   });
+  document.title = Lg("Pota Yıldızı: Sokaktan Zirveye", "Hoop Star: Street to Glory");   // TR adı Pota Yıldızı, EN adı Hoop Star
   $("verTag").textContent = VERSION + (typeof OLC !== "undefined" && OLC ? Lg(" · ölçüm açık", " · measuring") : "");
 }
 const SND_TR = [["swish","File"],["rim","Çember"],["board","Pota tahtası"],["bounce","Top sekmesi"],["dunk","Smaç"],["block","Blok"],["pass","Pas"],["whoosh","Ayakkabı"],
@@ -2028,7 +2031,7 @@ function openStory(){
   document.body.appendChild(o);
 }
 function openCredits(){
-  showModal(Lg("Emeği Geçenler","Credits"), "Hoop Star: Street to Glory", Lg(`Arayüz parçaları: <b>Kenney UI Pack</b> ve <b>Game Icons</b> (CC0, kenney.nl)<br>İkonlar: <b>Microsoft Fluent Emoji</b> (MIT)<br>Yazı tipi: <b>Baloo 2</b> (SIL OFL)<br>Ses efektleri: <b>ElevenLabs</b> ile üretildi<br><br>İlhamları için teşekkürler: <b>Emre Elbir</b> 🏀`,
+  showModal(Lg("Emeği Geçenler","Credits"), Lg("Pota Yıldızı: Sokaktan Zirveye", "Hoop Star: Street to Glory"), Lg(`Arayüz parçaları: <b>Kenney UI Pack</b> ve <b>Game Icons</b> (CC0, kenney.nl)<br>İkonlar: <b>Microsoft Fluent Emoji</b> (MIT)<br>Yazı tipi: <b>Baloo 2</b> (SIL OFL)<br>Ses efektleri: <b>ElevenLabs</b> ile üretildi<br><br>İlhamları için teşekkürler: <b>Emre Elbir</b> 🏀`,
     `UI parts: <b>Kenney UI Pack</b> and <b>Game Icons</b> (CC0, kenney.nl)<br>Icons: <b>Microsoft Fluent Emoji</b> (MIT)<br>Font: <b>Baloo 2</b> (SIL OFL)<br>Sound effects: made with <b>ElevenLabs</b><br><br>Thanks for the inspiration: <b>Emre Elbir</b> 🏀`),
     [{t:Lg("Kapat","Close"), cls:"ghost"}], {icon:"⭐"});
 }
