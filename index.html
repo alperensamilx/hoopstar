@@ -1742,7 +1742,7 @@ function shopCard(it){
   const up = owned && SHOP.some(x => x.need === it.id && owns(x.id));   // üstü alınmış: yükseltildi
   return `<div class="pn white scard ${lockBy ? "slocked" : ""}">
     <span class="s-ic">${it.img ? shopImg(it.img) : emo(it.ic,"")}${it.use&&have ? `<i class="tag blue sm">×${have}</i>` : ""}</span>
-    <b>${it.nm}</b><small>${it.desc}${UPKEEP[it.id] ? `<br><i class="s-up">${Lg(`Bakım: haftada ${fmt(UPKEEP[it.id])}`, `Upkeep: ${fmt(UPKEEP[it.id])} a week`)}</i>` : ""}</small>
+    <b>${it.nm}</b><small>${it.desc}${UPKEEP[it.id] ? `<br><i class="s-up">${Lg(`Masraf: haftada ${fmt(UPKEEP[it.id])}`, `Costs: ${fmt(UPKEEP[it.id])} a week`)}</i>` : ""}</small>
     ${up ? `<span class="s-ok"><img src="assets/ui/check-on.png" alt="">${Lg("YÜKSELTİLDİ","UPGRADED")}</span>`
       : owned ? `<span class="s-ok"><img src="assets/ui/check-on.png" alt="">${it.gift ? Lg("VERİLDİ","GIVEN") : Lg("SAHİPSİN","OWNED")}</span>`
       : used ? `<span class="s-ok"><img src="assets/ui/check-on.png" alt="">${it.gift.cool === "week" ? Lg("BU HAFTA VERDİN","GIVEN THIS WEEK") : Lg("BU SEZON GİTTİLER","DONE THIS SEASON")}</span>`
@@ -4622,7 +4622,7 @@ const HOME_UP = [
   {ic:"🌳", price:3500,  run:40,  nm:()=>Lg("Ağaçlar ve Çiçekler","Trees and Flowers"), d:()=>Lg("Peyzaj: ağaçlar, çiçek tarhları. Her hafta +1 moral","Landscaping: trees and flower beds. +1 morale every week")},
   {ic:"💡", price:5000,  run:70,  nm:()=>Lg("Bahçe Işıkları","Garden Lights"),     d:()=>Lg("Akşamları bahçe ışıl ışıl. Her hafta +1 moral","The garden glows at night. +1 morale every week")},
   {ic:"🏀", price:8000,  run:90,  nm:()=>Lg("Bahçe Potası","Backyard Hoop"),       d:()=>Lg("Evde de şut çalışırsın: antrenmanlar %5 daha verimli","Practice at home too: training 5% more effective")},
-  {ic:"🚘", price:14000, run:140, nm:()=>Lg("Garaj","Garage"),                    d:()=>Lg("Arabaların korunur: araba bakım gideri %30 azalır","Your cars are protected: car upkeep 30% lower")},
+  {ic:"🚘", price:14000, run:140, nm:()=>Lg("Garaj","Garage"),                    d:()=>Lg("Arabaların korunur: araba masrafı %30 azalır","Your cars are protected: car costs 30% lower")},
   {ic:"🏊", price:30000, run:380, nm:()=>Lg("Havuz","Swimming Pool"),             d:()=>Lg("Maçtan sonra yüzmek iyi gelir: her hafta +8 enerji","A swim after games: +8 energy every week")},
   {ic:"⛱️", price:9000,  run:400, nm:()=>Lg("Şezlong ve Şemsiye","Loungers and Umbrella"), d:()=>Lg("Havuz başında keyif. Her hafta +1 moral","Relax by the pool. +1 morale every week")},
   {ic:"🏆", price:18000, run:480, nm:()=>Lg("Kupa Odası","Trophy Room"),          d:()=>Lg("Kupaların ve formaların vitrinde. Her hafta +1 moral, taraftar kazanırsın","Your trophies and jerseys on display. +1 morale a week, more fans")},
@@ -4648,7 +4648,7 @@ function homeCard(){
     <section class="pn white court-card">
       <div class="cc-steps home-steps">${HOME_UP.map((u, i) => `<span class="${i < lv ? "on" : i === lv && open ? "nx" : ""}" title="${u.nm()}">${emo(u.ic, "em")}</span>`).join("")}</div>
       ${!open ? `<div class="cc-nx"><div><b>${Lg("Önce kendi evini al","Buy your own house first")}</b><small>${Lg("Aşağıdan ev alınca bahçeni ve evini adım adım geliştirebilirsin.","Buy a house below, then upgrade your home step by step.")}</small></div></div>`
-        : nx ? `<div class="cc-nx"><div><b>${lv + 1}. ${nx.nm()}</b><small>${nx.d()}<br><i class="s-up">${Lg(`Bakım: haftada ${fmt(nx.run)}`, `Upkeep: ${fmt(nx.run)} a week`)}</i></small></div>
+        : nx ? `<div class="cc-nx"><div><b>${lv + 1}. ${nx.nm()}</b><small>${nx.d()}<br><i class="s-up">${Lg(`Masraf: haftada ${fmt(nx.run)}`, `Costs: ${fmt(nx.run)} a week`)}</i></small></div>
         <button class="btn ${S.money >= nx.price ? "green" : "grey"} sm" data-act="homeup" ${S.money >= nx.price ? "" : "disabled"}>${im("coin")}${fmt(nx.price)}</button></div>`
         : `<div class="cc-nx"><div><b>${Lg("Evin tamamen hazır!","Your home is complete!")}</b><small>${Lg("Hayalindeki ev artık senin.","Your dream home is all yours.")}</small></div></div>`}
     </section>`;
@@ -5075,13 +5075,17 @@ function drawBleachers(ex, dark){   // tel örgünün arkasında üç basamaklı
    Tel örgüyle saha arasındaki asfaltta ve tel örgünün üstünde dolaşır: yürür, arada koşar, oturur, yalanır, gerinir, havlunun üstüne kıvrılıp uyur,
    havadaki topu başıyla izler, direğe tırmanıp tel örgünün üstünde yürür, oradan yere atlar; ara sıra kenardan çıkıp birkaç saniye sonra geri gelir. */
 const CAT_TOP = 293, CAT_G0 = 448, CAT_G1 = 515, KIT_Y = 514, TOWEL_X = 52, BOTTLE_X = 24;
+// 9 Aralık 2026 (kullanıcı: "üçlük antrenmanında kedi havlu üstünde başlamasın, tam oyuncunun arkasında kalıyor; tellerin üstündeyken pota hizasında gezmesin"):
+// oyuncu havluya yakınsa kedi havluya yatmaz; tel örgünün üstünde CAT_FMAX'ın sağına (pota tarafı) geçmez, tele hep soldan çıkar ve soldan iner.
+const CAT_FMAX = 270;
+const towelFree = () => !(M && M.player && Math.abs(M.player.x - TOWEL_X) < 80);
 const catS = c => c.on === "fence" || c.act === "climb" ? 0.95 : 0.95 + clamp((c.y - CAT_G0)/(CAT_G1 - CAT_G0), 0, 1)*0.2;
 const catLR = ex => [-ex + 14, W + ex - 14];
 function catNew(ex){
   const [L, R] = catLR(ex), r = Math.random();
   const c = {last:0, t:0, at:0, dur:rnd(2.5, 5), x:rnd(L + 60, R - 60), y:rnd(474, 510), on:"ground", dir:Math.random() < 0.5 ? -1 : 1, act:"sit", ph:0, hd:0, flick:0, blink:rnd(2, 5), sc:false};
-  if(r < 0.4){ c.on = "fence"; c.y = CAT_TOP; c.act = "walk"; c.tx = rnd(L, R); c.ty = CAT_TOP; c.sp = 12; c.dir = c.tx >= c.x ? 1 : -1; }
-  else if(r < 0.6){ c.act = "loaf"; c.towel = true; c.x = TOWEL_X + 2; c.y = KIT_Y - 7; c.dur = rnd(6, 10); }
+  if(r < 0.4){ c.on = "fence"; c.y = CAT_TOP; c.act = "walk"; c.x = rnd(L + 20, CAT_FMAX - 10); c.tx = rnd(L, CAT_FMAX); c.ty = CAT_TOP; c.sp = 12; c.dir = c.tx >= c.x ? 1 : -1; }
+  else if(r < 0.6 && towelFree()){ c.act = "loaf"; c.towel = true; c.x = TOWEL_X + 2; c.y = KIT_Y - 7; c.dur = rnd(6, 10); }
   return c;
 }
 function catPlan(c, ex){
@@ -5092,15 +5096,15 @@ function catPlan(c, ex){
     let x = rnd(lo, hi); for(let i = 0; i < 8 && Math.abs(x - px) < 56; i++) x = rnd(lo, hi); return x; };   // oyuncunun tam arkasında dinlenmesin
   const gy = () => rnd(CAT_G0 + 16, CAT_G1 - 3);
   const rest = (k, d0, d1) => { c.act = k; c.dur = rnd(d0, d1); };
-  const jumpDown = () => { c.act = "jump"; c.j = {x0:c.x, y0:c.y, x1:clamp(c.x + c.dir*rnd(24, 44), L, R), y1:rnd(458, 500), k:0}; };
+  const jumpDown = () => { if(c.x > CAT_FMAX - 50) c.dir = -1; c.act = "jump"; c.j = {x0:c.x, y0:c.y, x1:clamp(c.x + c.dir*rnd(24, 44), L, R), y1:rnd(458, 500), k:0}; };
   const stroll = () => { const r2 = Math.random();
-    if(r2 < 0.2 && Math.abs(c.x - TOWEL_X) > 30) go(TOWEL_X + 2, KIT_Y - 7, 16, () => { rest("loaf", 12, 22); c.towel = true; });   // havluya kıvrılır
+    if(r2 < 0.2 && Math.abs(c.x - TOWEL_X) > 30 && towelFree()) go(TOWEL_X + 2, KIT_Y - 7, 16, () => { rest("loaf", 12, 22); c.towel = true; });   // havluya kıvrılır
     else if(r2 < 0.3) go(spot(true), gy(), 46);   // kısa koşu
     else go(spot(false), gy(), rnd(15, 19)); };
   if(c.on === "fence"){
-    if(c.x < L - 20 || c.x > R + 20){ c.act = "away"; c.dur = rnd(2, 4.5); return; }
+    if(c.x < L - 20 || c.x > CAT_FMAX + 20){ c.act = "away"; c.dur = rnd(2, 4.5); return; }
     if(prev === "walk"){ if(r < 0.5) rest("sit", 4, 9); else if(r < 0.65) rest("loaf", 7, 13); else jumpDown(); }
-    else if(r < 0.5) go(clamp(c.x + rnd(-150, 150), L - 40, R + 40), CAT_TOP, 12);
+    else if(r < 0.5) go(clamp(c.x + rnd(-150, 150), L - 40, CAT_FMAX), CAT_TOP, 12);
     else jumpDown();
     return;
   }
@@ -5113,7 +5117,7 @@ function catPlan(c, ex){
     else if(r < 0.62) rest("loaf", 7, 14);
     else if(r < 0.72) stroll();
     else if(r < 0.94){   // en yakın direğe gidip tırman
-      const posts = []; for(let x = -ex + 10; x < W + ex; x += 80) if(x > L + 20 && x < R - 20) posts.push(x + 1.75);
+      const posts = []; for(let x = -ex + 10; x < W + ex; x += 80) if(x > L + 20 && x < Math.min(R - 20, CAT_FMAX - 10)) posts.push(x + 1.75);
       const pX = posts.sort((a, b) => Math.abs(a - c.x) - Math.abs(b - c.x))[0];
       if(pX == null) return rest("sit", 4, 8);
       const sd = c.x <= pX ? 1 : -1;
@@ -5130,7 +5134,7 @@ function catPlan(c, ex){
 }
 function catReturn(c, ex){
   const [L, R] = catLR(ex), fromL = Math.random() < 0.5; c.at = 0; c.towel = false; c.then = null;
-  if(Math.random() < 0.6){ c.on = "fence"; c.y = CAT_TOP; c.x = fromL ? L - 30 : R + 30; c.act = "walk"; c.tx = rnd(L + 30, R - 30); c.ty = CAT_TOP; c.sp = 12; }
+  if(Math.random() < 0.6){ c.on = "fence"; c.y = CAT_TOP; c.x = L - 30; c.act = "walk"; c.tx = rnd(L + 30, CAT_FMAX); c.ty = CAT_TOP; c.sp = 12; }   // tele hep soldan girer
   else { c.on = "ground"; c.y = rnd(CAT_G0 + 16, CAT_G1 - 3); c.x = fromL ? L - 30 : R + 30; c.act = "walk"; c.tx = rnd(L + 40, R - 40); c.ty = rnd(CAT_G0 + 16, CAT_G1 - 3); c.sp = 17; }
   c.dir = c.tx > c.x ? 1 : -1;
 }
@@ -5288,7 +5292,7 @@ function kitsNew(ex){
 }
 function kitReturn(k, ex){
   const a = kitAge(), [L, R] = catLR(ex), fromL = Math.random() < 0.5; k.at = 0; k.then = null;
-  if(k.K.id === "tarcin" && a >= 12 && Math.random() < 0.45){ k.on = "fence"; k.y = CAT_TOP; k.x = fromL ? L - 20 : R + 20; k.tx = fromL ? R + 30 : L - 30; k.ty = CAT_TOP; k.sp = 16; }   // tel örgünün üstünden geçer
+  if(k.K.id === "tarcin" && a >= 12 && Math.random() < 0.45){ k.on = "fence"; k.y = CAT_TOP; k.x = L - 20; k.tx = CAT_FMAX - rnd(0, 60); k.ty = CAT_TOP; k.sp = 16; k.then = () => { k.act = "walk"; k.tx = L - 30; k.ty = CAT_TOP; k.dir = -1; k.then = null; }; }   // soldan tele çıkar, pota hizasına varmadan döner   // tel örgünün üstünden geçer
   else { k.on = "ground"; k.y = rnd(CAT_G0 + 18, CAT_G1 - 3); k.x = fromL ? L - 20 : R + 20; k.tx = rnd(L + 40, R - 40); k.ty = rnd(CAT_G0 + 18, CAT_G1 - 3); k.sp = a >= 12 ? 28 : 18; }
   k.act = "walk"; k.dir = k.tx > k.x ? 1 : -1;
 }
@@ -6601,7 +6605,7 @@ function showResult(r){
       ${r.spon ? `<div class="pn white rw">${im("handshake","")}<b>+${fmt(r.spon)}</b><small>${Lg("Sponsor","Sponsors")}</small></div>` : ""}
       <div class="pn white rw">${im("megaphone","")}<b>+${fmtN(r.newFans)}</b><small>${Lg("Taraftar","Fans")}</small></div>
     </div>
-    ${r.cost && r.cost.all ? `<div class="res-d res-cost"><span class="tag red sm">${Lg("Giderler","Costs")} −${fmt(r.cost.all)}</span><small>${[r.cost.agent ? Lg(`Menajer ${fmt(r.cost.agent)}`, `Agent ${fmt(r.cost.agent)}`) : "", r.cost.up ? Lg(`Bakım ${fmt(r.cost.up)}`, `Upkeep ${fmt(r.cost.up)}`) : "", r.cost.ac ? Lg(`Akademi ${fmt(r.cost.ac)}`, `Academy ${fmt(r.cost.ac)}`) : ""].filter(Boolean).join(" · ")}${r.broke ? Lg(" · ödenemedi!", " · couldn't pay!") : ""}</small></div>` : ""}
+    ${r.cost && r.cost.all ? `<div class="res-d res-cost"><span class="tag red sm">${Lg("Giderler","Costs")} −${fmt(r.cost.all)}</span><small>${[r.cost.agent ? Lg(`Menajer ${fmt(r.cost.agent)}`, `Agent ${fmt(r.cost.agent)}`) : "", r.cost.up ? Lg(`Ev ve araba ${fmt(r.cost.up)}`, `Home and cars ${fmt(r.cost.up)}`) : "", r.cost.ac ? Lg(`Akademi ${fmt(r.cost.ac)}`, `Academy ${fmt(r.cost.ac)}`) : ""].filter(Boolean).join(" · ")}${r.broke ? Lg(" · ödenemedi!", " · couldn't pay!") : ""}</small></div>` : ""}
     ${r.recs && r.recs.length ? `<div class="res-d">${r.recs.map(([k, v]) => `<span class="tag yellow sm">🏅 ${Lg("YENİ REKOR","NEW RECORD")}: ${REC_K.find(x => x[0] === k)[2]()} ${k === "rating" ? v.toFixed(1) : v}</span>`).join("")}</div>` : ""}
     ${r.swishes ? `<div class="res-d"><span class="tag yellow sm">${im("sparkles")}${Lg(`Filesiz basket ×${r.swishes} · not +${(r.swishes*SWISH_RT).toFixed(1).replace(".", ",")}`, `Swish ×${r.swishes} · rating +${(r.swishes*SWISH_RT).toFixed(1)}`)}</span></div>` : ""}
     <div class="res-d">${d(Lg("Koç güveni","Coach trust"), r.dCoach)}${d(Lg("Takım uyumu","Chemistry"), r.dMates)}${d(Lg("Moral","Morale"), r.dMorale)}</div>
