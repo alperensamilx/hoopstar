@@ -352,7 +352,7 @@
   .bal>img{width:56px;height:56px;flex:none;margin:-9px -2px -9px 0;filter:drop-shadow(0 3px 2px rgba(120,80,0,.35))}
   .sphead small{color:var(--sky)}
   .sphead b{display:block;font-weight:800;font-size:28px;line-height:1.05;color:#ffd84a;text-shadow:0 2px 0 rgba(0,0,0,.3)}
-  .stabs{position:sticky;top:-2px;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px -14px 0;padding:8px 14px 10px;background:linear-gradient(180deg,#0b112c 86%,rgba(11,17,44,0))}
+  .stabs{position:sticky;top:-2px;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px -14px 0;padding:8px 14px 10px;background:linear-gradient(180deg,#0b112c 86%,rgba(11,17,44,0))}
   .stab{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 2px 6px;border-radius:14px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.1);color:#c3ccf5;font-family:var(--display);font-weight:800;font-size:12.5px;letter-spacing:.4px;text-transform:uppercase;line-height:1.15}
   .stab img{width:24px;height:24px;display:block}
   .stab.on{background:linear-gradient(180deg,#4a86ff,#2352d4);border-color:#9dbaff;color:#fff;box-shadow:0 3px 0 #16378f,0 6px 14px rgba(40,90,255,.35)}
@@ -578,6 +578,12 @@
   .res-stats b{display:block;font-weight:800;font-size:18px;line-height:1.1}
   .res-stats small{display:block;font-weight:800;font-size:8.5px;line-height:1.2;letter-spacing:.2px;white-space:nowrap;color:var(--sky)}
   .res-rew{display:flex;gap:6px;margin-top:9px}
+  .life-card{margin-top:4px;padding:0;overflow:hidden}.life-card canvas{display:block;width:100%;height:auto;border-radius:10px}
+  .life-card canvas.pop{animation:lifepop .6s ease}@keyframes lifepop{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+  .life-tx{display:flex;align-items:baseline;justify-content:space-between;padding:6px 4px 0}.life-tx b{font-weight:800;font-size:15px}.life-tx small{font-weight:700;font-size:11.5px;color:var(--ink2)}
+  .home-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .res-cost{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}.res-cost small{font-weight:700;font-size:11px;color:var(--ink2)}
+  .s-up{font-style:normal;font-weight:800;color:#c0392b}
   .rw{flex:1;min-width:0;text-align:center;border-width:8px 5px 13px;border-image-width:10px 10px 14px}
   .rw img{display:block;width:28px;height:28px;margin:-2px auto 0;filter:drop-shadow(0 2px 2px rgba(40,50,110,.25))}
   .rw b{display:block;font-weight:800;font-size:16px;line-height:1.15;white-space:nowrap}
@@ -863,7 +869,7 @@
       <button data-tab="vHub" class="on"><span class="nv-ic"><img src="assets/em/house.png" alt=""></span><span data-en="Home">Merkez</span></button>
       <button data-tab="vTrain"><span class="nv-ic"><img src="assets/em/biceps.png" alt=""></span><span data-en="Training">Antrenman</span><i class="badge" id="bTrain"></i></button>
       <button class="playfab" data-act="play" id="playBtn"><span class="orb"><img id="playIc" src="assets/em/ball.png" alt=""></span><span id="playLbl">MAÇ</span></button>
-      <button data-tab="vShop"><span class="nv-ic"><img src="assets/em/bags.png" alt=""></span><span data-en="Shop">Mağaza</span><i class="badge" id="bShop"></i></button>
+      <button data-tab="vShop"><span class="nv-ic"><img src="assets/em/house-garden.png" alt=""></span><span data-en="Life">Yaşam</span><i class="badge" id="bShop"></i></button>
       <button data-tab="vSpon"><span class="nv-ic"><img src="assets/em/handshake.png" alt=""></span><span data-en="Sponsors">Sponsor</span><i class="badge" id="bSpon"></i></button>
     </nav>
   </section>
@@ -1030,7 +1036,7 @@ const SHOP = [
 ];
 const SHOP_FANS = {araba:40, sporaraba:150, suv:350, saat:250, villa:500, aileAraba:80, aileEv:300};
 const houseLv = () => owns("villa") ? {m:6, e:15} : owns("buyukev") ? {m:4, e:10} : owns("ev") ? {m:2, e:6} : {m:0, e:0};
-const weeklyMorale = () => (owns("suv") ? 5 : owns("sporaraba") ? 3 : owns("araba") ? 1 : 0) + houseLv().m + (owns("kulaklik") ? 1 : 0) + (owns("aileAraba") ? 1 : 0) + (owns("aileEv") ? 3 : 0);
+const weeklyMorale = () => (owns("suv") ? 5 : owns("sporaraba") ? 3 : owns("araba") ? 1 : 0) + houseLv().m + (owns("kulaklik") ? 1 : 0) + (owns("aileAraba") ? 1 : 0) + (owns("aileEv") ? 3 : 0) + academyMorale() + homeMorale();
 const giftStamp = it => it.gift.cool === "week" ? `${S.season}-${S.week}` : `${S.season}`;
 const giftUsed = it => !!(it.gift && it.gift.cool && S.gifts && S.gifts[it.id] === giftStamp(it));   // bu hafta / bu sezon verildi
 const owns = id => !!(S.owned && S.owned[id]);
@@ -1069,8 +1075,8 @@ const accCount = () => ACC.filter(a => accOn(a.id)).length;
 const priceOf = it => it.lig ? Math.round(LEAGUES[S.league].wage*it.lig/5)*5 : it.price;
 const bagFull = it => !!(it.use && it.max && (S.items[it.id]||0) >= it.max);   // tek kullanımlık eşyada çanta sınırı
 const hizEff = () => S.skills.hiz + (owns("ayakkabi") ? 8 : 0);
-function weeklyRecovery(){ return 15 + (owns("diyet")?10:0) + houseLv().e; }
-function trainMult(k){ return (owns("hoca")?1.35:1) * (owns("top") && (k==="sut"||k==="ucluk") ? 1.2 : 1); }
+function weeklyRecovery(){ return 15 + (owns("diyet")?10:0) + houseLv().e + homeEnergy(); }
+function trainMult(k){ return homeTrain() * (acLv() >= 3 ? 1.1 : 1) * (owns("hoca")?1.35:1) * (owns("top") && (k==="sut"||k==="ucluk") ? 1.2 : 1); }
 
 /* --- Sponsorlar --- */
 // v1.5: daha çok sponsor (kilitliler de görünür, kullanıcı açılacak çok şey olduğunu görsün) ve seviyeyle artan sponsor yuvası
@@ -1542,7 +1548,14 @@ const DAY_IM = {...SK_IM, rest:"sleep"};
 
 function momentsForCoach(){ return clamp(4 + Math.round(S.coach/20), 4, 9); }
 function oppStrength(){ if(S.oppStr == null){ S.oppStr = Math.random(); save(); } return S.oppStr; }
-const sponsorWeekly = () => Math.round(S.sponsors.reduce((a,id)=>a+SPONSORS.find(s=>s.id===id).pay, 0)*(owns("saat") ? 1.1 : 1));
+/* 9 Aralık 2026 HAFTALIK GİDERLER (kullanıcı: "para çok birikiyor, 1. lige çıkınca alınacak her şey bitmiş"):
+   Bölgesel Ligden itibaren menajer sözleşme maaşının %10'unu alır; araba ve evlerin haftalık bakım-vergi masrafı vardır
+   (zincirde yalnızca en üstteki sayılır: villan varsa evin ayrıca ödenmez). Akademinin de işletme gideri vardır. Para yetmezse kasa sıfırlanır, moral düşer. */
+const UPKEEP = {araba:60, sporaraba:250, suv:550, saat:100, ev:150, buyukev:500, villa:1400};
+const upkeepOf = id => owns(id) && !SHOP.some(x => x.need === id && owns(x.id)) ? (UPKEEP[id] || 0) : 0;
+const agentFee = () => S.league >= 1 ? Math.round(LEAGUES[S.league].wage*(S.wageMult||1)*0.1) : 0;
+function weeklyCosts(){ const car = id => ["araba", "sporaraba", "suv"].includes(id) && homeLv() >= 5 ? 0.7 : 1; const up = Math.round(Object.keys(UPKEEP).reduce((a, id) => a + upkeepOf(id)*car(id), 0)) + homeCost(); const ac = academyCost(); return {agent:agentFee(), up, ac, all:agentFee() + up + ac}; }   // garaj araba bakımını %30 düşürür; ev geliştirme bakımı da burada
+const sponsorWeekly = () => Math.round(S.sponsors.reduce((a,id)=>a+SPONSORS.find(s=>s.id===id).pay, 0)*(owns("saat") ? 1.1 : 1)*(acLv() >= 5 ? 1.1 : 1));
 const rtCls = v => v >= 7 ? "hi" : v >= 5.5 ? "mid" : "lo";
 
 /* --- Küçük arayüz yardımcıları --- */
@@ -1712,7 +1725,7 @@ function renderTrain(){
     <div class="sec"><span class="tag royal">${Lg("Toparlan","Recover")}</span></div>
     <div class="rgrid">
       <button class="pn white rcard" data-rest="1" ${daysLeft<=0?"disabled":""}><span class="r-ic">${im("sleep","")}</span><div><b>${Lg("Dinlen","Rest")}</b><small>${Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`)}</small></div></button>
-      <button class="pn white rcard" data-drink="1" ${drinks<=0||S.energy>=100?"disabled":""}><span class="r-ic">${shopImg("drink")}${drinks?`<i>${drinks}</i>`:""}</span><div><b>${Lg("Enerji İçeceği","Energy Drink")}</b><small>${drinks ? Lg("+25 enerji · gün harcamaz","+25 energy · no day used") : Lg("Mağazadan alabilirsin","Buy it in the shop")}</small></div></button>
+      <button class="pn white rcard" data-drink="1" ${drinks<=0||S.energy>=100?"disabled":""}><span class="r-ic">${shopImg("drink")}${drinks?`<i>${drinks}</i>`:""}</span><div><b>${Lg("Enerji İçeceği","Energy Drink")}</b><small>${drinks ? Lg("+25 enerji · gün harcamaz","+25 energy · no day used") : Lg("Yaşam sekmesinden alabilirsin","Buy it in the Life tab")}</small></div></button>
       ${adsOn() ? `<button class="pn white rcard adrest" data-adrest="1" ${S.adRest||S.energy>=100?"disabled":""}><span class="r-ic">📺</span><div><b>${Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${S.adRest ? Lg("Bu hafta kullandın","Used this week") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · haftada 1`,`Watch a short ad: +${AD_REST_E} energy · no day used · once a week`)}</small></div></button>` : ""}
     </div>`;
 }
@@ -1720,8 +1733,8 @@ function renderTrain(){
 /* --- Mağaza ve sponsorlar --- */
 /* v2.0 (kullanıcı: "market kategori kategori olsun, aksesuar çok altta kalıyor, üstte seçilsin; varsayılan enerji içeceği, antrenman topu, diyetisyen, fizyoterapist;
    diğer alımlar moral başlığında, ailene ev / araba gibi moral verici şeyler de olsun"): mağaza üstte dört sekme. Mağazaya her girişte Performans açılır. */
-let SHOP_TAB = "perf";
-const SHOP_TABS = [["perf", "bolt", () => Lg("Performans", "Boosts")], ["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["kendine", "car", () => Lg("Lüks", "Luxury")], ["moral", "heart", () => Lg("Moral", "Morale")]];   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme
+let SHOP_TAB = "ev";
+const SHOP_TABS = [["ev", "house-garden", () => Lg("Evim", "Home")], ["perf", "bolt", () => Lg("Performans", "Boosts")], ["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["kendine", "car", () => Lg("Lüks", "Luxury")], ["moral", "heart", () => Lg("Moral", "Morale")]];   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme
 const SHOP_CAT = {perf:["icecek", "top", "diyet", "fizyo", "hoca"], aile:["anneCicek", "aileTatil", "aileAraba", "aileEv"], kendine:["kulaklik", "araba", "sporaraba", "suv", "saat", "ev", "buyukev", "villa"]};
 function shopCard(it){
   const have = it.use ? (S.items[it.id]||0) : owns(it.id), price = priceOf(it), can = S.money >= price, owned = !it.use && have, full = bagFull(it), used = giftUsed(it);
@@ -1729,7 +1742,7 @@ function shopCard(it){
   const up = owned && SHOP.some(x => x.need === it.id && owns(x.id));   // üstü alınmış: yükseltildi
   return `<div class="pn white scard ${lockBy ? "slocked" : ""}">
     <span class="s-ic">${it.img ? shopImg(it.img) : emo(it.ic,"")}${it.use&&have ? `<i class="tag blue sm">×${have}</i>` : ""}</span>
-    <b>${it.nm}</b><small>${it.desc}</small>
+    <b>${it.nm}</b><small>${it.desc}${UPKEEP[it.id] ? `<br><i class="s-up">${Lg(`Bakım: haftada ${fmt(UPKEEP[it.id])}`, `Upkeep: ${fmt(UPKEEP[it.id])} a week`)}</i>` : ""}</small>
     ${up ? `<span class="s-ok"><img src="assets/ui/check-on.png" alt="">${Lg("YÜKSELTİLDİ","UPGRADED")}</span>`
       : owned ? `<span class="s-ok"><img src="assets/ui/check-on.png" alt="">${it.gift ? Lg("VERİLDİ","GIVEN") : Lg("SAHİPSİN","OWNED")}</span>`
       : used ? `<span class="s-ok"><img src="assets/ui/check-on.png" alt="">${it.gift.cool === "week" ? Lg("BU HAFTA VERDİN","GIVEN THIS WEEK") : Lg("BU SEZON GİTTİLER","DONE THIS SEASON")}</span>`
@@ -1743,11 +1756,12 @@ function renderShop(){
   const sec = t => `<div class="sec"><span class="tag royal">${t}</span></div>`;
   const tabs = `<div class="stabs">${SHOP_TABS.map(([k, ic, nm]) => `<button class="stab ${k === tab ? "on" : ""}" data-stab="${k}">${im(ic, "")}<span>${nm()}</span></button>`).join("")}</div>`;
   let body = "";
-  if(tab === "perf") body = `<p class="hint">${Lg("Enerji, antrenman ve sağlık: maça hazır çık.", "Energy, training and health: be ready for game day.")}</p>${grid(SHOP_CAT.perf)}`;
+  if(tab === "ev") body = `${homeCard()}${sec(Lg("Ev ve Araba","Home and Cars"))}${grid(["ev", "buyukev", "villa", "araba", "sporaraba", "suv"])}`;
+  else if(tab === "perf") body = `<p class="hint">${Lg("Enerji, antrenman ve sağlık: maça hazır çık.", "Energy, training and health: be ready for game day.")}</p>${grid(SHOP_CAT.perf)}`;
   else if(tab === "moral"){ const wm = weeklyMorale();
     body = `<section class="pn white shop-mo">${im(S.morale >= 70 ? "grin" : S.morale >= 40 ? "smile" : "worried", "")}<div><div class="vh"><span>${Lg("Moralin","Your morale")}</span><b>${Math.round(S.morale)}</b></div>${meter("moShop", S.morale, S.morale < 35 ? "low" : "blue")}
       <small>${Lg("Moralin yüksekken şutların daha isabetli, antrenmanların daha verimli olur.", "High morale means more accurate shots and better training.")}${wm ? Lg(` Her hafta <b>+${wm}</b> moral geliyor.`, ` You get <b>+${wm}</b> morale every week.`) : ""}</small></div></section>
-      ${courtCard()}${sec(Lg("Ailene","For your family"))}${grid(SHOP_CAT.aile)}`; }   // 8 Aralık 2026: Mahalle Sahası en üstte
+      ${courtCard()}${academyCard()}${sec(Lg("Ailene","For your family"))}${grid(SHOP_CAT.aile)}`; }   // 8 Aralık 2026: Mahalle Sahası en üstte
   else if(tab === "kendine") body = `<p class="hint">${Lg("Emeğinin karşılığını al: kendine aldıkların taraftar ve her hafta moral getirir.", "Enjoy what you earned: treats for yourself bring fans and weekly morale.")}</p>${grid(SHOP_CAT.kendine)}`;
   else body = `<p class="hint">${Lg(`Tarzın taraftar getirir: takılı her aksesuar maç sonu taraftar kazancını <b>%${ACC_FANS*100}</b> artırır. Maçta oyuncunda görünür.`,
       `Style brings fans: each accessory you wear adds <b>${ACC_FANS*100}%</b> to the fans you win after a game. They show on your player in games.`)}</p>
@@ -1762,7 +1776,8 @@ function renderShop(){
       </div>`; }).join("")}
       <div class="pn white scard acc" data-act="balls" role="button" tabindex="0"><span class="s-ic">${ballSvg(ballSkin(), 52)}</span>
         <b>${Lg("Top Deseni","Ball Skin")}</b><small>${S.balls.own.length}/${BALLS.length} ${Lg("açık","unlocked")}</small><span class="btn primary sm">${Lg("SEÇ","PICK")}</span></div></div>`;
-  $("vShop").innerHTML = `<section class="pn yellow bal"><div><small>${Lg("BAKİYE","BALANCE")}</small><b>${fmt(S.money)}</b></div>${im("moneybag","")}</section>${tabs}${body}`;
+  $("vShop").innerHTML = `${lifeCard()}<section class="pn yellow bal"><div><small>${Lg("BAKİYE","BALANCE")}</small><b>${fmt(S.money)}</b></div>${im("moneybag","")}</section>${tabs}${body}`;
+  { const c = document.getElementById("lifeCv"); if(c) drawLife(c); }
 }
 function renderSpon(){
   const full = S.sponsors.length >= maxSpon();
@@ -1802,7 +1817,7 @@ function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.t
 // yağmur sesi: Mahalle'de yağmurlu maç/serbest çalışma ekranı açıkken çalar, başka ekrana geçince yavaşça kısılır
 setInterval(() => { const on = !!(M && M.wx === "rain" && venueIdx() === 0 && document.querySelector("#match.on, #live.on") && !document.hidden) || (typeof sndRain !== "undefined" && sndRain && !document.hidden); SFX.rainLoop(on); }, 400);
 function setTab(id){
-  if(id === "vShop" && S && !$("vShop").classList.contains("on") && SHOP_TAB !== "perf"){ SHOP_TAB = "perf"; renderShop(); }   // v2.0: mağaza hep Performans'la açılır
+  if(id === "vShop" && S && !$("vShop").classList.contains("on") && SHOP_TAB !== "ev"){ SHOP_TAB = "ev"; renderShop(); }   // v2.0: mağaza hep Performans'la açılır
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id === id));
   document.querySelectorAll("#nav [data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab === id));
   $("content").scrollTop = 0;
@@ -2282,7 +2297,7 @@ function energyMenu(r){
   const drinks = S.items.icecek || 0, daysLeft = 3 - S.dayUsed, restE = 35 + (owns("diyet")?10:0), full = S.energy >= 100;
   const b = [];
   if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg("+25 enerji · gün harcamaz", "+25 energy · no day used")}</small>`, f:()=>{ if(!full) doDrink(r); }});
-  else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); }});
+  else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); SHOP_TAB = "perf"; renderShop(); }});   // 9 Ara: Yaşam sekmesi Evim ile açılır, içecek Performans'ta
   b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
   if(adsOn() && !S.adRest && !full) b.push({t:Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
   b.push({t:Lg("KAPAT","CLOSE"), cls:"ghost"});
@@ -2501,6 +2516,8 @@ function doAct(a, r, ds = {}){
   else if(a === "effcyc"){ setEffort((effortLv() + 1) % 3); }
   else if(a === "taccyc"){ setTactic((tacticLv() + 1) % 3); }
   else if(a === "courtup"){ courtUp(); }
+  else if(a === "acup"){ academyUp(); }
+  else if(a === "homeup"){ homeUp(); }
   else if(a === "courtsee"){ SFX.tap(); courtSee(); }
   else if(a === "cstep"){ SFX.tap(); courtStepView(+ds.cs); }
   else if(a === "freequit"){ SFX.tap(); freeStop(); }
@@ -2804,13 +2821,15 @@ function startMatch(){
     moments: momentsForCoach(), cur: 0,
     us: 0, them: 0, myPts: 0, made: 0, att: 0, blocks:0, ast:0, perfects:0, dunks:0,
     teamTotal: rndi(L.opp[0]-14, L.opp[1]-16) + Math.round(S.morale/12) + Math.round((S.mates-50)/8) - (momentsForCoach()-6)*2,
-    oppTotal: Math.round(lerp(L.opp[0], L.opp[1], oppStrength()) + rnd(-4, 4)),
+    oppTotal: Math.round(lerp(L.opp[0], L.opp[1], oppStrength()) + rnd(-4, 4) + (nat ? 0 : (S.bal || 0)*6)),   // 9 Ara: gizli denge
+    star: nat || S.league >= 2 ? {nm:`${pick(FIRST)} ${pick(RLAST)}`, num:rndi(2, 35)} : null,   // 9 Ara: üst ligde rakibin yıldızı
     phase: "live", t:0, popups:[], shake:0,
     energyStart: S.energy, meFull: nm, meN: nm.split(/\s+/).pop(), nat,
     ...(!nat && S.league === 0 ? matchWx() : {}),   // v2.0: açık hava sahasında saat ve hava (maç önizlemesinde belirlenir)
   };
   if(nat) M.moments = Math.max(M.moments, 6);
   else if(scoutWeek()) toast(Lg("👀 Milli takım gözlemcisi tribünde! İyi oyna.", "👀 The national team scout is in the stands! Play well."), "good");
+  if(M.star){ const st = M.star; setTimeout(() => { if(M && M.star === st) toast(Lg(`⭐ Rakibin yıldızı <b>${st.nm}</b> (#${st.num}) seni savunacak. Ona karşı şut daha zor!`, `⭐ Their star <b>${st.nm}</b> (#${st.num}) will guard you. Shooting over them is harder!`)); }, 2600); }
   const same = nick(S.team) === nick(M.opp), hn = t => up(same ? tname(t).split(" ")[0] : nick(t));   // iki takımın kısa adı aynıysa (Kartallar/Kartallar) ilk kelime gösterilir
   $("hudHome").textContent = hn(S.team);
   $("hudAway").textContent = hn(M.opp);
@@ -2876,6 +2895,7 @@ function setupScene(cfg){
     M.mate = {x:rnd(74, 90), y:FLOOR, jump:0, jt:-1, kick:true};
     M.extras = [{x:rnd(168, 186), us:true, n:jn(true, 4)}, {x:rnd(222, 236), us:false, n:jn(false, 3)}, {x:rnd(268, 282), us:true, n:jn(true, 5)}, {x:rnd(314, 328), us:false, n:jn(false, 4)}];   // aralıklı dursunlar
   }
+  if(M.star && !M.drill && M.defs.length && Math.random() < 0.5 + lgDiff()*0.3) M.defs[0].star = true;   // 9 Ara: yıldız rakip seni sık sık savunur
   M.dp = cfg.dp || DRIVE_PERIOD; M.zk = (cfg.zk || 1)*(1 - lgDiff()*0.25);   // üst ligde sürüş/savunma bölgesi daralır   // sürüş/savunma göstergesinin turu ve bölge genişliği (çalışmada zorlaşır)
   M.defRes = null; M.atk = null;   // (M.opp maçta rakip takımın adıdır: savunma çalışmasındaki hücumcu M.atk)
   if(M.type === "defend"){   // savunma: rakip topla soldan sürer, sen önünde beklersin
@@ -2912,7 +2932,7 @@ function setupScene(cfg){
   }
   M.alley = cfg.alley ? {nm:M.mateNm} : null;   // v2.0 alley-oop: top arkadaşta, sen potaya koşarsın
   if(M.alley) M.mate = {x:Math.max(36, px - 120), y:FLOOR, jump:0, jt:-1, num:jn(true, 1), kick:false};
-  M.mp = cfg.meter || METER_PERIOD;         // bırakış göstergesinin turu (serbest atış çalışmasında daha hızlı)
+  M.mp = (cfg.meter || METER_PERIOD)*(1 - lgDiff()*0.2);   // üst ligde bırakış göstergesi en çok %20 hızlanır;         // bırakış göstergesinin turu (serbest atış çalışmasında daha hızlı)
   M.ball = {x:px+14, y:FLOOR-HAND_Y, vx:0, vy:0, held:true, bounces:0, scored:false, rimHit:false, blocked:false, flightT:0, spin:0, ang:0, lastHit:0};
   if(M.alley){ M.ball.x = M.mate.x + 14; M.lob = null; }
   M.phase = M.type === "drive" ? "drive" : M.type === "defend" ? "defend" : M.type === "passdrill" ? "passdrill" : M.type === "block" ? "block" : "aim";
@@ -3201,8 +3221,12 @@ function rangeSkill(){ return rangeSkillOf(S.skills, !!(M && M.isThree)); }
 function meterValue(){ const p = (M.meterT/(M.mp || METER_PERIOD)) % 1; return p < 0.5 ? p*2 : 2 - p*2; }
 // 8 Aralık 2026 (kullanıcı: "üst lige geçtikçe zorluk artsın"): yalnızca maçta, lige göre 0 (Mahalle) … 1 (Amerika). Antrenman ve serbest çalışma etkilenmez.
 const lgDiff = () => M && !M.drill && M.opp ? LEAGUES[M.nat ? Math.max(S.league, 3) : S.league].diff : 0;
-function greenWidth(){ return greenFor(!!(M && M.isThree), rangeSkill()) * (1 - lgDiff()*0.3); }   // üst ligde yeşil bölge en çok %30 daralır
-function dotFrac(){ return dotFracFor(rangeSkill()); }
+/* 9 Aralık 2026 GİZLİ DENGE (kullanıcı: "oyuncuları uzaklaştırmadan dengeli, sürekli kolay olmasın"): S.bal −1 … 1.
+   Rahat kazanınca (not 8,5+ ve 12+ fark) yükselir, kaybedince düşer, sıradan galibiyette sıfıra yaklaşır. Maçta yeşil bölge, şut sapması ve rakibin sayısı en çok %15 kayar. Oyuncuya gösterilmez. */
+const dynD = () => M && !M.drill && M.opp && !M.nat ? clamp(S.bal || 0, -1, 1)*0.15 : 0;
+function balAfter(win, rating, margin){ const b = S.bal || 0; S.bal = win && rating >= 8.5 && margin >= 12 ? Math.min(1, b + 0.35) : !win ? Math.max(-1, b - 0.35) : b*0.6; }
+function greenWidth(){ return greenFor(!!(M && M.isThree), rangeSkill()) * (1 - lgDiff()*0.45) * (1 - dynD()); }   // üst ligde yeşil bölge en çok %45 daralır (8 Ara: %30 yetmedi)
+function dotFrac(){ return dotFracFor(rangeSkill()) * (1 - lgDiff()*0.2); }   // üst ligde nişan çizgisi en çok %20 kısalır
 // Becerinin oyunda somut olarak neyi değiştirdiği: [ad, değer]. Antrenman sonunda önce → sonra gösterilir.
 function skillPerks(k, v){
   const sk = {...S.skills, [k]:v}, P = x => Lg("%" + Math.round(x*100), Math.round(x*100) + "%"), P1 = x => Lg("%" + (x*100).toFixed(1).replace(".", ","), (x*100).toFixed(1) + "%");
@@ -3230,11 +3254,13 @@ function shotError(){
   if(S.energy < 40) err *= 1.35;
   const nearest = Math.min(...M.defs.map(d=>Math.abs(d.x - M.player.x)));
   if(nearest < 66) err *= 1 + 0.35*clamp((66 - nearest)/21, 0, 1);   // savunmacı yaklaştıkça şut zorlaşır
+  const sd = M.defs.find(d => d.star);   // 9 Ara: yıldız rakip daha uzaktan da şutu bozar
+  if(sd){ const g = Math.abs(sd.x - M.player.x); if(g < 84) err *= 1 + 0.25*clamp((84 - g)/30, 0, 1); }
   if(M.type === "double") err *= 1.25;
   if(M.heave) err *= HEAVE_ERR;
   if(M.fade) err *= FADE_ERR;   // geri adımdan şut
   err *= 1.15 - S.morale/250;
-  err *= 1 + lgDiff()*0.3;   // üst ligde şut sapması en çok %30 artar
+  err *= (1 + lgDiff()*0.6) * (1 + dynD());   // üst ligde şut sapması en çok %60 artar (8 Ara: %30 yetmedi)
   return Math.max(0.006, err);
 }
 
@@ -3783,7 +3809,7 @@ function blockRelease(){
     banner(Lg("BLOK!","BLOCKED!"), "var(--good)"); pop(Lg("MÜKEMMEL","PERFECT"), M.player.x + 64, FLOOR - 180, "#38d39f"); SFX.block(); buzz([30,40,30]);   // top sola seker; yazı sağ üstte, "KAP!" ile çakışmasın
     M.phase = "dreb"; M.t = 0; return;
   }
-  const pMake = clamp((k.q === "contest" ? 0.26 : k.q === "fake" ? 0.6 : 0.5) - (k.q === "open" ? sv/700 : 0) + lgDiff()*0.12, 0.12, 0.72);   // üst ligde rakip daha isabetli
+  const pMake = clamp((k.q === "contest" ? 0.26 : k.q === "fake" ? 0.6 : 0.5) - (k.q === "open" ? sv/700 : 0) + lgDiff()*0.18 + (M.star ? 0.04 : 0), 0.12, 0.75);   // üst ligde rakip daha isabetli
   const make = Math.random() < pMake;
   M.shooter = "opp";   // 8 Aralık 2026: rakibin basketi senin sayın/isabetin/file bonusun gibi sayılıyordu
   launchVel(planShot(b.x, b.y, Math.abs(HOOP_CX - b.x), make));   // kaçacaksa çembere/tahtaya çarpıp sekecek doğal bir yay
@@ -4081,7 +4107,7 @@ function draw(){
     drawPerson(M.rb.them.x, M.rb.them.y - M.rb.them.jump, M.oc[0], "#d9a273", "def", jn(false, 2), M.oc[1], null, M.rb.them.y);
     drawPerson(M.rb.us.x, M.rb.us.y - M.rb.us.jump, M.tc[0], "#5e3a24", "def", jn(true, 3), M.tc[1], null, M.rb.us.y);
   }
-  M.defs.forEach((d, i) => drawPerson(d.x, d.y - d.jump, M.oc[0], "#e8b48a", "def", jn(false, i), M.oc[1]));
+  M.defs.forEach((d, i) => { drawPerson(d.x, d.y - d.jump, M.oc[0], "#e8b48a", "def", d.star ? String(M.star.num) : jn(false, i), M.oc[1]); if(d.star) drawStarMark(d.x, d.y - d.jump - 134); });
   if(M.mate){
     drawPerson(M.mate.x, M.mate.y - M.mate.jump, M.tc[0], "#8d5a3b", "mate", M.mate.num || jn(true, 0), M.tc[1]);
     if(M.phase === "aim"){
@@ -4411,6 +4437,11 @@ function defPose(who){
   if(M.type === "block" && M.blk){ if(M.blk.q === "block" && M.blk.rel != null && M.t < 0.35 && M.phase === "dreb") return {k:"swat"}; if(P.jump > 3) return {k:"up"}; }
   return {k:"guard"};
 }
+function drawStarMark(x, y){   // 9 Ara: yıldız rakibin başının üstünde altın yıldız
+  const p = 1 + Math.sin((M ? M.at || M.t || 0 : 0)*5)*0.08; ctx.save(); ctx.translate(x, y); ctx.scale(p, p);
+  ctx.beginPath(); for(let i = 0; i < 10; i++){ const r = i % 2 ? 3.6 : 8, a = -Math.PI/2 + i*Math.PI/5; ctx.lineTo(Math.cos(a)*r, Math.sin(a)*r); } ctx.closePath();
+  ctx.fillStyle = "#ffc62a"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "#8a5a00"; ctx.stroke(); ctx.restore();
+}
 const lum0 = c => { if(!/^#[0-9a-f]{6}$/i.test(c || "")) return 128; const v = [1,3,5].map(i => parseInt(c.slice(i, i+2), 16)); return v[0]*.299 + v[1]*.587 + v[2]*.114; };
 function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   ctx.save();
@@ -4541,6 +4572,171 @@ const COURT_UP = [
   {ic:"📺", price:1800, nm:()=>Lg("Skorbord","Scoreboard"),            d:()=>Lg("Skoru ve serini canlı gösteren ışıklı tabela","A lit board showing the score and your streak")},
   {ic:"🏟️", price:2400, nm:()=>Lg("Tribün","Bleachers"),              d:()=>Lg("Mahalleli tribünde oturup seni izler","The neighbours sit in the stands to watch you")},
 ];
+
+/* 9 Aralık 2026 MAHALLE AKADEMİSİ (kullanıcı: "para çok birikiyor, harcayacak şey kalmıyor"): saha tamamen yenilenince açılır, altı pahalı adım.
+   Her adımın kalıcı bir faydası ve haftalık işletme gideri vardır (giderler weeklyCosts içinde). Sahada tabela ve tribünde sarı formalı akademi çocukları görünür.
+   Son adım Gençlik Takımı: her sezon sonunda akademiden bir genç profesyonel olur (haber + taraftar). */
+const ACAD_UP = [
+  {ic:"🚪", price:6000,   run:100,  nm:()=>Lg("Soyunma Odası","Locker Room"),          d:()=>Lg("Sahanın yanına soyunma odası; mahalle çocukları gelmeye başlar. Her hafta +1 moral","A locker room by the court; local kids start showing up. +1 morale every week")},
+  {ic:"👟", price:15000,  run:300,  nm:()=>Lg("Gençlik Grubu","Youth Group"),          d:()=>Lg("Haftada bir çocuklara ücretsiz antrenman. Her hafta taraftar kazanırsın","Free weekly sessions for the kids. You gain fans every week")},
+  {ic:"🧑‍🏫", price:30000, run:600,  nm:()=>Lg("Akademi Antrenörü","Academy Coach"),   d:()=>Lg("Deneyimli bir antrenör; senin antrenmanların da %10 daha verimli","An experienced coach; your own training is 10% more effective too")},
+  {ic:"🛏️", price:60000,  run:900,  nm:()=>Lg("Akademi Yurdu","Academy Dorm"),         d:()=>Lg("Uzaktan gelen gençler kalır. +1 moral ve daha çok taraftar","Kids from far away can stay. +1 morale and more fans")},
+  {ic:"🏟️", price:120000, run:1500, nm:()=>Lg("Kapalı Salon","Indoor Gym"),            d:()=>Lg("Akademinin kendi salonu. Sponsorlar %10 fazla öder","The academy's own gym. Sponsors pay 10% more")},
+  {ic:"🏆", price:250000, run:2500, nm:()=>Lg("Gençlik Takımı","Youth Team"),          d:()=>Lg("Akademi gençler liginde oynar; her sezon bir genç profesyonel olur","The academy plays in the youth league; every season a kid turns pro")},
+];
+const acLv = () => (S && S.acad) | 0;
+const academyCost = () => acLv() ? ACAD_UP[acLv() - 1].run : 0;
+const academyFans = () => Math.round((acLv() >= 4 ? 90 : acLv() >= 2 ? 35 : 0)*(1 + S.league*0.5));
+const academyMorale = () => (acLv() >= 1 ? 1 : 0) + (acLv() >= 4 ? 1 : 0);
+function academyCard(){
+  const lv = acLv(), nx = ACAD_UP[lv], open = courtLv() >= COURT_UP.length;
+  return `<div class="sec"><span class="tag royal">${Lg("Mahalle Akademisi","Street Academy")}</span></div>
+    <section class="pn white court-card">
+      <div class="cc-steps">${ACAD_UP.map((u, i) => `<span class="${i < lv ? "on" : i === lv && open ? "nx" : ""}" title="${u.nm()}">${emo(u.ic, "em")}</span>`).join("")}</div>
+      ${!open ? `<div class="cc-nx"><div><b>${Lg("Önce sahayı yenile","Renovate the court first")}</b><small>${Lg("Mahalle sahası tamamen yenilenince akademiyi kurabilirsin.","Once the street court is fully renovated you can found an academy.")}</small></div></div>`
+        : nx ? `<div class="cc-nx"><div><b>${lv + 1}. ${nx.nm()}</b><small>${nx.d()}<br><i class="s-up">${Lg(`İşletme: haftada ${fmt(nx.run)}`, `Running cost: ${fmt(nx.run)} a week`)}</i></small></div>
+        <button class="btn ${S.money >= nx.price ? "green" : "grey"} sm" data-act="acup" ${S.money >= nx.price ? "" : "disabled"}>${im("coin")}${fmt(nx.price)}</button></div>`
+        : `<div class="cc-nx"><div><b>${Lg("Akademi tamamlandı!","Academy complete!")}</b><small>${Lg(`Her sezon bir genç profesyonel oluyor. İşletme: haftada ${fmt(academyCost())}`, `A kid turns pro every season. Running cost: ${fmt(academyCost())} a week`)}</small></div></div>`}
+    </section>`;
+}
+function academyUp(){
+  const lv = acLv(), u = ACAD_UP[lv]; if(!u || courtLv() < COURT_UP.length || S.money < u.price) return;
+  S.money -= u.price; S.acad = lv + 1; const fans = 150*(lv + 1)*(1 + S.league*0.5) | 0; S.fans += fans; S.morale = clamp(S.morale + 4, 0, 100);
+  addNews(u.ic, () => Lg(`Mahalle Akademisi: <b>${u.nm()}</b> açıldı.`, `Street Academy: <b>${u.nm()}</b> opened.`));
+  if(S.acad === ACAD_UP.length) albumAdd("acad", "🏆", "Mahalle Akademisi'ni kurdun", "Built the Street Academy");
+  save(); renderCareer(); SFX.buy(); buzz(15); confetti(60);
+  showModal(u.nm(), u.d(), Lg(`Mahalle seninle gurur duyuyor! <b>+${fmtN(fans)}</b> taraftar · +4 moral<br><small>İşletme gideri artık haftada ${fmt(u.run)}</small>`, `The block is proud of you! <b>+${fmtN(fans)}</b> fans · +4 morale<br><small>Running cost is now ${fmt(u.run)} a week</small>`),
+    [{t:Lg("HARİKA!","GREAT!"), cls:"green"}], {icon:u.ic, tag:Lg("AKADEMİ","ACADEMY")});
+}
+const ACAD_PRO = ["Efe","Kerem","Arda","Deniz","Ozan","Emir","Mert","Kaan","Yusuf","Berk"];
+function academySeason(){   // sezon sonu: gençlik takımı varsa bir genç profesyonel olur
+  if(acLv() < ACAD_UP.length) return;
+  const nm = ACAD_PRO[(S.season*7) % ACAD_PRO.length], f = Math.round(400*(1 + S.league*0.5)); S.fans += f; S.morale = clamp(S.morale + 3, 5, 100);
+  addNews("🎓", () => Lg(`Akademinden <b>${nm}</b> profesyonel sözleşme imzaladı! Mahalle bayram yerine döndü. +${fmtN(f)} taraftar`, `<b>${nm}</b> from your academy signed a pro contract! The whole block is celebrating. +${fmtN(f)} fans`));
+}
+/* 9 Aralık 2026 YAŞAM SEKMESİ (kullanıcı: "mağaza yerine yaşam gibi bir sekme olsun; içinde mağaza ve hayatının göründüğü bir yer olsun; ev otoparkında araban,
+   evi geliştirdikçe oraya eklensin, havuz, peyzaj; adım adım evin, hayatının güzelleştiğini görelim"). Alt menüdeki Mağaza artık Yaşam:
+   en üstte canlı ev sahnesi (ev tipi, otoparktaki arabalar ve bahçede yaptırdıkların), "Evim" sekmesinde adım adım ev geliştirme, diğer sekmeler eski mağaza. */
+const HOME_UP = [
+  {ic:"🌱", price:1500,  run:20,  nm:()=>Lg("Çim ve Çit","Lawn and Fence"),        d:()=>Lg("Bahçeye çim, önüne beyaz çit. Her hafta +1 moral","A lawn and a white picket fence. +1 morale every week")},
+  {ic:"🌳", price:3500,  run:40,  nm:()=>Lg("Ağaçlar ve Çiçekler","Trees and Flowers"), d:()=>Lg("Peyzaj: ağaçlar, çiçek tarhları. Her hafta +1 moral","Landscaping: trees and flower beds. +1 morale every week")},
+  {ic:"💡", price:5000,  run:70,  nm:()=>Lg("Bahçe Işıkları","Garden Lights"),     d:()=>Lg("Akşamları bahçe ışıl ışıl. Her hafta +1 moral","The garden glows at night. +1 morale every week")},
+  {ic:"🏀", price:8000,  run:90,  nm:()=>Lg("Bahçe Potası","Backyard Hoop"),       d:()=>Lg("Evde de şut çalışırsın: antrenmanlar %5 daha verimli","Practice at home too: training 5% more effective")},
+  {ic:"🚘", price:14000, run:140, nm:()=>Lg("Garaj","Garage"),                    d:()=>Lg("Arabaların korunur: araba bakım gideri %30 azalır","Your cars are protected: car upkeep 30% lower")},
+  {ic:"🏊", price:30000, run:380, nm:()=>Lg("Havuz","Swimming Pool"),             d:()=>Lg("Maçtan sonra yüzmek iyi gelir: her hafta +8 enerji","A swim after games: +8 energy every week")},
+  {ic:"⛱️", price:9000,  run:400, nm:()=>Lg("Şezlong ve Şemsiye","Loungers and Umbrella"), d:()=>Lg("Havuz başında keyif. Her hafta +1 moral","Relax by the pool. +1 morale every week")},
+  {ic:"🏆", price:18000, run:480, nm:()=>Lg("Kupa Odası","Trophy Room"),          d:()=>Lg("Kupaların ve formaların vitrinde. Her hafta +1 moral, taraftar kazanırsın","Your trophies and jerseys on display. +1 morale a week, more fans")},
+  {ic:"🏋️", price:40000, run:780, nm:()=>Lg("Ev Spor Salonu","Home Gym"),          d:()=>Lg("Kendi salonun: antrenmanlar %10 daha verimli","Your own gym: training 10% more effective")},
+  {ic:"🎬", price:32000, run:930, nm:()=>Lg("Ev Sineması","Home Cinema"),         d:()=>Lg("Maç izleyip dinlen. Her hafta +2 moral, +5 enerji","Watch games and unwind. +2 morale, +5 energy every week")},
+];
+const homeLv = () => owns("ev") ? (S.home | 0) : 0;
+const homeCost = () => homeLv() ? HOME_UP[homeLv() - 1].run : 0;
+const homeMorale = () => { const l = homeLv(); return (l >= 1) + (l >= 2) + (l >= 3) + (l >= 7) + (l >= 8) + (l >= 10 ? 2 : 0); };
+const homeEnergy = () => (homeLv() >= 6 ? 8 : 0) + (homeLv() >= 10 ? 5 : 0);
+const homeTrain = () => (homeLv() >= 4 ? 1.05 : 1)*(homeLv() >= 9 ? 1.1 : 1);
+const LIFE_IMG = {};
+function lifeImg(n){ if(!LIFE_IMG[n]){ const i = new Image(); i.onload = () => { const c = document.getElementById("lifeCv"); if(c) drawLife(c); }; i.src = `assets/shop/${n}.svg`; LIFE_IMG[n] = i; } return LIFE_IMG[n]; }
+function lifeCard(){
+  const hs = owns("villa") ? Lg("Havuzlu villa","Villa") : owns("buyukev") ? Lg("Büyük ev","Big house") : owns("ev") ? Lg("Kendi evin","Your house") : Lg("Kiralık daire","Rented flat");
+  const cars = ["suv", "sporaraba", "araba"].filter(owns).length;
+  return `<section class="pn white life-card"><canvas id="lifeCv" width="720" height="380"></canvas>
+    <div class="life-tx"><b>${hs}</b><small>${cars ? Lg(`${cars} araba`, `${cars} car${cars > 1 ? "s" : ""}`) : Lg("Araba yok","No car")} · ${Lg(`Ev ${homeLv()}/${HOME_UP.length}`, `Home ${homeLv()}/${HOME_UP.length}`)}</small></div></section>`;
+}
+function homeCard(){
+  const lv = homeLv(), nx = HOME_UP[lv], open = owns("ev");
+  return `<div class="sec"><span class="tag royal">${Lg("Evini Geliştir","Upgrade Your Home")}</span></div>
+    <section class="pn white court-card">
+      <div class="cc-steps home-steps">${HOME_UP.map((u, i) => `<span class="${i < lv ? "on" : i === lv && open ? "nx" : ""}" title="${u.nm()}">${emo(u.ic, "em")}</span>`).join("")}</div>
+      ${!open ? `<div class="cc-nx"><div><b>${Lg("Önce kendi evini al","Buy your own house first")}</b><small>${Lg("Aşağıdan ev alınca bahçeni ve evini adım adım geliştirebilirsin.","Buy a house below, then upgrade your home step by step.")}</small></div></div>`
+        : nx ? `<div class="cc-nx"><div><b>${lv + 1}. ${nx.nm()}</b><small>${nx.d()}<br><i class="s-up">${Lg(`Bakım: haftada ${fmt(nx.run)}`, `Upkeep: ${fmt(nx.run)} a week`)}</i></small></div>
+        <button class="btn ${S.money >= nx.price ? "green" : "grey"} sm" data-act="homeup" ${S.money >= nx.price ? "" : "disabled"}>${im("coin")}${fmt(nx.price)}</button></div>`
+        : `<div class="cc-nx"><div><b>${Lg("Evin tamamen hazır!","Your home is complete!")}</b><small>${Lg("Hayalindeki ev artık senin.","Your dream home is all yours.")}</small></div></div>`}
+    </section>`;
+}
+function homeUp(){
+  const lv = homeLv(), u = HOME_UP[lv]; if(!u || !owns("ev") || S.money < u.price) return;
+  S.money -= u.price; S.home = lv + 1; S.morale = clamp(S.morale + 3, 0, 100);
+  if(S.home === 8) S.fans += Math.round(200*(1 + S.league*0.5));
+  addNews(u.ic, () => Lg(`Evine <b>${u.nm()}</b> yapıldı.`, `<b>${u.nm()}</b> added to your home.`));
+  if(S.home === HOME_UP.length) albumAdd("home", "🏡", "Hayalindeki evi tamamladın", "Completed your dream home");
+  save(); renderCareer(); SFX.buy(); buzz(15); confetti(50);
+  const c = document.getElementById("lifeCv"); if(c){ c.scrollIntoView({block:"start", behavior:"smooth"}); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+  toast(Lg(`${u.ic} ${u.nm()} hazır! +3 moral`, `${u.ic} ${u.nm()} is ready! +3 morale`), "good");
+}
+function drawCarFront(g, cx, by, w, id, night){   // 9 Ara: arabanın önden görünüşü (dik park); w genişlik, (cx, by) alt orta
+  const k = w/50; g.save(); g.translate(cx, by); g.scale(k, k);
+  const rr = (x, y, ww, hh, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, ww, hh, r); g.fill(); };
+  const lamp = (x, y, r) => { g.fillStyle = night ? "#fff3c0" : "#f4f6fb"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    if(night){ const lg = g.createRadialGradient(x, y, 1, x, y, r*4); lg.addColorStop(0, "rgba(255,240,180,.55)"); lg.addColorStop(1, "rgba(255,240,180,0)"); g.fillStyle = lg; g.fillRect(x - r*4, y - r*4, r*8, r*8); } };
+  g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(0, 0, 27, 3, 0, 0, 7); g.fill();
+  if(id === "araba"){   // kırmızı kaplumbağa: yuvarlak kubbe, yuvarlak farlar
+    rr(-22, -9, 8, 9, 2, "#1d1d24"); rr(14, -9, 8, 9, 2, "#1d1d24");
+    g.fillStyle = "#e63946"; g.beginPath(); g.ellipse(0, -21, 18, 14, 0, Math.PI, 0); g.fill(); rr(-24, -22, 48, 15, 6, "#e63946");
+    rr(-13, -32, 26, 9, 4, "#9fd3ff"); g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect(-10, -30, 5, 2);
+    lamp(-16, -15, 4); lamp(16, -15, 4); rr(-25, -9, 50, 3, 1.5, "#cfd3da"); rr(-6, -13, 12, 4, 1, "#fff");
+  } else if(id === "sporaraba"){   // sarı üstü açık spor: alçak ve geniş
+    rr(-25, -8, 9, 8, 2, "#1d1d24"); rr(16, -8, 9, 8, 2, "#1d1d24");
+    rr(-27, -19, 54, 13, 5, "#ffc62a"); g.fillStyle = "#e0a800"; g.beginPath(); g.moveTo(-20, -19); g.lineTo(20, -19); g.lineTo(16, -23); g.lineTo(-16, -23); g.fill();
+    g.fillStyle = "rgba(159,211,255,.7)"; g.beginPath(); g.moveTo(-17, -23); g.lineTo(17, -23); g.lineTo(14, -31); g.lineTo(-14, -31); g.fill(); g.strokeStyle = "#333"; g.lineWidth = 1; g.stroke();
+    g.fillStyle = night ? "#fff3c0" : "#f4f6fb"; g.fillRect(-23, -16, 10, 3); g.fillRect(13, -16, 10, 3); if(night){ g.fillStyle = "rgba(255,240,180,.35)"; g.fillRect(-27, -20, 18, 10); g.fillRect(9, -20, 18, 10); }
+    rr(-9, -12, 18, 5, 2, "#2a2a30"); rr(-6, -7, 12, 3, 1, "#fff");
+  } else {   // siyah arazi aracı: kutu gövde, tavan rafı
+    rr(-23, -10, 8, 10, 2, "#121216"); rr(15, -10, 8, 10, 2, "#121216");
+    rr(-25, -26, 50, 18, 3, "#23252e"); rr(-22, -44, 44, 19, 3, "#23252e"); rr(-19, -41, 38, 12, 2, "#8fb8d8"); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(-16, -39, 6, 2);
+    g.fillStyle = "#555a66"; g.fillRect(-19, -47, 38, 2); g.fillRect(-16, -46, 2, 3); g.fillRect(14, -46, 2, 3);
+    rr(-10, -21, 20, 9, 1.5, "#3a3d48"); g.fillStyle = "#23252e"; for(let x = -8; x < 10; x += 4) g.fillRect(x, -20, 1.5, 7);
+    lamp(-17, -17, 3.6); lamp(17, -17, 3.6); g.fillStyle = "#f2a33a"; g.fillRect(-23, -12, 4, 2); g.fillRect(19, -12, 4, 2);
+    rr(-26, -9, 52, 3, 1, "#3d4048"); rr(-6, -13, 12, 4, 1, "#fff");
+  }
+  g.restore();
+}
+function drawLife(c){
+  const g = c.getContext("2d"), W2 = 360, H2 = 190, lv = homeLv(), hr = new Date().getHours(), night = window.LIFE_NIGHT != null ? window.LIFE_NIGHT : hr >= 19 || hr < 6;
+  g.setTransform(c.width/W2, 0, 0, c.height/H2, 0, 0); g.clearRect(0, 0, W2, H2);
+  const sk = g.createLinearGradient(0, 0, 0, 140);
+  if(night){ sk.addColorStop(0, "#141a45"); sk.addColorStop(0.7, "#4b3f86"); sk.addColorStop(1, "#e07a5f"); } else { sk.addColorStop(0, "#6ec3ff"); sk.addColorStop(1, "#d8f0ff"); }
+  g.fillStyle = sk; g.fillRect(0, 0, W2, 150);
+  if(night){ g.fillStyle = "rgba(255,255,255,.8)"; for(let i = 0; i < 26; i++) g.fillRect((i*73) % W2, (i*37) % 70, 1.2, 1.2); g.fillStyle = "#fff4c8"; g.beginPath(); g.arc(318, 26, 9, 0, 7); g.fill(); }
+  else { g.fillStyle = "#fff6b0"; g.beginPath(); g.arc(320, 28, 12, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.9)"; [[60, 30], [200, 20]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 22, 7, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + 14, y - 4, 13, 8, 0, 0, 7); g.fill(); }); }
+  g.fillStyle = night ? "#2e3266" : "#8cc7a0"; g.beginPath(); g.moveTo(0, 130); [[50, 108], [120, 124], [190, 102], [260, 122], [330, 104], [360, 116]].forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(360, 150); g.lineTo(0, 150); g.fill();
+  g.fillStyle = lv >= 1 ? (night ? "#2f6b3a" : "#62b84a") : (night ? "#6b5d48" : "#c9b48a"); g.fillRect(0, 140, W2, 50);   // bahçe: çim ya da toprak
+  g.fillStyle = night ? "#3a3d48" : "#5b5f6b"; g.fillRect(0, 146, 150, 44);   // otopark
+  const cars = ["araba", "sporaraba", "suv"].filter(owns), gar = lv >= 5;   // alınış sırası: en sondaki en son alınan
+  if(!gar){ g.fillStyle = "rgba(255,255,255,.55)"; for(const x of [50, 100]) g.fillRect(x, 152, 1.5, 34); }
+  g.fillStyle = night ? "#55596a" : "#b9bdc8"; g.fillRect(0, 184, W2, 6);   // kaldırım
+  if(gar){ g.fillStyle = night ? "#6f6a7c" : "#e9e2d4"; g.fillRect(4, 98, 100, 48); g.fillStyle = night ? "#3b3546" : "#8a4b3a"; g.beginPath(); g.moveTo(0, 100); g.lineTo(54, 80); g.lineTo(108, 100); g.fill();   // garaj: iki kapı açık
+    const inside = cars.slice(0, -1).slice(-2);
+    [10, 58].forEach((x, i) => { const bg = g.createLinearGradient(0, 108, 0, 146); bg.addColorStop(0, night ? "#5a4a36" : "#2b2633"); bg.addColorStop(1, night ? "#3a3128" : "#423a48"); g.fillStyle = bg; g.fillRect(x, 108, 42, 38);
+      if(night){ const lg = g.createRadialGradient(x + 21, 110, 1, x + 21, 112, 30); lg.addColorStop(0, "rgba(255,226,160,.55)"); lg.addColorStop(1, "rgba(255,226,160,0)"); g.fillStyle = lg; g.fillRect(x, 108, 42, 38); }
+      if(inside[i]) drawCarFront(g, x + 21, 146, 34, inside[i], false);
+      g.fillStyle = night ? "#4a4f60" : "#c8ccd6"; g.fillRect(x, 108, 42, 6); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x, 112, 42, 1); g.fillRect(x, 114, 42, 2); });   // yukarı sarılmış kapı
+    g.fillStyle = night ? "#55505f" : "#d6cdbd"; g.fillRect(4, 108, 6, 38); g.fillRect(52, 108, 6, 38); g.fillRect(100, 108, 4, 38); }
+  // ev
+  const hk = owns("villa") ? ["villa", 178, 150] : owns("buyukev") ? ["bighouse", 160, 152] : owns("ev") ? ["house", 140, 158] : null;
+  if(hk){ const img = lifeImg(hk[0]); if(img.complete && img.naturalWidth) g.drawImage(img, hk[2], 152 - hk[1]*0.76, hk[1], hk[1]); }
+  else { g.fillStyle = night ? "#4c4f6e" : "#c9b7a3"; g.fillRect(170, 40, 110, 112); g.fillStyle = night ? "#3a3c58" : "#a8927c"; g.fillRect(166, 36, 118, 6);   // kiralık apartman
+    for(let r = 0; r < 5; r++) for(let k = 0; k < 4; k++){ const lit = night && (r*4 + k) % 3 !== 0, me = r === 3 && k === 1; g.fillStyle = me ? (night ? "#ffd86b" : "#9fd3ff") : lit ? "#f6cf73" : (night ? "#2a2c44" : "#7fa9c9"); g.fillRect(180 + k*25, 48 + r*20, 14, 12); }
+    g.fillStyle = "#6b4a33"; g.fillRect(216, 134, 18, 18); }
+  // arabalar dik park, önleri görünür: garaj varsa en son alınan dışarıda, diğerleri içeride; yoksa hepsi otoparkta yan yana
+  if(gar){ if(cars.length) drawCarFront(g, 127, 184, 42, cars[cars.length - 1], night); }
+  else cars.forEach((id, i) => drawCarFront(g, 25 + i*50, 184, 42, id, night));
+  // bahçe
+  if(lv >= 2){ for(const [x, y, r] of [[300, 112, 16], [344, 118, 13], [140, 124, 10]]){ g.fillStyle = "#6b4a33"; g.fillRect(x - 2, y, 4, 150 - y); g.fillStyle = night ? "#22553a" : "#3f9a4a"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = night ? "#2d6b47" : "#57b45a"; g.beginPath(); g.arc(x - r*0.3, y - r*0.3, r*0.6, 0, 7); g.fill(); }
+    const fl = ["#ff6b8b", "#ffd23f", "#ff8c42", "#c77dff"]; for(let i = 0; i < 14; i++){ g.fillStyle = fl[i % 4]; g.beginPath(); g.arc(158 + i*9, 156 + (i % 2)*2, 2, 0, 7); g.fill(); } }
+  if(lv >= 6){ g.fillStyle = "#e8eef5"; g.beginPath(); g.roundRect(270, 154, 74, 22, 6); g.fill(); g.fillStyle = night ? "#1f7fbf" : "#3fc1ff"; g.beginPath(); g.roundRect(273, 157, 68, 16, 5); g.fill();   // havuz
+    g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 1; for(let i = 0; i < 3; i++){ g.beginPath(); g.moveTo(280 + i*20, 163); g.quadraticCurveTo(286 + i*20, 160, 292 + i*20, 163); g.stroke(); }
+    if(night){ g.fillStyle = "rgba(90,200,255,.25)"; g.fillRect(270, 150, 74, 30); } }
+  if(lv >= 7){ g.fillStyle = "#fff"; for(const x of [292, 318]){ g.fillRect(x, 145, 18, 3); g.fillRect(x + 14, 141, 3, 6); }   // şezlong
+    g.fillStyle = "#7a5a3a"; g.fillRect(310, 128, 1.5, 20); g.fillStyle = "#ff5a5f"; g.beginPath(); g.moveTo(296, 130); g.quadraticCurveTo(311, 116, 326, 130); g.fill(); g.fillStyle = "#fff"; g.beginPath(); g.moveTo(306, 129); g.quadraticCurveTo(311, 120, 316, 129); g.fill(); }
+  if(lv >= 4){ g.fillStyle = "#3a3d48"; g.fillRect(352, 104, 3, 46); g.fillStyle = "#f4f6fb"; g.fillRect(343, 100, 3, 18); g.strokeStyle = "#ff7a1a"; g.lineWidth = 1.5; g.beginPath(); g.ellipse(338, 112, 5, 1.6, 0, 0, 7); g.stroke(); }   // bahçe potası
+  if(lv >= 1){ g.fillStyle = "#fbfbf7"; for(let x = 152; x < W2; x += 7){ g.fillRect(x, 172, 4, 12); g.beginPath(); g.moveTo(x, 172); g.lineTo(x + 2, 169); g.lineTo(x + 4, 172); g.fill(); } g.fillRect(152, 175, W2 - 152, 2); g.fillRect(152, 180, W2 - 152, 2);   // çit
+    if(window.LIFE_CAT || new Date().getMinutes() % 3 === 0){ g.fillStyle = "#15151c"; g.beginPath(); g.ellipse(250, 165, 4, 4.5, 0, 0, 7); g.fill(); g.beginPath(); g.arc(250, 159, 3, 0, 7); g.fill(); g.beginPath(); g.moveTo(247.5, 157.5); g.lineTo(248, 154.5); g.lineTo(249.5, 157); g.fill(); g.beginPath(); g.moveTo(252.5, 157.5); g.lineTo(252, 154.5); g.lineTo(250.5, 157); g.fill(); g.strokeStyle = "#15151c"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(253, 168); g.quadraticCurveTo(259, 166, 257, 160); g.stroke(); } }   // kara kedi çitte (arada bir)
+  if(lv >= 3){ for(const x of [160, 262, 356]){ g.fillStyle = "#2a2d38"; g.fillRect(x, 150, 1.5, 22); g.fillStyle = night ? "#ffe9a8" : "#fff8dc"; g.beginPath(); g.arc(x + 0.7, 149, 2.4, 0, 7); g.fill();
+    if(night){ const rg = g.createRadialGradient(x, 152, 1, x, 152, 22); rg.addColorStop(0, "rgba(255,220,140,.5)"); rg.addColorStop(1, "rgba(255,220,140,0)"); g.fillStyle = rg; g.fillRect(x - 22, 130, 44, 44); } } }
+  // içeride yapılanlar: sol üstte rozet
+  const ins = [[8, "🏆"], [9, "🏋️"], [10, "🎬"]].filter(([l]) => lv >= l).map(x => x[1]);
+  if(ins.length){ g.font = "15px sans-serif"; g.textBaseline = "middle"; const w = 12 + ins.length*21; g.fillStyle = "rgba(255,255,255,.85)"; g.beginPath(); g.roundRect(6, 6, w, 25, 12.5); g.fill(); ins.forEach((e, i) => g.fillText(e, 12 + i*21, 19.5)); }
+}
 const courtLv = () => (S && S.court) | 0;
 const STREET_UP = {...VENUES[0], net:[[0, 2, "#ff8a1f"], [2, 7, "#ffffff"]]};
 function venue(){ const i = venueIdx(); return i === 0 && courtLv() >= 3 ? STREET_UP : VENUES[i]; }
@@ -4589,8 +4785,11 @@ function makeCrowd(ex){
       bl.push({x, w, h, c:["#262b45", "#2d2a44", "#22304a", "#30304e"][(r()*4)|0], win}); x += w + 2 + r()*8; }
     M.street = {bl, spots:Array.from({length:90}, () => [r(), r(), r()])};
   }
-  if(M.drill) return fans;   // antrenmanda tribün boş
-  if(V.k === "street" && courtLv() >= 7){   // tadilatın 7. adımı: mahalleli tribünün üç basamağında oturur (üst basamak önce çizilir)
+  const kids = () => { if(V.k !== "street" || courtLv() < 7 || acLv() < 2) return; const n = acLv() >= 4 ? 7 : 4;   // 9 Ara: sarı formalı akademi çocukları tribünün ön basamağında
+    for(let i = 0; i < n; i++) fans.push({x:BL_SEC[1][0] + 12 + i*19 + rnd(-2, 2), y:BL_SEAT[0] - 14*0.72, sc:0.72, c:"#ffc62a", s:pick(skins), ph:Math.random()*6.3, home:true, kid:true}); };
+  if(M.drill){ if(M.free) kids(); return fans; }   // antrenmanda tribün boş (serbest çalışmada akademi çocukları izler)
+  if(V.k === "street" && courtLv() >= 7){
+    kids();   // tadilatın 7. adımı: mahalleli tribünün üç basamağında oturur (üst basamak önce çizilir)
     const sc = 0.92;
     BL_SEAT.forEach((sy, r) => { for(const [a0, a1] of BL_SEC) for(let x = Math.max(a0, -ex) + 9 + (r % 2)*7; x < a1 - 6; x += 17){
       if(Math.random() < 0.3) continue;
@@ -4715,6 +4914,7 @@ function drawStreet(ex, ey){   // Mahalle: saate göre gökyüzü, binalar, tel 
     if(la){ const lg = ctx.createRadialGradient(lx + 20, 258, 2, lx + 20, 258, lr); lg.addColorStop(0, `rgba(255,220,150,${la})`); lg.addColorStop(1, "rgba(255,220,150,0)"); ctx.fillStyle = lg; ctx.fillRect(lx + 20 - lr, 258 - lr, lr*2, lr*2); }
     if(dark > 0.8 && wx === "clear") for(let i = 0; i < 4; i++){ const a = M.at*(2 + i*0.7) + i*1.6; ctx.fillStyle = "rgba(255,240,200,.8)"; ctx.fillRect(lx + 20 + Math.cos(a)*(10 + i*3), 262 + Math.sin(a*1.3)*8, 1.8, 1.8); } }   // lambanın çevresinde dönen pervaneler
   if(cl >= 7) drawBleachers(ex, dark);
+  if(acLv() >= 1) drawAcadSign(dark);
   const ch = M.cheer || 0;
   for(const f of M.crowd){   // ayakta izleyen mahalleli (tribün alındıysa oturan)
     const up = ch > 0 && f.home ? Math.abs(Math.sin(M.at*12 + f.ph))*6*Math.min(1, ch) : Math.sin(M.at*1.6 + f.ph)*0.6, y = f.y - up, s = f.sc;
@@ -4733,7 +4933,7 @@ function drawStreet(ex, ey){   // Mahalle: saate göre gökyüzü, binalar, tel 
   if(cl >= 4) drawFloodBeams(dark);
   ctx.fillStyle = "#454a55"; ctx.fillRect(-ex, 430, W + 2*ex, 100);   // saha kenarı asfalt
   if(wx === "snow"){ ctx.fillStyle = "#e9eef8"; ctx.fillRect(-ex, 392, W + 2*ex, 6); ctx.fillRect(-ex, 294, W + 2*ex, 3); }   // kaldırımda ve tel örgünün üstünde kar
-  if(M.free){ drawPracticeKit(ex); drawCatFamily(ex); }   // serbest çalışma: yerde su ve havlu, sürekli gezinen kara kedi (ve 2. sezondan sonra yavruları)
+  if(M.free || (M.drill && !M.tut)){ drawPracticeKit(ex); drawCatFamily(ex); }   // 8 Aralık 2026 (kullanıcı): kedi mahalle sahasındaki antrenmanda da gezinir   // serbest çalışma: yerde su ve havlu, sürekli gezinen kara kedi (ve 2. sezondan sonra yavruları)
   if(!M.drill){   // kenarda spor çantası ve su şişesi
     ctx.fillStyle = "#2a3b6b"; ctx.beginPath(); ctx.roundRect(40, 486, 34, 14, 6); ctx.fill(); ctx.fillStyle = M.tc[0]; ctx.fillRect(48, 488, 18, 3);
     ctx.fillStyle = "rgba(150,210,255,.8)"; ctx.fillRect(84, 484, 5, 16); ctx.fillStyle = "#e6eef8"; ctx.fillRect(84, 481, 5, 3);
@@ -4849,6 +5049,15 @@ function drawScoreboard(dark){   // direk üstünde ışıklı skorbord: serbest
   ctx.fillText(String(a).padStart(2, "0"), x + w*0.27, y + h - 6); ctx.fillText(String(b).padStart(2, "0"), x + w*0.73, y + h - 6); ctx.restore();
 }
 const BL_SEC = [[-40, 178], [206, 352]], BL_SEAT = [406, 389, 372];   // tribün bölümleri (ortada skorbord direğine yer) ve basamakların oturak hizası
+function drawAcadSign(dark){   // 9 Ara: akademi tabelası (skorbord direğinin solunda, binaların önünde)
+  const x = 30, y = 312, w = 140, h = 22;
+  ctx.fillStyle = "#1c1f2a"; ctx.fillRect(x + 10, y + h, 3, 18); ctx.fillRect(x + w - 13, y + h, 3, 18);
+  ctx.fillStyle = "#4a2f82"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.fill();
+  ctx.strokeStyle = "#ffc62a"; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = "#ffc62a"; ctx.font = "800 11px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(Lg("MAHALLE AKADEMİSİ", "STREET ACADEMY"), x + w/2, y + h/2 + 0.5); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  if(dark > 0.5){ ctx.fillStyle = `rgba(255,198,42,${(dark - 0.5)*0.25})`; ctx.fillRect(x - 4, y - 4, w + 8, h + 8); }
+}
 function drawBleachers(ex, dark){   // tel örgünün arkasında üç basamaklı alüminyum tribün
   for(const [a0, a1] of BL_SEC){ const x0 = Math.max(a0, -ex - 4), top = BL_SEAT[2] - 15;
     ctx.fillStyle = "#2a2f3d"; for(let x = x0 + 8; x < a1 - 4; x += 34) ctx.fillRect(x, top, 3, 432 - top);   // arka iskelet
@@ -5041,7 +5250,7 @@ function kitStory(){   // her hafta sonu: doğum ve büyüme haberleri
   if(!S) return;
   if(!S.kits){ if(S.season >= 2 && S.week >= 2){ S.kits = {s:S.season, w:S.week, st:0}; addNews(KIT_STORY[0][1], KIT_STORY[0][2]); kitCardModal(0); } return; }
   const a = kitAge();
-  while(S.kits.st < KIT_STORY.length - 1 && a >= KIT_STORY[S.kits.st + 1][0]){ S.kits.st++; addNews(KIT_STORY[S.kits.st][1], KIT_STORY[S.kits.st][2]); if(S.kits.st === 2) kitCardModal(2); }
+  while(S.kits.st < KIT_STORY.length - 1 && a >= KIT_STORY[S.kits.st + 1][0]){ S.kits.st++; }   // 8 Aralık 2026 (kullanıcı): doğum haberi bir kez yeter; sonraki aşamalar sessizce ilerler (haber ve kart yok)
 }
 function kitCardModal(st){
   if(typeof window !== "undefined" && window.__noKitCard) return;
@@ -6312,6 +6521,7 @@ function endMatch(){
   const win = M.us > M.them;
   const rating = liveRating(win);
   if(M.nat) return endNatMatch(win, rating);
+  balAfter(win, rating, M.us - M.them);
   const L = LEAGUES[S.league];
   const bonus = Math.round(L.wage * (win?0.5:0) + (M.myPts + M.ast) * L.wage*0.05);
   const pay = Math.round((L.wage*(S.wageMult||1) + bonus) * (1 + tierBonus()));   // sözleşme (transfer) maaşı + seviye bonusu (Gümüş %5 … Elmas %35)
@@ -6340,7 +6550,7 @@ function endMatch(){
   addNews(win ? "🏆" : "📉", () => `${shortName(S.team)} ${res.us}-${res.them} ${shortName(res.opp)} · ${res.myPts} ${Lg("sayı, not","pts, rating")} <b>${rating.toFixed(1)}</b>`);
   S.oppIndex++;
   r.natNote = natAfterGame(rating, r.week);
-  r.spon = weekEnd().spon;
+  { const we = weekEnd(); r.spon = we.spon; r.cost = we.cost; r.broke = we.broke; }
   // yorgun oynamak sakatlık riski taşır
   if(lowEnergy && Math.random() < (owns("fizyo") ? 0.15 : 0.3)){ S.injured = owns("fizyo") ? 1 : rndi(1,2); r.inj = S.injured; addNews("🩹", () => Lg(`Yorgun oynadın ve sakatlandın: ${S.injured} hafta yoksun.`, `You played tired and got injured: out for ${S.injured} wk.`)); }
   const se = S.week > SEASON_GAMES ? seasonEnd() : null;
@@ -6391,6 +6601,7 @@ function showResult(r){
       ${r.spon ? `<div class="pn white rw">${im("handshake","")}<b>+${fmt(r.spon)}</b><small>${Lg("Sponsor","Sponsors")}</small></div>` : ""}
       <div class="pn white rw">${im("megaphone","")}<b>+${fmtN(r.newFans)}</b><small>${Lg("Taraftar","Fans")}</small></div>
     </div>
+    ${r.cost && r.cost.all ? `<div class="res-d res-cost"><span class="tag red sm">${Lg("Giderler","Costs")} −${fmt(r.cost.all)}</span><small>${[r.cost.agent ? Lg(`Menajer ${fmt(r.cost.agent)}`, `Agent ${fmt(r.cost.agent)}`) : "", r.cost.up ? Lg(`Bakım ${fmt(r.cost.up)}`, `Upkeep ${fmt(r.cost.up)}`) : "", r.cost.ac ? Lg(`Akademi ${fmt(r.cost.ac)}`, `Academy ${fmt(r.cost.ac)}`) : ""].filter(Boolean).join(" · ")}${r.broke ? Lg(" · ödenemedi!", " · couldn't pay!") : ""}</small></div>` : ""}
     ${r.recs && r.recs.length ? `<div class="res-d">${r.recs.map(([k, v]) => `<span class="tag yellow sm">🏅 ${Lg("YENİ REKOR","NEW RECORD")}: ${REC_K.find(x => x[0] === k)[2]()} ${k === "rating" ? v.toFixed(1) : v}</span>`).join("")}</div>` : ""}
     ${r.swishes ? `<div class="res-d"><span class="tag yellow sm">${im("sparkles")}${Lg(`Filesiz basket ×${r.swishes} · not +${(r.swishes*SWISH_RT).toFixed(1).replace(".", ",")}`, `Swish ×${r.swishes} · rating +${(r.swishes*SWISH_RT).toFixed(1)}`)}</span></div>` : ""}
     <div class="res-d">${d(Lg("Koç güveni","Coach trust"), r.dCoach)}${d(Lg("Takım uyumu","Chemistry"), r.dMates)}${d(Lg("Moral","Morale"), r.dMorale)}</div>
@@ -6767,12 +6978,17 @@ function res_ast_bonus(m){ return Math.min(4, m.ast*2); }
 function weekEnd(){
   const spon = sponsorWeekly();
   S.money += spon;
+  const cost = weeklyCosts();   // 9 Ara: menajer + bakım + akademi
+  let broke = false;
+  if(cost.all){ if(S.money >= cost.all) S.money -= cost.all; else { S.money = 0; broke = true; S.morale = clamp(S.morale - 6, 5, 100);
+    addNews("💸", () => Lg("Haftalık giderleri tam ödeyemedin: kasa sıfırlandı, moralin bozuldu.", "You couldn't cover this week's costs: your account is empty and your morale took a hit.")); } }
   S.energy = clamp(S.energy + weeklyRecovery(), 0, 100);
   S.morale = clamp(S.morale + weeklyMorale(), 5, 100);
   S.week++; S.dayUsed = 0; S.dayLog = []; S.oppStr = null; S.adDay = false; S.adRest = false;
   kitStory();
+  { const af = academyFans(); if(af) S.fans += af; }
   if(S.week === NAT_BREAK_AFTER + 1 && S.week <= SEASON_GAMES) addNews("🇹🇷", () => Lg(`Lige milli ara verildi (${natBreakLbl()}). ${S.week}. hafta maçı ${dayLbl(seasonDay(S.week))} günü.`, `The league breaks for internationals (${natBreakLbl()}). Week ${S.week} game is on ${dayLbl(seasonDay(S.week))}.`));
-  return {spon};
+  return {spon, cost, broke};
 }
 
 // sakatken hafta geçirme
@@ -6790,7 +7006,7 @@ function skipWeek(){
   const se = S.week > SEASON_GAMES ? seasonEnd() : null;
   save(); renderCareer();
   showModal(Lg("Tedavi Haftası","Recovery Week"), Lg(`${S.team} bu hafta sensiz oynadı.`, `${tname(S.team)} played without you this week.`),
-    `${Lg("Yarım maaş","Half wage")} <b class="p">+${fmt(wage)}</b>` + (weekly.spon ? ` · ${Lg("Sponsor","Sponsors")} <b class="p">+${fmt(weekly.spon)}</b>` : "") +
+    `${Lg("Yarım maaş","Half wage")} <b class="p">+${fmt(wage)}</b>` + (weekly.spon ? ` · ${Lg("Sponsor","Sponsors")} <b class="p">+${fmt(weekly.spon)}</b>` : "") + (weekly.cost.all ? ` · ${Lg("Giderler","Costs")} <b class="n">−${fmt(weekly.cost.all)}</b>` : "") +
     `<br>${Lg("Koç güveni","Coach trust")} <b class="n">−2</b><br>${S.injured > 0 ? Lg(`Kalan sakatlık: <b>${S.injured} hafta</b>`, `Injury left: <b>${S.injured} wk</b>`) : Lg(`<b class="p">İyileştin!</b> Sahalara dönmeye hazırsın.`, `<b class="p">You've recovered!</b> Ready to get back on the court.`)}`,
     [{t:Lg("DEVAM","CONTINUE")}], {icon:"🩹"});
   if(se) showSeasonEnd(se);
@@ -6884,7 +7100,15 @@ function maybeEvent(){
   })), {icon, tag:Lg(`HAFTA ${S.week} · OLAY`, `WEEK ${S.week} · EVENT`), quote:true});
 }
 
+/* 9 Aralık 2026 YAŞLANMA: 30 yaşından sonra her yeni sezonda Hız ve Savunma biraz düşer (yaş ilerledikçe daha çok). Antrenmanla korunabilir. */
+function ageEffects(){
+  const a = S.age; if(a < 30) { if(a === 29) addNews("🎂", () => Lg("29 yaşındasın. Seneye vücudun eskisi kadar hızlı toparlanmayacak; antrenmanı aksatma.", "You're 29. Next year your body won't bounce back as fast; keep training.")); return; }
+  const dh = Math.min(5, 1.5 + (a - 30)*0.5), ds = Math.min(3, 0.8 + (a - 30)*0.3);
+  S.skills.hiz = clamp(S.skills.hiz - dh, 1, 99); S.skills.savunma = clamp(S.skills.savunma - ds, 1, 99);
+  addNews("🎂", () => Lg(`${a} yaşına girdin. Hız <b>−${dh.toFixed(1).replace(".", ",")}</b>, Savunma <b>−${ds.toFixed(1).replace(".", ",")}</b>. Antrenmanla formunu koruyabilirsin.`, `You turned ${a}. Speed <b>−${dh.toFixed(1)}</b>, Defense <b>−${ds.toFixed(1)}</b>. Training keeps you in shape.`));
+}
 function seasonEnd(){
+  academySeason();
   const aw = seasonAwards();
   const ss = S.seasonStats;
   const avg = ss.g ? ss.ratingSum/ss.g : 5;
@@ -6903,6 +7127,7 @@ function seasonEnd(){
     : r.kind === "up" ? Lg(`Transfer! Yeni takımın ${S.team} (${LEAGUES[S.league].name})`, `Transfer! Your new team: ${tname(S.team)} (${LEAGUES[S.league].name})`)
     : r.kind === "down" ? Lg(`Kulüp değişti: ${S.team}`, `New club: ${tname(S.team)}`) : Lg(`${S.team} ile yeni sezon başlıyor`, `A new season begins with ${tname(S.team)}`));
   S.season++; S.age++; S.week = 1; S.oppIndex = 1;
+  ageEffects();
   S.seasonStats = {g:0,w:0,pts:0,made:0,att:0,ast:0,ratingSum:0};
   S.energy = 100;
   return r;
