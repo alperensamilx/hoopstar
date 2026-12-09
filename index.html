@@ -810,6 +810,237 @@
   .pips i.on{background:var(--pc);box-shadow:0 0 6px var(--pc)}
   .mo-tip{margin-top:10px;text-align:center;font-size:12px;color:var(--muted)}
   .mo-tip .em{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+  /* ===== YENİ TASARIM (10 Aralık 2026) ===== */
+
+  /* --- Merkez: dört durum tek şeritte --- */
+  .y-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 4px}
+  .y-st{position:relative;min-width:0;padding:5px 7px 7px;border:0;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);color:#fff;font-family:var(--ui);text-align:left}
+  .y-st .y-top{display:flex;align-items:center;gap:3px}
+  .y-st img{width:22px;height:22px;flex:none;margin-left:-2px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  .y-st b{flex:1;text-align:right;font-weight:800;font-size:18px;line-height:1}
+  .y-st small{display:block;margin:1px 0 4px;font-weight:800;font-size:9.5px;line-height:1.1;letter-spacing:.3px;text-transform:uppercase;color:var(--sky);white-space:nowrap}
+  .y-st .meter{height:11px}
+  .tierbar{margin:-4px 0 8px!important;padding:6px 12px!important}
+  .tierbar .tb-tx{white-space:nowrap;font-size:13px}
+  /* --- Merkez: maç kartı sıkı; gün takibi MAÇA ÇIK butonuna bağlanır, ilk ekranda görünür --- */
+  #vHub .mcard{margin-top:20px}
+  #vHub .mc-vs{padding:2px 0 3px}
+  .y-go{display:flex;align-items:center;gap:0;margin:9px 0 0}
+  .y-go .days{flex:none;margin:0;align-items:center}
+  .y-go .day{width:36px}.y-go .day span{width:34px;height:34px}.y-go .day span img{width:20px;height:20px}
+  .y-go .day small{font-size:9.5px}
+  .y-go .dl{flex:none;width:9px;margin:0 -1px 14px}
+  .y-go .btn{flex:1;min-width:0;margin-left:2px;font-size:22px;border-width:12px 10px 18px;border-image-width:13px 13px 19px}
+  .y-go .btn small{font-size:10.5px;white-space:nowrap}
+  /* --- Merkez: kısayol karoları --- */
+  .y-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0 0}
+  .y-tile{position:relative;min-width:0;padding:2px 0 0;text-align:center;color:#fff;font-family:var(--ui);
+    border-style:solid;border-color:transparent;border-width:9px 6px 13px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/10px 10px 14px stretch;background:#28327a padding-box}
+  .y-tile img{width:30px;height:30px;display:block;margin:0 auto 1px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  .y-tile b{display:block;font-weight:800;font-size:10.5px;line-height:1.1;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap}
+  .y-tile small{display:block;margin-top:1px;font-weight:800;font-size:11px;line-height:1.1;color:#ffe08a}
+  /* --- Merkez: BUGÜN (görevler + yarışma yan yana) --- */
+  .y-sec{display:flex;align-items:center;gap:8px;margin:16px 2px 7px}
+  .y-sec i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.1)}
+  .y-today{display:grid;grid-template-columns:1.25fr 1fr;gap:8px;margin-bottom:12px}
+  .y-card{min-width:0;padding:1px 2px 0;color:#fff;text-align:left}
+  .y-card h6{margin:0 0 6px;font:800 14px/1.05 'Barlow Condensed',var(--ui);letter-spacing:.4px;text-transform:uppercase}
+  .y-card h6 span{float:right;color:#ffe08a}
+  .y-qs{display:flex;gap:6px}
+  .y-q{flex:1;min-width:0;padding:5px 2px 4px;border-radius:10px;background:rgba(6,12,40,.35);text-align:center}
+  .y-q img{width:22px;height:22px;display:block;margin:0 auto}
+  .y-q b{display:block;font:800 12px/1.2 'Barlow Condensed',var(--ui);color:#c9d2ff}
+  .y-card p{margin:6px 0 0;font-weight:600;font-size:11px;line-height:1.25;color:#d3f0ff}
+  .y-card p img{width:16px;height:16px;vertical-align:-3px}
+  .y-ft{display:flex;flex-direction:column;color:#4a3200}
+  .y-ft .y-big{display:flex;align-items:center;gap:6px;flex:1}
+  .y-ft .y-big img{width:38px;height:38px;filter:drop-shadow(0 2px 2px rgba(90,60,0,.35))}
+  .y-ft .y-big b{font:800 22px/1 'Barlow Condensed',var(--ui);color:#4a3200}
+  .y-ft .y-big small{display:block;font-weight:700;font-size:11px;line-height:1.2;color:#7a5600}
+  .y-ft .tag{align-self:flex-start;margin-top:6px}
+  /* --- Alt menü: rozet anlamı (sayı = yapılacak iş, nokta = bakılacak yeni şey) --- */
+  .badge.y-dot{min-width:12px;width:12px;height:12px;padding:0;left:calc(50% + 14px);top:5px;font-size:0;background:#ef3355;border-radius:50%;box-shadow:0 0 0 2px #10164a}
+  /* --- Yaşam: bakiye kartı kalkar (üstte zaten var), sahne yalnızca Evim sekmesinde --- */
+  #vShop .bal{display:none}
+  #vShop.y-notev .life-card{display:none}
+  #vShop.y-notev .stabs{margin-top:0}
+  /* --- Yaşam: kilitli ürün renkli kalır, koşul köşe etiketinde, fiyat görünür; alınamayan ürün eksik tutarı gösterir --- */
+  .scard.slocked .s-ic img{filter:none!important;opacity:1!important}
+  .sgrid:has(.slocked) .scard .s-ic{margin-top:13px}
+  .scard.slocked::after{content:"";position:absolute;inset:-12px -12px -17px;border-radius:14px;background:rgba(27,37,80,.07);pointer-events:none}
+  .y-lock{position:absolute;left:-7px;top:-7px;display:flex;align-items:center;gap:3px;padding:2px 8px 2px 5px;border-radius:8px;background:#1b2550;color:#fff;font:800 10.5px/1.25 'Barlow Condensed',var(--ui);letter-spacing:.4px;text-transform:uppercase;box-shadow:0 2px 0 rgba(0,0,0,.2);z-index:2}
+  .y-lock img{width:12px;height:12px}
+  .s-lock{display:none!important}
+  .y-need{width:100%;margin-top:auto}
+  .y-need .y-pr{display:flex;justify-content:space-between;align-items:baseline;gap:4px;font:800 15px/1 'Barlow Condensed',var(--ui);color:var(--ink);white-space:nowrap}
+  .y-need .y-pr span{font-size:11.5px;color:#c2410c}
+  .y-need .y-pr span.mut{color:#6b7399}
+  .y-need .meter{margin-top:4px;height:12px}
+  .y-eff{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:5px 0 8px;flex:1;align-content:flex-start}
+  .y-eff span{padding:1px 6px;border-radius:7px;background:#e3e9ff;color:#1b2550;font:800 11.5px/1.35 'Barlow Condensed',var(--ui);letter-spacing:.2px;white-space:nowrap}
+  .y-eff span i{font-style:normal;font-weight:600}
+  .y-eff span.neg{background:#ffe9e0;color:#b93a0c}
+  /* --- Ayarlar: gruplu liste, aç-kapa anahtarları --- */
+  .y-set{margin:6px 8px 4px;text-align:left}
+  .y-set h6{margin:12px 4px 5px;font:800 12px/1 'Barlow Condensed',var(--ui);letter-spacing:1px;text-transform:uppercase;color:var(--sky)}
+  .y-set h6:first-child{margin-top:4px}
+  .y-grp{border-radius:14px;background:rgba(6,12,40,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);overflow:hidden}
+  .y-row{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:5px 12px;border:0;background:none;color:#fff;font-family:var(--ui);text-align:left}
+  .y-row+.y-row{box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+  .y-row img{width:25px;height:25px;flex:none}
+  .y-row b{flex:1;font-weight:800;font-size:15px;line-height:1.1}
+  .y-row b small{display:block;font-weight:600;font-size:11.5px;color:var(--sky)}
+  .y-row>i{font-style:normal;font-size:18px;opacity:.5}
+  .y-row>em{font-style:normal;font-weight:800;font-size:13px;color:#ffe08a}
+  .y-sw{flex:none;width:46px;height:26px;border-radius:13px;background:#131a44;box-shadow:inset 0 2px 0 rgba(0,0,0,.3);position:relative}
+  .y-sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#8d93b4}
+  .y-sw.on{background:#18b86b}.y-sw.on::after{left:23px;background:#fff}
+  .y-row.dng b{color:#ff8aa0}
+  .y-grp.y-del{margin-top:12px;box-shadow:inset 0 0 0 1px rgba(255,120,150,.35)}
+  .y-ver{margin:8px 0 0;text-align:center;font-weight:600;font-size:11px;color:var(--sky);opacity:.7}
+  /* --- Dolap: beş aksesuar tek pencerede, ayakkabıda fiyat ve taraftar, eksik tutar, sade çıkar düğmesi --- */
+  #dolap .y-dtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 10px}
+  #dolap .y-dtabs button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px 6px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.1);color:#cfd6ff;font:700 10.5px/1.1 var(--ui,inherit)}
+  #dolap .y-dtabs button.on{background:rgba(255,200,61,.16);box-shadow:inset 0 0 0 2px #ffc83d;color:#fff}
+  #dolap .y-dtabs img{width:30px;height:30px;object-fit:contain}
+  #dolap .y-dtabs small{font:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  #dolap .y-ok{position:absolute;right:4px;top:4px;width:15px;height:15px;border-radius:50%;background:#2fd38a url(assets/em/check.png) center/10px no-repeat;box-shadow:0 0 0 2px #26306e}
+  #dolap .y-dst{display:table;margin:7px auto 0;padding:3px 10px;border-radius:9px;background:rgba(47,211,138,.18);color:#5ff0ad;font:800 12px/1.2 var(--ui,inherit)}
+  #dolap .dol-pv{width:206px;height:226px}
+  #dolap .dol-ch.y-sh{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  #dolap .dol-ch.y-sh button{min-width:0;padding:6px 2px 5px}
+  #dolap .dol-ch em{font-style:normal;font-weight:700;font-size:10px;line-height:1.1;color:#ffd86b}
+  #dolap .dol-ch button.lk{opacity:.72}
+  #dolap .acc-cols{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin:6px 0 10px;justify-items:center}
+  #dolap .acc-cols button{width:29px;height:29px}
+  #dolap .y-dneed{margin:0 2px 8px}
+  #dolap .y-dneed .y-pr{display:flex;justify-content:space-between;align-items:baseline;font:800 16px/1 'Barlow Condensed',var(--ui,inherit);color:#fff}
+  #dolap .y-dneed .y-pr span{font-size:13px;color:#ffb07a}
+  #dolap .y-dneed .meter{margin-top:5px}
+  #dolap .btn.y-off{border:2px solid rgba(255,255,255,.3)!important;border-image:none!important;background:rgba(255,255,255,.05)!important;color:#dfe4ff!important;box-shadow:none!important;padding:11px 0!important;font-size:17px}
+  /* --- Transfer: her teklifin düğmesi kendi satırında, takım adları iki kez yazılmaz --- */
+  #modal .ofr>div{flex:1;min-width:0}
+  #modal .ofr .y-ofb{flex:none;width:auto;min-width:0;height:auto;margin:0;padding:4px 6px 7px;font-size:13px;line-height:1.1;border-width:7px 7px 10px;border-image-width:8px 8px 11px}
+  #modal .lrow.y-lrow + b.p{display:block;font-size:20px;margin-top:2px}
+  #modal .y-now{display:block;margin:2px 0 6px;font-weight:700;color:#ffd86b}
+  /* --- Sponsor: boş yer sayısı, haftalık ödeme etiketi, kilitlide kaç taraftar daha gerektiği --- */
+  #vSpon .y-free{display:block;margin-top:3px;font-weight:700;font-size:12px;color:#cfd6ff;letter-spacing:0}
+  #vSpon .y-pay{display:inline-block;margin-top:3px;padding:1px 7px;border-radius:7px;background:#dff7ea;color:#0f7a45;font:800 12.5px/1.4 'Barlow Condensed',var(--ui,inherit)}
+  #vSpon .sprow.locked .y-pay{background:#e6e9f5;color:#59617f}
+  #vSpon .y-more{display:block;margin-top:3px;font-weight:700;font-size:11.5px;color:#3d5bd9}
+  /* --- Günlük ödül: büyük günler, her günün ödülü yazılı, 7. gün geniş --- */
+  #modal .lrow.y-lrow{grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 12px}
+  #modal .y-lrow .lr{padding:7px 2px 6px;gap:3px;border-radius:11px;position:relative}
+  #modal .y-lrow .lr img{width:30px;height:30px}
+  #modal .y-lrow .lr small{font-size:10px;font-weight:800;letter-spacing:.5px;opacity:.8}
+  #modal .y-lrow .lr em{font-style:normal;font-weight:700;font-size:10.5px;line-height:1.15;color:#fff;text-align:center}
+  #modal .y-lrow .lr:last-child{grid-column:span 2}
+  #modal .y-lrow .lr.now small{opacity:1;color:#ffd84a}
+  #modal .y-lrow .lr.past{opacity:.55}
+  #modal .y-lrow .lr.past::after{content:"✓";position:absolute;right:5px;top:3px;font-weight:900;font-size:13px;color:#5ff0ad}
+  /* --- Rozetler: madalyon, kilitliyken gölge + ilerleme --- */
+  .y-bsum{margin:6px 10px 10px}
+  .y-bsum .meter{height:14px}
+  .y-bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 6px 8px}
+  .y-bdg{min-width:0;padding:8px 4px 7px;border-radius:12px;background:rgba(6,12,40,.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);text-align:center}
+  .y-bdg.on{background:linear-gradient(180deg,rgba(255,200,61,.2),rgba(255,200,61,.07));box-shadow:inset 0 0 0 1.5px rgba(255,216,74,.55)}
+  .y-med{position:relative;display:grid;place-items:center;width:58px;height:58px;margin:0 auto 5px;border-radius:50%;
+    background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.1) 0 10deg,rgba(255,255,255,0) 10deg 20deg),radial-gradient(circle at 50% 35%,var(--m1),var(--m2));box-shadow:0 3px 0 rgba(0,0,0,.3)}
+  .y-med::after{content:"";position:absolute;inset:4px;border-radius:50%;border:2.5px solid rgba(255,255,255,.75)}
+  .y-med img{width:34px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  .y-bdg.t1 .y-med{--m1:#4aa3ff;--m2:#1a55c4}.y-bdg.t2 .y-med{--m1:#a06bff;--m2:#5a2bb5}.y-bdg.t3 .y-med{--m1:#ffd04a;--m2:#d98200}
+  .y-bdg:not(.on) .y-med{--m1:#4a5486;--m2:#2a3260;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .y-bdg:not(.on) .y-med::after{border-color:rgba(255,255,255,.22)}
+  .y-bdg:not(.on) .y-med img{filter:grayscale(1) brightness(1.08) drop-shadow(0 2px 2px rgba(0,0,0,.35));opacity:.66}
+  .y-med .y-ch{font-size:30px;line-height:1}
+  .y-bdg:not(.on) .y-med .y-ch{filter:grayscale(1) brightness(1.08);opacity:.66}
+  .y-bdg b{display:block;font:800 13px/1.1 'Barlow Condensed',var(--ui);letter-spacing:.2px;color:#fff}
+  .y-bdg small{display:block;min-height:22px;margin-top:2px;font-weight:600;font-size:9.5px;line-height:1.15;color:var(--sky)}
+  .y-bdg .meter{height:10px;margin:4px 6px 2px}
+  .y-bdg em{display:block;font:800 11px/1 'Barlow Condensed',var(--ui);font-style:normal;color:#c9d2ff}
+  .y-bdg.on em{color:#ffe08a}
+  
+  /* 1) Antrenman: Toparlan enerji başlığında, PAS satırı, sıkı kartlar */
+  .y2-rec{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+  #vTrain .rcard.y2-rb{border:0;border-image:none;background:rgba(6,12,40,.34);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.13);border-radius:13px;padding:6px 8px 6px 6px;color:#fff;gap:7px;min-height:48px}
+  #vTrain .rcard.y2-rb .r-ic{width:32px;height:32px;margin:0}
+  #vTrain .rcard.y2-rb .r-ic img{width:32px;height:32px}
+  #vTrain .rcard.y2-rb .r-ic i{left:-8px;top:-8px;transform:scale(.85)}
+  #vTrain .rcard.y2-rb b{font-size:14.5px;color:#fff}
+  #vTrain .rcard.y2-rb small{font-size:10.5px;line-height:1.2;color:var(--sky);margin-top:1px}
+  #vTrain .rcard.y2-rb:disabled{opacity:.42}
+  #vTrain .rcard.y2-rb:disabled::after{display:none}
+  #vTrain .rcard.y2-shop small{color:#ffe08a}
+  #vTrain .tcard>small.t-sh{min-height:0}
+  .y2-goal small .y2-need{color:#ffc83d}
+  .y2-pas>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .y2-pas{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:6px 12px 6px 9px;border-radius:14px;background:rgba(122,63,214,.18);box-shadow:inset 0 0 0 1.5px rgba(170,120,255,.4);color:#fff;text-align:left}
+  .y2-pas>img{width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+  .y2-pas b{display:block;font-weight:800;font-size:13px;line-height:1.1;letter-spacing:.5px}
+  .y2-pas b em{font-style:normal;color:#d2b6ff;margin-left:3px}
+  .y2-pas small{display:block;margin-top:2px;font-weight:600;font-size:11.5px;line-height:1.28;color:#e1d6ff}
+  .y2-pas small b{display:inline;font-size:inherit;letter-spacing:0;color:#fff}
+  /* 4) Maç önizlemesi */
+  .pv-row b small.y2-dim,.pv-row b .y2-dim{color:#a9b2e0;font-weight:700}
+  .pv-row b .y2-sub{display:block;font-size:11px;color:#a9b2e0;font-weight:700;margin-top:1px}
+  .pv-row b em{font-style:normal}
+  .y2-ok{color:#5fe3a1}.y2-no{color:#ffd86b}
+  /* 5) Maç sonu: sezon hedefi kartı */
+  .y2-goal{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px 9px 10px;border-radius:14px;background:rgba(255,200,61,.1);box-shadow:inset 0 0 0 1.5px rgba(255,216,107,.35);text-align:left}
+  .y2-goal>img{width:34px;height:34px;flex:none}
+  .y2-goal>div{flex:1;min-width:0}
+  .y2-goal b{display:block;font-weight:800;font-size:13px;line-height:1.15;color:#fff}
+  .y2-goal b em{font-style:normal;color:#ffd86b;font-size:16px}
+  .y2-goal b i{font-style:normal;color:#a9b2e0;font-weight:700}
+  .y2-goal .meter{margin:5px 0 3px}
+  .y2-goal small{display:block;font-weight:700;font-size:11px;color:#c9d2ff}
+  .y2-goal.ok small{color:#7ff0bd}
+  /* 6) Ödül töreni */
+  .awl .aw>svg{grid-row:span 2;width:30px;height:30px}
+  .awl .aw.y2-mvp{grid-template-columns:44px 1fr;background:linear-gradient(90deg,rgba(255,200,61,.38),rgba(255,200,61,.12));box-shadow:inset 0 0 0 1.5px rgba(255,216,107,.75);padding:9px 10px}
+  .awl .aw.y2-mvp span img{width:38px;height:38px}
+  .awl .aw.y2-mvp b{font-size:18px;color:#ffe08a}
+  .y2-tot{display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.25);font:800 16px 'Barlow Condensed',var(--ui);color:#ffe08a}
+  .y2-tot b{color:#fff;letter-spacing:1px;font-size:13px}
+  .y2-tot span{display:flex;align-items:center;gap:4px}
+  .y2-tot img{width:20px;height:20px}
+  /* 7) Milli takım çağrısı */
+  .big-crest.y2-vs{align-items:center;gap:12px}
+  .y2-vsx{font-family:var(--display);font-weight:800;font-style:italic;font-size:28px;color:#ffd84a;text-shadow:0 3px 0 rgba(0,0,0,.4)}
+  .y2-natrew{display:grid;gap:6px;margin-top:10px;text-align:left}
+  .y2-natrew>div{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:7px 10px;border-radius:11px;background:rgba(0,0,0,.24);font-weight:800;font-size:13px;color:#fff}
+  .y2-natrew>div>b{flex:0 0 100%;font:800 11.5px/1 var(--ui);letter-spacing:.8px;text-transform:uppercase;color:#ffd84a}
+  .y2-natrew span{display:flex;align-items:center;gap:4px}
+  .y2-natrew span img{width:18px;height:18px}
+  .y2-natrew>small{display:block;text-align:center;font-size:12px;color:#c9d2ff}
+  /* 8) Puan durumu: tablonun anlamı */
+    .y2-tgoal{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 8px}
+  .y2-tgoal>div{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:11px;background:rgba(255,255,255,.07);text-align:left}
+  .y2-tgoal img{width:24px;height:24px;flex:none}
+  .y2-tgoal p{margin:0;min-width:0}
+  .y2-tgoal b{display:block;font-weight:800;font-size:12px;line-height:1.15;color:#fff}
+  .y2-tgoal small{display:block;font-weight:700;font-size:10.5px;line-height:1.2;color:#c9d2ff}
+  .y2-tgoal small em{font-style:normal;color:#ffd86b}
+  /* 11) Haftanın günleri bitti */
+  .y2-week{display:flex;justify-content:center;gap:8px;margin:10px 0 4px}
+  .y2-day{width:84px;padding:7px 4px 6px;border-radius:12px;background:rgba(255,255,255,.07)}
+  .y2-day img{width:30px;height:30px;display:block;margin:0 auto 2px}
+  .y2-day small{display:block;font-weight:800;font-size:11px;color:#c9d2ff}
+  .y2-next{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,200,61,.1)}
+  .y2-next>b{font-family:var(--display);font-weight:800;font-style:italic;font-size:16px;color:#ffc83d}
+  .y2-next div{text-align:left;line-height:1.1}.y2-next div b{display:block;font-size:13.5px;font-weight:800;color:#fff}
+  .y2-next .srow img{width:13px;height:13px}
+  .y2-en{display:block;margin-top:8px;font-size:12px;color:#c9d2ff}
+  /* Ayarlar: liste pencerenin içinde kayar, Kapat hep görünür */
+  .box.y-setbox{display:flex;flex-direction:column;max-height:calc(100dvh - 40px)}
+  .box.y-setbox .m-body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .box.y-setbox .m-btns{flex:none}
+  .box.y-setbox h3{margin-top:4px}
+  /* Günlük görevler penceresi */
+  #modal .daily{margin:4px 0 0;text-align:left}
+  .y-frac{float:right;opacity:.7}
+  .y-bwrap{max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
+  .y-ft:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -831,7 +1062,7 @@
       <div class="l1">NEXT</div>
       <div class="l2">STAR</div>
       <div class="l3"><span>★</span> <b>BASKETBALL</b> <span>★</span></div>
-      <div class="l4" data-en="From the street court to the Super League">Mahalle sahasından Süper Lig'e</div>
+      <div class="l4" data-en="From the street court to the America League">Mahalle sahasından Amerika Ligi'ne</div>
     </div>
     <div class="hero" id="tHero"></div>
     <div class="title-actions" id="titleActions"></div>
@@ -918,7 +1149,7 @@
 "use strict";
 /* --- Dil: Türkçe (varsayılan) ve İngilizce. Ayarlardan ya da açılış ekranındaki düğmeden değişir.
        Lg("türkçe", "english") o anki dile göre birini döndürür. Takım adları içeride Türkçe tutulur (arma, renk), ekranda tname() ile çevrilir. --- */
-const LANG_KEY = "potaYildizi_lang", VERSION = "v2.0";
+const LANG_KEY = "potaYildizi_lang", VERSION = "v1.0";   // 10 Ara 2026: mağazadaki sürümle aynı (App Store ve Google Play 1.0)
 let LANG = "tr";
 try{ if(localStorage.getItem(LANG_KEY) === "en") LANG = "en"; }catch(e){}
 const Lg = (tr, en) => LANG === "en" ? en : tr;
@@ -989,6 +1220,8 @@ const NAT = "Türkiye";
 const NATIONS = [["Yunanistan","Greece","#0d5eaf","#f4f4f4"],["Sırbistan","Serbia","#c6363c","#0c4076"],["İspanya","Spain","#c60b1e","#ffc400"],
   ["Fransa","France","#0055a4","#f4f4f4"],["Litvanya","Lithuania","#006a44","#fdb913"],["Slovenya","Slovenia","#005ce5","#f4f4f4"],
   ["İtalya","Italy","#0066cc","#f4f4f4"],["Almanya","Germany","#17181f","#dd0000"]];
+const NAT_STAR = {"Sırbistan":["Marko Petrović","Luka Jovanović"], "Yunanistan":["Nikos Papadakis","Giorgos Ioannou"], "İspanya":["Pablo Martín","Sergio Ruiz"], "Fransa":["Hugo Laurent","Théo Moreau"],
+  "Litvanya":["Tomas Kazlauskas","Mantas Petraitis"], "Slovenya":["Jan Kovač","Luka Horvat"], "İtalya":["Marco Rossi","Luca Bianchi"], "Almanya":["Jonas Weber","Leon Fischer"]};   // 10 Ara 2026: milli maçta rakip yıldızın adı
 TEAM_EN[NAT] = "Türkiye"; TEAM_COL[NAT] = ["#e30a17", "#f4f4f4"]; TEAM_EM[NAT] = "⭐";
 NATIONS.forEach(n => { TEAM_EN[n[0]] = n[1]; TEAM_COL[n[0]] = [n[2], n[3]]; TEAM_EM[n[0]] = "🌍"; });
 const SEASON_GAMES = 10;
@@ -1253,6 +1486,8 @@ const EM = {"🤝":"handshake","⚡":"bolt","🎯":"target","🩹":"bandage","�
   "👨‍👩‍👦":"hug","👋":"wave","👊":"fist","🐻":"bear","🐺":"wolf","🐬":"dolphin","🐎":"horse","🐉":"dragon","🐅":"tiger","🐂":"ox","🏬":"dept-store","🏪":"store","🏦":"bank","🏡":"house-garden",
   "🏠":"house","📺":"tv","✈":"airplane","🏋":"lifter","🏆":"trophy","🎬":"clapper","🎤":"mic","🎙":"studio-mic","🎉":"party","🌪":"tornado","🌍":"globe","🌊":"water","✏":"pencil","✍":"writing","⛹":"baller","⚠":"warning",
   "⚙":"gear","☀":"sun","👑":"crown","💎":"gem","⚔":"swords","☘":"glow-star","👀":"star-struck","⬆":"up","🔁":"repeat","↩":"back-arrow","⏩":"ffwd","⏭":"next","✨":"sparkles","🙌":"raising"};
+// 10 Ara 2026: telefon emojisiyle görünen simgeler de 3B (52'si Microsoft Fluent Emoji 3D, MIT; bayraklar oyun için çizildi)
+Object.assign(EM, {"🏃": "runner", "🏟": "stadium", "🙂": "slight-smile", "🏅": "medal", "📊": "bar-chart", "📋": "clipboard", "💡": "bulb", "🛏": "bed", "🔔": "bell", "🏫": "school", "✅": "check", "🏎": "racecar", "💯": "hundred", "🌟": "glow-star", "💳": "credit-card", "🏷": "label", "⚖": "scale", "🐢": "turtle", "📖": "book", "🌱": "seedling", "🌳": "tree", "🚘": "oncoming-car", "🏊": "swimmer", "⛱": "umbrella", "🎨": "palette", "🚪": "door", "❄": "snowflake", "☁": "cloud", "🐓": "rooster", "🍑": "peach", "🏛": "capitol", "🌬": "wind", "🫒": "olive", "🏰": "castle", "⛵": "sailboat", "🎈": "balloon", "🍃": "leaf", "👗": "dress", "🗼": "tower", "🍺": "beer", "🍀": "clover", "🍊": "orange", "🤠": "cowboy", "🎷": "sax", "🌩": "storm-cloud", "🌇": "sunset", "🌙": "moon", "🌄": "sunrise-mountains", "🌅": "sunrise", "🌧": "rain-cloud", "🔀": "shuffle", "🏙": "cityscape", "👆": "point-up", "🎧": "headphones", "🚙": "suv", "⌚": "watch", "💐": "bouquet", "🏝": "island", "🏖": "beach", "🗽": "liberty", "📆": "tear-off-calendar", "🆕": "new", "🏗": "construction", "🎂": "cake", "🎓": "grad-cap", "🐈": "black-cat", "🐾": "paw", "🧶": "yarn", "🇹🇷": "flag-tr", "🇺🇸": "flag-us", "🇪🇺": "flag-eu"});
 const SHOP_PHOTO = [];   // v2.0: kullanıcı fotoğraf gerçekçi araçları beğenmedi, çizimlere dönüldü (PNG dosyaları assets/shop içinde duruyor)
 const shopImg = n => `<img class="shop-img ${["car", "suv", "beetle", "villa", "bighouse", "house", "familycar", "familyhouse"].includes(n) ? "wide" : ""} ${SHOP_PHOTO.includes(n) ? "photo" : ""}" src="assets/shop/${n}.${SHOP_PHOTO.includes(n) ? "png" : "svg"}" alt="" draggable="false">`;   // v1.2 mağaza çizimleri (assets/shop)
 const im = (n, cls="em") => `<img class="${cls}" src="assets/em/${n}.png" alt="" draggable="false">`;
@@ -1319,13 +1554,19 @@ const rndi = (a,b)=>Math.floor(rnd(a,b+1));
 const lerp = (a,b,t)=>a+(b-a)*t;
 const gauss = ()=>{ let u=0,v=0; while(!u)u=Math.random(); while(!v)v=Math.random(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
 const fmtN = n => n>=1000 ? (n/1000).toFixed(n>=10000?0:1).replace(".", Lg(",", "."))+Lg("B","K") : String(Math.round(n));
-const fmt = n => fmtN(n) + " ₺";
+// 10 Ara 2026: para 1 milyona kadar tam yazılır (1,4B yerine 1.450)
+const fmtM = n => n < 1e6 ? Math.round(n).toLocaleString(LANG === "en" ? "en-US" : "tr-TR") : fmtN(n);
+const fmt = n => fmtM(n) + " ₺";
 
 /* =========================================================
    SES (gerçek kayıtlar + kodla üretilen yedekler) VE TİTREŞİM
    ========================================================= */
 let soundOn = true;
 try{ soundOn = localStorage.getItem(SOUND_KEY) !== "0"; }catch(e){}
+// 10 Ara 2026: titreşim sesten ayrı bir ayar (eski kayıtlarda sesin değerini alır)
+const VIB_KEY = "nsb_vib"; let vibOn = soundOn;
+try{ const v = localStorage.getItem(VIB_KEY); if(v != null) vibOn = v !== "0"; }catch(e){}
+function toggleVib(){ vibOn = !vibOn; try{ localStorage.setItem(VIB_KEY, vibOn ? "1" : "0"); }catch(e){} if(vibOn) buzz(20); }
 const SFX = (()=>{
   let ac = null, master = null;
   function A(){
@@ -1526,7 +1767,7 @@ const SFX = (()=>{
   };
   return api;
 })();
-const buzz = p => { if(!soundOn) return; try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+const buzz = p => { if(!vibOn) return; try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
 
 /* =========================================================
    KARİYER EKRANI
@@ -1799,13 +2040,13 @@ function renderSpon(){
         ${right}</div>`; }).join("")}`;
 }
 
-function renderTop(){ countTo($("tMoney"), "money", S.money, fmtN); countTo($("tFans"), "fans", S.fans, fmtN); }
+function renderTop(){ countTo($("tMoney"), "money", S.money, fmtM); countTo($("tFans"), "fans", S.fans, fmtN); }
 function renderNav(){
   const inj = S.injured > 0, daysLeft = 3 - S.dayUsed;
   $("playLbl").textContent = inj ? Lg("GEÇ","SKIP") : Lg("MAÇ","GAME");
   $("playBtn").classList.toggle("inj", inj);
   $("playIc").src = `assets/em/${inj ? "bandage" : "ball"}.png`;
-  const badge = (id, v) => { const b = $(id); b.textContent = v || ""; b.classList.toggle("on", !!v); };
+  const badge = (id, v) => { const b = $(id); b.textContent = v || ""; b.classList.toggle("on", !!v); b.classList.toggle("y-dot", v === "!"); };   // 10 Ara 2026: "!" yerine nokta
   badge("bTrain", !inj && daysLeft > 0 && S.energy >= 20 ? daysLeft : "");
   badge("bShop", SHOP.some(it=>!it.use && !(it.gift && it.gift.cool) && !owns(it.id) && S.money >= it.price) ? "!" : "");
   badge("bSpon", S.sponsors.length < maxSpon() && SPONSORS.some(sp=>S.fans >= sp.fans && !S.sponsors.includes(sp.id)) ? "!" : "");
@@ -1947,7 +2188,7 @@ const FTC = {get nm(){ return Lg("Serbest Atış Yarışması", "Free-Throw Cont
    Serbest atış, üçlük ya da smaç; sınırsız, enerji ve gün harcamaz, gelişim vermez. Sağ üstteki BİTİR ile çıkılır. */
 const FREE = {get nm(){ return Lg("Serbest Çalışma", "Free Practice"); }, steps:[], get hint(){ return Lg("İstediğin kadar at. Bitirmek için sağ üstte BİTİR", "Shoot as much as you like. Tap FINISH at the top right to stop"); }};
 const FREE_V = [()=>Lg("Mahalle (beton)","Street (concrete)"), ()=>Lg("Okul salonu","School gym"), ()=>Lg("Şehir salonu","City hall"), ()=>Lg("Büyük arena","Big arena"), ()=>Lg("Avrupa arenası","Euro arena"), ()=>Lg("Amerika arenası","USA arena")];
-const FREE_K = {ft:["🎯",()=>Lg("Serbest atış","Free throws")], three:["🔥",()=>Lg("Üçlük","Threes")], dunk:["💥",()=>Lg("Smaç","Dunks")], mix:["🔀",()=>Lg("Karışık","Mixed")]};
+const FREE_K = {ft:["🎯",()=>Lg("Serbest atış","Free throws")], three:["🏹",()=>Lg("Üçlük","Threes")], dunk:["💥",()=>Lg("Smaç","Dunks")], mix:["🔀",()=>Lg("Karışık","Mixed")]};
 const FREE_TOD = {dawn:["🌄",()=>Lg("Gün doğumu","Sunrise")], morning:["🌅",()=>Lg("Sabah","Morning")], evening:["🌇",()=>Lg("Akşamüstü","Sunset")], night:["🌙",()=>Lg("Gece","Night")]};
 const FREE_WX = {clear:["☀️",()=>Lg("Açık","Clear")], rain:["🌧️",()=>Lg("Yağmur","Rain")], snow:["❄️",()=>Lg("Kar","Snow")]};
 // 8 Aralık 2026 (kullanıcı: "mahalleden salonlara geçince ekran kayıyor"): saat ve hava bölümü salonda da yerinde durur (soluk, kapalı), pencerenin boyu değişmez.
@@ -1959,8 +2200,8 @@ function freeSetup(){
   const F = S.freeCfg = S.freeCfg || {v:0, tod:"evening", wx:"clear", k:"ft"};
   if(F.hour == null) F.hour = TOD_H[F.tod] || 18.6;
   const hMin = 5.2; F.hour = clamp(F.hour, hMin, 23.5);
-  const chips = (key, list) => Object.entries(list).map(([id, [ic, nm]]) => `<button class="fchip ${String(F[key]) === id ? "on" : ""}" data-fk="${key}" data-fv="${id}"><i class="fi">${emo(ic, "em")}</i><span>${nm()}</span></button>`).join("");
-  const body = () => `<div class="fs-h">${Lg("SAHA","COURT")}</div><div class="fchips v">${chips("v", Object.fromEntries(FREE_V.map((f, i) => [i, [["🏙️","🏫","🏟️","🏟️","🇪🇺","🇺🇸"][i], f]])))}</div>
+  const chips = (key, list) => Object.entries(list).map(([id, [ic, nm]]) => `<button class="fchip ${String(F[key]) === id ? "on" : ""}" data-fk="${key}" data-fv="${id}"><i class="fi">${/^[a-z-]+$/.test(ic) ? im(ic, "em") : emo(ic, "em")}</i><span>${nm()}</span></button>`).join("");
+  const body = () => `<div class="fs-h">${Lg("SAHA","COURT")}</div><div class="fchips v">${chips("v", Object.fromEntries(FREE_V.map((f, i) => [i, [["brick","school","office","stadium","flag-eu","flag-us"][i], f]])))}</div>
     <div class="fs-out ${F.v == 0 ? "" : "off"}">${F.v == 0 ? "" : `<span class="fs-in">🏟️ ${Lg("Kapalı salon: saat ve hava yalnız Mahalle'de", "Indoor court: time and weather only on the street")}</span>`}
       <div class="fs-h">${Lg("SAAT","TIME")} <b id="fsHr">${hourLbl(F.hour)}</b></div>
       <div class="fs-time"><input type="range" id="fsTime" min="${hMin}" max="23.5" step="0.05" value="${F.hour}" ${F.v == 0 ? "" : "disabled"}><div class="fs-tl"><span>🌄</span><span>☀️</span><span>🌇</span><span>🌙</span></div></div>
@@ -2263,7 +2504,11 @@ function tutEnd(done){
 function daysFullCheck(){
   if(!S || S.dayUsed < 3 || S.injured > 0) return;
   SFX.whistle();
-  showModal(Lg("ANTRENMAN HAKLARIN BİTTİ","NO TRAINING DAYS LEFT"), "", Lg("Bu haftanın 3 günü doldu. Artık maça çıkma zamanı!", "All 3 days this week are used. Time to play the game!"),
+  const NM = {sut:Lg("Şut","Shooting"), ucluk:Lg("Üçlük","Threes"), savunma:Lg("Savunma","Defense"), hiz:Lg("Hız","Speed"), pas:Lg("Pas","Passing"), rest:Lg("Dinlendin","Rested")};   // 10 Ara 2026: haftanın özeti ve sıradaki maç
+  const opp = opponentName(), days = [0, 1, 2].map(i => { const k = S.dayLog[i]; return `<div class="y2-day">${im(DAY_IM[k] || "check", "")}<small>${NM[k] || Lg("Çalıştın","Trained")}</small></div>`; }).join("");
+  showModal(Lg("ANTRENMAN HAKLARIN BİTTİ","NO TRAINING DAYS LEFT"), "", `${Lg("Bu haftanın 3 günü doldu. Sıra maçta!", "All 3 days are used. Game time!")}<div class="y2-week">${days}</div>
+      <div class="y2-next">${crest(S.team, 30)}<b>VS</b>${crest(opp, 30, oppColors(opp))}<div><b>${tname(opp)}</b>${starRow(1 + Math.round(oppStrength()*4))}</div></div>
+      <small class="y2-en">${Lg("Enerjin","Energy")} ${Math.round(S.energy)}/100</small>`,
     [{t:Lg("MAÇA ÇIK","PLAY THE GAME"), f:()=>play()}, {t:Lg("Sonra","Later"), cls:"ghost"}], {icon:"🏀", tag:Lg("HAFTA","WEEK")});
 }
 function tierUp(o, next){
@@ -2298,12 +2543,12 @@ function energyMenu(r){
   if(!S) return;
   const drinks = S.items.icecek || 0, daysLeft = 3 - S.dayUsed, restE = 35 + (owns("diyet")?10:0), full = S.energy >= 100;
   const b = [];
-  if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg("+25 enerji · gün harcamaz", "+25 energy · no day used")}</small>`, f:()=>{ if(!full) doDrink(r); }});
+  if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg(`+25 enerji → ${Math.min(100, Math.round(S.energy) + 25)} · gün harcamaz`, `+25 energy → ${Math.min(100, Math.round(S.energy) + 25)} · no day used`)}</small>`, f:()=>{ if(!full) doDrink(r); }});
   else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); SHOP_TAB = "perf"; renderShop(); }});   // 9 Ara: Yaşam sekmesi Evim ile açılır, içecek Performans'ta
-  b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
+  b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji → ${Math.min(100, Math.round(S.energy) + restE)} · +3 moral · 1 gün (${daysLeft} kaldı)`, `+${restE} energy → ${Math.min(100, Math.round(S.energy) + restE)} · +3 morale · 1 day (${daysLeft} left)`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
   if(adsOn() && !S.adRest && !full) b.push({t:Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
   b.push({t:Lg("KAPAT","CLOSE"), cls:"ghost"});
-  showModal(Lg("Enerji","Energy"), `${Math.round(S.energy)}/100`, full ? Lg("Enerjin tam dolu!", "You're at full energy!") : S.energy < 35 ? Lg("Yorgunsun: maçta isabetin düşer, sakatlanma riski artar.", "You're tired: worse accuracy in games, higher injury risk.") : Lg("Maça dinç çıkmak için enerjini doldur.", "Top up your energy to be fresh for the game."), b, {icon:"⚡"});
+  showModal(Lg("Enerji","Energy"), `${Math.round(S.energy)}/100<div class="y2-emeter">${meter("enM", Math.max(6, S.energy), S.energy < 35 ? "low" : "")}</div>`, full ? Lg("Enerjin tam dolu!", "You're at full energy!") : S.energy < 35 ? Lg("Yorgunsun: maçta isabetin düşer, sakatlanma riski artar.", "You're tired: worse accuracy in games, higher injury risk.") : Lg("Maça dinç çıkmak için enerjini doldur.", "Top up your energy to be fresh for the game."), b, {icon:"⚡"});
 }
 function doDrink(r){
   if(!(S.items.icecek > 0)) return;
@@ -2398,21 +2643,33 @@ function doSign(id){
 function doDrop(id){ S.sponsors = S.sponsors.filter(x=>x !== id); save(); renderCareer(); SFX.tap(); }
 function toggleSound(){ soundOn = !soundOn; try{ localStorage.setItem(SOUND_KEY, soundOn?"1":"0"); }catch(e){} soundIc(); if(soundOn) SFX.tick(); else SFX.bed(0); }
 function soundIc(){ $("tSound").innerHTML = `<img src="assets/ic/${soundOn ? "audioOn" : "audioOff"}.png" alt="">`; }
+// 10 Ara 2026: gruplu ayar listesi (Oyun, Kariyer, Hesap, Hakkında); liste pencerenin içinde kayar, Kapat hep görünür
 function openSettings(){
-  showModal(Lg("Ayarlar","Settings"), "", "", [
-    {t: soundOn ? Lg("🔊 Ses ve titreşim: açık","🔊 Sound and vibration: on") : Lg("🔇 Ses ve titreşim: kapalı","🔇 Sound and vibration: off"), cls:"", f:()=>{ toggleSound(); openSettings(); }},
-    {t: Lg("🌍 Dil: Türkçe","🌍 Language: English"), cls:"", html:`<small>${Lg("Dokun: English","Tap: Türkçe")}</small>`, f:()=>{ toggleLang(); openSettings(); }},
-    ...(S ? [{t:Lg("✏️ Oyuncuyu düzenle","✏️ Edit player"), cls:"", f:()=>openCreate("edit")}] : []),
-    ...(document.querySelector("#title.on") ? (S ? [{t:Lg("🆕 Yeni kariyer","🆕 New career"), cls:"", f:()=>doAct("new")}] : []) : [{t:Lg("🏠 Ana menüye dön","🏠 Main menu"), cls:"", f:()=>{ renderTitle(); show("title"); }}]),
-    ...(S ? [{t:Lg("🧑‍🏫 Eğitim","🧑‍🏫 Tutorial"), cls:"", html:`<small>${Lg("Bütün hareketleri bir kez oyna","Play every move once")}</small>`, f:()=>setTimeout(startTutorial, 60)}] : []),
-    ...(HN.gc ? [{t:"🏆 Game Center", cls:"", html:`<small>${Lg("Liderlik tabloları ve başarımlar","Leaderboards and achievements")}</small>`, f:()=>HN.post({t:"gcui"})}] : []),
-    ...(HN.ok() ? [{t:Lg("☁️ iCloud yedeği","☁️ iCloud backup"), cls:"", html:`<small>${Lg("Kariyerin otomatik yedekleniyor · dokun: yedeği kontrol et","Your career is backed up automatically · tap to check")}</small>`, f:()=>cloudOffer(true)}] : []),
-    {t:Lg("🔊 Sesleri dene","🔊 Test sounds"), cls:"", f:openSounds},
-    {t:Lg("⭐ Emeği geçenler","⭐ Credits"), cls:"", f:openCredits},
-    {t:Lg("🎬 Hikâyeyi izle","🎬 Watch the story"), cls:"", f:openStory},
-    ...(S ? [{t:Lg("Kariyeri sil","Delete career"), cls:"danger", f:confirmReset}] : []),
-    {t:Lg("Kapat","Close"), cls:"ghost"},
-  ], {icon:"⚙️"});
+  const go = `<i>›</i>`, sw = on => `<span class="y-sw ${on ? "on" : ""}"></span>`, onTitle = !!document.querySelector("#title.on");
+  const R = [], row = (k, ic, t, sub, right, cls, f) => { R.push([k, f]); return `<button class="y-row ${cls || ""}" data-set="${k}">${im(ic, "")}<b>${t}${sub ? `<small>${sub}</small>` : ""}</b>${right}</button>`; };
+  const again = () => { openSettings(); }, canVib = !!navigator.vibrate;
+  const grp = (h, rows) => rows.filter(Boolean).length ? `<h6>${h}</h6><div class="y-grp">${rows.filter(Boolean).join("")}</div>` : "";
+  const html = `<div class="y-set">
+    ${grp(Lg("Oyun","Game"), [
+      row("snd", soundOn ? "sound-on" : "sound-off", Lg("Ses","Sound"), "", sw(soundOn), "", () => { toggleSound(); again(); }),
+      row("test", "bell", Lg("Sesleri dene","Test sounds"), Lg("Oyundaki sesleri tek tek çal","Play each game sound"), go, "", openSounds),
+      canVib && row("vib", "phone", Lg("Titreşim","Vibration"), "", sw(vibOn), "", () => { toggleVib(); again(); }),
+      row("lang", "globe", Lg("Dil","Language"), "", `<em>${Lg("Türkçe","English")}</em>${go}`, "", () => { toggleLang(); again(); })])}
+    ${grp(Lg("Kariyer","Career"), [
+      S && row("edit", "pencil", Lg("Oyuncuyu düzenle","Edit player"), Lg("İsim, numara, ten rengi","Name, number, skin tone"), go, "", () => openCreate("edit")),
+      S && row("tut", "trainer", Lg("Eğitim","Tutorial"), Lg("Bütün hareketleri bir kez oyna","Play every move once"), go, "", () => setTimeout(startTutorial, 60)),
+      row("story", "clapper", Lg("Hikâyeyi izle","Watch the story"), "", go, "", openStory),
+      onTitle ? (S && row("new", "sparkles", Lg("Yeni kariyer","New career"), "", go, "", () => doAct("new"))) : row("home", "house", Lg("Ana menüye dön","Main menu"), "", go, "", () => { renderTitle(); show("title"); })])}
+    ${grp(Lg("Hesap","Account"), [
+      HN.gc && row("gc", "trophy", "Game Center", Lg("Liderlik tabloları ve başarımlar","Leaderboards and achievements"), go, "", () => HN.post({t:"gcui"})),
+      HN.ok() && row("icloud", "check", Lg("iCloud yedeği","iCloud backup"), Lg("Kariyerin otomatik yedekleniyor","Your career is backed up automatically"), `<em>${Lg("Açık","On")}</em>${go}`, "", () => cloudOffer(true))])}
+    ${grp(Lg("Hakkında","About"), [row("credits", "star", Lg("Emeği geçenler","Credits"), "", go, "", openCredits)])}
+    ${S ? `<div class="y-grp y-del">${row("del", "trash", Lg("Kariyeri sil","Delete career"), Lg("Geri alınamaz, onay ister","Can't be undone, asks first"), go, "dng", confirmReset)}</div>` : ""}
+    <div class="y-ver">Next Star Basketball · ${Lg("Sürüm","Version")} ${VERSION.replace(/^v/, "")}</div></div>`;
+  showModal(Lg("Ayarlar","Settings"), "", html, [{t:Lg("Kapat","Close"), cls:"royal"}], {cls:"y-setbox", onShow: box => {
+    const F = Object.fromEntries(R);
+    box.querySelector(".y-set").addEventListener("click", e => { const b = e.target.closest("[data-set]"); if(!b) return; e.stopPropagation(); SFX.tap(); const f = F[b.dataset.set]; nextModal(); if(f) f(); });
+  }});
 }
 function toggleLang(){
   LANG = LANG === "en" ? "tr" : "en";
@@ -2524,9 +2781,13 @@ function doAct(a, r, ds = {}){
   else if(a === "cstep"){ SFX.tap(); courtStepView(+ds.cs); }
   else if(a === "freequit"){ SFX.tap(); freeStop(); }
   else if(a === "album"){ SFX.tap(); showAlbum(); }
-  else if(a === "rtbl" || a === "rfx"){ const el = $("resLg"); if(el){ SFX.tap(); const on = el.dataset.v === a; el.dataset.v = on ? "" : a; el.innerHTML = on ? tblAll() : a === "rtbl" ? tblHtml(S.league) : fxHtml(); resLgFocus(); } }   // maç sonu: aynı kaydırmalı pencerede kısa tablo / tüm sütunlu tablo / fikstür
+  else if(a === "rtbl" || a === "rfx"){ const el = $("resLg"); if(el){ SFX.tap(); const on = el.dataset.v === a; el.dataset.v = on ? "" : a; el.innerHTML = on ? tblAll() : a === "rtbl" ? tblHtml(S.league) : fxHtml(); resLgFocus();
+    const fx = el.dataset.v === "rfx", box = el.closest(".res-lg"), hb = box && box.querySelector(".res-lgh b"), bt = box && box.querySelector('[data-act="rfx"]');   // 10 Ara 2026: başlık ve düğme gösterilene göre değişir
+    if(hb) hb.textContent = fx ? Lg("FİKSTÜR","FIXTURES") : Lg("LİG DURUMU","LEAGUE TABLE"); if(bt) bt.innerHTML = fx ? `${im("trophy")} ${Lg("PUAN DURUMU","STANDINGS")}` : `${im("calendar")} ${Lg("FİKSTÜR","FIXTURES")}`; } }   // maç sonu: aynı kaydırmalı pencerede kısa tablo / tüm sütunlu tablo / fikstür
   else if(a === "energy"){ SFX.tap(); energyMenu(r); }
   else if(a === "badges"){ SFX.tap(); showBadges(); }
+  else if(a === "daily"){ SFX.tap(); showDaily(); }   // 10 Ara 2026: Merkez'deki görev kartı
+  else if(a === "drinkshop"){ SFX.tap(); setTab("vShop"); SHOP_TAB = "perf"; renderShop(); }   // 10 Ara 2026: içecek yokken Toparlan karosu mağazaya götürür
   else if(a === "trophies"){ SFX.tap(); showTrophies(); }
   else if(a === "balls"){ SFX.tap(); showBalls(); }
   else if(a === "sound") toggleSound();
@@ -2824,7 +3085,7 @@ function startMatch(){
     us: 0, them: 0, myPts: 0, made: 0, att: 0, blocks:0, ast:0, perfects:0, dunks:0,
     teamTotal: rndi(L.opp[0]-14, L.opp[1]-16) + Math.round(S.morale/12) + Math.round((S.mates-50)/8) - (momentsForCoach()-6)*2,
     oppTotal: Math.round(lerp(L.opp[0], L.opp[1], oppStrength()) + rnd(-4, 4) + (nat ? 0 : (S.bal || 0)*6)),   // 9 Ara: gizli denge
-    star: nat || S.league >= 2 ? {nm:`${pick(FIRST)} ${pick(RLAST)}`, num:rndi(2, 35)} : null,   // 9 Ara: üst ligde rakibin yıldızı
+    star: nat || S.league >= 2 ? {nm: nat && NAT_STAR[S.natGame.opp] ? pick(NAT_STAR[S.natGame.opp]) : `${pick(FIRST)} ${pick(RLAST)}`, num:rndi(2, 35)} : null,   // 10 Ara 2026: milli maçta yıldızın adı rakibin ülkesinden   // 9 Ara: üst ligde rakibin yıldızı
     phase: "live", t:0, popups:[], shake:0,
     energyStart: S.energy, meFull: nm, meN: nm.split(/\s+/).pop(), nat,
     ...(!nat && S.league === 0 ? matchWx() : {}),   // v2.0: açık hava sahasında saat ve hava (maç önizlemesinde belirlenir)
@@ -4114,8 +4375,7 @@ function draw(){
     drawPerson(M.mate.x, M.mate.y - M.mate.jump, M.tc[0], "#8d5a3b", "mate", M.mate.num || jn(true, 0), M.tc[1]);
     if(M.phase === "aim"){
       const pulse = 0.6 + Math.sin(M.t*8)*0.4;
-      ctx.fillStyle = `rgba(77,163,255,${pulse})`; ctx.font = "bold 13px sans-serif"; ctx.textAlign="center";
-      ctx.fillText(Lg("AÇIK! 👋","OPEN! 👋"), M.mate.x, FLOOR-132);
+      openTag(M.mate.x, FLOOR-132, pulse);
       ctx.strokeStyle = `rgba(77,163,255,${pulse*0.6})`; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(M.mate.x, FLOOR+2, 24, 6, 0, 0, Math.PI*2); ctx.stroke();
     }
@@ -4126,8 +4386,7 @@ function draw(){
     drawPerson(m.x, m.y - m.jump, M.tc[0], "#8d5a3b", "mate", m.num, M.tc[1]);
     if(i === M.openIdx && M.phase === "passdrill"){
       const pulse = 0.6 + Math.sin(M.t*10)*0.4;
-      ctx.fillStyle = `rgba(77,163,255,${pulse})`; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(Lg("AÇIK! 👋","OPEN! 👋"), m.x, FLOOR-132);
+      openTag(m.x, FLOOR-132, pulse);
       ctx.strokeStyle = `rgba(77,163,255,${pulse*0.7})`; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.ellipse(m.x, FLOOR+2, 26, 7, 0, 0, Math.PI*2); ctx.stroke();
     }
@@ -4445,6 +4704,14 @@ function drawStarMark(x, y){   // 9 Ara: yıldız rakibin başının üstünde a
   ctx.fillStyle = "#ffc62a"; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = "#8a5a00"; ctx.stroke(); ctx.restore();
 }
 const lum0 = c => { if(!/^#[0-9a-f]{6}$/i.test(c || "")) return 128; const v = [1,3,5].map(i => parseInt(c.slice(i, i+2), 16)); return v[0]*.299 + v[1]*.587 + v[2]*.114; };
+// 10 Ara 2026: boştaki arkadaşın üstünde okunur "AÇIK!" etiketi (koyu mavi hap, beyaz yazı; nabız boyutta, saydamlıkta değil)
+function openTag(x, y, pulse){
+  const txt = Lg("AÇIK!","OPEN!"); ctx.save(); ctx.font = "800 15px 'Barlow Condensed', 'Baloo 2', sans-serif"; ctx.textAlign = "center";
+  const sc = 1 + (pulse - 0.6)*0.12, w = (ctx.measureText(txt).width + 22)*sc, h = 23*sc; x = Math.max(w/2 + 4, x);
+  ctx.fillStyle = "#2b63e0"; ctx.beginPath(); ctx.roundRect(x - w/2, y - 16*sc, w, h, h/2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 6, y - 16*sc + h); ctx.lineTo(x + 6, y - 16*sc + h); ctx.lineTo(x, y - 16*sc + h + 6); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.fillText(txt, x, y + 1); ctx.restore();
+}
 function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   ctx.save();
   if(pose && pose.sx != null){ ctx.translate(x, 0); ctx.scale(Math.sign(pose.sx || 1)*Math.max(0.12, Math.abs(pose.sx)), 1); ctx.translate(-x, 0); }   // 360: gövde döner
@@ -6292,7 +6559,7 @@ const ALLEY_CHEM = 30;
 const moOpts = m => [...MTYPE[m.type], ...(["open","three","fast"].includes(m.type) && chem(m.c.a) >= ALLEY_CHEM ? ["alley"] : [])];
 function moOptHtml(id, hot, m){
   const o = MOPT[id];
-  const p = Math.min(0.95, moChance(id, m.type)), pips = clamp(Math.round(p*5), 1, 5);
+  const p = Math.min(0.95, moChance(id, m.type)), pips = p >= 0.8 ? 5 : p >= 0.62 ? 4 : p >= 0.42 ? 3 : p >= 0.25 ? 2 : 1;   // 10 Ara 2026: noktalar KOLAY/ORTA/ZOR etiketiyle aynı eşikte
   const col = p >= 0.62 ? "#2ee59d" : p >= 0.42 ? "#ffc83d" : "#ff4d6a";
   const lab = o.auto ? Lg(`%${Math.round(p*100)}`, `${Math.round(p*100)}%`) : p >= 0.62 ? Lg("KOLAY","EASY") : p >= 0.42 ? Lg("ORTA","MEDIUM") : Lg("ZOR","HARD");
   return `<button class="mo-opt ${hot ? "hot" : ""}" data-mo="${id}"><span class="ic">${emo(o.ic, "")}</span>
@@ -6773,7 +7040,7 @@ function dailyCheck(){
 
 /* v2.0 REKORLAR VE KARİYER ALBÜMÜ (kullanıcının seçtiği fikir 5): tek maç rekorları (ne zaman, kime karşı) ve kariyerin ilk anları,
    lig atlamaları, kart seviyeleri, kupalar bir zaman çizgisinde. Anı metni oluşturulduğu anda iki dilde saklanır. */
-const REC_K = [["pts","🏀",()=>Lg("Sayı","Points")], ["ast","🤝",()=>Lg("Asist","Assists")], ["threes","🔥",()=>Lg("Üçlük","Threes")], ["dunks","💥",()=>Lg("Smaç","Dunks")], ["steals","🖐️",()=>Lg("Top çalma","Steals")], ["rating","⭐",()=>Lg("Maç notu","Rating")]];
+const REC_K = [["pts","🏀",()=>Lg("Sayı","Points")], ["ast","🤝",()=>Lg("Asist","Assists")], ["threes","🏹",()=>Lg("Üçlük","Threes")], ["dunks","💥",()=>Lg("Smaç","Dunks")], ["steals","🖐️",()=>Lg("Top çalma","Steals")], ["rating","⭐",()=>Lg("Maç notu","Rating")]];
 function recCheck(m, rating){
   S.rec = S.rec || {}; const nw = [], v = {pts:m.myPts, ast:m.ast, threes:m.threes||0, dunks:m.dunks||0, steals:m.steals||0, rating:+rating.toFixed(1)};
   REC_K.forEach(([k]) => { if(v[k] > 0 && (!S.rec[k] || v[k] > S.rec[k].v)){ if(S.rec[k]) nw.push([k, v[k]]); S.rec[k] = {v:v[k], s:S.season, w:S.week, o:m.opp}; } });
@@ -6791,7 +7058,7 @@ function albumSync(m, win){
     if(m.myPts >= 20) albumAdd("pts20", "🔥", `İlk 20 sayılık maç (${m.myPts} sayı)`, `First 20-point game (${m.myPts} pts)`);
     if(m.myPts >= 30) albumAdd("pts30", "💯", `30 sayı barajı (${m.myPts} sayı)`, `30-point game (${m.myPts} pts)`);
     if(m.dunks) albumAdd("dunk1", "💥", "İlk smaç", "First dunk");
-    if(m.threes) albumAdd("three1", "🎯", "İlk üçlük", "First three");
+    if(m.threes) albumAdd("three1", "🏹", "İlk üçlük", "First three");
     if(m.heaveMade) albumAdd("heave1", "🚀", "Orta sahadan basket", "Half-court bucket");
     if(m.alleys) albumAdd("alley1", "🙌", `İlk alley-oop (${m.alleyNm || ""})`, `First alley-oop (${m.alleyNm || ""})`);
     if(m.steals) albumAdd("steal1", "🖐️", "İlk top çalma", "First steal");
@@ -6847,10 +7114,22 @@ function badgeCheck(){
     `<div class="bdg-new">${nw.map(b => `<div class="bdg on"><span>${emo(b.ic, "")}</span><b>${b.nm()}</b><small>${b.d()}</small></div>`).join("")}</div><b class="p">+${fmt(money)} · +${fans} ${Lg("taraftar","fans")}</b>`,
     [{t:Lg("HARİKA","GREAT")}], {icon:"🏅", cls:"gold", onShow:()=>{ confetti(80); SFX.levelup(); }});
 }
+// 10 Ara 2026: rozetler ilerlemeyle (oyunun gerçek sayaçları: S.career, S.tstats, S.login); kademe rengi 1 mavi, 2 mor, 3 altın; kazanılanlar önde
+function badgeProg(id){
+  const c = S.career, t = S.tstats || {};
+  return ({win1:[c.w,1,1], pts20:[c.best,20,1], pts30:[c.best,30,2], c100:[c.pts,100,1], c500:[c.pts,500,2], c2000:[c.pts,2000,3],
+    dunk1:[t.dunks,1,1], dunk25:[t.dunks,25,2], thr25:[t.threes,25,2], ast50:[c.ast,50,2], stl20:[t.steals,20,2], sw10:[t.swish,10,2],
+    heave:[t.heave,1,2], g50:[c.g,50,2], nat:[(S.nat && S.nat.caps) || 0,1,2], lg2:[S.league,2,2], lg5:[S.league,5,3], tier4:[tierIdx(ovr()),4,3], villa:[owns("villa") ? 1 : 0,1,3],
+    mvp:[(S.trophies || []).some(x => x.id === "mvp") ? 1 : 0,1,3], streak7:[(S.login && S.login.streak) || 0,7,2]})[id] || [0,1,1];
+}
 function showBadges(){
-  const n = BADGES.filter(b => S.badges[b.id]).length;
-  showModal(Lg("ROZETLER","BADGES"), `${n}/${BADGES.length}`, `<div class="bdg-grid">${BADGES.map(b => `<div class="bdg ${S.badges[b.id] ? "on" : ""}"><span>${S.badges[b.id] ? emo(b.ic, "") : "🔒"}</span><b>${b.nm()}</b><small>${b.d()}</small></div>`).join("")}</div>`,
-    [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {icon:"🏅", cls:"wide"});
+  const n = BADGES.filter(b => S.badges[b.id]).length, P = Object.fromEntries(BADGES.map(b => [b.id, badgeProg(b.id)])), fr = id => Math.min(1, (P[id][0] || 0)/P[id][1]);
+  const sorted = BADGES.slice().sort((a, b) => (S.badges[b.id] ? 1 : 0) - (S.badges[a.id] ? 1 : 0) || fr(b.id) - fr(a.id));
+  const html = `<div class="y-bsum">${meter("bdgAll", n/BADGES.length*100, "gold")}</div><div class="y-bwrap"><div class="y-bgrid">${sorted.map(b => {
+    const on = !!S.badges[b.id], [c, t, tier] = P[b.id], cc = Math.min(c || 0, t), ic = emName(b.ic) ? im(emName(b.ic), "") : `<span class="y-ch">${b.ic}</span>`;
+    return `<div class="y-bdg t${tier} ${on ? "on" : ""}"><span class="y-med">${ic}</span><b>${b.nm()}</b><small>${b.d()}</small>${on ? `<em>✓ ${Lg("KAZANILDI","EARNED")}</em>`
+      : t > 1 ? `<div class="meter thin ${tier === 3 ? "gold" : tier === 2 ? "purple" : "blue"}"><span><i style="width:${Math.round(cc/t*100)}%"></i></span></div><em>${fmtM(cc)}/${fmtM(t)}</em>` : `<em>—</em>`}</div>`; }).join("")}</div></div>`;
+  showModal(Lg("ROZETLER","BADGES"), `${n}/${BADGES.length}`, html, [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {cls:"wide"});
 }
 
 // --- 4) BASIN TOPLANTISI: bazı maçlardan sonra iki-üç cevaptan biri seçilir ---
@@ -6906,7 +7185,8 @@ function seasonAwards(){
 }
 function showAwards(aw){
   if(!aw || (!aw.got.length && !aw.balls.length)) return;
-  const rows = aw.got.map(x => { const A = AWARDS.find(y => y.id === x.id); return `<div class="aw"><span>${emo(A.ic, "")}</span><b>${A.nm()}</b><small>+${fmt(x.money)} · +${fmtN(x.fans)} ${Lg("taraftar","fans")}</small></div>`; }).join("");
+  const rows = aw.got.slice().sort((a, b) => (b.id === "mvp") - (a.id === "mvp")).map(x => { const A = AWARDS.find(y => y.id === x.id); return `<div class="aw ${x.id === "mvp" ? "y2-mvp" : ""}"><span>${emo(A.ic, "")}</span><b>${A.nm()}</b><small>+${fmt(x.money)} · +${fmtM(x.fans)} ${Lg("taraftar","fans")}</small></div>`; }).join("")   // 10 Ara 2026: MVP öne, tam rakam, toplam
+    + (aw.got.length > 1 ? `<div class="y2-tot"><b>${Lg("TOPLAM","TOTAL")}</b><span>${im("moneybag", "")}+${fmt(aw.got.reduce((t, x) => t + x.money, 0))}</span><span>${im("megaphone", "")}+${fmtM(aw.got.reduce((t, x) => t + x.fans, 0))}</span></div>` : "");
   const bl = aw.balls.map(i => `<div class="aw">${ballSvg(BALLS[i], 30)}<b>${Lg("Yeni top deseni","New ball skin")}: ${BALLS[i].nm()}</b><small>${Lg("Dolaptan seçebilirsin","Pick it in the shop")}</small></div>`).join("");
   showModal(aw.got.length ? Lg("ÖDÜL TÖRENİ","AWARDS NIGHT") : Lg("SEZON ÖDÜLÜ","SEASON REWARD"), Lg(`Sezon ${aw.a.season}`, `Season ${aw.a.season}`),
     `<div class="awl">${rows}${bl}</div>${aw.got.length ? "" : `<small>${Lg("Bu sezon kupa yok ama sezonu bitirdin!", "No trophy this time, but you finished the season!")}</small>`}`,
@@ -7258,10 +7538,17 @@ function natCallModal(){
   S.natGame = {opp}; S.nat.calls = (S.nat.calls||0) + 1; save();
   addNews("⭐", () => Lg(`MİLLİ TAKIM! ${NAT} kadrosuna çağrıldın. Rakip: ${opp}.`, `NATIONAL TEAM! You've been called up to ${NAT}. Opponent: ${tname(opp)}.`));
   showModal(Lg("MİLLİ TAKIM ÇAĞRISI!","NATIONAL TEAM CALL-UP!"), Lg(`${NAT} – ${opp} · Hazırlık maçı`, `${NAT} – ${tname(opp)} · Friendly`),
-    Lg(`Federasyon seni kadroya aldı! Ay-yıldızlı formayı giyeceksin.<br><small>Milli maç sezon istatistiğine sayılmaz; iyi oynarsan bol taraftar, para ve moral kazanırsın.</small>`,
-       `The federation picked you! You'll wear the national jersey.<br><small>Doesn't count toward season stats; play well for big fan, money and morale gains.</small>`),
+    Lg(`Federasyon seni kadroya aldı! Ay-yıldızlı formayı giyeceksin.<br><small>Milli maç sezon istatistiğine sayılmaz.</small>`,
+       `The federation picked you! You'll wear the national jersey.<br><small>Doesn't count toward season stats.</small>`) + natRew(),
     [{t:Lg("MİLLİ MAÇA ÇIK","PLAY FOR YOUR COUNTRY"), f:()=>setTimeout(play, 50)}, {t:Lg("Sonra","Later"), cls:"ghost"}],
-    {icon:crest(NAT, 72), tag:Lg("MİLLİ TAKIM","NATIONAL TEAM"), cls:"gold", onShow:()=>{ confetti(140); SFX.levelup(); SFX.cheer(true); }});
+    {icon:`<span class="big-crest y2-vs">${crest(NAT, 72)}<span class="y2-vsx">VS</span>${crest(opp, 72, oppColors(opp))}</span>`, tag:Lg("MİLLİ TAKIM","NATIONAL TEAM"), cls:"gold", onShow:()=>{ confetti(140); SFX.levelup(); SFX.cheer(true); }});
+}
+// 10 Ara 2026: milli maçın somut ödülleri (endNatMatch formülü; taraftar 12 sayı, not 7 ve galibiyetle tahmin)
+function natRew(){
+  const L = S.league, w = LEAGUES[L].wage, fw = Math.round((150 + 12*12 + 2*40 + 120)*(1 + L*0.7)/50)*50, I = n => im(n, "");
+  return `<div class="y2-natrew"><div><b>${Lg("Kazanırsan","If you win")}</b><span>${I("moneybag")}+${fmt(w*2)}</span><span>${I("megaphone")}~+${fmtM(fw)} ${Lg("taraftar","fans")}</span><span>${I("smile")}${Lg("moral","morale")} +10</span></div>
+    <div><b>${Lg("Kaybetsen de","Even if you lose")}</b><span>${I("moneybag")}+${fmt(Math.round(w*1.2))}</span><span>${I("smile")}${Lg("moral","morale")} +4</span></div>
+    <small>${Lg("Gün harcamaz · maçtan sonra −15 enerji","Uses no day · −15 energy after the game")}</small></div>`;
 }
 // maç sonrası: gözlemci haftasında performansa göre puan
 function natAfterGame(rating, week){
@@ -7409,6 +7696,221 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   setTimeout(go, 400);
   setTimeout(()=>SFX.preload(), 700);
   if(OLC){ applyLang(); olc({k:"acildi", pencere:innerWidth + "x" + innerHeight, dpr:window.devicePixelRatio || 1, tam_ekran:navigator.standalone ? 1 : 0, dokunmatik:navigator.maxTouchPoints || 0}); }
+})();
+</script>
+<script>
+/* =========================================================
+   YENİ TASARIM (10 Aralık 2026, kullanıcı: "hepsini oyuna uygula")
+   Ekranlar oyunun kendi çizim işlevleriyle çizilir; bu bölüm çizimden hemen sonra düzeni yeni tasarıma çevirir.
+   Tasarım sayfaları: Masaüstü/NSB_yeni_tasarim_10_Aralik (01-27). Gözlemci (MutationObserver) yok: her ekran kendi çiziminden sonra düzenlenir.
+   ========================================================= */
+(function(){
+  const $q = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const el = h => { const d = document.createElement("div"); d.innerHTML = h.trim(); return d.firstChild; };
+  const dec = v => (Math.round(v*10)/10).toFixed(1).replace(".", Lg(",", "."));
+  // üst lige çıkmak için kart seviyesi de gerekir (canLeague): {nm, min, cur, ok} | null (en üst lig)
+  const tierNeed = () => { const nx = S.league + 1; if(nx >= LEAGUES.length) return null; const t = TIERS[LEAGUES[nx].tier], nm = t.nm;
+    return {nm: nm.charAt(0) + nm.slice(1).toLocaleLowerCase(Lg("tr", "en")), min: t.min, cur: ovr(), ok: canLeague(nx)}; };
+  const wrap = (name, after) => { const f = window[name]; if(typeof f !== "function") return; window[name] = function(...a){ const r = f.apply(this, a); try{ after(...a); }catch(e){ console.error("yeni tasarım", name, e); } return r; }; };
+
+  // Telefon emojisi yerine oyunun 3B simgeleri: ekran çizildikten sonra metindeki emojiler görsele çevrilir
+  const SKIP = /^(SCRIPT|STYLE|TITLE|OPTION|TEXTAREA|INPUT|CANVAS)$/;
+  function emoSweep(root){
+    if(!root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), hit = [];
+    while(w.nextNode()){ const n = w.currentNode; EM_RE.lastIndex = 0; if(n.parentNode && !SKIP.test(n.parentNode.nodeName) && EM_RE.test(n.nodeValue)) hit.push(n); }
+    hit.forEach(n => { const s = document.createElement("span");
+      s.innerHTML = emoHtml(n.nodeValue.replace(/[&<>]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;"})[c]));
+      n.replaceWith(...s.childNodes); });
+  }
+  window.emoSweep = emoSweep;
+
+  /* --- Merkez: dört durum tek şeritte, karolar, BUGÜN bölümü --- */
+  function hubY(){
+    const v = $("vHub"); if(!v) return; const q = s => $q(s, v);
+    const vit = q(".vitals"), rels = q(".rels");
+    if(vit && rels){
+      const face = S.morale >= 70 ? "grin" : S.morale >= 40 ? "smile" : "worried", mv = momentsForCoach();
+      const ims = ["bolt", face, "clipboard", "handshake"], vals = [S.energy, S.morale, S.coach, S.mates].map(Math.round);
+      const labs = [Lg("Enerji","Energy"), Lg("Moral","Morale"), Lg(`Koç · ${mv} hamle`, `Coach · ${mv} moves`), Lg("Uyum","Team")], cls = [S.energy < 35 ? "low" : "", "blue", "gold", "purple"];
+      vit.replaceWith(el(`<div class="y-strip">${vals.map((x, i) => `<button class="y-st" ${i === 0 ? 'data-act="energy"' : ""}><span class="y-top">${im(ims[i], "")}<b>${x}</b></span><small>${labs[i]}</small>${meter("ys" + i, x, "thin " + cls[i])}</button>`).join("")}</div>`));
+      rels.remove();
+    }
+    const tbx = q(".tierbar .tb-tx"), o = ovr(), nx = TIERS[tierIdx(o) + 1];
+    if(tbx && nx){ const m = $q(".meter", tbx);
+      tbx.innerHTML = Lg(`<b>${nx.nm}</b> seviyeye <b>${nx.min - o}</b> yetenek kaldı`, `<b>${nx.min - o}</b> OVR to <b>${nx.nm}</b>`) + ` <span class="y-frac">${o}/${nx.min}</span>`; if(m) tbx.append(m); }
+    const mc = q(".mcard");
+    if(mc){
+      $$(".tblbtn", mc).forEach(b => b.remove());
+      const days = $q(".days", mc), play = $q('.btn[data-act="play"]', mc);
+      if(days && play){ const dm = $q(".day.match", days); if(dm) dm.remove(); const go = el('<div class="y-go"></div>'); days.after(go); go.append(days, play);
+        const left = 3 - (S.dayUsed || 0), sub = $q("small", play);
+        if(sub && !(S.injured > 0)) sub.textContent = Lg(`${left > 0 ? `${left} antrenman hakkı` : "Hazırsın"} · ${S.coach >= 35 ? "ilk beştesin" : "yedektesin"}`,
+          `${left > 0 ? `${left} training day${left > 1 ? "s" : ""}` : "Ready"} · ${S.coach >= 35 ? "starting" : "bench"}`); }
+      const hr = q(".hubrow"), rk = myRank(), al = (S.album || []).length, nb = BADGES.filter(b => S.badges[b.id]).length, nk = (S.trophies || []).length;
+      const tiles = el(`<div class="y-tiles">
+        <button class="y-tile" data-act="table">${im("bar-chart", "")}<b>${Lg("Puan Durumu","Standings")}</b><small>${rk ? Lg(`${rk}. sıra`, `#${rk}`) : "–"}</small></button>
+        <button class="y-tile" data-act="album">${im("camera", "")}<b>${Lg("Albüm","Album")}</b><small>${Lg(`${al} anı`, `${al}`)}</small></button>
+        <button class="y-tile" data-act="badges">${im("medal", "")}<b>${Lg("Rozetler","Badges")}</b><small>${nb}/${BADGES.length}</small></button>
+        <button class="y-tile" data-act="trophies">${im("trophy", "")}<b>${Lg("Kupalar","Trophies")}</b><small>${nk}</small></button></div>`);
+      if(hr) hr.remove(); mc.after(tiles);
+      const dq = q(".daily"), ft = q(".tblbtn.ftc");
+      if(dq){ const d = ensureDaily(), done = d.q.filter(x => x.got).length, fd = ftDone();
+        const today = el(`<div><div class="y-sec"><span class="tag royal">${Lg("Bugün","Today")}</span><i></i></div><div class="y-today">
+          <button class="pn blue y-card" data-act="daily"><h6>${Lg("Günlük Görevler","Daily Quests")} <span>${done}/3</span></h6><div class="y-qs">${d.q.map(x => `<div class="y-q">${emo(QUESTS[x.k].ic, "")}<b>${x.got ? "✓" : `${x.p}/${x.n}`}</b></div>`).join("")}</div><p>${Lg(`Her biri +${fmt(questRew().money)} · üçü bitince`, `+${fmt(questRew().money)} each · all three:`)} ${giftImg(20)}</p></button>
+          <button class="pn yellow y-card y-ft" data-act="ftc" ${fd ? "disabled" : ""}><h6>${Lg("Serbest Atış Yarışması","Free Throw Contest")}</h6><div class="y-big">${im("target", "")}<div><b>${fd ? `${S.ftc.n}/5` : Lg("5 ATIŞ","5 SHOTS")}</b><small>${fd ? Lg("yarın yine","again tomorrow") : Lg("günde bir · ödüllü","once a day · prizes")}</small></div></div><span class="tag ${fd ? "ink" : "orange"} sm">${fd ? Lg("BİTTİ","DONE") : Lg("OYNA","PLAY")}</span></button></div></div>`);
+        tiles.after(today); dq.remove(); if(ft) ft.remove(); }
+    }
+    emoSweep(v);
+  }
+  // Günlük görevler kartı: dokununca görevler penceresi (AL düğmeleri burada)
+  function showDaily(){ showModal(Lg("GÜNLÜK GÖREVLER","DAILY QUESTS"), "", `<div id="dqBox">${dailyCard()}</div>`, [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {icon:"📋"}); }
+  window.showDaily = showDaily;
+  wrap("claimQuest", () => { const b = $("dqBox"); if(b){ b.innerHTML = emoHtml(dailyCard()); animateBars(); } });
+
+  /* --- Antrenman: Toparlan enerji başlığında, PAS satırı --- */
+  function trainY(){
+    const v = $("vTrain"); if(!v) return;
+    const head = $q(".thead", v), rg = $q(".rgrid", v), sec = $q(".sec", v), grid = $q(".tgrid", v);
+    if(head && rg){
+      const row = el('<div class="y2-rec"></div>');
+      $$(".rcard:not(.adrest)", rg).forEach(b => { b.classList.add("y2-rb"); row.append(b); });
+      const dr = $q("[data-drink]", row);
+      if(dr && !(S.items.icecek > 0)){   // içecek yoksa karo mağazanın Performans sekmesine götürür
+        dr.disabled = false; dr.removeAttribute("data-drink"); dr.classList.add("y2-shop"); dr.dataset.act = "drinkshop";
+        const b = $q("b", dr), sm = $q("small", dr); if(b) b.textContent = Lg("İçecek al", "Buy a drink"); if(sm) sm.textContent = Lg("Yaşam › Performans", "Life › Performance"); }
+      if(row.children.length) head.append(row);
+      if(!rg.children.length){ rg.remove(); if(sec) sec.remove(); }
+    }
+    if(grid && S.skills && S.skills.pas != null) grid.insertAdjacentHTML("afterend", `<div class="y2-pas">${im("handshake", "")}<div><b>${Lg("PAS", "PASSING")}<em>${Math.floor(S.skills.pas)}</em></b><small>${Lg("Maçta gelişir: her asist <b>+0,4</b>", "Grows in games: each assist <b>+0.4</b>")}</small></div></div>`);
+    const rs = $q(".y2-rec [data-rest] small", v); if(rs) rs.innerHTML = rs.textContent.replace(/ · 1 gün$/, "<br>1&nbsp;gün harcar").replace(/ · 1 day$/, "<br>uses 1&nbsp;day");
+    const fc = $q(".free-card small", v); if(fc) fc.textContent = Lg("Saha, saat ve havayı seç · enerji harcamaz", "Pick court, time and weather · no energy");
+    emoSweep(v);
+  }
+
+  /* --- Yaşam (mağaza): ürün etkileri etiket, eksik para çubuğu --- */
+  const FX = () => ({ev:[[Lg("+2 moral","+2 morale"),1],[Lg("+6 enerji","+6 energy"),1]], buyukev:[[Lg("+4 moral","+4 morale"),1],[Lg("+10 enerji","+10 energy"),1]],
+    villa:[[Lg("+6 moral","+6 morale"),1],[Lg("+15 enerji","+15 energy"),1],[Lg("+500 taraftar","+500 fans"),0]],
+    araba:[[Lg("+40 taraftar","+40 fans"),0],[Lg("+1 moral","+1 morale"),1]], sporaraba:[[Lg("+150 taraftar","+150 fans"),0],[Lg("+3 moral","+3 morale"),1]], suv:[[Lg("+350 taraftar","+350 fans"),0],[Lg("+5 moral","+5 morale"),1]]});
+  function shopY(){
+    const v = $("vShop"); if(!v) return; const fxs = FX(), wk = Lg(" /hafta", " /week");
+    v.classList.toggle("y-notev", SHOP_TAB !== "ev");
+    $$(".scard", v).forEach(c => {
+      const nm = $q(":scope>b", c), it = nm && SHOP.find(x => x.nm === nm.textContent.trim()); if(!it) return;
+      const sm = $q(":scope>small", c), fx = fxs[it.id];
+      if(sm && fx){ const up = UPKEEP[it.id];
+        sm.outerHTML = `<div class="y-eff">${fx.map(([t, w]) => `<span>${t}${w ? `<i>${wk}</i>` : ""}</span>`).join("")}${up ? `<span class="neg">−${fmt(up)}<i>${wk}</i></span>` : ""}</div>`; }
+      const lk = $q(".s-lock", c), bt = $q(".btn:disabled", c), pr = typeof priceOf === "function" ? priceOf(it) : it.price;
+      if(lk){ c.prepend(el(`<span class="y-lock"><img src="assets/ic/locked.png" alt="">${lk.textContent.trim().replace(/^önce /i, "Önce: ")}</span>`));
+        c.append(el(`<div class="y-need"><div class="y-pr"><b>${fmt(pr)}</b><span class="mut">${Lg("kilitli","locked")}</span></div></div>`)); }
+      else if(bt && S.money < pr){ const pc = Math.round(Math.min(1, S.money/pr)*100);
+        bt.replaceWith(el(`<div class="y-need"><div class="y-pr"><b>${fmt(pr)}</b><span>${fmt(pr - S.money)} ${Lg("eksik","short")}</span></div>${meter("need" + it.id, pc, "gold thin")}</div>`)); }
+    });
+    emoSweep(v);
+  }
+
+  /* --- Sponsor: boş yer, haftalık ödeme, kalan taraftar --- */
+  function sponY(){
+    const v = $("vSpon"); if(!v) return;
+    const free = maxSpon() - S.sponsors.length, hd = $q(".sphead div", v);
+    if(hd) hd.insertAdjacentHTML("beforeend", `<span class="y-free">${free > 0 ? Lg(`${free} boş yer`, `${free} free slot${free > 1 ? "s" : ""}`) : Lg("Sponsor yerlerin dolu", "Sponsor slots full")}</span>`);
+    const hint = $q(".hint", v); if(hint) hint.textContent = Lg("Taraftarın arttıkça büyük markalar gelir. Ödemeler her hafta yatar.", "Bigger brands come as your fans grow. They pay every week.");
+    $$(".sprow", v).forEach((row, i) => { const sp = SPONSORS[i], tx = $q(".sp-tx", row); if(!sp || !tx) return;
+      const pay = $q(":scope>small", tx); if(pay) pay.outerHTML = `<span class="y-pay">+${fmt(sp.pay)} / ${Lg("hafta", "week")}</span>`;
+      const req = $q(".req small", tx); if(req && sp.fans > S.fans) req.outerHTML = `<span class="y-more">${Lg(`${fmtM(sp.fans - S.fans)} taraftar daha gerekiyor`, `${fmtM(sp.fans - S.fans)} more fans needed`)} · ${fmtM(S.fans)} / ${fmtM(sp.fans)}</span>`; });
+    emoSweep(v);
+  }
+
+  /* --- Dolap: aksesuar sekmeleri, ayakkabı taraftar etkisi, eksik para --- */
+  function dolapY(box){
+    const a = ACC.find(x => x.id === DOL.id), st = S.acc[DOL.id], on = x => !!(S.acc[x.id] && S.acc[x.id].on);
+    if(!box.dataset.yt){ box.dataset.yt = 1; box.addEventListener("click", e => { const b = e.target.closest("[data-dtab]"); if(!b) return; e.stopPropagation();
+      const id = b.dataset.dtab, s2 = S.acc[id] || {}; DOL = {id, m:s2.m || 0, c:s2.c ?? 2, pl:accLv(id)}; SFX.tap(); renderDolap(box); }, true); }
+    box.insertAdjacentHTML("afterbegin", `<div class="y-dtabs">${ACC.map(x => `<button data-dtab="${x.id}" class="${x.id === DOL.id ? "on" : ""}">${x.img ? `<img src="assets/shop/${x.img}.svg" alt="">` : im(x.ic, "")}<small>${x.nm}</small>${on(x) ? '<i class="y-ok"></i>' : ""}</button>`).join("")}</div>`);
+    const sub = $q(".m-sub", box);
+    if(a.shoes && sub) sub.textContent = Lg("Her model bir öncekini alınca açılır. Üst modeller daha çok taraftar getirir.", "Each model unlocks after the previous one. Higher models bring more fans.");
+    if(st && st.on && (!a.shoes || st.m === DOL.m) && sub) sub.insertAdjacentHTML("afterend", `<div class="y-dst">✓ ${Lg("Üstünde", "Wearing")}</div>`);
+    if(a.shoes){ const ch = $q(".dol-ch", box); if(ch){ ch.classList.add("y-sh");
+      $$("button", ch).forEach((b, i) => { const own = !!(st && st.own && st.own.includes(i)), sm = $q("small", b);
+        if(sm) sm.textContent = own ? Lg("Senin", "Owned") : (b.classList.contains("lk") ? "🔒 " : "") + fmt(SHOES[i].price);
+        b.insertAdjacentHTML("beforeend", `<em>+%${Math.round((0.06 + Math.max(0, i - 2)*0.02)*100)} ${Lg("taraftar", "fans")}</em>`); }); } }
+    const buy = $q('[data-dact="buy"]', box), pr = a.shoes ? SHOES[DOL.m].price : a.price;
+    if(buy && buy.disabled){ const p = Math.min(100, Math.round(S.money/pr*100));
+      $q(".dol-act", box).insertAdjacentHTML("beforebegin", `<div class="y-dneed"><div class="y-pr"><b>${Lg("Fiyat", "Price")} ${fmt(pr)}</b><span>${fmt(pr - S.money)} ${Lg("eksik", "short")}</span></div><div class="meter thin gold"><span><i style="width:${p}%"></i></span></div></div>`); }
+    const off = $q('[data-dact="off"]', box); if(off) off.className = "btn y-off";
+    emoSweep(box);
+  }
+
+  /* --- Pencereler: gösterildikleri anda içeriğe göre düzenlenir --- */
+  const h3 = box => { const h = $q(".m-body > h3", box); return h ? h.textContent.trim() : ""; };
+  function offersY(box){   // transfer teklifleri: İMZALA satırın içinde
+    const rows = $$(".ofr", box); if(!rows.length) return; const btns = $$(".m-btns .btn", box);
+    rows.forEach((r, i) => { const b = btns[i]; if(!b) return; b.classList.add("y-ofb", "sm"); b.textContent = Lg("İMZALA", "SIGN"); r.append(b); });
+    const now = $q(".ofrs + small", box); if(now){ now.classList.add("y-now"); $q(".ofrs", box).before(now); }
+  }
+  function loginY(box){   // günlük ödül: her günün ödülü yazılı, bugün vurgulu
+    const lr = $q(".lrow", box); if(!lr) return; lr.classList.add("y-lrow");
+    [...lr.children].forEach((d, i) => { const R = LOGIN_REW[i], sm = $q("small", d); if(!R) return;
+      const lab = R.f ? Lg("Büyük ödül", "Big prize") : [R.m && Lg("Para", "Cash"), R.mo && Lg("Moral", "Morale"), R.d && Lg("İçecek", "Drink") + (R.d > 1 ? " ×" + R.d : "")].filter(Boolean).join(" + ");
+      if(sm && d.classList.contains("now")) sm.textContent = Lg("BUGÜN", "TODAY");
+      d.insertAdjacentHTML("beforeend", `<em>${lab}</em>`); });
+  }
+  function previewY(box){   // maç önizlemesi: kapalı salonda hava satırı yok, durum ve sezon hedefi
+    const pv = $q(".pv", box); if(!pv) return;
+    const rows = $$(".pv-row", pv), rowBy = l => rows.find(r => r.firstElementChild && r.firstElementChild.textContent.trim() === l);
+    const hv = rowBy(Lg("Hava", "Conditions")), sh = rowBy(Lg("Saha", "Court"));
+    if(hv && /Kapalı|Indoor/.test(hv.textContent)){ if(sh) sh.lastElementChild.insertAdjacentHTML("beforeend", ` <small class="y2-dim">· ${Lg("kapalı salon", "indoor")}</small>`); hv.remove(); }
+    const me = rowBy(Lg("Durumun", "You"));
+    if(me) me.lastElementChild.innerHTML = `${Lg("Enerji", "Energy")} ${Math.round(S.energy)} · ${Lg("Moral", "Morale")} ${Math.round(S.morale)}<small class="y2-sub">${S.coach >= 35 ? Lg("İlk beştesin", "You're starting") : Lg("Yedekten başlıyorsun", "You start on the bench")}</small>`;
+    if(!S.natGame && rows.length){ const ss = S.seasonStats, g = ss.g, goal = PROMO[S.league] ?? 6.5, avg = g ? ss.ratingSum/g : null, tn = tierNeed();
+      const r = el(`<div class="pv-row"><span>${Lg("Sezon hedefi", "Season goal")}</span><b>${avg == null ? Lg(`Not ortalaması ${dec(goal)}+`, `Average rating ${dec(goal)}+`) : `${Lg("Ortalaman", "Your avg")} <em class="${avg >= goal ? "y2-ok" : "y2-no"}">${dec(avg)}</em> / ${dec(goal)}`}<small class="y2-sub">${!tn ? Lg("Zirvede kalmak için", "To stay on top") : tn.ok ? Lg("Tutturursan üst lige geçersin", "Hit it to move up a league") : Lg(`${tn.nm} kart da gerek · ${tn.cur}/${tn.min} yetenek`, `Also needs a ${tn.nm} card · ${tn.cur}/${tn.min}`)}</small></b></div>`);
+      (me || rows[rows.length - 1]).after(r); }
+  }
+  function resultY(box){   // maç sonu: pas gelişimi ve sezon hedefi
+    if(!box.classList.contains("result") || $q(".y2-goal", box) || !S) return;
+    const stats = $$(".res-stats > div", box), ab = stats[2] && $q("b", stats[2]), ast = ab ? +ab.textContent || 0 : 0;
+    const dd = $$(".res-d", box).filter(d => !d.classList.contains("res-cost")).pop();
+    if(ast > 0 && dd) dd.insertAdjacentHTML("beforeend", `<span class="tag green sm">${Lg("Pas", "Passing")} +${dec(Math.min(1.2, ast*0.4))}</span>`);
+    const ss = S.seasonStats, g = ss.g; if(!g) return;
+    const avg = ss.ratingSum/g, goal = PROMO[S.league] ?? 6.5, left = Math.max(0, SEASON_GAMES - g), ok = avg >= goal, tn = tierNeed();
+    const tier = tn && !tn.ok ? `<br><span class="y2-need">${Lg(`Üst lig için ${tn.nm} kart: ${tn.min - tn.cur} yetenek daha`, `Moving up also needs a ${tn.nm} card: ${tn.min - tn.cur} more`)}</span>` : "";
+    const msg = (ok ? (tier ? Lg(`Not hedefi tamam · ${left} maç kaldı`, `Rating on track · ${left} games left`) : Lg(`Üst lig hedefindesin · ${left} maç kaldı`, `On track to move up · ${left} games left`))
+                    : Lg(`Hedefe ${dec(goal - avg)} puan kaldı · ${left} maç`, `${dec(goal - avg)} below the goal · ${left} games left`)) + tier;
+    const html = `<div class="y2-goal ${ok ? "ok" : ""}">${im("chart-up", "")}<div><b>${Lg("Sezon not ortalaman", "Season average")} <em>${dec(avg)}</em> <i>/ ${Lg("hedef", "goal")} ${dec(goal)}</i></b>
+      <div class="meter thin gold"><span><i style="width:${Math.max(6, Math.min(100, avg/goal*100))}%"></i></span></div><small>${msg}</small></div></div>`;
+    const at = dd || $q(".res-rew", box); if(at) at.insertAdjacentHTML("afterend", html);
+  }
+  function tableY(box){   // puan durumu: kendi ligindeyken şampiyonluk ve üst lig hedefi
+    const tb = $q("#tblBody", box), on = $q("#tlChips .tl-ch.on", box); if(!tb || !on || !on.classList.contains("mine") || $q(".y2-tgoal", tb)) return;
+    const note = $q(".tbl-note", tb); if(!note) return;
+    const ss = S.seasonStats, g = ss.g, w = ss.w, goal = PROMO[S.league] ?? 6.5, avg = g ? ss.ratingSum/g : null, top = S.league >= LEAGUES.length - 1, tn = tierNeed();
+    note.insertAdjacentHTML("afterend", `<div class="y2-tgoal"><div>${im("trophy", "")}<p><b>${Lg("Şampiyonluk", "League title")}</b><small>${Lg(`%75 galibiyet<br>şu an <em>${w}/${g}</em>`, `Win 75%<br>now <em>${w}/${g}</em>`)}</small></p></div>
+      <div>${im("up", "")}<p><b>${top ? Lg("Zirvede kal", "Stay on top") : Lg("Üst lige geçiş", "Move up")}</b><small>${Lg(`Not ort. ${dec(goal)}+ · şu an <em>${avg == null ? "–" : dec(avg)}</em>`, `Avg ${dec(goal)}+ · now <em>${avg == null ? "–" : dec(avg)}</em>`)}${tn ? `<br>${Lg(`${tn.nm} kart · <em>${tn.cur}/${tn.min}</em>`, `${tn.nm} card · <em>${tn.cur}/${tn.min}</em>`)}${tn.ok ? " ✓" : ""}` : ""}</small></p></div></div>`);
+  }
+  function albumY(box){   // albüm: rekorun rakibi ve tarihi okunur
+    const g = $q(".rec-grid", box); if(!g) return;
+    const ic = $q(".m-ic", box); if(ic) ic.innerHTML = im("camera", "");
+    const R = S.rec || {};
+    $$(".rec", g).forEach((e, i) => { const k = (REC_K[i] || [])[0], r = R[k], it = $q("i", e);
+      if(r && it && r.o) it.innerHTML = `${tname(r.o)}<br>${Lg(`${r.s}. sezon · ${r.w}. hafta`, `Season ${r.s} · week ${r.w}`)}`; });
+    $$(".alb", box).forEach(a => { if(/İlk üçlük|First three/.test(a.textContent)){ const s = $q("span", a); if(s) s.innerHTML = im("bow", ""); } });
+  }
+  function modalY(box){
+    try{ offersY(box); loginY(box); previewY(box); resultY(box); tableY(box); albumY(box); }catch(e){ console.error("yeni tasarım pencere", e); }
+    if(box.closest("#modal.on")) animateBars();
+  }
+  window.modalY = modalY;
+  wrap("nextModal", () => { const box = $q("#modal.on .box"); if(box) modalY(box); });
+  wrap("tblPick", () => { const box = $q("#modal.on .box"); if(box) tableY(box); });
+
+  // ekran çizimlerine bağla
+  wrap("renderHub", hubY);
+  wrap("renderTrain", trainY);
+  wrap("renderShop", shopY);
+  wrap("renderSpon", sponY);
+  wrap("renderDolap", dolapY);
+  wrap("renderTitle", () => emoSweep($("title")));
+  wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
 </body>
