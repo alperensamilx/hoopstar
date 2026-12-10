@@ -599,6 +599,12 @@
   #toast.show{opacity:1;transform:none}
   #toast.good{border-image-source:url(assets/ui/pn-green.png);text-shadow:0 1px 0 rgba(2,96,58,.55)}
   #toast.bad{border-image-source:url(assets/ui/pn-red.png);text-shadow:0 1px 0 rgba(110,8,26,.5)}
+  /* 10 Ara 2026 (maç ekranı): maç içindeki bildirimler skor tablosunun hemen altında ince şerit (3 sn); skoru ve sahayı örtmez. Sol kenar rengi türünü söyler. */
+  #toast.strip{border:0;border-image:none;padding:5px 12px 5px 14px;border-radius:11px;max-width:92%;font-size:13px;line-height:1.25;text-shadow:none;
+    background:rgba(9,14,34,.93);box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12),inset 4px 0 0 var(--gold)}
+  #toast.strip.good{box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12),inset 4px 0 0 var(--good)}
+  #toast.strip.bad{box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12),inset 4px 0 0 var(--bad)}
+  #toast.strip .em{width:15px;height:15px;vertical-align:-2px}
   .floatnum{position:fixed;z-index:31;pointer-events:none;font-family:var(--display);font-weight:800;font-style:italic;font-size:34px;text-shadow:0 3px 0 rgba(0,0,0,.45),0 0 16px currentColor;animation:floatUp 1.1s ease-out forwards}
   .floatnum .em{width:.85em;height:.85em;vertical-align:-.1em}
   @keyframes floatUp{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
@@ -617,10 +623,30 @@
   .sb-mid small{font-size:9px;letter-spacing:1.5px;opacity:.85}
   .sb-mid b{font-size:18px;line-height:1}
   .sb-me{padding:4px 12px;border-radius:9px;background:rgba(6,10,23,.72);font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:1px}
+  /* 10 Ara 2026 (maç ekranı): lig ve milli maçın atış sahnesinde canlı maçtaki skor tablosu (armalar, isimler, turuncu saat), biraz küçük.
+     Alıştırma, serbest çalışma ve eğitimde şeritli tablo kalır (orada sayılar puan ve deneme sayısı). */
+  #hud .hud-sb{display:none}
+  #match.fullsb .scorebug{display:none}
+  #match.fullsb .hud-sb{display:grid;width:86%;margin:0;padding:6px 8px;border-radius:15px;pointer-events:none}
+  .hud-sb .lv-tm svg{width:28px;height:28px}
+  .hud-sb .lv-tm b{font-size:10.5px;letter-spacing:.8px}
+  .hud-sb .lv-score{gap:6px}
+  .hud-sb .lv-score>b{min-width:38px;font-size:31px}
+  .hud-sb .lv-clock{min-width:52px;padding:3px 7px 2px;border-radius:9px}
+  .hud-sb .lv-clock small{font-size:8.5px}
+  .hud-sb .lv-clock b{font-size:17px}
+  #match.fullsb .sb-me{padding:4px 11px 3px;border-radius:10px;background:rgba(9,14,34,.86);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:12.5px}
   #banner{position:absolute;left:0;right:0;top:36%;text-align:center;font-family:var(--display);font-weight:800;font-style:italic;font-size:58px;letter-spacing:1px;pointer-events:none;
     opacity:0;transform:scale(.6);transition:opacity .18s,transform .3s cubic-bezier(.2,1.6,.4,1);text-shadow:0 4px 0 rgba(0,0,0,.45),0 0 30px currentColor}
   #banner.show{opacity:1;transform:scale(1)}
   #hint{position:absolute;left:16px;right:16px;top:calc(var(--st) + 104px);text-align:center;color:#d5dbf5;font-size:14px;font-weight:600;pointer-events:none;text-shadow:0 2px 4px rgba(0,0,0,.7)}
+  /* 10 Ara 2026 (maç ekranı): ipucu koyu hapta; üstte kısa başlık (ne yapacağın), altta oyunun cümlesi. Açık gökyüzünde beyaz yazı zor okunuyordu. */
+  #hint.on{display:flex;justify-content:center;text-shadow:none}
+  #match.fullsb #hint{top:calc(var(--st) + 110px)}
+  .hint-pill{display:inline-flex;flex-direction:column;align-items:center;gap:2px;max-width:330px;padding:7px 15px 8px;border-radius:15px;
+    background:rgba(9,14,34,.88);box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.13)}
+  .hint-pill b{font-family:var(--display);font-weight:800;font-style:italic;font-size:20px;letter-spacing:.6px;line-height:1.05;color:#ffd86b}
+  .hint-pill small{font-family:var(--ui);font-size:12.5px;font-weight:600;line-height:1.3;color:#dfe4ff}
 
   /* ---------- Canlı maç: skor, mini saha, spiker akışı ---------- */
   #live{padding-top:calc(var(--st) + 8px)}
@@ -798,6 +824,9 @@
   .mo-opt:active{transform:translateY(3px);box-shadow:0 1px 0 #171c3c,inset 0 1px 0 rgba(255,255,255,.22)}
   .mo-opt.hot{background:linear-gradient(180deg,#ffa24a 0%,#ff6a00 55%,#f05400 100%);box-shadow:0 4px 0 #9e3500,0 8px 20px rgba(255,96,0,.3),inset 0 1px 0 rgba(255,255,255,.45)}
   .mo-opt.hot:active{box-shadow:0 1px 0 #9e3500,inset 0 1px 0 rgba(255,255,255,.45)}
+  /* 10 Ara 2026 (maç ekranı): savunma kartında da bir seçenek öne çıkar (şansı yüksek olan), kartın mavisiyle */
+  #moCard.def .mo-opt.hot{background:linear-gradient(180deg,#63aaff 0%,#2f6bff 55%,#2457d6 100%);box-shadow:0 4px 0 #173e9e,0 8px 20px rgba(47,107,255,.3),inset 0 1px 0 rgba(255,255,255,.45)}
+  #moCard.def .mo-opt.hot:active{box-shadow:0 1px 0 #173e9e,inset 0 1px 0 rgba(255,255,255,.45)}
   .mo-opt .ic{width:34px;flex:none;text-align:center;font-size:27px}
   .mo-opt .ic img{display:block;width:34px;height:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
   .mo-opt .tx{flex:1;min-width:0}
@@ -1180,6 +1209,9 @@
   <section id="match" class="screen">
     <canvas id="cv"></canvas>
     <div id="hud">
+      <div class="lv-sb hud-sb"><div class="lv-tm"><span id="sbHomeCr"></span><b id="sbHome"></b></div>
+        <div class="lv-score"><b id="sbUs">0</b><div class="lv-clock"><small id="sbQ"></small><b id="sbClock"></b></div><b id="sbThem">0</b></div>
+        <div class="lv-tm r"><span id="sbAwayCr"></span><b id="sbAway"></b></div></div>
       <div class="scorebug">
         <div class="sb-team"><i id="hudHomeC"></i><span id="hudHome">BİZ</span><b id="hudUs">0</b></div>
         <div class="sb-mid"><small id="hudQ">Ç1</small><b id="hudMoment">10:00</b></div>
@@ -1874,7 +1906,12 @@ function countTo(el, key, to, f){
 }
 const starRow = (n, off="star-dark") => `<span class="srow">${[0,1,2,3,4].map(i=>`<img src="assets/ui/${i<n?"star":off}.png" alt="">`).join("")}</span>`;
 const plusGlyph = `<i class="gi" style="--i:url(assets/ic/plus.png)"></i>`;
-function toast(msg, kind=""){ const t = $("toast"); t.innerHTML = emoHtml(msg); t.className = "show " + kind; clearTimeout(toast.t); toast.t = setTimeout(()=>{ t.className = kind; }, 2000); }
+// 10 Ara 2026 (maç ekranı): maç içinde (canlı maç ya da atış sahnesi) bildirim skor tablosunun hemen altında ince şerit olur ve 3 sn kalır; skoru ve sahayı örtmez
+function toast(msg, kind=""){
+  const t = $("toast"), ref = document.querySelector("#live.on .lv-sb, #match.on #hud .sb-me"), cls = (ref ? "strip " : "") + kind;
+  t.innerHTML = emoHtml(msg); t.style.top = ref ? Math.round(ref.getBoundingClientRect().bottom + 3) + "px" : "";
+  t.className = "show " + cls; clearTimeout(toast.t); toast.t = setTimeout(()=>{ t.className = cls; }, ref ? 3000 : 2000);
+}
 function addNews(ic, f){   // metin iki dilde de saklanır: dil değişince eski haberler de değişsin
   const L0 = LANG; let t;
   try{ LANG = "tr"; const tr = f(); LANG = "en"; t = {tr, en:f()}; } finally { LANG = L0; }
@@ -3203,15 +3240,18 @@ function startMatch(){
     ...(!nat && S.league === 0 ? matchWx() : {}),   // v2.0: açık hava sahasında saat ve hava (maç önizlemesinde belirlenir)
   };
   if(nat) M.moments = Math.max(M.moments, 6);
-  else if(scoutWeek()) toast(Lg("👀 Milli takım gözlemcisi tribünde! İyi oyna.", "👀 The national team scout is in the stands! Play well."), "good");
-  if(M.star){ const st = M.star; setTimeout(() => { if(M && M.star === st) toast(Lg(`⭐ Rakibin yıldızı <b>${st.nm}</b> (#${st.num}) seni savunacak. Ona karşı şut daha zor!`, `⭐ Their star <b>${st.nm}</b> (#${st.num}) will guard you. Shooting over them is harder!`)); }, 2600); }
+  const scoutOn = !nat && scoutWeek();   // 10 Ara 2026: uyarı canlı ekran açıldıktan sonra çıkar (skorun altında şerit)
+  if(M.star){ const st = M.star, sn = st.nm.split(" ").pop(); setTimeout(() => { if(M && M.star === st) toast(Lg(`⭐ Yıldız savunmacın <b>${sn}</b> #${st.num} · şut daha zor`, `⭐ Their star <b>${sn}</b> #${st.num} guards you · tougher shots`)); }, 2600); }   // 10 Ara 2026: tek satırlık şerit
   const same = nick(S.team) === nick(M.opp), hn = t => up(same ? tname(t).split(" ")[0] : nick(t));   // iki takımın kısa adı aynıysa (Kartallar/Kartallar) ilk kelime gösterilir
   $("hudHome").textContent = hn(S.team);
   $("hudAway").textContent = hn(M.opp);
   $("hudHomeC").style.background = M.tc[0];
   $("hudAwayC").style.background = M.oc[0];
+  $("sbHome").textContent = nick(S.team); $("sbAway").textContent = nick(M.opp);   // 10 Ara 2026: atış sahnesindeki armalı skor tablosu (canlı maçtakinin aynısı)
+  $("sbHomeCr").innerHTML = crest(S.team, 34); $("sbAwayCr").innerHTML = crest(M.opp, 34, M.oc);
   SFX.whistle(); SFX.bed(BED_LIVE);
   liveStart();
+  if(scoutOn) toast(Lg("👀 Milli takım gözlemcisi tribünde! İyi oyna.", "👀 The national team scout is in the stands! Play well."), "good");
 }
 function shortName(n){ return LANG === "en" ? up(nick(n)) : up(n.split(" ")[0]); }
 
@@ -3385,7 +3425,7 @@ function setupScene(cfg){
     M.baseHint = Lg("Bekle: arkadaşlarından biri boşa çıkınca üstünde AÇIK! yazar. O an ona dokun → pas", "Wait: when a teammate gets open, OPEN! appears above them. Tap them right then → pass"); }
   if(M.tut){ const st = TUT_STEPS[M.drill.n - 1]; if(st.hint) M.baseHint = st.hint();
     M.shotClock *= 2; M.clock0 = M.shotClock; }   // ipucunu okumaya vakit kalsın: süre iki katı
-  $("hint").textContent = M.tip || M.tutor ? M.baseHint : "";   // yazı yalnızca bu sahne türü ilk kez açıldığında (bkz. tipKey)
+  setHint(M.tip || M.tutor ? M.baseHint : "");   // yazı yalnızca bu sahne türü ilk kez açıldığında (bkz. tipKey)
   olc({k:"sahne", tip:(M.drill ? "calisma_" + M.drill.k + "_" : "") + M.type + (M.isThree ? "3" : ""), mesafe:Math.round(M.shotDist), sav:M.defs.map(d=>Math.round(d.x - px)).join("_"), tam:Math.round(M.vmax), yardimci:M.tutor ? "tut" : "yok",
     mac:S.career.g, hamle:M.cur, yet:[S.skills.sut, S.skills.ucluk, S.skills.pas, S.skills.savunma, S.skills.hiz].map(Math.round).join("_"), enerji:Math.round(S.energy),
     ekran:cv.clientWidth + "x" + cv.clientHeight, pencere:innerWidth + "x" + innerHeight, olcek:scale.toFixed(3), kay:Math.round(offX) + "_" + Math.round(offY),
@@ -3403,6 +3443,29 @@ function scoreRun(v){
   return best;
 }
 function tipKey(){ return M.type === "block" ? "block" : M.heave ? "heave" : M.drill ? "d_" + M.drill.k : M.type === "drive" ? (M.fast ? "fast" : "drive") : M.type === "shot" ? (M.isThree ? "three" : "shot") : M.type; }
+/* 10 Ara 2026 (maç ekranı): ipucu koyu hapta: üstte ne yapacağın (kısa başlık), altta oyunun kendi cümlesi.
+   Cümlenin başındaki ünlem başlığa taşınır ("Potaya sür! Gösterge…" → POTAYA SÜR + "Gösterge…"); yazının geri kalanı aynen kalır. */
+function setHint(txt){
+  const h = $("hint"); h.classList.toggle("on", !!txt);
+  if(!txt){ h.textContent = ""; return; }
+  let t, d = txt;
+  const cut = re => { const m = d.match(re); if(m){ d = d.slice(m[0].length); d = up(d.charAt(0)) + d.slice(1); } };
+  if(M.tut){ const st = TUT_STEPS[M.drill.n - 1]; t = st && st.nm ? st.nm() : Lg("EĞİTİM","TUTORIAL"); }
+  else if(M.drill && !M.tutor) t = up(drillDef(M.drill.k).nm);
+  else if(M.dribTip) t = Lg("TOP SÜR","DRIBBLE");
+  else if(M.kickTip){ t = Lg("ARKADAŞIN BOŞTA","TEAMMATE OPEN"); cut(/^(Arkadaşın boşta|Your teammate is open)! /); }
+  else if(M.passTut){ t = Lg("BEKLE, SONRA PASLA","WAIT, THEN PASS"); cut(/^(Bekle|Wait): /); }
+  else if(M.type === "passdrill") t = Lg("PAS VER","PASS");
+  else if(M.type === "defend") t = Lg("TOPU ÇAL","STEAL IT");
+  else if(M.type === "block") t = Lg("BLOK ZAMANI","BLOCK IT");
+  else if(M.type === "drive"){ if(M.fast){ t = Lg("HIZLI HÜCUM","FAST BREAK"); cut(/^(Hızlı hücum|Fast break)! /); } else { t = Lg("POTAYA SÜR","DRIVE IN"); cut(/^(Potaya sür|Drive to the rim)! /); } }
+  else if(M.type === "double"){ t = Lg("ÇİFT SAVUNMA","DOUBLE TEAM"); cut(/^(Çift savunma|Double team), /); }
+  else if(M.heave){ t = Lg("SON SANİYE","LAST SECOND"); cut(/^(Son saniye|Last second)! /); }
+  else if(M.tutor) t = Lg("İLK ŞUTUN","YOUR FIRST SHOT");
+  else if(M.isThree){ t = Lg("ÜÇLÜK","THREE-POINTER"); cut(/^(Üçlük|Three-pointer)! /); }
+  else t = Lg("ŞUT AT","SHOOT");
+  h.innerHTML = `<div class="hint-pill"><b>${t}</b><small>${emoHtml(d)}</small></div>`;
+}
 // ilk şut tanıtımı: hayalet parmağın çekeceği yön (sayı olan açı aralığının içinden)
 function makeGuide(){
   const b = M.ball, best = scoreRun(M.vmax);
@@ -3428,6 +3491,7 @@ function olc(o){
 }
 
 function updateHud(){
+  $("match").classList.toggle("fullsb", !(M.tut || M.free || M.drill));   // 10 Ara 2026: lig ve milli maçta armalı skor tablosu; alıştırma, serbest çalışma ve eğitimde şeritli tablo
   if(M.tut){ const d = M.drill;   // eğitim: başarılan adım · kaçıncı adım · kalan
     $("hudUs").textContent = d.score; $("hudThem").textContent = TUT_STEPS.length - d.n;
     $("hudQ").textContent = Lg("EĞİTİM","TUTORIAL"); $("hudMoment").textContent = `${d.n}/${TUT_STEPS.length}`;
@@ -3444,8 +3508,9 @@ function updateHud(){
   }
   $("hudUs").textContent = M.us;
   $("hudThem").textContent = M.them;
-  const [, rem, qs] = clockParts(M.gt);
+  const [ql, rem, qs] = clockParts(M.gt);
   $("hudQ").textContent = qs; $("hudMoment").textContent = mmss(rem);
+  $("sbUs").textContent = M.us; $("sbThem").textContent = M.them; $("sbQ").textContent = ql; $("sbClock").textContent = mmss(rem);
   $("hudPts").textContent = `#${S.num} ${up(S.name.split(" ")[0])} · ${M.myPts} ${Lg("SAYI","PTS")}` + (M.ast ? ` · ${M.ast} ${Lg("ASİST","AST")}` : "");
 }
 
@@ -4745,7 +4810,7 @@ function draw(){
   if(M.phase === "aim" && M.tutor){ if(M.drag) drawTutorDrag(); else drawTutor(); }
   if(M.phase === "passdrill" && M.passTut){   // ilk pas: biri açıkken parmak ona dokunur, değilse "BEKLE"
     if(M.openIdx >= 0) drawTapGuide(M.mates[M.openIdx].x, FLOOR - 70, Lg("DOKUN → PAS","TAP → PASS"));
-    else { const cx = M.mates.reduce((a, m) => a + m.x, 0)/M.mates.length; tagText(Lg("BEKLE…","WAIT…"), cx, FLOOR - 175, "#ffffff"); }
+    else { const cx = M.mates.reduce((a, m) => a + m.x, 0)/M.mates.length; tagPill(Lg("BEKLE…","WAIT…"), cx, FLOOR - 175); }
   }
   if(M.phase === "aim" && M.kickTip && M.mate && !M.drag && M.t > 0.6) drawTapGuide(M.mate.x, FLOOR - 70, Lg("PAS İÇİN DOKUN","TAP TO PASS"));
   if(M.drag && M.phase==="aim"){ drawAim(); drawMeter(); }
@@ -5312,89 +5377,191 @@ function drawCarFront(g, cx, by, w, id, night){   // 9 Ara: arabanın önden gö
   }
   g.restore();
 }
+function drawCarSide(g, cx, by, L, id, night){   // 10 Ara 2026 (kullanıcı: "araba caddeye paralel park etsin"): arabanın yandan görünüşü; L boy, (cx, by) alt orta, burnu solda, park hâlinde farlar sönük
+  const k = L/60; g.save(); g.translate(cx, by); g.scale(k, k);
+  const rr = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+  const wheel = (x, r) => { g.fillStyle = "#1d1d24"; g.beginPath(); g.arc(x, -r, r, 0, 7); g.fill(); g.fillStyle = "#b9bec8"; g.beginPath(); g.arc(x, -r, r*0.42, 0, 7); g.fill(); };
+  const arch = (x, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, -6, r, Math.PI, 0); g.fill(); };   // çamurluk kemeri
+  const lamp = night ? "#e8e2c4" : "#f4f6fb";
+  g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(0, 0, 31, 2.6, 0, 0, 7); g.fill();
+  if(id === "araba"){   // kırmızı kaplumbağa: kubbe tavan, yuvarlak çamurluklar
+    g.fillStyle = "#e63946"; g.beginPath(); g.moveTo(-30, -6); g.lineTo(-30, -11); g.quadraticCurveTo(-29.5, -15.5, -24, -16); g.lineTo(-15, -16.5);
+    g.quadraticCurveTo(-10, -26, 1, -26); g.quadraticCurveTo(16, -26, 26, -14.5); g.quadraticCurveTo(30, -12.5, 30, -8); g.lineTo(30, -6); g.closePath(); g.fill();
+    g.fillStyle = "#9fd3ff"; g.beginPath(); g.moveTo(-12, -17); g.quadraticCurveTo(-8, -23.5, 0, -23.8); g.lineTo(0, -17); g.closePath(); g.fill();   // ön yan cam
+    g.beginPath(); g.moveTo(2.4, -17); g.lineTo(2.4, -23.8); g.quadraticCurveTo(13, -23.4, 19, -17); g.closePath(); g.fill();   // arka yan cam
+    g.fillStyle = "rgba(255,255,255,.5)"; g.fillRect(-8, -22, 4, 1.2);
+    arch(-18, 8.6, "#c92f3b"); arch(19, 8.6, "#c92f3b"); wheel(-18, 6); wheel(19, 6);
+    rr(-32, -10.5, 5, 2.6, 1.3, "#cfd3da"); rr(27, -10.5, 5, 2.6, 1.3, "#cfd3da");   // tamponlar
+    g.fillStyle = lamp; g.beginPath(); g.arc(-25.5, -14, 2.2, 0, 7); g.fill(); rr(27.6, -15, 1.8, 3.2, 0.9, "#ff6b6b");   // far, stop lambası
+    g.fillStyle = "#c92f3b"; g.fillRect(-1, -17, 0.8, 10); rr(-6, -14.5, 3.6, 1.2, 0.6, "#f4f4f4");   // kapı çizgisi ve kolu
+  } else if(id === "sporaraba"){   // sarı üstü açık spor: alçak, uzun kaput
+    g.fillStyle = "#ffc62a"; g.beginPath(); g.moveTo(-31, -6); g.lineTo(-31, -9.5); g.quadraticCurveTo(-30, -13, -22, -13.6); g.lineTo(-6, -15); g.lineTo(16, -15);
+    g.quadraticCurveTo(27, -15, 31, -11.5); g.lineTo(31, -6); g.closePath(); g.fill();
+    rr(-26, -11.2, 54, 1.2, 0.6, "#e0a800");   // yan şerit
+    rr(-4, -16.8, 18, 2.4, 1.2, "#2a2a30"); rr(1.5, -20.5, 3.2, 4.2, 1.4, "#2a2a30"); rr(8.5, -20.5, 3.2, 4.2, 1.4, "#2a2a30");   // açık kabin, koltuk başlıkları
+    g.fillStyle = "rgba(159,211,255,.75)"; g.beginPath(); g.moveTo(-7.5, -15); g.lineTo(-3.5, -15); g.lineTo(-1, -21.5); g.lineTo(-3, -21.5); g.closePath(); g.fill(); g.strokeStyle = "#333"; g.lineWidth = 0.8; g.stroke();   // ön cam
+    arch(-19, 8, "#e0a800"); arch(20, 8, "#e0a800"); wheel(-19, 5.8); wheel(20, 5.8);
+    rr(-31.5, -12, 3.6, 1.8, 0.9, lamp); rr(28.5, -12, 2.6, 1.8, 0.9, "#ff6b6b");
+  } else {   // siyah arazi aracı: kutu gövde, tavan rafı, üç yan cam
+    rr(-30, -21, 60, 15, 3, "#23252e");
+    g.fillStyle = "#23252e"; g.beginPath(); g.moveTo(-23, -20); g.lineTo(-17, -33); g.lineTo(27, -33); g.lineTo(29, -20); g.closePath(); g.fill();
+    g.fillStyle = "#8fb8d8"; g.beginPath(); g.moveTo(-19, -22); g.lineTo(-15, -31); g.lineTo(-4, -31); g.lineTo(-4, -22); g.closePath(); g.fill();
+    rr(-1.5, -31, 13, 9, 1, "#8fb8d8"); rr(14, -31, 12, 9, 1, "#8fb8d8");
+    g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(-13, -29, 5, 1.4);
+    g.fillStyle = "#555a66"; g.fillRect(-14, -36, 40, 1.6); g.fillRect(-11, -35, 1.6, 2.4); g.fillRect(22, -35, 1.6, 2.4);   // tavan rafı
+    arch(-19, 9, "#121216"); arch(19, 9, "#121216"); wheel(-19, 7); wheel(19, 7);
+    rr(-31, -12, 4, 3, 1, "#3d4048"); rr(27, -12, 4, 3, 1, "#3d4048");
+    rr(-30.5, -19, 3, 3.4, 1, lamp); rr(-30.5, -14.8, 2.4, 1.4, 0.6, "#f2a33a"); rr(28, -20, 2, 4.4, 1, "#ff6b6b");
+    g.fillStyle = "#3a3d48"; g.fillRect(-2.6, -21, 0.7, 13); g.fillRect(12.6, -21, 0.7, 13);   // kapı çizgileri
+  }
+  g.restore();
+}
 function drawWalkups(g, night){
-  /* 9 Aralık 2026 (kullanıcı: "biraz ayrık olsun evler, dış cepheleri farklı olsun, eski New York apartmanları gibi; önünde taş duvar olmasın;
-     birkaç tanesinin altı kafe, küçük butik dükkânlar olsun" → "kafe, çiçekçi yazmasın; dükkânların detaylarını güzelleştirelim, genel olarak gerçekçi hissettirsin"):
-     aralarında boşluk olan beş eski tuğla apartman; tuğla dokusu, beyaz pencere kasaları, korniş gölgeleri. Dükkânlarda yazı yok: boyalı ahşap cephe,
-     tente, içi görünen vitrin (kafede sarkan lambalar ve oturan insanlar, butikte mankenler ve askılık, çiçekçide basamaklı saksılar), cam kapı,
-     duvardan çıkan simgeli tabela. Önde düz beton kaldırım, ağaç gölgeleri, birkaç yaya.
-     9 Ara (kullanıcı: "konsept bozulmasın", seçenek 3): çizim sadeleştirildi; doku, degrade, yansıma ve ince gölgeler kaldırıldı, düz renkler (evlerin çizim tarzıyla uyumlu). */
-  const B = [
-    {x:2,   w:64, top:46, cor:"dent",  arch:false, fe:false, gf:"home"},
-    {x:72,  w:68, top:36, cor:"brack", arch:true,  fe:true,  gf:"cafe"},
-    {x:146, w:66, top:42, cor:"rail",  arch:false, fe:false, gf:"mine"},
-    {x:218, w:66, top:32, cor:"brack", arch:false, fe:true,  gf:"shop"},
-    {x:290, w:68, top:50, cor:"dent",  arch:true,  fe:false, gf:"flower"}];
-  B.forEach(b => { b.c = night ? "#4c4f6e" : "#c9b7a3"; b.lt = night ? "#3a3c58" : "#a8927c"; });   // 9 Ara (kullanıcı: "evler gri düz olsun, ilk seninki gibi"): ilk apartmanın düz gri-bej rengi
-  { const bg = night ? "#3a3047" : "#8a6f6a", bd = night ? "#2b2436" : "#6e5753"; g.fillStyle = bg; g.fillRect(0, 70, 360, 82); g.fillStyle = bd; for(const [x, w, t] of [[50, 30, 58], [128, 26, 52], [196, 30, 60], [270, 28, 54]]) g.fillRect(x, t, w, 152 - t);
-    g.fillStyle = night ? "rgba(246,207,115,.5)" : "rgba(255,255,255,.12)"; for(let x = 6; x < 360; x += 12) for(let y = 78; y < 140; y += 14) if(((x + y) / 2 | 0) % 3) g.fillRect(x, y, 3, 4); }   // arka sıra binalar: aralardan ara sokak görünsün
-  const sash = night ? "#b9b4ac" : "#efe9df";
-  const win = (x, y, w, h, lit, arch, curtain) => {
-    const path = (ix, iy, iw, ih) => { g.beginPath(); if(arch){ g.moveTo(ix, iy + ih); g.lineTo(ix, iy + iw/2); g.arc(ix + iw/2, iy + iw/2, iw/2, Math.PI, 0); g.lineTo(ix + iw, iy + ih); g.closePath(); } else g.rect(ix, iy, iw, ih); };
-    g.fillStyle = sash; path(x - 0.6, y - 0.6, w + 1.2, h + 1.2); g.fill();
-    g.fillStyle = lit ? "#f6cf73" : night ? "#2c3150" : "#8fb4d6"; path(x + 0.8, y + 0.8, w - 1.6, h - 1.6); g.fill();
-    if(curtain){ g.fillStyle = curtain; g.fillRect(x + 0.8, y + 0.8, 2.2, h - 1.6); g.fillRect(x + w - 3, y + 0.8, 2.2, h - 1.6); }
-    g.fillStyle = sash; g.fillRect(x, y + h*0.52, w, 0.9); g.fillRect(x + w/2 - 0.4, y + 1, 0.8, h - 1); };   // ortadan açılan pencere kasası
-  const glassGrad = (y0, y1, warm) => night || warm ? "#f2c77a" : "#a9c9de";   // sade: düz renk cam
-  const icon = (kind, cx, cy) => { g.fillStyle = "#f4efe3"; g.strokeStyle = "#f4efe3"; g.lineWidth = 0.8;
-    if(kind === "cafe"){ g.fillRect(cx - 2, cy - 1, 4, 3.2); g.beginPath(); g.arc(cx + 2.4, cy + 0.5, 1, -1.5, 1.5); g.stroke(); g.beginPath(); g.moveTo(cx - 1, cy - 2); g.quadraticCurveTo(cx - 0.2, cy - 3, cx - 1, cy - 4); g.moveTo(cx + 1, cy - 2); g.quadraticCurveTo(cx + 1.8, cy - 3, cx + 1, cy - 4); g.stroke(); }
-    else if(kind === "shop"){ g.beginPath(); g.moveTo(cx, cy - 3); g.lineTo(cx, cy - 1.6); g.lineTo(cx - 3.2, cy + 1.6); g.lineTo(cx + 3.2, cy + 1.6); g.closePath(); g.stroke(); g.beginPath(); g.arc(cx, cy - 3.4, 0.8, Math.PI, 0.2); g.stroke(); }
-    else { for(let i = 0; i < 5; i++){ const a = i*Math.PI*0.4; g.beginPath(); g.arc(cx + Math.cos(a)*1.5, cy - 0.5 + Math.sin(a)*1.5, 1.2, 0, 7); g.fill(); } g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(cx, cy - 0.5, 0.9, 0, 7); g.fill(); } };
-  const shopFront = (b) => {   // 9 Ara (kullanıcı: "dükkânların tenteleri falan olmasın, ilk versiyon gibi düz olsun"): düz renkli vitrin, düz camlar, düz kapı
-    const col = {cafe:"#2f7d4a", shop:"#7a1f2b", flower:"#2f5fa8"}[b.gf], x0 = b.x + 4, w = b.w - 8, mid = b.x + b.w/2;
-    g.fillStyle = col; g.fillRect(x0, 120, w, 32);
-    const gl = night ? "#f6cf73" : b.gf === "cafe" ? "#f2d79a" : "#7fa9c9", ww = (w - 26)/2;
-    g.fillStyle = gl; g.fillRect(x0 + 4, 126, ww, 20); g.fillRect(x0 + w - 4 - ww, 126, ww, 20);
-    g.fillStyle = "#6b4a33"; g.fillRect(mid - 6, 132, 12, 20);
-  };
-  B.forEach((b, bi) => {   // 9 Ara (kullanıcı: "camlar falan da ilk hâli gibi, bina tamamen ilk versiyondaki gibi"): ilk kiralık apartmanın düz çizimi
-    g.fillStyle = b.c; g.fillRect(b.x, b.top, b.w, 152 - b.top); g.fillStyle = b.lt; g.fillRect(b.x - 4, b.top - 4, b.w + 8, 6);   // gövde ve üst şerit
-    const shop = !(b.gf === "home" || b.gf === "mine"), x0 = b.x + (b.w - (3*14 + 2*11))/2, yMax = shop ? 112 : 130;
-    for(let r = 0; b.top + 8 + r*20 + 12 <= yMax; r++) for(let k = 0; k < 3; k++){ const lit = night && (r*3 + k + bi) % 3 !== 0, me = b.gf === "mine" && r === 2 && k === 1;
-      if(!shop && r === Math.floor((130 - b.top - 8)/20) && k === 1) continue;   // kapının üstü boş
-      g.fillStyle = me ? (night ? "#ffd86b" : "#9fd3ff") : lit ? "#f6cf73" : (night ? "#2a2c44" : "#7fa9c9"); g.fillRect(x0 + k*25, b.top + 8 + r*20, 14, 12); }
-    if(!shop){ g.fillStyle = "#6b4a33"; g.fillRect(b.x + b.w/2 - 9, 134, 18, 18); }   // kapı
-    else shopFront(b);
-  });
-  // kaldırım: düz beton, cephe dibinde gölge, bordür, yol
-  g.fillStyle = night ? "#5e5f68" : "#d4d2cc"; g.fillRect(0, 152, 360, 21);
-  g.fillStyle = night ? "rgba(0,0,0,.15)" : "rgba(120,115,105,.18)"; for(let x = 30; x < 360; x += 60) g.fillRect(x, 154.5, 0.6, 18.5);
-  g.fillStyle = night ? "#77777f" : "#ecebe6"; g.fillRect(0, 173, 360, 3); g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(0, 176, 360, 1);
-  g.fillStyle = night ? "#2c2e36" : "#474a54"; g.fillRect(0, 177, 360, 13); g.fillStyle = night ? "#c9c08a" : "#f2d24b"; for(let x = 4; x < 360; x += 22) g.fillRect(x, 183, 12, 1.4);
-  for(const tx of [69, 215, 287]){ g.fillStyle = "rgba(0,0,0,.16)"; g.beginPath(); g.ellipse(tx + 4, 165, 15, 3.5, 0, 0, 7); g.fill(); }   // ağaç gölgeleri
-  // kafenin önü: şemsiyeli masalar ve yazısız kara tahta
-  for(const tx of [84, 128]){ g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(tx, 166.5, 9, 1.6, 0, 0, 7); g.fill();
-    g.fillStyle = "#1c1a1e"; g.fillRect(tx - 5, 157, 10, 1.4); g.fillRect(tx - 0.6, 158, 1.2, 8); g.fillRect(tx - 3, 165.5, 6, 1);
-    for(const cx of [tx - 8, tx + 8]){ g.fillRect(cx - 2, 160, 4, 1.2); g.fillRect(cx + (cx < tx ? -2 : 1.4), 155, 0.8, 11); g.fillRect(cx - 2, 161, 0.7, 5); g.fillRect(cx + 1.4, 161, 0.7, 5); }
-    g.fillStyle = "#fff"; g.fillRect(tx - 2.5, 155.5, 2, 1.6); g.fillStyle = "#6b4a33"; g.fillRect(tx + 1, 155.6, 1.6, 1.4); }
-  { const ax = 106; g.fillStyle = "#5a3a26"; g.beginPath(); g.moveTo(ax - 4, 167); g.lineTo(ax - 2, 156); g.lineTo(ax + 2, 156); g.lineTo(ax + 4, 167); g.lineTo(ax + 3, 167); g.lineTo(ax + 1.5, 157.5); g.lineTo(ax - 1.5, 157.5); g.lineTo(ax - 3, 167); g.fill(); g.fillStyle = "#26302b"; g.fillRect(ax - 2.2, 157.5, 4.4, 8); g.fillStyle = "rgba(255,255,255,.55)"; g.fillRect(ax - 1.4, 159, 2.8, 0.5); g.fillRect(ax - 1.4, 161, 2, 0.5); g.fillRect(ax - 1.4, 163, 2.5, 0.5); }
-  // butiğin kapısının iki yanında top budanmış saksı ağaçları
-  for(const px of [244, 258]){ g.fillStyle = "#e9e2d6"; g.fillRect(px - 2.5, 160, 5, 6); g.fillStyle = "#6b4a33"; g.fillRect(px - 0.4, 154, 0.8, 6); g.fillStyle = "#3f8a3e"; g.beginPath(); g.arc(px, 153, 3.2, 0, 7); g.fill(); }
-  // çiçekçinin önü: tahta sehpada kovalarda çiçekler
-  g.fillStyle = "#8a6142"; g.fillRect(297, 162, 36, 1.6); g.fillRect(299, 163, 1, 5); g.fillRect(330, 163, 1, 5);
-  for(let i = 0; i < 4; i++){ const fx = 299 + i*8; g.fillStyle = "#8f99a4"; g.fillRect(fx, 157, 6, 5); g.fillStyle = "#3f8a3e"; g.fillRect(fx + 1, 153, 4, 4);
-    const c = ["#ff6b8b", "#ffd23f", "#c77dff", "#ff8c42"][i]; g.fillStyle = c; g.beginPath(); g.arc(fx + 1.5, 153, 1.7, 0, 7); g.arc(fx + 4.5, 152.4, 1.7, 0, 7); g.arc(fx + 3, 151, 1.7, 0, 7); g.fill(); }
-  // ağaçlar binaların arasındaki boşluklarda
-  for(const tx of [69, 215, 287]){ g.fillStyle = "#3a2f28"; g.fillRect(tx - 6, 166, 12, 5); g.fillStyle = "#1c1a1e"; for(let i = 0; i < 4; i++) g.fillRect(tx - 5 + i*3.5, 166, 0.6, 5);
-    g.fillStyle = "#5e4230"; g.fillRect(tx - 1.2, 112, 2.6, 56); 
+  /* 10 Aralık 2026 (kullanıcı: "İlk evim sahnesini değiştirelim, ne olduğu belli değil, rastgele binalar var gibi" → 37 numaralı tasarımlardan
+     "New York olsun; odanın içinde basketle alakalı şeyler olmasın, üstünde normal kıyafet olsun"): kiralık daire = eski New York tuğla apartmanı.
+     Ortadaki binada senin dairenin ön duvarı açık (kesit): yatak, manzara tablosu, duvar saati, komodin lambası, saksı; sen günlük kıyafetle (tişört, kot): sabah gerinirsin, öğleden sonra odadasın, akşam lamba yanar, 23'ten sonra yatakta uyursun.
+     Komşu binalar kenarda, solda yazısız şarküteri. Çatıda su kulesi, yangın merdivenleri, kapıya çıkan basamaklar, yangın musluğu, bisiklet, arada bir kedi.
+     Düz renkler (evlerin çizim tarzı). Araban varsa en sonda burada çizilir: kaldırım boyunca caddeye paralel park eder (drawCarSide). */
+  g.save();
+  const R = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, LIT = "#f6cf73";
+  const C = night ? {brick:"#5b3d50", stone:"#8b8099", corn:"#2c2638", brown:"#47344c", cream:"#4b4862", deli:"#1f3d30", fe:"#121117", frame:"#9a91ab"}
+                  : {brick:"#b5553f", stone:"#f1e6d6", corn:"#4b3a34", brown:"#7b4b3a", cream:"#dccdb3", deli:"#24523a", fe:"#1f1d22", frame:"#f7f1e8"};
+  const lit = (x, y) => night && ((x*5 + y*3) >> 3) % 3 !== 0;   // gece pencerelerin çoğu yanar
+  const win = (x, y, w, h) => {   // beyaz taş lentolu pencere: kasa, ortadan kayıt, taş denizlik
+    R(C.stone, x - 2, y - 3.2, w + 4, 3.2); R(C.frame, x - 1.2, y - 1.2, w + 2.4, h + 2.4);
+    R(lit(x, y) ? LIT : night ? "#2a2c44" : "#8fc0e0", x, y, w, h); R(C.frame, x + w/2 - 0.5, y, 1, h); R(C.frame, x, y + h*0.36, w, 1);
+    R(C.stone, x - 2, y + h + 1.2, w + 4, 2); };
+  const fireEscape = (x0, x1, levels) => {   // demir yangın merdiveni: kat platformları, korkuluk, çapraz merdiven
+    g.strokeStyle = C.fe;
+    levels.forEach((y, i) => { R(C.fe, x0, y, x1 - x0, 1.6); R(C.fe, x0, y - 8, x1 - x0, 0.9); for(let x = x0; x <= x1; x += 3.2) R(C.fe, x, y - 8, 0.6, 8);
+      if(i === levels.length - 1) return;
+      const ny = levels[i + 1], ax = i % 2 ? x0 + 4 : x1 - 4, bx = i % 2 ? x1 - 10 : x0 + 10;
+      g.lineWidth = 0.9; g.beginPath(); g.moveTo(ax, y + 1.6); g.lineTo(bx, ny); g.stroke();
+      g.lineWidth = 0.5; g.beginPath(); for(let t = 0.15; t < 1; t += 0.17){ const lx = ax + (bx - ax)*t, ly = y + 1.6 + (ny - y - 1.6)*t; g.moveTo(lx - 1.6, ly); g.lineTo(lx + 1.6, ly); } g.stroke(); }); };
+  const tree = tx => {
+    g.fillStyle = "rgba(0,0,0,.16)"; g.beginPath(); g.ellipse(tx + 4, 165, 15, 3.5, 0, 0, 7); g.fill();
+    R("#3a2f28", tx - 6, 166, 12, 5); R("#5e4230", tx - 1.2, 112, 2.6, 56);
     g.fillStyle = night ? "#1f4d34" : "#3a8541"; g.beginPath(); g.arc(tx, 106, 14, 0, 7); g.arc(tx - 10, 114, 9, 0, 7); g.arc(tx + 10, 114, 10, 0, 7); g.fill();
-    g.fillStyle = night ? "#2a6142" : "#58b058"; g.beginPath(); g.arc(tx - 4, 101, 6.5, 0, 7); g.arc(tx + 6, 108, 5.5, 0, 7); g.arc(tx - 9, 111, 4, 0, 7); g.fill(); }
-  // bank (senin binanın önünde)
-  { const bx = 184; g.fillStyle = "rgba(0,0,0,.15)"; g.fillRect(bx - 12, 169.5, 25, 1.4); g.fillStyle = "#1c1a1e"; g.fillRect(bx - 11, 162, 1.4, 8); g.fillRect(bx + 10, 162, 1.4, 8); g.fillRect(bx - 11, 153, 1.2, 9); g.fillRect(bx + 10, 153, 1.2, 9);
-    g.fillStyle = night ? "#6b4a33" : "#a8693c"; for(let i = 0; i < 2; i++) g.fillRect(bx - 12, 154 + i*3, 24, 1.8); g.fillRect(bx - 13, 161, 26, 2.2); }
-  // yayalar: biri köpeğini gezdiriyor, biri alışveriş torbasıyla yürüyor
-  const person = (x, coat, pants, skin, hair, bag) => { g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(x, 171.5, 4, 1, 0, 0, 7); g.fill();
-    g.fillStyle = pants; g.fillRect(x - 2, 162, 1.6, 9); g.fillRect(x + 0.6, 162, 1.6, 9); g.fillStyle = "#1c1a1e"; g.fillRect(x - 2.4, 170.4, 2.2, 1); g.fillRect(x + 0.4, 170.4, 2.2, 1);
-    g.fillStyle = coat; g.beginPath(); g.roundRect(x - 3, 153, 6, 10, 1.5); g.fill(); g.fillStyle = skin; g.beginPath(); g.arc(x, 150.6, 2.1, 0, 7); g.fill(); g.fillStyle = hair; g.beginPath(); g.arc(x, 150, 2.2, Math.PI, 0); g.fill();
-    if(bag){ g.fillStyle = bag; g.fillRect(x + 3, 158, 3, 3.6); g.strokeStyle = bag; g.lineWidth = 0.5; g.beginPath(); g.arc(x + 4.5, 158, 1, Math.PI, 0); g.stroke(); } };
-  person(160, "#2f3b5c", "#3a3438", "#d9a273", "#2a1d16", null); g.strokeStyle = "#1c1a1e"; g.lineWidth = 0.4; g.beginPath(); g.moveTo(162, 158); g.lineTo(168, 167); g.stroke();
-  g.fillStyle = "#c98a4b"; g.beginPath(); g.ellipse(170, 167, 3, 1.8, 0, 0, 7); g.fill(); g.beginPath(); g.arc(172.6, 165.6, 1.3, 0, 7); g.fill(); g.fillRect(167.5, 167.5, 0.8, 3); g.fillRect(171.4, 167.5, 0.8, 3);   // köpek
-  person(272, "#b08a5a", "#2c2e36", "#f1c9a5", "#7a4a2a", "#e0b6c8");
-  // fenerler (tabelaların önüne gelmesin)
-  for(const lx of [12, 143, 204]){ g.fillStyle = "#1c1a1e"; g.fillRect(lx, 128, 1.6, 44); g.fillRect(lx - 1.5, 170, 4.6, 2.5); g.beginPath(); g.moveTo(lx - 2.5, 128); g.lineTo(lx + 4, 128); g.lineTo(lx + 2.8, 121); g.lineTo(lx - 1.3, 121); g.fill();
-    g.fillStyle = night ? "#ffe9a8" : "#f3efe0"; g.fillRect(lx - 0.8, 122.5, 3.2, 4.5); g.fillStyle = "#1c1a1e"; g.fillRect(lx - 1.6, 119.5, 4.8, 1.6);
+    g.fillStyle = night ? "#2a6142" : "#58b058"; g.beginPath(); g.arc(tx - 4, 101, 6.5, 0, 7); g.arc(tx + 6, 108, 5.5, 0, 7); g.arc(tx - 9, 111, 4, 0, 7); g.fill(); };
+  const glow = (x, y, r, a) => { const rg = g.createRadialGradient(x, y, 1, x, y, r); rg.addColorStop(0, `rgba(255,214,120,${a})`); rg.addColorStop(1, "rgba(255,214,120,0)"); g.fillStyle = rg; g.fillRect(x - r, y - r, r*2, r*2); };
+  // sen, günlük kıyafetle: tişört, kot, beyaz ayakkabı; cilt rengin oyundaki gibi (birim: ayaklar 0'da, boy ~116). stretch: sabah kolların yukarıda gerinirsin
+  const skin = (typeof S !== "undefined" && S && S.skin) || "#c68642", hair = "#222";
+  const me = (x, by, s, stretch) => { const shirt = "#e85d4a", jeans = "#3d5a80";
+    g.save(); g.translate(x, by); g.scale(s, s); g.lineCap = "round";
+    g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(0, 1, 15, 3, 0, 0, 7); g.fill();
+    g.strokeStyle = jeans; g.lineWidth = 9; g.beginPath(); g.moveTo(-5, -50); g.lineTo(-7, -8); g.moveTo(5, -50); g.lineTo(7, -8); g.stroke();
+    g.fillStyle = "#f4f4f4"; g.beginPath(); g.roundRect(-14, -8, 12, 7, 3); g.roundRect(2, -8, 12, 7, 3); g.fill();
+    g.fillStyle = shirt; g.beginPath(); g.roundRect(-13, -94, 26, 46, 7); g.fill();
+    const hand = stretch ? [-19, -121] : [-16, -56], slv = stretch ? [-13.4, -95.5] : [-13, -75];
+    g.strokeStyle = skin; g.lineWidth = 6.5; g.beginPath(); g.moveTo(-11, -84); g.lineTo(hand[0], hand[1]); g.moveTo(11, -84); g.lineTo(-hand[0], hand[1]); g.stroke();
+    g.strokeStyle = shirt; g.lineWidth = 8.5; g.beginPath(); g.moveTo(-11, -88); g.lineTo(slv[0], slv[1]); g.moveTo(11, -88); g.lineTo(-slv[0], slv[1]); g.stroke();
+    g.fillStyle = skin; g.fillRect(-3.5, -100, 7, 8); g.beginPath(); g.arc(0, -106, 10, 0, 7); g.fill();
+    g.fillStyle = hair; g.beginPath(); g.arc(0, -110, 10, Math.PI, 0); g.fill();
+    g.restore(); };
+  // arkada uzak şehir: soluk, ara sokaklardan görünür
+  const back = [[94, 30, 70], [300, 12, 58]];
+  g.fillStyle = night ? "#2b2c4c" : "#bcc5d6"; for(const [x, w, t] of back) g.fillRect(x, t, w, 152 - t);
+  g.fillStyle = night ? "rgba(246,207,115,.4)" : "rgba(255,255,255,.45)";
+  for(const [x, w, t] of back) for(let y = t + 6; y < 144; y += 11) for(let xx = x + 4; xx < x + w - 4; xx += 8) if(((xx + y) >> 2) % 3) g.fillRect(xx, y, 3, 4);
+  // sol: kahverengi taş bina, altında yazısız şarküteri (sarkan lambalar)
+  R(C.brown, -4, 56, 110, 96); R(C.corn, -6, 50, 114, 6); for(let x = -4; x < 106; x += 5) R(C.corn, x, 56, 2.4, 2);
+  for(const y of [64, 90]) for(const x of [10, 42, 74]) win(x, y, 13, 17);
+  R(C.deli, -2, 116, 106, 36); R(night ? LIT : "#f2d79a", 6, 124, 34, 22); R(night ? LIT : "#f2d79a", 62, 124, 34, 22); R("#6b4a33", 45, 128, 12, 24);
+  for(const x of [8, 64]) for(let i = 0; i < 3; i++){ R("#3a3030", x + 4.7 + i*12, 120, 0.6, 4); g.fillStyle = "#fff8e8"; g.beginPath(); g.arc(x + 5 + i*12, 124, 2.2, 0, Math.PI); g.fill(); }
+  // sağ: krem taş bina, yangın merdiveni
+  R(C.cream, 306, 26, 60, 126); R(C.corn, 304, 20, 62, 6);
+  for(const y of [34, 64, 94]) for(const x of [314, 340]) win(x, y, 12, 17);
+  fireEscape(310, 360, [56, 86, 116]);
+  // senin binan: kırmızı tuğla, dişli korniş, çatıda ahşap su kulesi
+  const X0 = 118, X1 = 302, T = 34;
+  R(C.brick, X0, T, X1 - X0, 152 - T); R(C.corn, X0 - 4, T - 7, X1 - X0 + 8, 7); for(let x = X0 - 3; x < X1 + 3; x += 5) R(C.corn, x, T, 2.4, 2.4);
+  { const x = 146, ry = T - 7, d = night ? "#2a2433" : "#5a3f30", w = night ? "#4a3c4f" : "#9a6b45", b = night ? "#1c1820" : "#3d2a20";
+    R(d, x + 2, ry - 8, 1.2, 8); R(d, x + 19, ry - 8, 1.2, 8); R(d, x + 10.4, ry - 8, 1.2, 8); R(d, x + 2, ry - 5, 18, 0.8);
+    R(w, x, ry - 21, 22, 13); R(b, x, ry - 17.5, 22, 1); R(b, x, ry - 12.5, 22, 1);
+    g.fillStyle = b; g.beginPath(); g.moveTo(x - 1.5, ry - 21); g.lineTo(x + 11, ry - 27); g.lineTo(x + 23.5, ry - 21); g.closePath(); g.fill(); }
+  g.fillStyle = night ? "rgba(0,0,0,.18)" : "rgba(90,30,20,.18)"; for(let y = T + 6; y < 150; y += 6) g.fillRect(X0, y, X1 - X0, 0.6);   // tuğla sıraları
+  const F3 = 42, F2 = 74, F1 = 106;
+  for(const x of [128, 166, 214, 256]) win(x, F3, 14, 20);
+  for(const x of [128, 166]) win(x, F2, 14, 20);
+  for(const x of [128, 166, 214, 256]) win(x, F1, 14, 18);
+  fireEscape(122, 186, [66, 98, 128]);
+  // giriş kapısı, mavi kapı numarası
+  R(C.stone, 204, 128, 26, 3); R("#3b2a22", 208, 131, 18, 21); R(night ? LIT : "#9fc3dc", 211, 133, 12, 6); R("#2a1e18", 210, 140, 14, 12); R("#e9c46a", 221, 145, 1.4, 2.6);
+  R("#1f5fbf", 233, 134, 9, 6); g.fillStyle = "#fff"; g.font = "bold 5px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("7", 237.5, 137.3);
+  // senin dairen: ön duvarı açık oda, saate göre. 10 Ara (kullanıcı: "gece uyusun" → "23'te uyusun, araya akşam hâli ekle; camdan dışarı bakmasın, arkası dönük durmasın"):
+  // sabah 06-12 gerinirsin (içeri güneş vurur, yorgan ayak ucunda), 12-19 odada durursun, akşam 19-23 komodin lambası yanar, 23-06 ışık sönük, yatakta uyursun ("z z Z").
+  // Akşamla gece drawLife'ın gece bayrağına bağlı (gökyüzü 19'da kararır). Denemede window.LIFE_HOUR saati sabitler.
+  { const x0 = 202, x1 = 296, y0 = F2 - 4, y1 = F2 + 26, by = y1 - 4;
+    const hr = window.LIFE_HOUR ?? new Date().getHours(), mode = night ? (hr >= 23 || hr < 6 ? "sleep" : "evening") : hr >= 6 && hr < 12 ? "morning" : "day", eve = mode === "evening";
+    R(eve ? "#f3c97c" : "#f6e9d2", x0, y0, x1 - x0, y1 - y0);
+    R(eve ? "#a26f3e" : "#c4915c", x0, by, x1 - x0, 4); R(eve ? "#d9a960" : "#e6d3b3", x0, by - 1, x1 - x0, 1);
+    const wx = x1 - 22, wy = y0 + 4;   // pencere, adaçayı yeşili perdeler
+    R("#fff", wx - 1, wy - 1, 17, 15); R(night ? "#1d2556" : "#9fd3ff", wx, wy, 15, 13);
+    const moon = () => { g.fillStyle = "#fff4c8"; g.beginPath(); g.arc(wx + 10.5, wy + 4, 1.8, 0, 7); g.fill(); };
+    if(eve) moon();
+    if(!night){ if(mode === "morning"){ g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(wx + 11.6, wy + 3.6, 2, 0, 7); g.fill(); }   // sabah güneşi
+      g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(wx + 5.7, wy + 5.5, 3.6, 1.5, 0, 0, 7); g.fill(); }
+    R("#fff", wx + 7, wy, 1, 13); R("#7fa37f", wx - 3.6, wy - 2, 3.6, 17); R("#7fa37f", wx + 15, wy - 2, 3.6, 17); R("#6b4a33", wx - 4.6, wy - 3, 24.2, 1.2);
+    const beam = col => { g.fillStyle = col; g.beginPath(); g.moveTo(wx, wy + 13); g.lineTo(wx + 15, wy + 13); g.lineTo(wx + 1, y1); g.lineTo(wx - 17, y1); g.closePath(); g.fill(); };   // pencereden yere düşen ışık
+    if(mode === "morning") beam("rgba(255,222,130,.38)");
+    const bx = x0 + 3;   // yatak
+    R("#6b4a33", bx, by - 15, 2.4, 15); R("#6b4a33", bx, by - 2, 32, 2); R("#6b4a33", bx + 29.6, by - 8, 2.4, 8); R("#fff", bx + 2, by - 8, 28, 5);
+    if(mode === "day" || eve){ R("#4f7cac", bx + 11, by - 9, 19, 6); R("#3d6694", bx + 11, by - 9, 19, 1.2); }   // toplanmış yatak
+    if(mode === "morning"){ R("#4f7cac", bx + 20, by - 8.6, 10, 5.6); R("#3d6694", bx + 20, by - 8.6, 1.4, 5.6); }   // yorgan ayak ucuna atılmış
+    g.fillStyle = "#fff"; g.beginPath(); g.ellipse(bx + 7, by - 9, 4.4, 2.3, 0, 0, 7); g.fill();
+    if(mode === "sleep"){ const hx = bx + 8, hy = by - 10.6;   // başın yastıkta, yorgan omzuna kadar
+      g.fillStyle = skin; g.beginPath(); g.arc(hx, hy, 2.1, 0, 7); g.fill();
+      g.fillStyle = hair; g.beginPath(); g.arc(hx, hy, 2.2, Math.PI*0.6, Math.PI*1.5); g.fill();
+      g.fillStyle = "#4f7cac"; g.beginPath(); g.moveTo(bx + 10, by - 3); g.lineTo(bx + 10, by - 9.4); g.quadraticCurveTo(bx + 15, by - 12.6, bx + 21, by - 10.4);
+      g.quadraticCurveTo(bx + 26, by - 9.4, bx + 28, by - 11.2); g.quadraticCurveTo(bx + 30.4, by - 11, bx + 30, by - 3); g.closePath(); g.fill();
+      R("#f4f4f4", bx + 10, by - 9.6, 1.5, 6.6); }   // nevresimin kıvrık ağzı
+    const px = bx + 17, py = y0 + 4;   // yatağın üstünde manzara tablosu
+    R("#6b4a33", px, py, 15, 11); R("#9fd3ff", px + 1.2, py + 1.2, 12.6, 8.6);
+    g.fillStyle = "#6dbb63"; g.beginPath(); g.moveTo(px + 1.2, py + 9.8); g.quadraticCurveTo(px + 6, py + 3.5, px + 13.8, py + 9.8); g.closePath(); g.fill();
+    g.fillStyle = "#ffd23f"; g.beginPath(); g.arc(px + 10.5, py + 3.6, 1.6, 0, 7); g.fill();
+    const nx = bx + 34;   // komodin ve lamba
+    R("#8a5a3a", nx, by - 7, 8, 7); R("#6b4a33", nx + 0.6, by - 3.8, 6.8, 0.6); R("#6b4a33", nx + 3.5, by - 10, 1, 3);
+    g.fillStyle = eve ? "#fff1c2" : "#f1e3c4"; g.beginPath(); g.moveTo(nx + 1.4, by - 10); g.lineTo(nx + 6.6, by - 10); g.lineTo(nx + 5.4, by - 13.6); g.lineTo(nx + 2.6, by - 13.6); g.closePath(); g.fill();
+    const cx = x0 + 47, cy = y0 + 7;   // duvar saati
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(cx, cy, 3.4, 0, 7); g.fill(); g.strokeStyle = "#3a3030"; g.lineWidth = 0.6; g.stroke();
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx, cy - 2.2); g.moveTo(cx, cy); g.lineTo(cx + 1.6, cy + 0.6); g.stroke();
+    R("#c86b3c", x1 - 17, by - 5, 6, 5);   // pencerenin altında saksı
+    g.fillStyle = "#3f8a3e"; g.beginPath(); g.arc(x1 - 14, by - 7.5, 3.4, 0, 7); g.arc(x1 - 16.4, by - 9.5, 2.2, 0, 7); g.arc(x1 - 11.6, by - 9.5, 2.2, 0, 7); g.fill();
+    if(eve){ g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, y1 - y0); g.clip(); glow(nx + 4, by - 12, 46, 0.45); g.restore(); }   // akşam: lamba odayı ısıtır
+    if(mode !== "sleep") me(x0 + 57, by, 0.205, mode === "morning");
+    if(mode === "sleep"){   // ışık sönük: oda kararır, aydan soluk ışık, başının üstünde "z z Z"
+      R("rgba(22,36,110,.55)", x0, y0, x1 - x0, y1 - y0); beam("rgba(190,205,255,.14)"); moon();
+      g.fillStyle = "#eef1ff"; g.textAlign = "center"; g.textBaseline = "middle";
+      [[bx + 11.5, by - 14.6, 4, "z"], [bx + 14, by - 18.2, 5, "z"], [bx + 12, by - 22.4, 6.2, "Z"]].forEach(([zx, zy, f, t]) => { g.font = `800 ${f}px sans-serif`; g.fillText(t, zx, zy); }); }
+    const cut = night ? "#2e3048" : "#8e7b68";   // kesit kenarları: döşeme ve duvar kalınlığı
+    R(cut, x0 - 3, y0 - 3, x1 - x0 + 6, 3); R(cut, x0 - 3, y1, x1 - x0 + 6, 3); R(cut, x0 - 3, y0 - 3, 3, y1 - y0 + 6); R(cut, x1, y0 - 3, 3, y1 - y0 + 6);
+    if(eve) glow(249, F2 + 11, 66, 0.2); }
+  // kaldırım, bordür, yol
+  R(night ? "#5e5f68" : "#d4d2cc", 0, 152, 360, 21);
+  g.fillStyle = night ? "rgba(0,0,0,.15)" : "rgba(120,115,105,.18)"; for(let x = 30; x < 360; x += 60) g.fillRect(x, 154.5, 0.6, 18.5);
+  R(night ? "#77777f" : "#ecebe6", 0, 173, 360, 3); R("rgba(0,0,0,.2)", 0, 176, 360, 1);
+  R(night ? "#2c2e36" : "#474a54", 0, 177, 360, 13); g.fillStyle = night ? "#c9c08a" : "#f2d24b"; for(let x = 4; x < 360; x += 22) g.fillRect(x, 183, 12, 1.4);
+  // kapıya çıkan basamaklar ve siyah korkuluklar
+  for(let i = 0; i < 4; i++) R(night ? (i % 2 ? "#6c6c74" : "#77777f") : (i % 2 ? "#cfc6b8" : "#ddd5c8"), 205 - i*2, 152 + i*2.4, 24 + i*4, 2.4);
+  g.strokeStyle = "#141318"; g.lineWidth = 1; g.beginPath(); g.moveTo(206, 140); g.lineTo(198, 161); g.moveTo(228, 140); g.lineTo(236, 161); g.stroke(); R("#141318", 197, 158, 2, 4); R("#141318", 235, 158, 2, 4);
+  tree(110); tree(304);
+  { const lx = 186;   // sokak lambası
+    R("#1c1a1e", lx, 128, 1.6, 44); R("#1c1a1e", lx - 1.5, 170, 4.6, 2.5); g.beginPath(); g.moveTo(lx - 2.5, 128); g.lineTo(lx + 4, 128); g.lineTo(lx + 2.8, 121); g.lineTo(lx - 1.3, 121); g.fill();
+    R(night ? "#ffe9a8" : "#f3efe0", lx - 0.8, 122.5, 3.2, 4.5); R("#1c1a1e", lx - 1.6, 119.5, 4.8, 1.6);
     if(night){ const rg = g.createRadialGradient(lx + 0.8, 125, 1, lx + 0.8, 140, 30); rg.addColorStop(0, "rgba(255,226,150,.45)"); rg.addColorStop(1, "rgba(255,226,150,0)"); g.fillStyle = rg; g.fillRect(lx - 30, 110, 62, 66); } }
-  g.fillStyle = "#d63a3a"; g.fillRect(232, 163, 4, 8); g.beginPath(); g.arc(234, 163, 2.4, Math.PI, 0); g.fill(); g.fillRect(230.6, 165.5, 6.8, 1.6);    // yangın musluğu
+  { const x = 276, y = 168;   // yangın musluğu
+    R("#d63a3a", x - 2, y - 8, 4, 8); g.fillStyle = "#d63a3a"; g.beginPath(); g.arc(x, y - 8, 2.4, Math.PI, 0); g.fill(); R("#d63a3a", x - 3.4, y - 5.5, 6.8, 1.6); R("#b02a2a", x - 2.6, y - 1, 5.2, 1); }
+  { const x = 246, y = 165;   // bisiklet
+    g.strokeStyle = "#1c1a1e"; g.lineWidth = 0.9; g.beginPath(); g.arc(x, y, 4, 0, 7); g.moveTo(x + 16, y); g.arc(x + 12, y, 4, 0, 7); g.stroke();
+    g.strokeStyle = "#e63946"; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 5, y - 6); g.lineTo(x + 10, y - 6); g.lineTo(x + 12, y); g.moveTo(x + 5, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y); g.moveTo(x + 6, y); g.lineTo(x + 10, y - 6); g.stroke();
+    g.strokeStyle = "#1c1a1e"; g.beginPath(); g.moveTo(x + 10, y - 6); g.lineTo(x + 10.5, y - 8.5); g.lineTo(x + 12.5, y - 8.5); g.moveTo(x + 4, y - 7.5); g.lineTo(x + 7, y - 7.5); g.stroke(); }
+  if(window.LIFE_CAT || new Date().getMinutes() % 3 === 0){ const x = 289, y = 162;   // arada bir kara kedi (evlerdeki gibi)
+    g.fillStyle = "#15151c"; g.beginPath(); g.ellipse(x, y, 3.4, 3.8, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x, y - 5, 2.6, 0, 7); g.fill();
+    g.beginPath(); g.moveTo(x - 2.2, y - 6.2); g.lineTo(x - 1.8, y - 8.8); g.lineTo(x - 0.6, y - 6.6); g.fill(); g.beginPath(); g.moveTo(x + 2.2, y - 6.2); g.lineTo(x + 1.8, y - 8.8); g.lineTo(x + 0.6, y - 6.6); g.fill();
+    g.strokeStyle = "#15151c"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y + 2.5); g.quadraticCurveTo(x + 8, y + 1, x + 6.5, y - 3.5); g.stroke(); }
+  // 10 Ara (kullanıcı: "araba caddeye paralel park etsin"): arabaların kaldırım boyunca park eder; ilki senin binanın önünde, sonrakiler şarküterinin ve sağdaki binanın önünde
+  ["araba", "sporaraba", "suv"].filter(owns).forEach((id, i) => drawCarSide(g, [148, 52, 333][i], 181, 50, id, night));
+  g.restore();
 }
 function drawLife(c){
   const g = c.getContext("2d"), W2 = 360, H2 = 190, lv = homeLv(), hr = new Date().getHours(), night = window.LIFE_NIGHT != null ? window.LIFE_NIGHT : hr >= 19 || hr < 6;
@@ -5420,10 +5587,10 @@ function drawLife(c){
   // ev
   const hk = owns("villa") ? ["villa", 178, 150] : owns("buyukev") ? ["bighouse", 160, 152] : owns("ev") ? ["house", 140, 158] : null;
   if(hk){ const img = lifeImg(hk[0]); if(img.complete && img.naturalWidth) g.drawImage(img, hk[2], 152 - hk[1]*0.76, hk[1], hk[1]); }
-  else drawWalkups(g, night);   // 9 Ara: kiralık daire = yan yana tuğla apartmanlar (yangın merdivenli)
+  else drawWalkups(g, night);   // 10 Ara: kiralık daire = New York tuğla apartmanı, senin dairen önü açık kesitle görünür
   // arabalar dik park, önleri görünür: garaj varsa en son alınan dışarıda, diğerleri içeride; yoksa hepsi otoparkta yan yana
   if(gar){ if(cars.length) drawCarFront(g, 127, 184, 42, cars[cars.length - 1], night); }
-  else cars.forEach((id, i) => drawCarFront(g, 25 + i*50, 184, 42, id, night));
+  else if(hk) cars.forEach((id, i) => drawCarFront(g, 25 + i*50, 184, 42, id, night));   // kiradayken arabalar drawWalkups'ta caddeye paralel park eder
   // bahçe
   if(lv >= 2){ for(const [x, y, r] of [[300, 112, 16], [344, 118, 13], [140, 124, 10]]){ g.fillStyle = "#6b4a33"; g.fillRect(x - 2, y, 4, 150 - y); g.fillStyle = night ? "#22553a" : "#3f9a4a"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = night ? "#2d6b47" : "#57b45a"; g.beginPath(); g.arc(x - r*0.3, y - r*0.3, r*0.6, 0, 7); g.fill(); }
     const fl = ["#ff6b8b", "#ffd23f", "#ff8c42", "#c77dff"]; for(let i = 0; i < 14; i++){ g.fillStyle = fl[i % 4]; g.beginPath(); g.arc(158 + i*9, 156 + (i % 2)*2, 2, 0, 7); g.fill(); } }
@@ -6273,9 +6440,13 @@ function drawAim(){
   // 8 Aralık 2026 (kullanıcı): parmağın çekildiği yerden uzayan noktalı çizgi kaldırıldı
 }
 // Dokunma tanıtımı: hayalet parmak (x, y) noktasına iner, halka yayılır; altta kısa yazı
-function tagText(t, x, y, col){
-  ctx.save(); ctx.font = "800 15px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
-  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.65)"; ctx.strokeText(t, x, y); ctx.fillStyle = col; ctx.fillText(t, x, y); ctx.restore();
+// 10 Ara 2026 (maç ekranı): sahadaki kısa yazılar ("DOKUN → PAS", "BEKLE…") koyu hap içinde, ipucu yazısıyla aynı görünüm
+function tagPill(t, x, y){
+  ctx.save(); ctx.font = "800 16px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center";
+  const w = ctx.measureText(t).width + 26, h = 27; x = clamp(x, w/2 + 6, W - w/2 - 6);
+  ctx.fillStyle = "rgba(9,14,34,.9)"; ctx.beginPath(); ctx.roundRect(x - w/2, y - 19, w, h, h/2); ctx.fill();
+  ctx.strokeStyle = "rgba(255,255,255,.9)"; ctx.lineWidth = 1.6; ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.fillText(t, x, y); ctx.restore();
 }
 function drawTapGuide(x, y, label){
   const k = (M.t % 1.1)/1.1, down = k > 0.35 && k < 0.6, e = k < 0.35 ? 1 - k/0.35 : 0;
@@ -6286,7 +6457,7 @@ function drawTapGuide(x, y, label){
   ctx.fillStyle = "rgba(255,255,255,.38)"; ctx.beginPath(); ctx.arc(x, fy, down ? 16 : 20, 0, Math.PI*2); ctx.fill();
   ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, fy, down ? 16 : 20, 0, Math.PI*2); ctx.stroke();
   ctx.restore();
-  tagText(label, clamp(x, 56, W - 56), y + 44, "#ffffff");
+  tagPill(label, x, y + 50);
 }
 function tutorPath(alpha){   // rehber: sayı olan yay (sarı kesik çizgi)
   const g = M.tutor; ctx.save(); ctx.strokeStyle = `rgba(255,200,61,${alpha})`; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]); ctx.lineDashOffset = -M.t*20;
@@ -6471,24 +6642,31 @@ function drawMeter(){
   ctx.restore();
 }
 
+/* 10 Ara 2026 (maç ekranı): sürüş ve top çalma çubuğu daha kalın ve uzun ekranlarda alttaki boşlukta (başparmağa yakın); üstünde hep ne yapacağın yazar.
+   Kısa ekranlarda (iPhone SE) eski yerinde (y=600) kalır. Dokunma ekranın her yerinde geçerli. İlk kez açılınca yeşil bölgede yanıp sönen halka sürer. */
 function drawDriveBar(){
-  const z = driveZones(), m = driveMarker();
-  const x0 = 50, x1 = 350, y = 600, h = 16, w = x1-x0;
-  ctx.fillStyle = "rgba(0,0,0,.6)";
-  ctx.beginPath(); ctx.roundRect(x0-4, y-4, w+8, h+8, 10); ctx.fill();
-  ctx.fillStyle = "#5a2a3a"; ctx.fillRect(x0, y, w, h);
-  ctx.fillStyle = "#ffcc4d"; ctx.fillRect(x0 + w*z.y0, y, w*(z.y1-z.y0), h);
-  ctx.fillStyle = "#38d39f"; ctx.fillRect(x0 + w*z.g0, y, w*(z.g1-z.g0), h);
-  ctx.fillStyle = "#fff"; ctx.fillRect(x0 + w*m - 2, y-6, 4, h+12);
-  ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#1a0d00";
-  ctx.fillText(M.type === "defend" ? Lg("ÇAL","STEAL") : Lg("SMAÇ","DUNK"), x0 + w*(z.g0+z.g1)/2, y+12);
-  if(M.tip){   // ilk kez: yeşil bölgede yanıp sönen dokunma halkası
-    const gx = x0 + w*(z.g0+z.g1)/2, inG = m >= z.g0 && m <= z.g1, r = 15 + Math.sin(M.t*10)*3;
-    ctx.strokeStyle = inG ? "#fff" : "rgba(255,255,255,.45)"; ctx.lineWidth = inG ? 3 : 2;
-    ctx.beginPath(); ctx.arc(gx, y + h/2, r, 0, Math.PI*2); ctx.stroke();
-    ctx.fillStyle = "#fff"; ctx.font = "bold 13px sans-serif";
-    ctx.fillText(inG ? Lg("ŞİMDİ DOKUN!","TAP NOW!") : Lg("YEŞİLDE DOKUN","TAP ON GREEN"), gx, y - 14);
-  }
+  const z = driveZones(), m = driveMarker(), def = M.type === "defend";
+  ctx.save(); unzoom();
+  const vb = (cv.clientHeight - offY)/scale;   // ekranın alt kenarının dünya koordinatı
+  const x0 = 34, x1 = 366, w = x1 - x0, h = 24, y = Math.max(600, vb - 96), inG = m >= z.g0 && m <= z.g1;
+  const gx = x0 + w*(z.g0 + z.g1)/2;
+  ctx.fillStyle = "rgba(6,10,23,.8)"; ctx.beginPath(); ctx.roundRect(x0 - 7, y - 7, w + 14, h + 14, 15); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y, w, h, 9); ctx.clip();
+  ctx.fillStyle = "#4a2436"; ctx.fillRect(x0, y, w, h);
+  ctx.fillStyle = "#ffcc4d"; ctx.fillRect(x0 + w*z.y0, y, w*(z.y1 - z.y0), h);
+  ctx.fillStyle = "#38d39f"; ctx.fillRect(x0 + w*z.g0, y, w*(z.g1 - z.g0), h);
+  const gl = ctx.createLinearGradient(0, y, 0, y + h); gl.addColorStop(0, "rgba(255,255,255,.3)"); gl.addColorStop(.55, "rgba(255,255,255,0)");
+  ctx.fillStyle = gl; ctx.fillRect(x0, y, w, h); ctx.restore();
+  ctx.textAlign = "center";
+  const mx = x0 + w*m; ctx.save(); ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 5; ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.roundRect(mx - 3, y - 10, 6, h + 20, 3); ctx.fill(); ctx.restore();
+  ctx.lineJoin = "round"; ctx.font = "800 italic 17px 'Barlow Condensed', sans-serif";
+  const cap = M.tip && inG ? Lg("ŞİMDİ DOKUN!","TAP NOW!") : def ? Lg("YEŞİLDE DOKUN → TOP ÇAL","TAP ON GREEN → STEAL") : Lg("YEŞİLDE DOKUN → SMAÇ","TAP ON GREEN → DUNK");
+  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText(cap, W/2, y - 15);
+  ctx.fillStyle = M.tip && inG ? "#7ff0bd" : "#ffffff"; ctx.fillText(cap, W/2, y - 15);
+  if(M.tip){ const r = 17 + Math.sin(M.t*10)*3;   // ilk kez: yeşil bölgede yanıp sönen dokunma halkası
+    ctx.strokeStyle = inG ? "#fff" : "rgba(255,255,255,.5)"; ctx.lineWidth = inG ? 3 : 2; ctx.beginPath(); ctx.arc(gx, y + h/2, r, 0, Math.PI*2); ctx.stroke(); }
+  ctx.restore();
 }
 
 /* =========================================================
@@ -6897,11 +7075,17 @@ function showMoCard(){
   const m = M.mo; if(!m) return;
   const head = m.type === "defense" ? `<h4 class="def">${Lg("SAVUNMA!","DEFENSE!")}</h4>` : m.type === "heave" ? `<h4 class="clutch">${Lg("SON SANİYE!","BUZZER BEATER!")}</h4>` : m.clutch ? `<h4 class="clutch">${Lg("KRİTİK AN!","CLUTCH TIME!")}</h4>` : `<h4>${Lg("TOP SENDE!","YOUR BALL!")}</h4>`;
   const [, rem, qs] = clockParts(M.gt);
+  // 10 Ara 2026 (maç ekranı): hücumda öne çıkan, durumun anlattığı hamle (ilk seçenek); savunmada şansı yüksek olan, kartın mavisiyle
+  const ids = moOpts(m), def = m.type === "defense", pc = id => Math.min(0.95, moChance(id, m.type));
+  let hot = 0; if(def) ids.forEach((id, i) => { if(pc(id) > pc(ids[hot]) + 1e-9) hot = i; });
+  const tip = S.career.g === 0 && (def ? !M.defTip : M.cur <= 1);   // ilk maçta kısa açıklama: hücumda ilk anda, savunmada ilk savunma anında
+  if(tip && def) M.defTip = true;
+  $("moCard").classList.toggle("def", def);
   $("moCard").innerHTML = `<div class="mo-head">${head}<span>${qs} · ${mmss(rem)} · ${M.us}–${M.them}</span></div>
     <div class="mo-sit">${sayT(m.clutch ? "clutch" : m.type, m.c, KC, "c_")[0]}</div>
     <div class="mo-timer" id="moTimer"><i id="moBar"></i></div>
-    <div class="mo-opts">${moOpts(m).map((id,i)=>moOptHtml(id, i === 0 && m.type !== "defense", m)).join("")}</div>
-    ${S.career.g === 0 && M.cur <= 1 && m.type !== "defense" ? `<div class="mo-tip">${Lg("Şut ve sürüşte atış sahnesine geçer, atışı kendin yaparsın.","Shots and drives open the shot scene, where you take the shot yourself.")}</div>` : ""}
+    <div class="mo-opts">${ids.map((id,i)=>moOptHtml(id, i === hot, m)).join("")}</div>
+    ${tip ? `<div class="mo-tip">${def ? Lg("Blok ve top çalmada sahneye geçer, zamanlamayı kendin yaparsın.","Block and steal open a scene where you time it yourself.") : Lg("Şut ve sürüşte atış sahnesine geçer, atışı kendin yaparsın.","Shots and drives open the shot scene, where you take the shot yourself.")}</div>` : ""}
 `;
   $("mo").classList.add("on");
   m.shown = true; m.t = MO_TIME;
