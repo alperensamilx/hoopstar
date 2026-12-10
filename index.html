@@ -901,7 +901,7 @@
      Yaşam (vLife): ev sahnesi + Evim / Ailem / Mahallem. Mağaza (vShop): Performans / Aksesuar / Lüks, bakiye kartı yok (üstte zaten var).
      Sponsor sekmesi kalktı: Merkez'de tek satır, dokununca Merkez'in alt sayfası (vSpon, geri düğmeli). --- */
   #vShop .bal{display:none}
-  #vShop .stabs{margin-top:0}
+  #vShop .stabs{margin-top:0;grid-template-columns:repeat(4,1fr)}
   .y-golux{display:flex;align-items:center;gap:10px;width:100%;margin:12px 0 0;padding:10px 14px;box-sizing:border-box;border:0;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);color:#dfe6ff;font:700 13.5px/1.3 var(--ui);text-align:left;cursor:pointer}
   .y-golux img{width:30px;height:30px;flex:none}
   .y-golux span{flex:1}
@@ -1204,11 +1204,11 @@
       <div id="vSpon" class="view"></div>
     </div>
     <nav class="nav" id="nav">
-      <button data-tab="vHub" class="on"><span class="nv-ic"><img src="assets/em/stadium.png" alt=""></span><span data-en="Home">Merkez</span><i class="badge" id="bSpon"></i></button>
-      <button data-tab="vTrain"><span class="nv-ic"><img src="assets/em/biceps.png" alt=""></span><span data-en="Training">Antrenman</span><i class="badge" id="bTrain"></i></button>
+      <button data-tab="vHub" class="on"><span class="nv-ic"><img src="assets/em/stadium.png" alt=""></span><span data-en="Career">Kariyer</span><i class="badge" id="bSpon"></i></button>
+      <button data-tab="vTrain"><span class="nv-ic"><img src="assets/em/baller.png" alt=""></span><span data-en="Training">Antrenman</span><i class="badge" id="bTrain"></i></button>
       <button class="playfab" data-act="play" id="playBtn"><span class="orb"><img id="playIc" src="assets/em/ball.png" alt=""></span><span id="playLbl">MAÇ</span></button>
+      <button data-tab="vShop"><span class="nv-ic"><img src="assets/em/store.png" alt=""></span><span data-en="Shop">Mağaza</span><i class="badge" id="bShop"></i></button>   <!-- 10 Ara 2026 (kullanıcı): Yaşam en sağda -->
       <button data-tab="vLife"><span class="nv-ic"><img src="assets/em/house-garden.png" alt=""></span><span data-en="Life">Yaşam</span><i class="badge" id="bLife"></i></button>
-      <button data-tab="vShop"><span class="nv-ic"><img src="assets/em/store.png" alt=""></span><span data-en="Shop">Mağaza</span><i class="badge" id="bShop"></i></button>
     </nav>
   </section>
 
@@ -2104,7 +2104,7 @@ function renderTrain(){
 /* v2.0 (kullanıcı: "market kategori kategori olsun, aksesuar çok altta kalıyor, üstte seçilsin; varsayılan enerji içeceği, antrenman topu, diyetisyen, fizyoterapist;
    diğer alımlar moral başlığında, ailene ev / araba gibi moral verici şeyler de olsun"): mağaza üstte dört sekme. Mağazaya her girişte Performans açılır. */
 let SHOP_TAB = "perf", LIFE_TAB = "ev";   // 10 Ara 2026 (kullanıcı: "C olsun"): Mağaza ve Yaşam ayrı sekmeler, ayrı alt sekmeler
-const SHOP_TABS = [["perf", "bolt", () => Lg("Performans", "Boosts")], ["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["kendine", "car", () => Lg("Lüks", "Luxury")]];   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme   // 10 Ara 2026: Evim ve Moral Yaşam'a geçti (LIFE_TABS)
+const SHOP_TABS = [["perf", "bolt", () => Lg("Performans", "Boosts")], ["acc", "shoe", () => Lg("Aksesuar", "Gear")], ["kendine", "car", () => Lg("Lüks", "Luxury")], ["family", "heart", () => Lg("Aile", "Family")]];   // 10 Ara 2026 (kullanıcı): Mağaza'da da Aile sekmesi (Yaşam › Ailem ile aynı hediyeler; anahtar "family", Yaşam'ın "aile"siyle karışmasın)   // 8 Aralık 2026 (kullanıcı): Kendine sekmesi Moral'den önce, adı Lüks   // 8 Aralık 2026: Moral = Ailene + Mahalle Sahası, Kendine ayrı sekme   // 10 Ara 2026: Evim ve Moral Yaşam'a geçti (LIFE_TABS)
 const LIFE_TABS = [["ev", "house-garden", () => Lg("Evim", "Home")], ["aile", "heart", () => Lg("Ailem", "Family")], ["mah", "cityscape", () => Lg("Mahallem", "Neighborhood")]];   // Ailem = moral + aile hediyeleri, Mahallem = saha + akademi
 const SHOP_CAT = {perf:["icecek", "top", "diyet", "fizyo", "hoca"], aile:["anneCicek", "aileTatil", "aileAraba", "aileEv"], kendine:["kulaklik", "araba", "sporaraba", "suv", "saat", "ev", "buyukev", "villa"]};
 function shopCard(it){
@@ -2136,7 +2136,8 @@ function renderShop(){
   else life = `${homeCard()}<button class="y-golux" data-act="toluxury">${im("car", "")}<span>${Lg("Yeni ev ve araba: <b>Mağaza › Lüks</b>", "New homes and cars: <b>Shop › Luxury</b>")}</span><i>›</i></button>`;
   $("vLife").innerHTML = `${lifeCard()}${stabs(LIFE_TABS, LIFE_TAB)}${life}`;
   let body = "";
-  if(tab === "kendine") body = `<p class="hint">${Lg("Emeğinin karşılığını al: kendine aldıkların taraftar ve her hafta moral getirir.", "Enjoy what you earned: treats for yourself bring fans and weekly morale.")}</p>${grid(SHOP_CAT.kendine)}`;
+  if(tab === "family") body = `<p class="hint">${Lg("Ailene aldıkların moralini yükseltir. Araba ve ev her hafta da moral getirir.", "Gifts for your family lift your morale. A car or a house adds morale every week too.")}</p>${grid(SHOP_CAT.aile)}`;
+  else if(tab === "kendine") body = `<p class="hint">${Lg("Emeğinin karşılığını al: kendine aldıkların taraftar ve her hafta moral getirir.", "Enjoy what you earned: treats for yourself bring fans and weekly morale.")}</p>${grid(SHOP_CAT.kendine)}`;
   else if(tab === "acc") body = `<p class="hint">${Lg(`Tarzın taraftar getirir: takılı her aksesuar maç sonu taraftar kazancını <b>%${ACC_FANS*100}</b> artırır. Maçta oyuncunda görünür.`,
       `Style brings fans: each accessory you wear adds <b>${ACC_FANS*100}%</b> to the fans you win after a game. They show on your player in games.`)}</p>
     <div class="sgrid">${ACC.map(a=>{   // v0.15: karta dokununca dolap açılır (önizleme, model, renk, al/tak)
@@ -2159,7 +2160,7 @@ function renderSpon(){
   const slots = SPON_SLOT_TIER.map((t, i)=>{ const sp = SPONSORS.find(s=>s.id===S.sponsors[i]);
     if(i >= maxSpon()) return `<div class="slot lk" title="${TIERS[t].nm}"><img src="assets/em/lock.png" alt=""><small>${TIERS[t].nm}</small></div>`;   // kilitli yuva: hangi seviyede açılır
     return sp ? `<div class="slot full">${emo(sp.ic,"")}</div>` : `<div class="slot">${plusGlyph}</div>`; }).join("");
-  $("vSpon").innerHTML = `<div class="y-subhead"><button data-tab="vHub">‹ ${Lg("Merkez","Home")}</button><b>${Lg("Sponsorlar","Sponsors")}</b></div><section class="pn sphead"><div><small>${Lg("HAFTALIK GELİR","WEEKLY INCOME")}</small><b>${fmt(sponsorWeekly())}</b></div><div class="slots">${slots}</div></section>
+  $("vSpon").innerHTML = `<div class="y-subhead"><button data-tab="vHub">‹ ${Lg("Kariyer","Career")}</button><b>${Lg("Sponsorlar","Sponsors")}</b></div><section class="pn sphead"><div><small>${Lg("HAFTALIK GELİR","WEEKLY INCOME")}</small><b>${fmt(sponsorWeekly())}</b></div><div class="slots">${slots}</div></section>
     <p class="hint">${Lg(`Taraftarın arttıkça büyük markalar kapını çalar. Aynı anda en fazla ${maxSpon()} sponsorla çalışabilirsin; ödemeler her hafta yatar.`,
       `As your fan base grows, bigger brands come knocking. You can have up to ${maxSpon()} sponsors at a time; they pay every week.`)}</p>
     ${SPONSORS.map(sp=>{
