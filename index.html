@@ -464,7 +464,7 @@
   @keyframes logoIn{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
   .logo-ball{display:block;width:210px;height:210px;margin:0 auto -70px;animation:spin 20s linear infinite;filter:drop-shadow(0 0 44px rgba(255,106,0,.5))}
   .l4{margin-top:10px;font-size:14px;font-style:italic;color:var(--muted)}
-  @media (max-height:740px){ .hero{display:none!important} }
+  @media (max-height:740px){ .hero:not(#tHero){display:none!important} }
   .hero{position:absolute;left:0;right:0;bottom:calc(var(--sbm) + 176px);height:clamp(0px,calc(100vh - 600px),230px);display:flex;justify-content:center;pointer-events:none;
     -webkit-mask-image:linear-gradient(0deg,transparent 0,#000 34%);mask-image:linear-gradient(0deg,transparent 0,#000 34%);animation:upIn .8s .1s both}
   .hero::before{content:"";position:absolute;left:50%;bottom:4%;width:300px;height:120px;margin-left:-150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,170,90,.32),transparent)}
@@ -1041,6 +1041,23 @@
   .y-frac{float:right;opacity:.7}
   .y-bwrap{max-height:60vh;overflow:auto;-webkit-overflow-scrolling:touch}
   .y-ft:disabled{opacity:.6}
+  /* 10 Ara 2026 (kullanıcı: "ilk giriş ekranı garip duruyor"): logo, oyuncu ve düğmeler alt alta akar, hiçbir ekran boyunda üst üste binmez.
+     Oyuncu arada kalan boşluğu doldurur; yer yetmezse (fitTitleHero) gizlenir. Ayarlar ile Hikâye yan yana. */
+  #title{justify-content:flex-start}
+  #title .logo{flex:none;margin-top:calc(var(--st) + clamp(44px,7.5vh,84px))}
+  #title .logo-ball{width:clamp(108px,21vh,200px);height:clamp(108px,21vh,200px);margin-bottom:calc(clamp(108px,21vh,200px)*-.33)}
+  #title .l1{font-size:clamp(32px,5.2vh,46px)}
+  #title .l2{font-size:clamp(60px,9.4vh,86px)}
+  #title .l3{margin-top:clamp(8px,1.5vh,16px)}
+  #title .hero{position:relative;inset:auto;flex:1 1 0;min-height:0;height:auto;max-height:250px;width:100%;margin:10px 0 -6px;
+    -webkit-mask-image:linear-gradient(0deg,transparent 0,#000 26%);mask-image:linear-gradient(0deg,transparent 0,#000 26%)}
+  #title .hero.off{visibility:hidden}
+  #title .title-actions{position:relative;left:auto;right:auto;bottom:auto;flex:none;width:calc(100% - 48px);max-width:420px;margin:auto auto calc(var(--sbm) + 40px)}
+  #title .hero + .title-actions{margin-top:0}
+  .t-pair{display:flex;gap:10px}.t-pair .btn{flex:1;min-width:0;white-space:nowrap;padding-left:0;padding-right:0}
+  #title .ver{bottom:calc(var(--sbm) + 14px);color:rgba(255,255,255,.4);z-index:2}
+  #freeQuit.on{display:flex;align-items:center;gap:6px}
+  #freeQuit svg{width:18px;height:18px;flex:none;color:#ffd86b}
 </style>
 </head>
 <body>
@@ -1097,7 +1114,7 @@
       <div id="vSpon" class="view"></div>
     </div>
     <nav class="nav" id="nav">
-      <button data-tab="vHub" class="on"><span class="nv-ic"><img src="assets/em/house.png" alt=""></span><span data-en="Home">Merkez</span></button>
+      <button data-tab="vHub" class="on"><span class="nv-ic"><img src="assets/em/star.png" alt=""></span><span data-en="Home">Merkez</span></button>
       <button data-tab="vTrain"><span class="nv-ic"><img src="assets/em/biceps.png" alt=""></span><span data-en="Training">Antrenman</span><i class="badge" id="bTrain"></i></button>
       <button class="playfab" data-act="play" id="playBtn"><span class="orb"><img id="playIc" src="assets/em/ball.png" alt=""></span><span id="playLbl">MAÇ</span></button>
       <button data-tab="vShop"><span class="nv-ic"><img src="assets/em/house-garden.png" alt=""></span><span data-en="Life">Yaşam</span><i class="badge" id="bShop"></i></button>
@@ -1137,7 +1154,7 @@
     </div>
     <div id="banner"></div>
     <div id="hint"></div>
-    <button id="freeQuit" data-act="freequit">✕ <span data-en="FINISH">BİTİR</span></button>
+    <button id="freeQuit" data-act="freequit"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.5H6.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2H10"/><path d="M14.5 7.5 19 12l-4.5 4.5M19 12H9.5"/></svg><span data-en="FINISH">BİTİR</span></button>
   </section>
 </div>
 
@@ -2054,7 +2071,7 @@ function renderNav(){
 function renderCareer(){ renderTop(); renderHub(); renderTrain(); renderShop(); renderSpon(); renderNav(); animateBars(); }
 
 /* --- Ekranlar ve gezinme --- */
-function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id === id)); }
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id === id)); if(id === "title") requestAnimationFrame(fitTitleHero); }
 // yağmur sesi: Mahalle'de yağmurlu maç/serbest çalışma ekranı açıkken çalar, başka ekrana geçince yavaşça kısılır
 setInterval(() => { const on = !!(M && M.wx === "rain" && venueIdx() === 0 && document.querySelector("#match.on, #live.on") && !document.hidden) || (typeof sndRain !== "undefined" && sndRain && !document.hidden); SFX.rainLoop(on); }, 400);
 function setTab(id){
@@ -2071,13 +2088,18 @@ function renderTitle(){
   // 8 Aralık 2026 (kullanıcı: "kariyere başla, altında serbest çalışma, altında ayarlar, altında hikâyeyi izle"); YENİ KARİYER artık Ayarlar'da
   // 9 Aralık 2026 (kullanıcı: "oyundan çıkıp tekrar girince yeni kariyer yazsın en üstte"): kayıtlı kariyer varken en üstte YENİ KARİYER (onay penceresiyle), altında DEVAM ET
   $("titleActions").innerHTML = (S
-    ? `<button class="btn royal t-sub" data-act="new">✨ ${Lg("YENİ KARİYER","NEW CAREER")}</button>
+    ? `<button class="btn royal t-sub" data-act="new">${im("sparkles")} ${Lg("YENİ KARİYER","NEW CAREER")}</button>
        <button class="btn primary big" data-act="continue">${Lg("DEVAM ET","CONTINUE")}<small>${esc(S.name)} · ${LEAGUES[S.league].name} · ${Lg(`Sezon ${S.season}, Hafta ${S.week}`, `Season ${S.season}, Week ${S.week}`)}</small></button>`
     : `<button class="btn primary big" data-act="new">${Lg("KARİYERE BAŞLA","START CAREER")}</button>`)
-    + `<button class="btn royal t-sub" data-act="free">🏀 ${Lg("SERBEST ÇALIŞMA","FREE PRACTICE")}</button>
-       <button class="btn ghost t-sub" data-act="settings">⚙️ ${Lg("AYARLAR","SETTINGS")}</button>
-       <button class="btn ghost t-sub" data-act="story">🎬 ${Lg("HİKÂYEYİ İZLE","WATCH THE STORY")}</button>`;
+    + `<button class="btn royal t-sub" data-act="free">${im("ball")} ${Lg("SERBEST ÇALIŞMA","FREE PRACTICE")}</button>
+       <div class="t-pair"><button class="btn ghost t-sub" data-act="settings">${im("gear")} ${Lg("AYARLAR","SETTINGS")}</button>
+       <button class="btn ghost t-sub" data-act="story">${im("clapper")} ${Lg("HİKÂYE","STORY")}</button></div>`;
+  requestAnimationFrame(fitTitleHero);
 }
+function fitTitleHero(){   // 10 Ara 2026: logo ile düğmeler arasında oyuncuya yer kalmadıysa hiç gösterme (yarım baş görünmesin)
+  const h = $("tHero"); if(!h || !document.querySelector("#title.on")) return; h.classList.toggle("off", h.clientHeight < 104);
+}
+window.addEventListener("resize", ()=>{ if(document.querySelector("#title.on")) fitTitleHero(); });
 (function(){ // spot ışığındaki toz zerreleri
   let h = ""; for(let i=0;i<18;i++) h += `<i style="left:${rnd(0,100).toFixed(1)}%;animation-duration:${rnd(7,16).toFixed(1)}s;animation-delay:-${rnd(0,16).toFixed(1)}s;opacity:${rnd(.3,.9).toFixed(2)}"></i>`;
   $("dust").innerHTML = h;
@@ -2642,7 +2664,7 @@ function doSign(id){
 }
 function doDrop(id){ S.sponsors = S.sponsors.filter(x=>x !== id); save(); renderCareer(); SFX.tap(); }
 function toggleSound(){ soundOn = !soundOn; try{ localStorage.setItem(SOUND_KEY, soundOn?"1":"0"); }catch(e){} soundIc(); if(soundOn) SFX.tick(); else SFX.bed(0); }
-function soundIc(){ $("tSound").innerHTML = `<img src="assets/ic/${soundOn ? "audioOn" : "audioOff"}.png" alt="">`; }
+function soundIc(){ $("tSound").innerHTML = im(soundOn ? "sound-on" : "sound-off"); }   // 10 Ara 2026: eski beyaz üçgen geri okuna benziyordu
 // 10 Ara 2026: gruplu ayar listesi (Oyun, Kariyer, Hesap, Hakkında); liste pencerenin içinde kayar, Kapat hep görünür
 function openSettings(){
   const go = `<i>›</i>`, sw = on => `<span class="y-sw ${on ? "on" : ""}"></span>`, onTitle = !!document.querySelector("#title.on");
@@ -3204,6 +3226,7 @@ function setupScene(cfg){
   // Tek savunmacılı şutta beklersen savunmacı üstüne gelir (PRESS_AT saniyeden sonra, süre biterken yanında olur).
   M.press = M.type === "shot" && M.defs.length === 1 && !M.fast ? {x0:M.defs[0].x, to:M.player.x + 44} : null;
   M.drag = null; M.trail = []; M.meterT = 0; M.release = null; M.perf = null; M.flash = 0; M.ballGlow = false; M.wasTut = false;
+  M.cel = null; M.celMate = null; M.flames = []; M.sweat = []; M.photos = []; M.photoUntil = 0; M.refP = null; M.refX = null; M.refT = null;   // 10 Ara 2026 maç görselleri (alev serisi M.fireN ve dev ekran tekrarı M.rep maç boyunca kalır)
   M.shooter = "me"; M.dunk = false; M.driveResult = null; M.dunkSt = null; M.rimT = null; M.netHit = 0; netInit();
   M.shotDist = Math.abs(HOOP_CX - (px+14));
   M.isThree = M.type === "shot" || M.type === "double" ? M.shotDist >= THREE_DIST : false;
@@ -4036,12 +4059,13 @@ function scored(){
     SFX.swish(); SFX.cheer(false); buzz(20); updateHud(); return;
   }
   if(M.shooter === "mate"){
-    M.ast++; M.us += pts;
+    M.ast++; M.us += pts; matchFx(false);
     banner(Lg("ASİST! 🤝","ASSIST! 🤝"), "var(--blue)");
     SFX.swish(); SFX.cheer(false); buzz(20);
     updateHud(); return;
   }
   M.myPts += pts; M.us += pts; M.made++;
+  matchFx(true);
   if(M.wasTut){ S.tut2done = 1; save(); }   // ilk isabetli şut: rehber biter
   if(M.heave){   // orta sahadan basket: büyük kutlama, not ve taraftar bonusu
     M.heaveMade = (M.heaveMade||0) + 1; M.cheer = 4; burstFx(); confetti(); M.shake = 0.25;
@@ -4128,6 +4152,7 @@ function update(dt){
   if(M.swipe) M.swipe.t += dt;   // filesiz basketteki kısa ağır çekim
   if(M.sparks){ for(const p of M.sparks){ p.t += dt; p.vy += 420*dt; p.x += p.vx*dt; p.y += p.vy*dt; } M.sparks = M.sparks.filter(p => p.t < p.life); }
   if(M.ring && (M.ring += dt) > 0.55) M.ring = 0;
+  mfxTick(dt);
   if(M.perf && (M.perf.t += dt) > 0.7) M.perf = null;
   M.flash = Math.max(0, (M.flash || 0) - dt);
   M.t += dt;
@@ -4323,7 +4348,7 @@ function update(dt){
       b.x = q.x + 8; b.y = q.y - 30 - Math.abs(Math.sin(M.t*9))*44;
     }
     if(M.ball && !M.ball.held) physics(dt);
-    if(M.t > (M.drill ? 0.7 : 1.0) + (M.dunk ? 0.7 : 0) && !(M.player && (M.player.hang || M.player.landing))){ sceneEnd(); return false; }   // canlı anlatıma (çalışmada sıradaki denemeye) dön
+    if(M.t > (M.drill ? 0.7 : 1.0) + (M.dunk ? 0.7 : 0) + (M.cel ? 0.75 : 0) && !(M.player && (M.player.hang || M.player.landing))){ sceneEnd(); return false; }   // canlı anlatıma (çalışmada sıradaki denemeye) dön
   }
   return true;
 }
@@ -4340,6 +4365,231 @@ function loop(now){
 /* =========================================================
    ÇİZİM
    ========================================================= */
+/* =========================================================
+   10 Ara 2026 MAÇ GÖRSELLERİ (kullanıcı: "hepsini yap"): alev modu, altın atış izi, tribünde foto flaşları, sevinç ve çak,
+   dev ekranda tekrar, milli maçta bayraklar, hakem, ter (yorgunluk), maç sonu mini sahada kutlama, mahallede çocuklar ve bisiklet.
+   Hepsi yalnızca görüntü; oyunun sonuçlarına dokunmaz.
+   ========================================================= */
+const onFire = () => !!(M && !M.drill && (M.fireN || 0) >= 3);
+function matchFx(mine){   // basket olunca (bizim ya da arkadaşın): sevinç, flaş, hakem, tekrar
+  if(M.drill) return;
+  const big = M.dunk || M.isThree || M.heave;
+  if(mine){
+    M.fireN = (M.fireN || 0) + 1;
+    if(M.fireN === 3) pop(Lg("ALEV ALDI!", "ON FIRE!"), M.player.x + 14, FLOOR - 172, "#ff8a2a");
+    const P = M.player, m = M.mate || (M.celMate = {x:-26, y:FLOOR, jump:0, num:jn(true, 1)});   // arkadaş yoksa biri kenardan koşar
+    M.cel = {t:0, big, mate:m, five:null};
+  }
+  if(big || mine) M.photoUntil = (M.at || 0) + (big ? 1.6 : 0.7);
+  if(M.isThree) M.refP = {k:"ref3", until:(M.at || 0) + 1.3};
+  if((M.dunk || M.heave || (M.isThree && mine)) && venueIdx() >= 4) M.repWant = (M.at || 0) + 0.28;
+}
+function fireAfterScene(res){   // seri: üst üste 3 basket alev aldırır, kaçan şut söndürür
+  if(M.drill || M.shooter !== "me") return null;
+  if(["miss", "block", "time", "stolen", "picked", "dribLost", "heaveMiss", "heaveTime"].includes(res)){
+    const was = (M.fireN || 0) >= 3; M.fireN = 0;
+    return was ? Lg(`Ateş söndü: ${M.meN} serisini bozdu.`, `Fire's out: ${M.meN} cools off.`) : null;
+  }
+  if(M.ball && M.ball.scored && M.fireN === 3) return Lg(`<b>${M.meN} alev aldı!</b> Üst üste 3 basket, tribün ayakta.`, `<b>${M.meN} is on fire!</b> Three straight buckets, the crowd is up.`);
+  return null;
+}
+function mfxTick(dt){
+  const P = M.player;
+  // alev: ayakkabılardan yükselen kıvılcımlar
+  if(onFire() && P){ M.flames = M.flames || [];
+    for(let i = 0; i < 4; i++) M.flames.push({x:P.x + rnd(-13, 13), y:P.y - P.jump - 2, vx:rnd(-14, 14), vy:-rnd(70, 150), t:0, life:rnd(0.32, 0.6), r:rnd(3.4, 6.8)}); }
+  if(M.flames){ for(const f of M.flames){ f.t += dt; f.x += f.vx*dt; f.y += f.vy*dt; } M.flames = M.flames.filter(f => f.t < f.life); }
+  // ter: yorgunken alından süzülen damlalar
+  if(tired() && P && Math.random() < dt*2.2){ M.sweat = M.sweat || []; M.sweat.push({x:P.x + (Math.random() < 0.5 ? -8 : 8), y:P.y - P.jump - 104, vy:20, t:0}); }
+  if(M.sweat){ for(const d of M.sweat){ d.t += dt; d.vy += 260*dt; d.y += d.vy*dt; } M.sweat = M.sweat.filter(d => d.t < 0.7); }
+  // foto flaşları
+  if((M.photoUntil || 0) > (M.at || 0)){ const V = venue(), rate = [6, 10, 16, 24, 34, 44][venueIdx()] || 10;
+    if(Math.random() < rate*dt){ M.photos = M.photos || []; M.photos.push({x:rnd(-30, W + 30), y:V.k === "street" ? rnd(372, 402) : rnd(Math.max(V.top, 40), 398), t:0}); } }
+  if(M.photos){ for(const f of M.photos) f.t += dt; M.photos = M.photos.filter(f => f.t < 0.2); }
+  if(!M.drill && !M.free){ const t = refTarget(); M.refX = M.refX == null ? t : M.refX + clamp(t - M.refX, -80*dt, 80*dt); }   // hakem yürür
+  // sevinç: arkadaş koşup çak yapar
+  const c = M.cel; if(!c || !P) return;
+  c.t += dt; const m = c.mate;
+  if(!m || P.hang || P.landing || P.jump > 1) return;
+  if(c.five == null){
+    const tx = P.x + (m.x < P.x ? -30 : 30), d = tx - m.x;
+    m.x += clamp(d, -340*dt, 340*dt); m.jump = Math.abs(d) > 4 ? Math.abs(Math.sin(c.t*15))*4 : 0;
+    if(Math.abs(d) < 4){ c.five = c.t; m.jump = 0; const hx = (P.x + m.x)/2, hy = FLOOR - 132;
+      M.sparks = M.sparks || []; for(let i = 0; i < 12; i++){ const a = Math.random()*Math.PI*2, sp = rnd(50, 140); M.sparks.push({x:hx, y:hy, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp - 40, t:0, life:rnd(0.3, 0.5), r:rnd(1.4, 2.6), col:"#fff1b0"}); } }
+  }
+}
+function celPose(who){
+  const c = M && M.cel; if(!c || !who) return null;
+  const P = M.player, five = c.five != null && c.t - c.five < 0.4;
+  if(who === P){ if(P.hang || P.landing || P.jump > 1) return null;
+    if(five) return {k:"five", tx:(P.x + c.mate.x)/2 + 7, ty:FLOOR - 132};
+    return {k:c.big ? "cheer" : "fist"}; }
+  if(who !== c.mate) return null;
+  if(five) return {k:"five", tx:(P.x + who.x)/2 + 7, ty:FLOOR - 132};
+  return c.five != null ? {k:"fist"} : null;
+}
+function drawFlames(){
+  if(!M.flames || !M.flames.length) return;
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  for(const f of M.flames){ const k = f.t/f.life, col = k < 0.3 ? "255,236,150" : k < 0.65 ? "255,150,40" : "230,60,20";
+    ctx.fillStyle = `rgba(${col},${(1 - k)*0.85})`; ctx.beginPath(); ctx.arc(f.x, f.y, f.r*(1 - k*0.5), 0, Math.PI*2); ctx.fill(); }
+  ctx.restore();
+}
+const tired = () => !!(M && !M.free && !M.tut && S && S.energy < 40);
+function drawSweat(){
+  const P = M.player; if(!tired() || !P || M.type === "defend" || M.type === "block") return;
+  ctx.save();
+  const drop = (x, y, s) => { ctx.beginPath(); ctx.moveTo(x, y - 3.6*s); ctx.quadraticCurveTo(x + 2.7*s, y + 0.2*s, x, y + 2*s); ctx.quadraticCurveTo(x - 2.7*s, y + 0.2*s, x, y - 3.6*s);
+    ctx.fillStyle = "rgba(175,225,255,.95)"; ctx.fill(); ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(40,90,140,.55)"; ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.beginPath(); ctx.arc(x - 0.7*s, y - 0.6*s, 0.7*s, 0, Math.PI*2); ctx.fill(); };
+  const hy = P.y - P.jump - 106; drop(P.x - 9, hy + 2, 1.35); drop(P.x + 10, hy - 2, 1.15);   // alında iki damla
+  if(M.sweat) for(const d of M.sweat){ ctx.globalAlpha = Math.max(0, 1 - d.t/0.7); drop(d.x, d.y, 1.1); }
+  ctx.restore();
+}
+function drawTrail(){
+  const T = M.trail, n = T.length; if(!n) return;
+  const fire = onFire() && !M.ball.held;
+  if(M.ballGlow && n > 1){   // mükemmel bırakış: topun arkasında ince altın iz
+    ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.shadowColor = "#ffd34d"; ctx.shadowBlur = 10;
+    for(let i = 1; i < n; i++){ ctx.strokeStyle = `rgba(255,214,90,${0.15 + 0.75*i/n})`; ctx.lineWidth = 1 + 3.2*i/n;
+      ctx.beginPath(); ctx.moveTo(T[i - 1].x, T[i - 1].y); ctx.lineTo(T[i].x, T[i].y); ctx.stroke(); }
+    ctx.restore(); return;
+  }
+  if(fire){ ctx.save(); ctx.globalCompositeOperation = "lighter";
+    T.forEach((p, i) => { const k = i/n; ctx.fillStyle = `rgba(255,${Math.round(90 + 130*k)},${Math.round(20 + 40*k)},${0.12 + 0.4*k})`; ctx.beginPath(); ctx.arc(p.x + rnd(-1, 1), p.y + rnd(-1, 1), BALL_R*(0.5 + k*0.9), 0, Math.PI*2); ctx.fill(); });
+    ctx.restore(); return; }
+  ctx.fillStyle = "rgba(255,160,60,.25)";
+  T.forEach((p, i) => { ctx.beginPath(); ctx.arc(p.x, p.y, BALL_R*i/n, 0, Math.PI*2); ctx.fill(); });
+}
+function drawPhotos(){
+  if(!M.photos || !M.photos.length) return;
+  ctx.save(); ctx.globalCompositeOperation = "lighter";
+  const vb = venue().k === "euro" || venue().k === "usa";   // dev ekranın önünde flaş patlamasın
+  for(const f of M.photos){ const a = 1 - f.t/0.2, r = 10 + f.t*30; if(vb && f.x > 48 && f.x < 192 && f.y < 116) continue;
+    const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r); g.addColorStop(0, `rgba(255,255,255,${a})`); g.addColorStop(0.35, `rgba(230,240,255,${a*0.5})`); g.addColorStop(1, "rgba(230,240,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(f.x - r, f.y - r, r*2, r*2);
+    ctx.strokeStyle = `rgba(255,255,255,${a*0.8})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(f.x - r*0.8, f.y); ctx.lineTo(f.x + r*0.8, f.y); ctx.moveTo(f.x, f.y - r*0.8); ctx.lineTo(f.x, f.y + r*0.8); ctx.stroke(); }
+  ctx.restore();
+}
+let REF_PAT = null;
+function refPat(){ if(!REF_PAT){ const c = document.createElement("canvas"); c.width = 8; c.height = 8; const g = c.getContext("2d");
+  g.fillStyle = "#f3f3f3"; g.fillRect(0, 0, 8, 8); g.fillStyle = "#1a1a1f"; g.fillRect(0, 0, 4, 8); REF_PAT = ctx.createPattern(c, "repeat"); } return REF_PAT; }
+function refTarget(){   // hakem oyunculardan en uzak boşluğa yürür (üstlerine binmesin); küçük farkta yerinde kalır
+  const xs = [M.player, M.mate, M.atk, M.celMate, ...(M.defs || []), ...(M.mates || [])].filter(Boolean).map(p => p.x);
+  const gap = c => xs.length ? Math.min(...xs.map(v => Math.abs(v - c))) : 99, cur = M.refT ?? 22;
+  let best = cur; for(const c of [22, 112, 168, 222]) if(gap(c) > gap(best) + 12) best = c;
+  return (M.refT = best);
+}
+function drawRef(){   // hakem: karşı yan çizginin hemen dışında (kullanıcı: "hakem sahanın dışında olmuyor mu"), uzakta olduğu için biraz küçük; üçlükte iki kol yukarı, süre / top kaybında düdük
+  if(M.drill || M.free || M.tut) return;
+  const gy = fy(-7.5*CM) - 5, sc = 0.84;
+  if(M.refX == null) M.refX = refTarget();
+  const x = M.refX;
+  const k = M.refP && (M.at || 0) < M.refP.until ? M.refP.k : (M.timeUp || M.stolen) && M.phase === "result" ? "whistle" : "down";
+  ctx.save(); ctx.translate(x, gy); ctx.scale(sc, sc); ctx.translate(-x, -gy);
+  drawPerson(x, gy, refPat(), "#b98058", "def", "", "#1b1b22", null, gy, {k});
+  ctx.restore();
+}
+function drawCrowdFlags(){   // milli maç: taraftarların bir kısmı bayrak sallar (ev sahibi Türkiye, deplasman rakip ülke)
+  for(const f of M.crowd){ if(!f.flag) continue;
+    const s = f.sc, ch = M.cheer || 0, up = ch > 0 && f.home ? Math.abs(Math.sin(M.t*12 + f.ph))*7*s*Math.min(1, ch) : 0, y = f.y - up, w = M.at || 0;
+    const hx = f.x + 7*s, hy = y - 22*s;
+    ctx.strokeStyle = "#cfd3dc"; ctx.lineWidth = 1.1*s; ctx.beginPath(); ctx.moveTo(f.x + 6*s, y - 2*s); ctx.lineTo(hx, hy); ctx.stroke();
+    drawFlag(hx, hy, 15*s, 10*s, f.home ? NAT : M.opp, w*5 + f.ph);
+  }
+}
+const FLAGS = {"Yunanistan":["h","#0d5eaf","#f4f4f4","#0d5eaf","#f4f4f4","#0d5eaf"], "Sırbistan":["h","#c6363c","#0c4076","#f4f4f4"], "İspanya":["h","#c60b1e","#ffc400","#ffc400","#c60b1e"],
+  "Fransa":["v","#0055a4","#f4f4f4","#ef4135"], "Litvanya":["h","#fdb913","#006a44","#c1272d"], "Slovenya":["h","#f4f4f4","#005ce5","#ed1c24"], "İtalya":["v","#009246","#f4f4f4","#ce2b37"], "Almanya":["h","#17181f","#dd0000","#ffce00"]};
+function drawFlag(x, y, w, h, nm, ph){
+  ctx.save(); ctx.translate(x, y); ctx.transform(1, Math.sin(ph)*0.14, 0, 1, 0, 0);
+  if(nm === NAT){ ctx.fillStyle = "#e30a17"; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w*0.38, h/2, h*0.3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#e30a17"; ctx.beginPath(); ctx.arc(w*0.45, h/2, h*0.24, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w*0.66, h/2, h*0.11, 0, Math.PI*2); ctx.fill(); }
+  else { const f = FLAGS[nm] || ["h", M.oc[0], M.oc[1]], n = f.length - 1;
+    for(let i = 0; i < n; i++){ ctx.fillStyle = f[i + 1]; if(f[0] === "h") ctx.fillRect(0, h*i/n, w, h/n + 0.4); else ctx.fillRect(w*i/n, 0, w/n + 0.4, h); } }
+  ctx.restore();
+}
+function drawStreetKids(){   // mahalle: tel örgünün arkasında üç çocuk ve bir bisiklet; basketlerde zıplar
+  const ch = M.cheer || 0, at = M.at || 0;
+  ctx.save(); ctx.strokeStyle = "#20232c"; ctx.lineWidth = 1.6;   // bisiklet (kaldırımda, yan duruyor)
+  const bx = 156, by = 416; ctx.beginPath(); ctx.arc(bx, by, 6.5, 0, Math.PI*2); ctx.arc(bx + 22, by, 6.5, 0, Math.PI*2); ctx.stroke();
+  ctx.strokeStyle = "#c8323c"; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + 8, by - 10); ctx.lineTo(bx + 18, by - 10); ctx.lineTo(bx + 22, by); ctx.moveTo(bx + 8, by - 10); ctx.lineTo(bx + 11, by); ctx.lineTo(bx + 18, by - 10);
+  ctx.moveTo(bx + 7, by - 10); ctx.lineTo(bx + 6, by - 14); ctx.moveTo(bx + 18, by - 10); ctx.lineTo(bx + 19, by - 15); ctx.stroke();
+  ctx.fillStyle = "#20232c"; ctx.fillRect(bx + 3, by - 15.5, 6, 2); ctx.restore();
+  [[108, "#ffb020", "#8d5a3b", 0], [124, "#3fa9ff", "#f1c9a5", 1.7], [292, "#2ee59d", "#d9a273", 3.1]].forEach(([x, c, sk, ph]) => {
+    const s = 0.66, up = ch > 0 ? Math.abs(Math.sin(at*13 + ph))*11*Math.min(1, ch) : Math.abs(Math.sin(at*2 + ph))*0.8, y = 403 - up;
+    ctx.fillStyle = "#2a2d38"; ctx.fillRect(x - 5*s, y + 12*s, 4*s, 14*s); ctx.fillRect(x + 1*s, y + 12*s, 4*s, 14*s);
+    ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - 7*s, y - 2*s, 14*s, 16*s, 5*s); ctx.fill();
+    ctx.fillStyle = sk; ctx.beginPath(); ctx.arc(x, y - 7*s, 5.4*s, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = sk; ctx.lineWidth = 2.2*s; ctx.beginPath();
+    if(ch > 0){ ctx.moveTo(x - 6*s, y); ctx.lineTo(x - 10*s, y - 15*s); ctx.moveTo(x + 6*s, y); ctx.lineTo(x + 10*s, y - 15*s); }
+    else { ctx.moveTo(x - 6*s, y); ctx.lineTo(x - 7*s, y - 12*s); ctx.moveTo(x + 6*s, y); ctx.lineTo(x + 7*s, y - 12*s); }   // elleri tel örgüde
+    ctx.stroke();
+  });
+}
+function repCapture(){   // dev ekrandaki tekrar için o anın görüntüsü (oyuncu ve pota çevresi)
+  if(M.repWant == null || (M.at || 0) < M.repWant) return;
+  M.repWant = null;
+  try{ const T = ctx.getTransform(), c = document.createElement("canvas"); c.width = 220; c.height = 165;
+    c.getContext("2d").drawImage(cv, T.e, T.f + 255*T.d, 400*T.a, 300*T.d, 0, 0, 220, 165);
+    M.rep = {c, at:M.at || 0, txt:M.dunk ? Lg("SMAÇ", "DUNK") : Lg("ÜÇLÜK", "THREE")}; }catch(e){ M.rep = null; }
+}
+function drawVideoBoard(ex){   // Avrupa / Amerika: üst kat balkonunun önü (LED şerit) ve ona oturan dev ekran. Boşta takım renginde "NEXT STAR", güzel anda ağır çekim tekrar (~4,5 sn, sonraki ana taşar)
+  const fy0 = 100, at = M.at || 0;
+  ctx.fillStyle = "#0a0d1c"; ctx.fillRect(-ex, fy0, W + 2*ex, 12);   // balkon önü
+  ctx.fillStyle = rgba(M.tc[0], .7); ctx.fillRect(-ex, fy0 + 3, W + 2*ex, 6);
+  { const sh = (at*40) % 120; ctx.fillStyle = "rgba(255,255,255,.22)"; for(let x = -ex - 120 + sh; x < W + ex; x += 120) ctx.fillRect(x, fy0 + 3, 30, 6); }
+  const x = 120, w = 128, h = 80, y = fy0 - h - 5;
+  ctx.fillStyle = "#07090f"; ctx.fillRect(x - w/2 - 5, y - 5, w + 10, h + 10);   // çerçeve balkona oturur
+  ctx.strokeStyle = rgba(M.tc[0], .8); ctx.lineWidth = 1.5; ctx.strokeRect(x - w/2 - 5, y - 5, w + 10, h + 10);
+  ctx.save(); ctx.beginPath(); ctx.rect(x - w/2, y, w, h); ctx.clip();
+  const r = M.rep, k = r && !M.drill ? (at - r.at)/4.5 : -1;
+  if(k >= 0 && k <= 1){ const z = 1 + k*0.14;
+    ctx.fillStyle = "#000"; ctx.fillRect(x - w/2, y, w, h);
+    ctx.globalAlpha = Math.min(1, k*12, (1 - k)*10); ctx.drawImage(r.c, x - w*z/2, y + h/2 - h*z/2, w*z, h*z); ctx.globalAlpha = 1;
+    ctx.fillStyle = "rgba(0,0,0,.4)"; for(let yy = y; yy < y + h; yy += 3) ctx.fillRect(x - w/2, yy, w, 1);   // ekran tarama çizgileri
+    ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(x - w/2, y + h - 14, w, 14);
+    ctx.font = "800 10px 'Barlow Condensed', sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = Math.sin(at*7) > 0 ? "#ff3b3b" : "#7a1010"; ctx.beginPath(); ctx.arc(x - w/2 + 7, y + h - 7, 3, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.fillText(Lg("TEKRAR", "REPLAY") + " · " + r.txt, x - w/2 + 13, y + h - 3.5);
+  } else {   // boşta: takım renginde akan ışık ve yazı
+    const g = ctx.createLinearGradient(x - w/2, y, x + w/2, y + h); g.addColorStop(0, shadeHex(M.tc[0], 0.35)); g.addColorStop(1, shadeHex(M.tc[0], 0.12));
+    ctx.fillStyle = g; ctx.fillRect(x - w/2, y, w, h);
+    const sx = x - w/2 + ((at*50) % (w + 60)) - 30; const sg = ctx.createLinearGradient(sx - 30, 0, sx + 30, 0); sg.addColorStop(0, "rgba(255,255,255,0)"); sg.addColorStop(0.5, "rgba(255,255,255,.12)"); sg.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = sg; ctx.fillRect(x - w/2, y, w, h);
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff"; ctx.font = "900 italic 22px 'Barlow Condensed', sans-serif"; ctx.fillText("NEXT STAR", x, y + h/2 + 4);
+    ctx.fillStyle = "#ffd86b"; ctx.font = "800 9px 'Barlow Condensed', sans-serif"; ctx.fillText("★ BASKETBALL ★", x, y + h/2 + 18);
+    ctx.fillStyle = "rgba(0,0,0,.25)"; for(let yy = y; yy < y + h; yy += 3) ctx.fillRect(x - w/2, yy, w, 1);
+  }
+  ctx.restore();
+}
+function drawCenterBoard(ex, ey){   // 10 Ara 2026 (kullanıcı: "skorbord orta saha çizgisinde olmalı, sadece uzaktan atışlarda görünsün"): orta çizginin tam üstünde tavandan asılı skor küpü.
+  // Orta çizgi normal atışta ekranın dışında kalır; kamera uzaklaşınca (orta saha atışı) görünür.
+  const V = venue(); if(V.k !== "big" && V.k !== "euro" && V.k !== "usa") return;
+  const mx = BASE_X - 14*CM*COURT_K, w = V.k === "big" ? 150 : 168, h = V.k === "big" ? 76 : 88, y = V.k === "big" ? 168 : 150, top = -ey;
+  if(mx + w < -ex) return;
+  ctx.strokeStyle = "#3a3f55"; ctx.lineWidth = 1.6; ctx.beginPath();   // tavana çıkan kablolar
+  for(const dx of [-w*0.4, w*0.4]){ ctx.moveTo(mx + dx, y - 10); ctx.lineTo(mx + dx*0.5, top); } ctx.stroke();
+  ctx.fillStyle = "#0b0e1c"; ctx.fillRect(mx - w/2 - 3, y - 12, w + 6, 10);   // üst LED halka
+  ctx.fillStyle = rgba(M.tc[0], .85); ctx.fillRect(mx - w/2 - 3, y - 9, w + 6, 4);
+  ctx.fillStyle = "#07090f"; ctx.fillRect(mx - w/2, y - 2, w, h);   // ön yüz
+  ctx.fillStyle = "#11152a"; ctx.beginPath(); ctx.moveTo(mx + w/2, y - 2); ctx.lineTo(mx + w/2 + 12, y + 4); ctx.lineTo(mx + w/2 + 12, y + h - 8); ctx.lineTo(mx + w/2, y + h - 2); ctx.closePath(); ctx.fill();   // yan yüz (derinlik)
+  ctx.fillStyle = "#0b0e1c"; ctx.fillRect(mx - w/2 - 3, y + h - 2, w + 6, 10);   // alt LED halka
+  ctx.fillStyle = rgba(M.tc[0], .85); ctx.fillRect(mx - w/2 - 3, y + h + 1, w + 6, 4);
+  ctx.fillStyle = "#1a1f36"; ctx.fillRect(mx - 0.75, y + 4, 1.5, h - 12);   // iki takımın arası
+  ctx.textAlign = "center"; ctx.font = `800 ${V.k === "big" ? 12 : 13}px 'Barlow Condensed', sans-serif`;
+  const nm = t => { const n = up(nick(t)); return n.length > 8 ? n.slice(0, 7) + "." : n; };
+  ctx.fillStyle = "#cfd6ea"; ctx.fillText(nm(M.nat ? NAT : S.team), mx - w/4, y + 16); ctx.fillText(nm(M.opp), mx + w/4, y + 16);
+  ctx.font = `900 ${V.k === "big" ? 36 : 44}px 'Barlow Condensed', sans-serif`; ctx.fillStyle = "#ffd86b";
+  ctx.fillText(String(M.us|0), mx - w/4, y + h - 12); ctx.fillText(String(M.them|0), mx + w/4, y + h - 12);
+}
+function courtFinal(win){   // maç sonu (üstten görünüm): kazananlar orta yuvarlakta toplanıp zıplar, kaybedenler soyunma odasına yürür
+  if(!CR) return;
+  CR.focus = false; CR.fin = {win, t0:CR.t}; CR.ball.fly = null; CR.ball.hold = -1; CR.ball.x = CW/2; CR.ball.y = CBY;
+  CR.p.forEach(p => { const a = p.k/5*Math.PI*2;
+    if(p.us === win){ p.tx = CW/2 + Math.cos(a)*12; p.ty = CBY + Math.sin(a)*12; }
+    else { p.tx = (p.us ? CW*0.3 : CW*0.7) + (p.k - 2)*12; p.ty = CH + 22; } });
+  if(win) confetti(90);
+}
 function draw(){
   ctx.save(); ctx.setTransform(1,0,0,1,0,0);
   ctx.fillStyle = "#060a17"; ctx.fillRect(0,0,cv.width,cv.height);
@@ -4355,6 +4605,7 @@ function draw(){
   grd.addColorStop(0,"#0d1230"); grd.addColorStop(1,"#2b2340");
   ctx.fillStyle = grd; ctx.fillRect(-ex,-ey,W+2*ex,FLOOR+ey);
   drawCrowd(ex, ey);
+  drawPhotos();
   drawFloor(ex, ey);
   if(M.wx && M.wx !== "clear" && venue().k === "street") drawGroundWx(ex, ey);
 
@@ -4365,6 +4616,7 @@ function draw(){
   drawNet("back");
 
   // oyuncular
+  drawRef();
   if(M.extras) M.extras.forEach(e => drawPerson(e.x, FLOOR - 10, e.us ? M.tc[0] : M.oc[0], e.us ? "#8d5a3b" : "#e8b48a", "def", e.n, e.us ? M.tc[1] : M.oc[1], null, FLOOR - 10));   // pota çevresindeki diğer oyuncular (geride)
   if(M.rb && (!M.rb.late || M.rb.shown)){   // pota altındaki ribaundcular (biraz geride durur, top kaçınca onlar alır)
     drawPerson(M.rb.them.x, M.rb.them.y - M.rb.them.jump, M.oc[0], "#d9a273", "def", jn(false, 2), M.oc[1], null, M.rb.them.y);
@@ -4372,7 +4624,7 @@ function draw(){
   }
   M.defs.forEach((d, i) => { drawPerson(d.x, d.y - d.jump, M.oc[0], "#e8b48a", "def", d.star ? String(M.star.num) : jn(false, i), M.oc[1]); if(d.star) drawStarMark(d.x, d.y - d.jump - 134); });
   if(M.mate){
-    drawPerson(M.mate.x, M.mate.y - M.mate.jump, M.tc[0], "#8d5a3b", "mate", M.mate.num || jn(true, 0), M.tc[1]);
+    drawPerson(M.mate.x, M.mate.y - M.mate.jump, M.tc[0], "#8d5a3b", "mate", M.mate.num || jn(true, 0), M.tc[1], null, undefined, celPose(M.mate));
     if(M.phase === "aim"){
       const pulse = 0.6 + Math.sin(M.t*8)*0.4;
       openTag(M.mate.x, FLOOR-132, pulse);
@@ -4391,11 +4643,13 @@ function draw(){
       ctx.beginPath(); ctx.ellipse(m.x, FLOOR+2, 26, 7, 0, 0, Math.PI*2); ctx.stroke();
     }
   });
-  if(M.player) drawPerson(M.player.x, M.player.y - M.player.jump, M.tc[0], S.skin, M.type === "defend" ? "def" : "me", String(S.num), M.tc[1], S.acc, undefined, M.player.pose || defPose(M.player));
+  if(M.celMate) drawPerson(M.celMate.x, M.celMate.y - M.celMate.jump, M.tc[0], "#8d5a3b", "mate", M.celMate.num, M.tc[1], null, undefined, celPose(M.celMate));
+  drawFlames();
+  if(M.player) drawPerson(M.player.x, M.player.y - M.player.jump, M.tc[0], S.skin, M.type === "defend" ? "def" : "me", String(S.num), M.tc[1], S.acc, undefined, M.player.pose || celPose(M.player) || defPose(M.player));
+  drawSweat();
 
   // iz
-  ctx.fillStyle = M.ballGlow ? "rgba(93,255,180,.32)" : "rgba(255,160,60,.25)";
-  M.trail.forEach((p,i)=>{ ctx.beginPath(); ctx.arc(p.x,p.y, BALL_R*i/M.trail.length, 0, Math.PI*2); ctx.fill(); });
+  drawTrail();
 
   if(M.phase === "aim" && M.tutor){ if(M.drag) drawTutorDrag(); else drawTutor(); }
   if(M.phase === "passdrill" && M.passTut){   // ilk pas: biri açıkken parmak ona dokunur, değilse "BEKLE"
@@ -4502,6 +4756,7 @@ function draw(){
       ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(225,235,255,${fl})`; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); } }
     else if(M.wx === "snow") drawSnow();
   }
+  repCapture();
 }
 // v2.0 yağmur; 8 Aralık 2026 (kullanıcı: "yağmur göz yoruyor", "başa sarıyor gibi"): iki katman (uzak: ince, soluk, yavaş; yakın: biraz belirgin),
 // seyrek ve yarı saydam; damla izi düştüğü yöne bakar; zaman M.at (atışlarda sıfırlanmaz), damla alta inince başka bir sütundan yeniden girer
@@ -4680,6 +4935,13 @@ function poseArms(p, x, y){
     case "swat":  return [[...L, x-30, y-110], [...R, x+4, y-126]];                               // topa vuruş
     case "to":    return [p.both ? armTo(...L, p.tx - 5, p.ty + 2, 42) : p.t2 ? armTo(...L, p.t2[0], p.t2[1], 42) : [...L, x-14, y-60], armTo(...R, p.tx, p.ty, 42)];   // smaç: el(ler) topta
     case "hang":  return [armTo(...L, RIM_F + 3, RIM_Y, 48), armTo(...R, RIM_F + 11, RIM_Y, 48)];   // çembere asılı
+    // 10 Ara 2026 maç görselleri: sevinç, çak, hakem işaretleri
+    case "fist":  { const pu = Math.abs(Math.sin((M ? M.at || 0 : 0)*11))*9; return [[...L, x-15, y-64], [...R, x+11, y-122 + pu]]; }   // tek yumruk havada, aşağı yukarı
+    case "cheer": { const pu = Math.abs(Math.sin((M ? M.at || 0 : 0)*9))*5; return [[...L, x-21, y-124 + pu], [...R, x+21, y-124 + pu]]; }   // iki kol V
+    case "five":  return p.tx > x ? [[...L, x-14, y-62], armTo(...R, p.tx, p.ty, 44)] : [armTo(...L, p.tx, p.ty, 44), [...R, x+14, y-62]];   // çak: el karşıdakine
+    case "down":  return [[...L, x-11, y-58], [...R, x+11, y-58]];                                  // hakem: kollar yanda
+    case "ref3":  return [[...L, x-15, y-128], [...R, x+15, y-128]];                               // hakem: üçlük (iki kol yukarı)
+    case "whistle": return [[...L, x-3, y-102], [...R, x+20, y-120]];                              // hakem: düdük ağızda, kol kalkık
   }
   return null;
 }
@@ -5152,7 +5414,8 @@ function makeCrowd(ex){
     const k = rows > 1 ? r/(rows - 1) : 1, sc = (V.k === "street" ? 0.95 : 0.55 + k*0.5), y = y0 + k*(y1 - y0), gap = 19*sc*(M.zoom ? 1.3 : 1)*(V.k === "street" ? 1.6 : 1);
     for(let x = -ex - 10 + (r % 2)*gap/2; x < W + ex + 10; x += gap){
       if(Math.random() < V.empty) continue;   // boş koltuk
-      fans.push({x:x + rnd(-2, 2), y, sc, c:pick(cols), s:pick(skins), ph:Math.random()*6.3, home:Math.random() < 0.75});
+      const home = Math.random() < 0.75;
+      fans.push({x:x + rnd(-2, 2), y, sc, c:pick(cols), s:pick(skins), ph:Math.random()*6.3, home, flag:M.nat && !M.drill && Math.random() < 0.22});   // 10 Ara 2026: milli maçta bayrak
     }
   }
   return fans;
@@ -5175,7 +5438,9 @@ function drawCrowd(ex, ey){
       ctx.moveTo(f.x - 6*s, y); ctx.lineTo(f.x - 9*s, y - 15*s); ctx.moveTo(f.x + 6*s, y); ctx.lineTo(f.x + 9*s, y - 15*s); ctx.stroke(); }
   }
   ctx.fillStyle = V.k === "gym" ? "rgba(20,14,10,.45)" : V.k === "hall" ? "rgba(8,12,30,.62)" : "rgba(8,12,30,.78)"; ctx.fillRect(-ex, top, W + 2*ex, 420 - top);   // taraftarları geri plana it (şut atarken arka plan sakin kalsın)
+  if(M.nat && !M.drill) drawCrowdFlags();
   if(V.k === "euro" || V.k === "usa") drawArenaLights(V, ex, ey);
+  if(!M.drill) drawCenterBoard(ex, ey);
   // tribün önü: reklam panosu, altında yedek kulübesi ve hakem masası (v0.15)
   if(V.k === "gym"){ ctx.fillStyle = "#3d3129"; ctx.fillRect(-ex, 404, W + 2*ex, 26); ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(-ex, 404, W + 2*ex, 3); }   // salon duvarı: yer minderi
   else {
@@ -5274,6 +5539,7 @@ function drawStreet(ex, ey){   // Mahalle: saate göre gökyüzü, binalar, tel 
     ctx.fillStyle = f.s; ctx.beginPath(); ctx.arc(f.x, y - 7*s, 5*s, 0, Math.PI*2); ctx.fill();
     if(ch > 0 && f.home){ ctx.strokeStyle = f.s; ctx.lineWidth = 2.2*s; ctx.beginPath(); ctx.moveTo(f.x - 6*s, y); ctx.lineTo(f.x - 9*s, y - 15*s); ctx.moveTo(f.x + 6*s, y); ctx.lineTo(f.x + 9*s, y - 15*s); ctx.stroke(); }
   }
+  if(!M.drill) drawStreetKids();
   ctx.fillStyle = `rgba(20,24,50,${0.1 + dark*0.18})`; ctx.fillRect(-ex, -ey, W + 2*ex, 432 + ey);   // arka planı hafif sakinleştir
   // tel örgü
   ctx.strokeStyle = "rgba(190,200,215,.28)"; ctx.lineWidth = 0.8; ctx.beginPath();
@@ -5816,12 +6082,7 @@ function drawArenaLights(V, ex, ey){   // Avrupa / Amerika: ışık huzmeleri, t
   for(let i = 0; i < 4; i++){ const ox = -ex + (i + 0.5)*(W + 2*ex)/4, sw = Math.sin(t*0.6 + i*1.7)*90;
     ctx.fillStyle = cs[i % 2]; ctx.beginPath(); ctx.moveTo(ox - 6, top); ctx.lineTo(ox + 6, top); ctx.lineTo(ox + sw + 60, 404); ctx.lineTo(ox + sw - 60, 404); ctx.closePath(); ctx.fill(); }
   ctx.restore();
-  if(V.k === "usa" && !M.zoom && !M.drill){   // tavanda asılı skor küpü (üstte, çember alanından uzak)
-    const x = 120, y = 150;
-    ctx.fillStyle = "#0c0f1e"; ctx.fillRect(x - 46, y, 92, 44); ctx.strokeStyle = rgba(M.tc[0], .9); ctx.lineWidth = 2; ctx.strokeRect(x - 46, y, 92, 44);
-    ctx.fillStyle = rgba(M.tc[0], .35); ctx.fillRect(x - 42, y + 4, 84, 36);
-    ctx.fillStyle = "#ffd86b"; ctx.font = "800 15px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center"; ctx.fillText(`${M.us|0} - ${M.them|0}`, x, y + 28);
-  }
+  drawVideoBoard(ex);   // 10 Ara 2026: üst katın balkonuna oturan dev ekran (tekrarlar burada); havada duran skor küpü kalktı, skorbord orta çizginin üstünde (drawCenterBoard)
 }
 function drawFloor(ex, ey){
   const side = 7.5*CM, top = fy(-side), bot = fy(side), x0 = -ex, x1 = W + ex;
@@ -6443,6 +6704,7 @@ function finalWhistle(e){
   feed(win ? Lg(`Son düdük! <b>${nick(S.team)}</b> sahadan galip ayrılıyor.`, `Final whistle! The <b>${nick(S.team)}</b> walk off as winners.`)
            : Lg(`Son düdük. Bu akşam gülen taraf <b>${nick(M.opp)}</b>.`, `Final whistle. Tonight belongs to the <b>${nick(M.opp)}</b>.`), {cls:"big", noTime:true});
   courtTag(win ? Lg("GALİBİYET!","VICTORY!") : Lg("MAĞLUBİYET","DEFEAT"), win ? "var(--good)" : "var(--bad)", 2.6);
+  courtFinal(win);
   if(win) SFX.cheer(true); else SFX.groan();
   renderCtrl();
   setTimeout(()=>{ if(M && M.over) endMatch(); }, 2600);
@@ -6680,6 +6942,7 @@ function sceneEnd(){
     : b.scored ? (M.dunk ? "dunk" : M.isThree ? "three" : M.type === "drive" ? "layup" : "two") : b.blocked ? "block" : "miss";
   const swish = b.scored && !b.rimHit && !b.boardHit;
   const key = swish && res === "three" ? "swish3" : swish && res === "two" ? "swish" : res;
+  const fireMsg = fireAfterScene(res);
   olc({k:"sonuc", ne:key, cember:b.rimHit ? 1 : 0, tahta:b.boardHit ? 1 : 0, fps:M.olcT > 0 ? Math.round(M.olcN/M.olcT) : "?"});
   show("live"); courtResize();
   const el = feed(sayT(key, {me:M.meN, meFull:M.meFull, a:M.mateNm || M.ru[0].nm, r:(M.rb && M.rb.nm) || M.ru[0].nm}, KO, "o_").join(" "),
@@ -6688,6 +6951,7 @@ function sceneEnd(){
   $("lvUs").textContent = M.us; $("lvThem").textContent = M.them;
   if(M.shooter === "mate" && M.mateNm) chemAdd(M.mateNm, b.scored ? 6 : 2);
   if(b.scored){ setFs(el); bumpScore(true); }
+  if(fireMsg) feed(fireMsg, {cls:"big", ic:"🔥"});
   if(["time", "stolen", "picked", "dribLost", "dreb", "putbackMiss", "heaveMiss", "heaveTime"].includes(res)){ CR.focus = false; giveTo(5 + rndi(0,4), 0.25); }
   else courtAfterScene(b.scored, M.shooter === "mate" || M.shooter === "reb");
   M.live = true; M.lt = performance.now(); requestAnimationFrame(liveLoop);
@@ -6853,9 +7117,11 @@ function drawCourt(){
     const x = p.x + Math.sin(CR.t*2.2 + i*1.7)*0.8, y = p.y + Math.cos(CR.t*1.9 + i)*0.6, mine = i === mi;
     g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(x+1, y+2.4, mine ? 6.6 : 5, mine ? 3 : 2.4, 0, 0, 7); g.fill();
     if(mine){ const pu = CR.focus ? 0.5 + 0.5*Math.sin(CR.t*7) : 0.3; g.fillStyle = `rgba(255,200,61,${0.12 + 0.25*pu})`; g.beginPath(); g.arc(x, y, 10.5 + pu*2.5, 0, 7); g.fill(); }
+    if(CR.fin && p.us === CR.fin.win){ const j = Math.abs(Math.sin((CR.t - CR.fin.t0)*9 + p.k*1.3)); g.save(); g.translate(x, y); g.scale(1 + j*0.28, 1 + j*0.28); g.translate(-x, -y); }   // kazananlar ortada zıplar
     g.fillStyle = p.us ? M.tc[0] : M.oc[0]; g.beginPath(); g.arc(x, y, mine ? 6.4 : 5, 0, 7); g.fill();
     g.lineWidth = mine ? 1.8 : 1.1; g.strokeStyle = mine ? "#fff" : "rgba(0,0,0,.45)"; g.stroke();
     if(mine){ g.fillStyle = "#fff"; g.font = "800 7px 'Barlow Condensed', sans-serif"; g.textAlign = "center"; g.fillText(String(S.num), x, y + 2.5); }
+    if(CR.fin && p.us === CR.fin.win) g.restore();
   });
   const f = CR.ball.fly, bp = ballPos(); let z = 0;
   if(f){ const k = Math.min(1, f.t/f.dur); bp.x = lerp(f.x0, f.x1, k); bp.y = lerp(f.y0, f.y1, k); z = Math.sin(Math.PI*k)*f.h; }
