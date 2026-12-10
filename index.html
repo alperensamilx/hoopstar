@@ -462,6 +462,9 @@
   .ltbl .tn{text-align:left;white-space:nowrap}.ltbl td.tn{display:flex;align-items:center;gap:6px}.ltbl td.tn svg{flex:0 0 auto}.ltbl td.tn span{overflow:hidden;text-overflow:ellipsis;max-width:150px;font-size:11px}
   .ltbl tr.me td{background:rgba(255,216,107,.16);font-weight:800}.ltbl tr.me td:first-child{border-radius:8px 0 0 8px}.ltbl tr.me td:last-child{border-radius:0 8px 8px 0}
   .ltbl tr.lead td:first-child{color:#ffd86b;font-weight:900}
+  .ltbl tr.zup td:first-child{box-shadow:inset 3px 0 0 #2ee59d}
+  .ltbl tr.zdn td:first-child{box-shadow:inset 3px 0 0 #ff4d6a}
+  .se-sum{margin:0 0 8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13px}
   .ltbl .pos{color:#5fe3a1}.ltbl .neg{color:#ff8a8a}
   .bdg-grid,.bdg-new{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:52vh;overflow:auto;margin-bottom:8px}.bdg-new{grid-template-columns:repeat(auto-fit,minmax(90px,1fr))}
   .bdg{background:rgba(255,255,255,.06);border-radius:10px;padding:6px 4px;text-align:center;opacity:.5}.bdg.on{opacity:1;background:rgba(255,200,61,.16)}.bdg span{font-size:20px;display:block}.bdg span img{width:26px;height:26px}.bdg b{display:block;font:800 12px 'Barlow Condensed',sans-serif}.bdg small{font-size:9.5px;opacity:.8;line-height:1.15;display:block}
@@ -1404,7 +1407,26 @@ const NAT_STAR = {"Sırbistan":["Marko Petrović","Luka Jovanović"], "Yunanista
   "Litvanya":["Tomas Kazlauskas","Mantas Petraitis"], "Slovenya":["Jan Kovač","Luka Horvat"], "İtalya":["Marco Rossi","Luca Bianchi"], "Almanya":["Jonas Weber","Leon Fischer"]};   // 10 Ara 2026: milli maçta rakip yıldızın adı
 TEAM_EN[NAT] = "Türkiye"; TEAM_COL[NAT] = ["#e30a17", "#f4f4f4"]; TEAM_EM[NAT] = "⭐";
 NATIONS.forEach(n => { TEAM_EN[n[0]] = n[1]; TEAM_COL[n[0]] = [n[2], n[3]]; TEAM_EM[n[0]] = "🌍"; });
-const SEASON_GAMES = 10;
+/* 11 Ara 2026 (kullanıcı: "maçlar her hafta olsun, sezon aralarla uzasın; takımım üst lige yükselsin, küme düşme de olsun"):
+   sezon 12 lig haftası (her Cumartesi), ardından ilk 4 takım arasında playoff (13. hafta yarı final, 14. hafta final).
+   Aralar: 7. haftadan sonra milli ara (2 hafta), 10. haftadan sonra devre arası / yılbaşı (4 hafta), 14. haftadan sonra milli ara (2 hafta),
+   lig bitince playoff öncesi 1 hafta. Takvim: 3 Eki → 3 Nis. Yurt içi liglerde (Mahalle, Bölgesel, 2. Lig, 1. Lig) ilk 2 takım üst lige çıkar,
+   son 2 takım alt lige düşer; Avrupa ve Amerika ligleri kapalı lig (oraya transferle gidilir). */
+const SEASON_GAMES = 12, PO_SEMI = 13, PO_FINAL = 14, DOM_LG = 4, LG_UP = 2, LG_DOWN = 2;
+/* 11 Ara 2026 (kullanıcı: "12 lig maçı olsun"): 1-4 Eki-Eki, milli ara, 5-8 Kas-Ara, devre arası (6 hafta, yılbaşı), 9-10 Oca,
+   milli ara, 11-12 Şub, playoff Mart (yarı final 13 Mar, final 20 Mar). */
+const BREAKS = [{after:4, wk:2, k:"nat"}, {after:8, wk:6, k:"winter"}, {after:10, wk:2, k:"nat"}, {after:12, wk:1, k:"po"}];
+// lig üyelikleri (takımlar yükselip düştükçe değişir); kayıtta yoksa başlangıç listesi
+function lgT(l){ if(!S) return TEAMS[l]; if(!Array.isArray(S.lgT) || S.lgT.length !== TEAMS.length || S.lgT.some((x, i) => !Array.isArray(x) || x.length !== TEAMS[i].length)) S.lgT = TEAMS.map(t => t.slice()); return S.lgT[l]; }
+function lgFix(){   // oyuncunun takımı kendi liginin listesinde olsun (eski kayıt / transfer sonrası)
+  if(!S) return; const L = lgT(S.league); if(L.includes(S.team)) return;
+  const from = S.lgT.findIndex(x => x.includes(S.team));
+  if(from >= 0){ const i = rndi(0, L.length - 1), o = L[i]; L[i] = S.team; S.lgT[from][S.lgT[from].indexOf(S.team)] = o; }
+  else S.team = L[hashStr(String(S.team)) % L.length];
+}
+const poOn = () => !!(S && S.po && S.po.s === S.season && (S.po.st === "semi" || S.po.st === "final"));
+const poLbl = () => !S.po || S.po.s !== S.season ? "" : S.po.st === "final" ? Lg("FİNAL", "FINAL") : Lg("YARI FİNAL", "SEMIFINAL");
+const wkLbl = () => poOn() ? `PLAYOFF · ${poLbl()}` : `${Lg("HAFTA","WEEK")} ${Math.min(S.week, SEASON_GAMES)}<i>/${SEASON_GAMES}</i>`;
 const PROMO = [6.2, 6.4, 6.6, 6.8, 7.0];   // üst lige çıkmak için gereken sezon ortalaması (kart seviyesi de gerekir, bkz. LEAGUES.tier)
 const promoGoal = () => (PROMO[S.league] ?? 6.5).toFixed(1).replace(".", Lg(",", "."));
 const SKILLS = {
@@ -1691,7 +1713,8 @@ function load(){
     s._shop15 = true;
     s.league = clamp(s.league|0, 0, LEAGUES.length - 1);
     { const li = TEAMS.findIndex(l => l.includes(s.team)); if(li >= 0) s.league = li; }   // v1.4: Bölgesel Lig geri geldi, lig sırası kaydı takıma göre bulunur
-    if(!TEAMS[s.league].includes(s.team)) s.team = TEAMS[s.league][hashStr(String(s.team)) % TEAMS[s.league].length];   // v1.3: lig ve takım adları yenilendi
+    const inLg = Array.isArray(s.lgT) && s.lgT[s.league] ? s.lgT[s.league] : TEAMS[s.league];   // 11 Ara 2026: takımlar lig değiştirebilir (lgT)
+    if(!inLg.includes(s.team)) s.team = TEAMS.flat().includes(s.team) ? s.team : TEAMS[s.league][hashStr(String(s.team)) % TEAMS[s.league].length];   // v1.3: lig ve takım adları yenilendi
     if(!s.nat) s.nat = {pts:0, caps:0, calls:0};
     if(Array.isArray(s.sponsors) && s.sponsors.includes("imza")){ s.brand = {...(s.brand || {}), shoe:1};   // eski imza ayakkabı sponsoru → kendi markan
       const tc = teamColors(s.team); s.brand.c = s.brand.c || [tc[0], "#ffc83d"]; s.acc = s.acc || {}; s.acc.ayakkabi = s.acc.ayakkabi || {own:[]}; s.acc.ayakkabi.own = [...new Set([...(s.acc.ayakkabi.own || []), SIG_SHOE])]; }
@@ -1852,7 +1875,7 @@ const SFX = (()=>{
   /* --- Gerçek kayıtlar (assets/sfx). Dosya gelmezse ya da çözülemezse aşağıdaki kodla üretilen sesler çalar. --- */
   const FILES = {swish:1, rim:0.9, board:0.9, bounce:0.95, dunk:1, block:1, pass:0.75, squeak:0.4, whistle:0.5, buzzer:0.55,
                  cheer:0.6, roar:0.7, groan:0.55, crowd:1, coin:0.55, levelup:0.6, bounce_beton:1, bounce_salon:1, rain:0.42};   // ad: ses düzeyi
-  const raw = {}, smp = {};
+  const raw = {}, smp = {}, keep = {};
   let fetched = false;
   function preload(){   // dosyalar sayfa açılınca iner, ilk dokunuşta (ses açılınca) çözülür
     if(fetched) return; fetched = true;
@@ -1862,7 +1885,7 @@ const SFX = (()=>{
   }
   function decode(k){
     const data = raw[k]; if(!data || smp[k] || !ac) return;
-    delete raw[k];
+    delete raw[k]; try{ keep[k] = data.slice(0); }catch(e){}   // decodeAudioData veriyi tüketir: ses bağlamı yeniden kurulursa yeniden çözmek için kopya
     const done = buf => {
       if(smp[k]) return;
       // tek kanala indir, baştaki sessizliği at, tepe düzeyini eşitle
@@ -1955,27 +1978,38 @@ const SFX = (()=>{
   }
   document.addEventListener("visibilitychange", ()=>{   // oyun arka plana geçince ses dursun
     if(!ac) return;
+    if(document.hidden) wasHidden = true;
     try{ if(document.hidden) ac.suspend(); else if(soundOn) ac.resume().catch(()=>{}); }catch(e){}
   });
   /* 10 Ara 2026 (kullanıcı: "oyunu her alta alıp girdiğimde sesler gidiyor, çıkıp tekrar girmem gerekiyor"): iOS uygulamayı arka plana
      alınca ses bağlamını "interrupted" bırakıyor, resume() de çoğu zaman işe yaramıyor. Geri dönüşte ve her dokunuşta ses bağlamı
      çalışmıyorsa önce uyandırılır; ikinci denemede hâlâ susuyorsa (ya da kesilmişse) eskisi kapatılıp yenisi kurulur.
      Çözülmüş ses kayıtları (AudioBuffer) yeni bağlamda da çalar, seyirci uğultusu kaldığı yerden yeniden başlar. */
-  let wakeTries = 0;
+  /* 11 Ara 2026 (kullanıcı: "ses yine gidiyor alta alınca"): iOS dönüşte bağlamı "running" gösterip yine de sessiz bırakabiliyor; önceki
+     düzeltme bu durumda hiçbir şey yapmıyordu. Artık arka plandan dönüldüğünde ilk dokunuşta ses bağlamı her durumda yeniden kurulur
+     (dokunuş içinde kurulduğu için iOS sesi açar). Yankı zinciri ve yağmur sesi de eski bağlama bağlı kalmasın diye sıfırlanır.
+     iOS uygulaması da öne gelince ses oturumunu yeniden etkinleştirip window.SFXwake() çağırır. */
+  let wakeTries = 0, wasHidden = false;
   function rebuild(){
     const lv = bedLevel; clearTimeout(bedTimer); bedTimer = 0; bedSrc = []; bedGain = null;
+    verbIn = null; verbKey = ""; rainN = null; noiseBuf = null;
+    for(const k in keep){ if(smp[k]){ delete smp[k]; raw[k] = keep[k]; delete keep[k]; } }   // kayıtlar yeni bağlamda yeniden çözülür (A() içinde)
     try{ ac.close(); }catch(e){}
     ac = null; master = null; A();
     if(ac && lv > 0){ bedLevel = lv; bedStart(); }
   }
   function wake(gesture){
     if(!ac || !soundOn || document.hidden) return;
+    if(gesture && wasHidden){ wasHidden = false; wakeTries = 0; rebuild(); return; }
     if(ac.state === "running"){ wakeTries = 0; return; }
     if(gesture && (ac.state === "interrupted" || ++wakeTries >= 2)){ wakeTries = 0; rebuild(); }
     try{ ac.resume().catch(()=>{}); }catch(e){}
   }
   for(const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => wake(true), true);
   for(const ev of ["focus", "pageshow"]) window.addEventListener(ev, () => wake(false));
+  window.addEventListener("blur", () => { if(ac) wasHidden = true; });
+  window.addEventListener("pagehide", () => { if(ac) wasHidden = true; });
+  window.SFXwake = () => { if(ac) wasHidden = true; wake(false); };
   document.addEventListener("visibilitychange", () => { if(!document.hidden) setTimeout(() => wake(false), 200); });
 
   const api = {
@@ -2045,7 +2079,8 @@ const buzz = p => { if(!vibOn) return; try{ navigator.vibrate && navigator.vibra
    KARİYER EKRANI
    ========================================================= */
 function opponentName(){
-  const list = TEAMS[S.league].filter(t=>t!==S.team);
+  if(poOn() && S.po.opp) return S.po.opp;
+  const list = lgT(S.league).filter(t=>t!==S.team);
   return list[(S.oppIndex) % list.length];
 }
 
@@ -2062,6 +2097,25 @@ const DAY_IM = {...SK_IM, rest:"sleep"};
 /* 10 Ara 2026 (kullanıcı: "her maç şu kadar hamle olacak diye sınırlandırılmasın, oyuncu eforuna göre artırabildiğini bilsin"):
    koç maça seni 3-6 topla başlatır (koç güveni 25, 50, 75'te +1); gerisini sahada kazanırsın (bkz. earnMove, maçta en çok +EARN_MAX). Milli maçta en az 5. */
 const COACH_LV = [0, 25, 50, 75];
+/* 11 Ara 2026 (kullanıcı: "hiç antrenman yapmayanlar ilk 5'te başlamasın, üst üste antrenmansız maça çıkana koç uyarsın"):
+   bu hafta hiç çalışma yoksa (dinlenme sayılmaz) ilk seferde koç uyarır; üst üste ikinci antrenmansız maçta yedekten başlarsın.
+   Antrenman yaptığın hafta sayaç sıfırlanır ve ilk beşe dönersin. */
+const trainedWk = () => (S.dayLog || []).some(k => k !== "rest");
+const benchNT = () => !S.natGame && (S.skipT || 0) >= 1 && !trainedWk();
+const isStarter = () => S.coach >= 35 && !benchNT();
+function noTrainWarn(){
+  const second = (S.skipT || 0) >= 1, canTrain = S.dayUsed < 3 && S.energy >= 20;
+  const b = [];
+  if(canTrain) b.push({t:Lg("ANTRENMANA GİT","GO TRAIN"), cls:"primary", html:`<small>${second ? Lg("ilk beşe dönersin","win back your starting spot") : Lg("koçu mutlu et","keep the coach happy")}</small>`, f:()=>setTab("vTrain")});
+  b.push({t: second ? Lg("YEDEKTEN BAŞLA","START ON THE BENCH") : Lg("YİNE DE MAÇA ÇIK","PLAY ANYWAY"), cls: canTrain ? "ghost" : "primary", f:()=>{ S.ntOkW = S.week + "/" + S.season; setTimeout(matchPreview, 60); }});
+  SFX.click && SFX.click(); buzz([40, 60, 40]);
+  showModal(second ? Lg("Koç seni ilk beşten çıkardı","Benched by the coach") : Lg("Koç uyarıyor","Coach's warning"), Lg("Bu hafta hiç antrenman yapmadın","You haven't trained this week"),
+    second ? Lg(`<p class="y-cmain">"Üst üste antrenmansız maça geliyorsun. Bu maça <b>yedekten</b> başlıyorsun."</p><small>Bu hafta en az bir antrenman yaparsan ilk beşe dönersin.</small>`,
+                `<p class="y-cmain">"That's twice in a row without training. You're starting this one on the <b>bench</b>."</p><small>Train at least once this week to win back your starting spot.</small>`)
+           : Lg(`<p class="y-cmain">"Antrenmana gelmeyen oynamaz. Bir dahaki maça da antrenmansız gelirsen seni <b>ilk beşten çıkarırım</b>."</p>`,
+                `<p class="y-cmain">"No training, no minutes. Skip practice again before the next game and you're <b>out of the starting five</b>."</p>`),
+    b, {icon:"📋", cls:"y-info"});
+}
 function momentsForCoach(){ return clamp(3 + Math.floor(S.coach/25), 3, 6); }
 function oppStrength(){ if(S.oppStr == null){ S.oppStr = Math.random(); save(); } return S.oppStr; }
 /* 9 Aralık 2026 HAFTALIK GİDERLER (kullanıcı: "para çok birikiyor, 1. lige çıkınca alınacak her şey bitmiş"):
@@ -2177,7 +2231,7 @@ function renderHub(){
   const goal = g
     ? Lg(`${top ? "Zirvedesin! Ortalamanı" : "Üst lige transfer için ortalaman"} <b>${promoGoal()}</b> ${top ? "üstünde tut." : "olmalı."} Şu an`,
          `${top ? "You're at the top! Keep your average above" : "To move up a league your average must be"} <b>${promoGoal()}</b>. Now`) +
-      ` <b class="${rtCls(avg)}">${avg.toFixed(1)}</b> · ${SEASON_GAMES-g} ${Lg("maç kaldı.","games left.")}${meter("goal", avg/(PROMO[S.league] ?? 6.5)*100, "gold thin")}`
+      ` <b class="${rtCls(avg)}">${avg.toFixed(1)}</b> · ${Math.max(0, SEASON_GAMES-g)} ${Lg("maç kaldı.","games left.")}${meter("goal", avg/(PROMO[S.league] ?? 6.5)*100, "gold thin")}`
     : Lg(`<b>Sezon hedefi:</b> ortalama not ${promoGoal()} ve üstü → ${top ? "zirvede kalmak" : `<b>${LEAGUES[S.league+1].name}</b> transferi`}.`,
          `<b>Season goal:</b> average rating ${promoGoal()} or higher → ${top ? "stay at the top" : `a move to the <b>${LEAGUES[S.league+1].name}</b>`}.`);
   const nxL = S.league + 1 < LEAGUES.length ? S.league + 1 : null;
@@ -2193,7 +2247,7 @@ function renderHub(){
   setTimeout(dailyCheck, 0); setTimeout(reviewCheck, 1500);
   $("vHub").innerHTML = playerCard(S, true) + tierBar() + vitals("-h") + `
     <section class="pn blue mcard">
-      <div class="ribbon"><span class="tag yellow">${L.name}</span><b>${Lg("HAFTA","WEEK")} ${S.week}<i>/${SEASON_GAMES}</i></b></div>
+      <div class="ribbon"><span class="tag yellow">${L.name}</span><b>${wkLbl()}</b></div>
       <div class="inset blue mc-vs">
         <div class="tm">${crest(S.team,50)}<b>${tname(S.team)}</b><small>${ss.w}${Lg("G","W")} · ${g-ss.w}${Lg("M","L")}</small></div>
         <span class="vs">VS</span>
@@ -2203,14 +2257,14 @@ function renderHub(){
       <button class="tblbtn" data-act="album">📖 ${Lg("KARİYER ALBÜMÜ","CAREER ALBUM")}<b>${Lg(`${(S.album||[]).length} anı`, `${(S.album||[]).length} memories`)}</b><i>›</i></button>
       ${dayTrack()}
       <button class="btn ${lowEnergy() ? "danger lowe" : "primary"} big" data-act="play">${inj ? Lg(`TEDAVİ HAFTASI<small>${S.injured} hafta sakatsın, takım sensiz oynayacak</small>`, `RECOVERY WEEK<small>Injured for ${S.injured} wk, the team plays without you</small>`)
-        : Lg(`MAÇA ÇIK<small>${daysLeft>0 ? `Maçtan önce ${daysLeft} antrenman hakkın var` : "Hazırsın!"} · ${S.coach >= 35 ? "ilk beştesin" : "yedekten başlıyorsun"}</small>`,
-             `PLAY GAME<small>${daysLeft>0 ? `${daysLeft} training day${daysLeft > 1 ? "s" : ""} left before the game` : "You're ready!"} · ${S.coach >= 35 ? "you're starting" : "you start on the bench"}</small>`)}</button>
+        : Lg(`MAÇA ÇIK<small>${daysLeft>0 ? `Maçtan önce ${daysLeft} antrenman hakkın var` : "Hazırsın!"} · ${isStarter() ? "ilk beştesin" : "yedekten başlıyorsun"}</small>`,
+             `PLAY GAME<small>${daysLeft>0 ? `${daysLeft} training day${daysLeft > 1 ? "s" : ""} left before the game` : "You're ready!"} · ${isStarter() ? "you're starting" : "you start on the bench"}</small>`)}</button>
     </section>
     ${inj ? `<div class="pn red injbox">${im("bandage","")}<div>${Lg(`<b>Sakatsın.</b> ${S.injured} hafta maç yok. Dinlenebilirsin ama antrenman yapamazsın.`, `<b>You're injured.</b> No games for ${S.injured} wk. You can rest but not train.`)}</div></div>` : ""}
     ${natCard()}
     ${dailyCard()}${ftCard()}${extras}
     <div class="rels">
-      <div class="pn rel"><div class="rel-h">${im("clipboard","")}<span>${Lg("Koç Güveni","Coach Trust")}</span><b>${Math.round(S.coach)}</b></div>${meter("coach", S.coach, "gold")}<small>${Lg(`Koç <b>${momentsForCoach()}</b> top verir, gerisi sahada · ${S.coach >= 35 ? "ilk beş" : "yedek"}`, `Coach gives <b>${momentsForCoach()}</b> moves, earn more on court · ${S.coach >= 35 ? "starter" : "bench"}`)}</small></div>
+      <div class="pn rel"><div class="rel-h">${im("clipboard","")}<span>${Lg("Koç Güveni","Coach Trust")}</span><b>${Math.round(S.coach)}</b></div>${meter("coach", S.coach, "gold")}<small>${Lg(`Koç <b>${momentsForCoach()}</b> top verir, gerisi sahada · ${isStarter() ? "ilk beş" : "yedek"}`, `Coach gives <b>${momentsForCoach()}</b> moves, earn more on court · ${isStarter() ? "starter" : "bench"}`)}</small></div>
       <div class="pn rel"><div class="rel-h">${im("handshake","")}<span>${Lg("Takım Uyumu","Chemistry")}</span><b>${Math.round(S.mates)}</b></div>${meter("mates", S.mates, "blue")}<small>${mateNote}</small></div>
     </div>
     <section class="pn season">
@@ -2356,13 +2410,103 @@ function renderNav(){
 // 10 Ara 2026 (kullanıcı: "antrenman logosuna bizim karakterimizi koyalım, aynı şekilde"): alt menüdeki Antrenman simgesi oyuncunun kendisi
 // (takım forması, ten rengi, numara, takılı aksesuarlar, top deseni). Görünüş değişmedikçe yeniden çizilmez.
 // 10 Ara 2026 (kullanıcı: "koşuyor top sürüyor gibi olsun ya da şut atar ya da smaç basar gibi, seçenek gönder seçelim"): üç poz, TRAIN_POSE seçer.
-let trainIcKey = "", TRAIN_POSE = "dunk";   // "run" koşarak top sürme · "shot" şut · "dunk" smaç (kullanıcı önce şutu, sonra "smaç olsun onu deneyelim" dedi)
+/* 11 Ara 2026 (kullanıcı: "antrenman logosunu iyileştirelim"): ince oyuncu figürü yandaki dolgun simgelerin (stadyum, market, ev) arasında
+   kayboluyordu. Yeni simge aynı tarzda: tıknaz, gölgeli, hacimli. Yine senin oyuncun (forma, numara, ten rengi, top deseni): topu iki eliyle
+   havaya kaldırmış, yanında turuncu antrenman konisi. */
+// 11 Ara 2026 (kullanıcı: "yine smaç olsun, tek elle güzel bir smaç görseli"): aynı dolgun tarzda tek elle smaç ("slam").
+let trainIcKey = "", TRAIN_POSE = "slam";   // "run" koşarak top sürme · "shot" şut · "dunk" smaç (kullanıcı önce şutu, sonra "smaç olsun onu deneyelim" dedi)
 function trainIconCanvas(kind){
   const [tc, tc2] = teamColors(S.team), c = document.createElement("canvas"); c.width = c.height = 128;
   const g = c.getContext("2d"), old = ctx, num = String(S.num), ball = (x, y, k) => { g.save(); g.translate(x, y); g.scale(k, k); drawBall({x:0, y:0, ang:0.5}); g.restore(); };
   ctx = g;
   try{ g.setTransform(1, 0, 0, 1, 0, 0); g.lineCap = "round";
-    if(kind === "shot"){   // 10 Ara 2026 (kullanıcı: "pota olsun"): oyuncu yerde şut atıyor, top yay çizip sağ üstteki potaya gidiyor
+    if(kind === "slam"){
+      const sk = S.skin || "#c68642", dkn = (c, t) => mixHex(c, "#000000", t), lit = (c, t) => mixHex(c, "#ffffff", t), ol = "rgba(10,14,30,.6)";
+      const fillO = (path, fill, lw = 2.4) => { g.fillStyle = fill; path(); g.fill(); g.lineWidth = lw; g.strokeStyle = ol; g.stroke(); };
+      const limb = (pts, w) => { g.lineCap = "round"; g.lineJoin = "round"; for(const [c, lw] of [[ol, w + 4], [sk, w]]){ g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(...pts[0]); pts.slice(1).forEach(p => g.lineTo(...p)); g.stroke(); } };
+      g.translate(128, 0); g.scale(-1, 1);   // pota solda: menüdeki sayı rozeti (sağ üst) potayı kapatmasın
+      // havada olduğu için küçük, uzak gölge
+      g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(52, 123, 24, 3.5, 0, 0, Math.PI*2); g.fill();
+      // pano ve direk
+      fillO(() => { g.beginPath(); g.roundRect(108, 2, 15, 54, 3); }, "#eef2fa");
+      g.strokeStyle = "#ff6a1a"; g.lineWidth = 2.2; g.strokeRect(111, 24, 9, 14);
+      // file (çemberin arkasında kalan kısmı önce)
+      g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 1.8;
+      [[78, 82], [86, 88], [94, 94], [102, 99]].forEach(([a, b]) => { g.beginPath(); g.moveTo(a, 46); g.lineTo(b, 66); g.stroke(); });
+      [[80, 101, 54], [83, 99, 62]].forEach(([a, b, y]) => { g.beginPath(); g.moveTo(a, y); g.lineTo(b, y); g.stroke(); });
+      // oyuncu: gövde potaya doğru eğik, hafif dönük
+      g.save(); g.translate(50, 78); g.rotate(-0.32);
+      // bacaklar: biri dizden kırık, biri aşağı uzanmış
+      limb([[-6, 18], [-14, 32], [-26, 30]], 8.5); limb([[8, 18], [12, 36]], 8.5);
+      fillO(() => { g.beginPath(); g.roundRect(-38, 25, 15, 9, 4.5); }, "#f4f6fb");
+      fillO(() => { g.beginPath(); g.roundRect(4, 34, 17, 9, 4.5); }, "#f4f6fb");
+      g.fillStyle = tc2; g.fillRect(-36, 31, 11, 2); g.fillRect(6, 40, 13, 2);
+      fillO(() => { g.beginPath(); g.roundRect(-16, 4, 32, 18, 6); }, tc2);   // şort
+      limb([[-14, -22], [-28, -12], [-34, -2]], 7.5);   // geri savrulan kol
+      const jg = g.createLinearGradient(-18, 0, 18, 0); jg.addColorStop(0, lit(tc, 0.18)); jg.addColorStop(0.6, tc); jg.addColorStop(1, dkn(tc, 0.25));
+      fillO(() => { g.beginPath(); g.roundRect(-18, -28, 36, 34, [10, 10, 6, 6]); }, jg);   // forma
+      g.fillStyle = dkn(tc, 0.3); g.beginPath(); g.arc(0, -28, 7, 0, Math.PI); g.fill();
+      g.font = "900 17px system-ui, -apple-system, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.save(); g.translate(0, -10); g.scale(-1, 1);   // numara aynalanmasın
+      g.lineWidth = 3.2; g.strokeStyle = dkn(tc2, 0.2); g.strokeText(num, 0, 0); g.fillStyle = "#fff"; g.fillText(num, 0, 0); g.restore();
+      const hg = g.createRadialGradient(-4, -46, 2, 0, -42, 14); hg.addColorStop(0, lit(sk, 0.18)); hg.addColorStop(1, sk);
+      fillO(() => { g.beginPath(); g.arc(0, -42, 12.5, 0, Math.PI*2); }, hg);   // baş
+      g.fillStyle = "#1d1a22"; g.beginPath(); g.arc(0, -43, 12.8, Math.PI*1.02, Math.PI*1.98); g.quadraticCurveTo(0, -48, -12, -44); g.fill();
+      g.beginPath(); g.arc(3, -40, 1.6, 0, Math.PI*2); g.arc(9, -40, 1.6, 0, Math.PI*2); g.fill();   // potaya bakan gözler
+      g.strokeStyle = "#1d1a22"; g.lineWidth = 1.6; g.beginPath(); g.arc(6, -35, 3.2, 0.3, Math.PI - 0.3); g.stroke();
+      g.restore();
+      // smaç kolu: omuzdan çembere
+      limb([[60, 56], [72, 38], [82, 26]], 8);
+      ball(86, 33, 1.75);
+      fillO(() => { g.beginPath(); g.arc(82, 25, 5, 0, Math.PI*2); }, sk);   // topu bastıran el
+      // çember topun önünde
+      g.strokeStyle = ol; g.lineWidth = 7.5; g.beginPath(); g.moveTo(73, 46); g.lineTo(108, 46); g.stroke();
+      g.strokeStyle = "#ff6a1a"; g.lineWidth = 4.5; g.beginPath(); g.moveTo(74, 46); g.lineTo(108, 46); g.stroke();
+      // darbe çizgileri
+      g.strokeStyle = "#ffd23d"; g.lineWidth = 3; g.lineCap = "round";
+      [[70, 17, 63, 10], [85, 10, 86, 3], [98, 15, 104, 9]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+      g.strokeStyle = "rgba(255,255,255,.5)"; g.lineWidth = 3;   // yükselme izi
+      [[22, 104, 14, 118], [32, 108, 26, 122]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+      g.lineCap = "butt"; g.lineJoin = "miter";
+    } else if(kind === "chibi"){
+      const sk = S.skin || "#c68642", dkn = (c, t) => mixHex(c, "#000000", t), lit = (c, t) => mixHex(c, "#ffffff", t), ol = "rgba(10,14,30,.55)";
+      const fillO = (path, fill) => { g.fillStyle = fill; path(); g.fill(); g.lineWidth = 2.4; g.strokeStyle = ol; g.stroke(); };
+      g.translate(0, 4);
+      g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(68, 120, 46, 5, 0, 0, Math.PI*2); g.fill();   // gölge
+      // koni
+      const cg = g.createLinearGradient(10, 0, 38, 0); cg.addColorStop(0, "#ff9a3c"); cg.addColorStop(0.55, "#ff6a1a"); cg.addColorStop(1, "#c94a0c");
+      fillO(() => { g.beginPath(); g.moveTo(20, 84); g.lineTo(28, 84); g.lineTo(37, 116); g.lineTo(11, 116); g.closePath(); }, cg);
+      g.fillStyle = "#f4f6fb"; g.beginPath(); g.moveTo(17.2, 96); g.lineTo(30.8, 96); g.lineTo(32.6, 103); g.lineTo(15.4, 103); g.closePath(); g.fill();
+      fillO(() => { g.beginPath(); g.roundRect(6, 114, 36, 6, 2); }, "#d9560f");
+      // bacaklar ve ayakkabılar
+      g.lineCap = "round"; g.strokeStyle = ol; g.lineWidth = 12.5; [[60, 96, 58, 112], [78, 96, 80, 112]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+      g.strokeStyle = sk; g.lineWidth = 8.5; [[60, 96, 58, 112], [78, 96, 80, 112]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+      [[49, 111, 18], [74, 111, 18]].forEach(([x, y, w]) => fillO(() => { g.beginPath(); g.roundRect(x, y, w, 9, 4.5); }, "#f4f6fb"));
+      g.fillStyle = tc2; [[49, 117], [74, 117]].forEach(([x, y]) => g.fillRect(x + 2, y, 14, 2));
+      // şort
+      fillO(() => { g.beginPath(); g.roundRect(52, 80, 34, 20, 6); }, tc2);
+      // kollar (forma arkasında omuzdan yukarı, topa)
+      const arm = (x1, y1, x2, y2) => { g.strokeStyle = ol; g.lineWidth = 12; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.strokeStyle = sk; g.lineWidth = 8; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+      arm(54, 54, 55, 24); arm(84, 54, 85, 24);
+      // forma
+      const jg = g.createLinearGradient(48, 0, 90, 0); jg.addColorStop(0, lit(tc, 0.18)); jg.addColorStop(0.6, tc); jg.addColorStop(1, dkn(tc, 0.25));
+      fillO(() => { g.beginPath(); g.roundRect(49, 50, 40, 36, [10, 10, 6, 6]); }, jg);
+      g.fillStyle = dkn(tc, 0.3); g.beginPath(); g.arc(69, 50, 7.5, 0, Math.PI); g.fill();   // yaka
+      g.font = "900 19px system-ui, -apple-system, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.lineWidth = 3.5; g.strokeStyle = dkn(tc2, 0.2); g.strokeText(num, 69, 70); g.fillStyle = "#ffffff"; g.fillText(num, 69, 70);
+      // baş
+      const hg = g.createRadialGradient(64, 34, 2, 69, 40, 15); hg.addColorStop(0, lit(sk, 0.18)); hg.addColorStop(1, sk);
+      fillO(() => { g.beginPath(); g.arc(69, 40, 13.5, 0, Math.PI*2); }, hg);
+      g.fillStyle = "#1d1a22"; g.beginPath(); g.arc(69, 39, 13.8, Math.PI*1.05, Math.PI*1.95); g.quadraticCurveTo(69, 33, 56, 37); g.fill();   // saç
+      g.fillStyle = "#1d1a22"; [[64, 43], [74, 43]].forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 1.7, 0, Math.PI*2); g.fill(); });
+      g.strokeStyle = "#1d1a22"; g.lineWidth = 1.6; g.beginPath(); g.arc(69, 46, 3.6, 0.2, Math.PI - 0.2); g.stroke();   // gülümseme
+      // eller ve top
+      ball(70, 14, 1.8);
+      [[55, 24], [85, 24]].forEach(([x, y]) => fillO(() => { g.beginPath(); g.arc(x, y, 5, 0, Math.PI*2); }, sk));
+      // enerji kıvılcımları
+      g.strokeStyle = "#ffd23d"; g.lineWidth = 3; g.lineCap = "round"; [[96, 8, 104, 2], [100, 20, 110, 19], [42, 8, 34, 2]].forEach(([a, b, c, d]) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); });
+      g.lineCap = "butt";
+    } else if(kind === "shot"){   // 10 Ara 2026 (kullanıcı: "pota olsun"): oyuncu yerde şut atıyor, top yay çizip sağ üstteki potaya gidiyor
       g.fillStyle = "#f4f6fb"; g.strokeStyle = "#9aa3b8"; g.lineWidth = 2.5; g.beginPath(); g.roundRect(113, 4, 9, 46, 3); g.fill(); g.stroke();   // pano
       g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 1.8; [[91, 95], [97, 99], [103, 103], [109, 107]].forEach(([a, b]) => { g.beginPath(); g.moveTo(a, 39); g.lineTo(b, 58); g.stroke(); });   // file
       g.beginPath(); g.moveTo(95, 50); g.lineTo(107, 50); g.stroke();
@@ -2394,7 +2538,7 @@ function trainIcon(){
   if(key === trainIcKey) return;
   try{ img.src = trainIconCanvas(TRAIN_POSE).toDataURL("image/png"); trainIcKey = key; }catch(e){}
 }
-function renderCareer(){ renderTop(); renderHub(); renderTrain(); renderShop(); renderSpon(); renderNav(); animateBars(); }
+function renderCareer(){ lgFix(); renderTop(); renderHub(); renderTrain(); renderShop(); renderSpon(); renderNav(); animateBars(); }
 
 /* --- Ekranlar ve gezinme --- */
 function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on", s.id === id)); if(id === "title") requestAnimationFrame(fitTitleHero); }
@@ -2480,8 +2624,14 @@ function play(){ if(!S) return; if(S.injured > 0 && !S.natGame) skipWeek(); else
 /* v2.0 MAÇ ÖNCESİ EKRANI (kullanıcının isteği): MAÇA ÇIK'a basınca önce kime karşı oynanacağı görünür: iki takım, sıralama ve rekor,
    rakibin gücü, son maçlarımız, saha ve (Mahalle'de) saat/hava, enerji-moral. Maç "MAÇI BAŞLAT" ile başlar. */
 function matchWx(){   // Mahalle maçının saati ve havası önizlemede belirlenir, maç aynısıyla oynanır
+  if(S.nextWx && S.nextWx.w === S.week && S.nextWx.s === S.season && xmasGame() && S.nextWx.wx !== "snow") S.nextWx = null;   // yılbaşı haftaları hep karlı
   if(!S.nextWx || S.nextWx.w !== S.week || S.nextWx.s !== S.season){
-    S.nextWx = {w:S.week, s:S.season, ...pick([{tod:"evening", wx:"clear"}, {tod:"evening", wx:"rain"}, {tod:"night", wx:"clear"}, {tod:"night", wx:"clear"}, {tod:pick(["dawn", "morning"]), wx:"clear"}, {tod:"evening", wx:"clear"}])}; save(); }
+    if(xmasGame()){ S.nextWx = {w:S.week, s:S.season, tod:pick(["evening", "night", "night"]), wx:"snow"}; save(); return {tod:S.nextWx.tod, wx:"snow"}; }
+    // 11 Ara 2026: hava mevsime göre. Ekim çoğunlukla açık, Kasım daha yağmurlu, Aralık-Ocak kar ihtimali (karda yağmur yok).
+    const mo = seasonDay(clamp(S.week, 1, PO_FINAL)).getMonth(), base = [{tod:"evening", wx:"clear"}, {tod:"night", wx:"clear"}, {tod:"night", wx:"clear"}, {tod:pick(["dawn", "morning"]), wx:"clear"}, {tod:"evening", wx:"clear"}];
+    const add = mo === 9 ? [{tod:"evening", wx:"rain"}] : mo === 10 ? [{tod:"evening", wx:"rain"}, {tod:"night", wx:"rain"}]
+      : mo === 11 || mo <= 1 ? [{tod:"evening", wx:"snow"}, {tod:"night", wx:"snow"}, {tod:"evening", wx:"rain"}] : [{tod:"evening", wx:"rain"}];   // ilkbahar: arada bir sağanak
+    S.nextWx = {w:S.week, s:S.season, ...pick([...base, ...add])}; save(); }
   return {tod:S.nextWx.tod, wx:S.nextWx.wx};
 }
 /* 10 Ara 2026 (kullanıcı: "enerji düşükken maça girmeden kırmızı gözüksün, uyarsın: enerjin düşük, maça bu şekilde çıkarsan şunlar olur"):
@@ -2506,6 +2656,7 @@ function matchPreview(okLow){
   if(!S) return;
   S.evalWait = 0;
   if(S.energy < 10 && S.dayUsed < 3) return startMatch();   // uyarıyı startMatch verir
+  if(!S.natGame && !(S.injured > 0) && !trainedWk() && S.ntOkW !== S.week + "/" + S.season) return noTrainWarn();
   if(okLow !== true && lowEnergy()) return lowEnergyWarn();
   const nat = !!S.natGame, opp = nat ? S.natGame.opp : opponentName(), me = nat ? NAT : S.team;
   const rank = t => { try{ return tblSorted(S.league).findIndex(e => e[0] === t) + 1; }catch(e){ return 0; } };
@@ -2514,10 +2665,10 @@ function matchPreview(okLow){
   const form = (S.fx && S.fx.s === S.season ? S.fx.g : []).slice(-5).map(g => `<i class="${g.inj ? "inj" : g.win ? "w" : "l"}">${g.inj ? "–" : g.win ? Lg("G","W") : Lg("M","L")}</i>`).join("") || `<small>${Lg("Sezonun ilk maçı","First game of the season")}</small>`;
   const vi = nat ? 5 : clamp(S.league, 0, VENUES.length - 1), w = !nat && S.league === 0 ? matchWx() : null;
   const wxt = w ? `${FREE_TOD[w.tod][0]} ${FREE_TOD[w.tod][1]()}${w.wx !== "clear" ? ` · ${FREE_WX[w.wx][0]} ${FREE_WX[w.wx][1]()}` : ""}` : Lg("🏟️ Kapalı salon", "🏟️ Indoor");
-  const role = S.coach >= 35 ? Lg("İlk beştesin", "You're starting") : Lg("Yedekten başlıyorsun", "You start on the bench");
+  const role = isStarter() ? Lg("İlk beştesin", "You're starting") : Lg("Yedekten başlıyorsun", "You start on the bench");
   const tm = (t, c, sub) => `<div class="tm">${crest(t, 64, c)}<b>${tname(t)}</b><small>${sub}</small></div>`;
   showSheet(`<div class="pv">
-    <div class="pv-top"><span class="tag yellow">${nat ? Lg("MİLLİ MAÇ","NATIONAL TEAM") : LEAGUES[S.league].name}</span><b>${nat ? "" : `${Lg("HAFTA","WEEK")} ${S.week}/${SEASON_GAMES}`}</b></div>
+    <div class="pv-top"><span class="tag yellow">${nat ? Lg("MİLLİ MAÇ","NATIONAL TEAM") : LEAGUES[S.league].name}</span><b>${nat ? "" : wkLbl()}</b></div>
     <div class="pv-vs">${tm(me, null, nat ? "" : `${rank(me) ? Lg(`${rank(me)}. sıra`, `#${rank(me)}`) + " · " : ""}${rec(me)}`)}<span class="vs">VS</span>${tm(opp, oppColors(opp), nat ? "" : `${rank(opp) ? Lg(`${rank(opp)}. sıra`, `#${rank(opp)}`) + " · " : ""}${rec(opp)}`)}</div>
     <div class="pv-row"><span>${Lg("Rakip gücü","Opponent")}</span><b>${starRow(stars)}</b></div>
     ${nat ? "" : `<div class="pv-row"><span>${Lg("Son maçların","Your form")}</span><b class="pv-form">${form}</b></div>`}
@@ -2525,7 +2676,7 @@ function matchPreview(okLow){
     <div class="pv-row"><span>${Lg("Hava","Conditions")}</span><b>${wxt}</b></div>
     <div class="pv-row"><span>${Lg("Durumun","You")}</span><b>⚡ ${Math.round(S.energy)} · 🙂 ${Math.round(S.morale)} · ${role}</b></div>
     ${S.energy < 40 ? `<div class="pv-warn">😓 ${S.energy < 30 ? Lg("Çok yorgunsun: şutların sapar, koç seni bir süre kenara alabilir, maç sonu sakatlık riski var.", "Very tired: shots stray, the coach may sit you for a while, injury risk after the game.") : Lg("Yorgunsun: şutların daha çok sapar.", "You're tired: your shots stray more.")}</div>` : ""}
-    ${w && w.wx === "rain" ? `<div class="pv-warn">🌧️ ${Lg("Yağmurda top kaygan, şutlar biraz daha zor.", "Slippery ball in the rain, shots a bit harder.")}</div>` : ""}
+    ${w && w.wx === "rain" ? `<div class="pv-warn">🌧️ ${Lg("Yağmurda top kaygan, şutlar biraz daha zor.", "Slippery ball in the rain, shots a bit harder.")}</div>` : w && w.wx === "snow" ? `<div class="pv-warn">❄️ ${Lg("Mahallede kar yağıyor: soğuk ve kaygan, şutlar biraz daha zor.", "Snow on the block: cold and slick, shots a bit harder.")}</div>` : ""}
   </div>`, [{t:Lg("▶ MAÇI BAŞLAT","▶ START GAME"), cls:"green", f:()=>setTimeout(startMatch, 60)}, {t:Lg("Geri","Back"), cls:"ghost"}], {cls:"preview"});
 }
 /* --- Antrenman = çalışma: her beceri DRILL_REPS (3) alıştırmayla gelişir. Alıştırmalar giderek zorlaşır
@@ -2601,7 +2752,7 @@ function freePreview(c){ const F = S.freeCfg; scenePreview(c, {v:+F.v, hour:F.ho
 // o: {v saha, hour, tod, wx, lv (tadilat seviyesi; çizim boyunca S.court yerine geçer), fans (seyirci olsun), y0 (görünen dilimin üstü)}
 function scenePreview(c, o){
   const g = c.getContext("2d"), oldC = ctx, oldM = M, oldCourt = S.court, street = o.v == 0;
-  const pm = c._pm || (c._pm = {t:0, tc:teamColors(S.team), oc:["#7d86ad", "#e9edff"], popups:[], defs:[], trail:[], drill:o.fans ? null : {k:"free"}, free:true, cur:0, us:0, them:0});
+  const pm = c._pm || (c._pm = {pv:true, t:0, tc:teamColors(S.team), oc:["#7d86ad", "#e9edff"], popups:[], defs:[], trail:[], drill:o.fans ? null : {k:"free"}, free:true, cur:0, us:0, them:0});
   pm.t += 1/60; pm.at = (pm.at || 0) + 1/60; if(pm.venue !== o.v || pm.lv !== o.lv){ pm.crowd = null; pm.street = null; } pm.venue = o.v; pm.lv = o.lv; if(o.opp) pm.opp = o.opp;   // 10 Ara 2026: seyircili arenada orta çizgi skorbordu rakip adını ister
   pm.hour = street ? o.hour : null; pm.tod = street ? o.tod : null; pm.wx = street ? o.wx : "clear";
   ctx = g; M = pm; if(o.lv != null) S.court = o.lv;
@@ -3532,6 +3683,8 @@ function startMatch(){
   PRE_MATCH = JSON.stringify(S);
   const nat = S.natGame ? {team:S.team, day:S.dayUsed, energy:S.energy} : null;   // milli maç: takım geçici olarak Türkiye, gün harcanmaz
   if(nat) S.team = NAT;
+  const benchedNT = !nat && benchNT();   // antrenmansız ikinci maç: yedekten
+  if(!nat){ S.skipT = trainedWk() ? 0 : (S.skipT || 0) + 1; }
   S.dayUsed = 3;
   const L = LEAGUES[nat ? Math.max(S.league, 3) : S.league];
   const opp = nat ? S.natGame.opp : opponentName();
@@ -3539,7 +3692,7 @@ function startMatch(){
   M = {
     opp, tc: teamColors(S.team), oc: oppColors(opp),
     pre: {coach:S.coach, mates:S.mates, morale:S.morale},
-    moments: momentsForCoach(), cur: 0,
+    moments: momentsForCoach(), cur: 0, benchedNT,
     us: 0, them: 0, myPts: 0, made: 0, att: 0, blocks:0, ast:0, perfects:0, dunks:0,
     teamTotal: rndi(L.opp[0]-14, L.opp[1]-16) + Math.round(S.morale/12) + Math.round((S.mates-50)/8) - (momentsForCoach()-4)*2,   // 10 Ara: ortalama ~2 kazanılan hamle hesaba katılır; her ek hamle takımın kalan sayısından düşer (trimUs)
     oppTotal: Math.round(lerp(L.opp[0], L.opp[1], oppStrength()) + rnd(-4, 4) + (nat ? 0 : (S.bal || 0)*6)),   // 9 Ara: gizli denge
@@ -3873,11 +4026,14 @@ cv.addEventListener("pointerdown", e=>{
   if(M.drag) return;   // nişan sürerken ekrana değen ikinci parmak (avuç, öbür başparmak) yok sayılır
   // top sürme düğmeleri (sahanın altında)
   if(M.drib && !M.drib.anim){ const btn = dribBtns().find(b => b.on && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h); if(btn){ dribble(btn.k); return; } }
-  // pas: boştaki arkadaşa dokunma
-  { const hitR = M.zoom ? 26 : 34, inY = p.y > zy(FLOOR-140) && p.y < FLOOR+20, d1 = M.mate ? Math.abs(p.x - zx(M.mate.x)) : 999, d2 = M.mate2 ? Math.abs(p.x - zx(M.mate2.x)) : 999;
-    if(inY && Math.min(d1, d2) < hitR){ if(d2 < d1){ const t = M.mate; M.mate = M.mate2; M.mate2 = t; } passToMate(); return; } }   // 10 Ara 2026: iki boştaki arkadaştan dokunulana (en yakın) pas; öbürü sahada kalır   // orta sahada kamera uzak: arkadaş ekranda çizildiği yerde
+  /* pas: boştaki arkadaşa DOKUNMA. 11 Ara 2026 (kullanıcı: "şut atmaya çalışırken yanlışlıkla çok pas veriyorum, parmağımı ortadan çekiyorum"):
+     pas artık parmak kalkınca karar verilir. Arkadaşın üstünden başlayıp geri çekersen şut olur; yalnızca kısa dokunuş (çekmeden bırakma) pas verir.
+     Dokunma alanı da arkadaşın gövdesine daraltıldı. */
+  let mateK = 0;
+  { const hitR = M.zoom ? 22 : 28, inY = p.y > zy(FLOOR-125) && p.y < FLOOR+16, d1 = M.mate ? Math.abs(p.x - zx(M.mate.x)) : 999, d2 = M.mate2 ? Math.abs(p.x - zx(M.mate2.x)) : 999;
+    if(inY && Math.min(d1, d2) < hitR) mateK = d2 < d1 ? 2 : 1; }   // 10 Ara 2026: iki boştaki arkadaştan dokunulana (en yakın) pas; öbürü sahada kalır
   try{ cv.setPointerCapture(e.pointerId); }catch(err){}
-  M.drag = {id:e.pointerId, sx:p.x, sy:p.y, x:p.x, y:p.y, t0:performance.now(), top:0};   // nişan bu parmağa ait: ekrana değen başka parmak karıştırmasın
+  M.drag = {id:e.pointerId, sx:p.x, sy:p.y, x:p.x, y:p.y, t0:performance.now(), top:0, mateK};   // nişan bu parmağa ait: ekrana değen başka parmak karıştırmasın
   M.meterT = 0;
 });
 cv.addEventListener("pointermove", e=>{
@@ -3892,6 +4048,9 @@ cv.addEventListener("pointerup", e=>{
   const p = toWorld(e); M.drag.x = p.x; M.drag.y = p.y;   // güç, parmağın kalktığı noktaya göre
   const v = dragVelocity();
   const d0 = M.drag; M.drag = null;
+  if(d0.mateK && v.pull < PULL_MIN && Math.max(d0.top, v.pull) < PULL_MIN){   // arkadaşa çekmeden dokunup bıraktın: pas
+    if(d0.mateK === 2 && M.mate2){ const t = M.mate; M.mate = M.mate2; M.mate2 = t; }
+    if(M.mate){ passToMate(); return; } }
   if(v.pull < PULL_MIN){ olc({k:"iptal", cek:Math.round(v.pull)}); return; } // çok kısa çekiş = iptal
   M.olcDrag = {d:d0, v, cx:Math.round(e.clientX), cy:Math.round(e.clientY), ms:Math.round(performance.now() - d0.t0)};
   shoot(v, meterValue());
@@ -4031,7 +4190,7 @@ function shotError(){
 function shoot(v, meter){
   const q = releaseQuality(meter);
   M.release = q;
-  let err = shotError() * q.mult * (M.tutor ? 0.45 : 1) * (M.wx === "rain" && !M.drill ? 1.12 : 1);   // yağmurda top kaygan   // rehberli şut daha affedici
+  let err = shotError() * q.mult * (M.tutor ? 0.45 : 1) * ((M.wx === "rain" || M.wx === "snow") && !M.drill ? 1.12 : 1);   // yağmurda top kaygan   // rehberli şut daha affedici
   const as = releaseAssist(v, q); if(as){ v = as.v; err *= as.k; }
   if(M.heave) err *= q.grade === "perfect" ? 0.4 : q.grade === "good" || q.grade === "goodHi" ? 0.9 : 1.4;   // 8 Aralık 2026: uzaktan şutta zamanlama neredeyse önemsizdi (mükemmel %19, çok sert %17)
   const hard = q.grade === "hard";   // çok sert: hata yönde değil mesafede (top uzun gider), rastgele açı onu kurtarmasın
@@ -4601,7 +4760,7 @@ function blockRelease(){
   M.shooter = "opp";   // 8 Aralık 2026: rakibin basketi senin sayın/isabetin/file bonusun gibi sayılıyordu
   launchVel(planShot(b.x, b.y, Math.abs(HOOP_CX - b.x), make));   // kaçacaksa çembere/tahtaya çarpıp sekecek doğal bir yay
   M.phase = "dflight"; M.t = 0; SFX.release();
-  if(k.q === "contest") pop(Lg("İYİ İTİRAZ","GOOD CONTEST"), M.player.x, FLOOR - 160, "#cde86b");
+  if(k.q === "contest") pop(Lg("İYİ SAVUNMA","GOOD DEFENSE"), M.player.x, FLOOR - 160, "#cde86b");
   else if(k.q === "fake") pop(Lg("YEMLENDİN!","FAKED OUT!"), M.player.x, FLOOR - 160, "#ff5470");
   else pop(k.my == null ? Lg("ZIPLAMADIN","NO JUMP") : Lg("GEÇ","LATE"), M.player.x, FLOOR - 160, "#ffcc4d");
 }
@@ -5516,8 +5675,84 @@ function runStep(k, x){
 }
 // sezonun ayı: Ekim-Kasım sonbahar (mahallede yaprak), Aralık-Mart kış (dışarıda nefes buharı)
 function szNow(){ if(!S || !S.week) return ""; if(M && M._sz && M._sz[0] === S.week && M._sz[2] === S.season) return M._sz[1];
-  const m = seasonDay(clamp(S.week, 1, 12)).getMonth(), v = m === 9 || m === 10 ? "fall" : m === 11 || m <= 2 ? "winter" : "";
+  const m = seasonDay(clamp(S.week, 1, PO_FINAL)).getMonth(), v = m === 9 || m === 10 ? "fall" : m === 11 || m <= 1 ? "winter" : m <= 4 ? "spring" : "";
   if(M) M._sz = [S.week, v, S.season]; return v; }
+/* 11 Ara 2026 (kullanıcı: "mevsimler gerçekçi olsun, sonbaharda yaprak çok olmasın, arada bir uçuşsun, sonra kış gelsin, timeline gerçekçi"):
+   sezon Ekim başında başlar, Nisan sonunda biter (seasonDay). Takvim:
+   Ekim ilk iki hafta: dökülme yeni başlıyor (yerde birkaç yaprak, çok seyrek düşen) · Ekim ortası-Kasım ortası: dökümün en yoğunu
+   (yine de arada bir 1-3 yaprak uçuşur) · Kasım sonu: ağaçlar boşalmış, yerde kahverengi yapraklar, düşen nadir ·
+   Aralık-Ocak: kış (nefes buharı, maç havasında kar ihtimali). */
+function szDays(){ if(!S || !S.week) return -1; const d = seasonDay(clamp(S.week, 1, PO_FINAL)), o = new Date(2026 + Math.max(0, (S.season || 1) - 1), 9, 1); return (d - o)/864e5; }
+function szLeaf(){ const days = szDays(); if(days < 0) return null;
+  if(szNow() === "fall") return days < 14 ? {n:4, fall:1, per:30, late:false} : days < 36 ? {n:10, fall:3, per:16, late:false} : {n:14, fall:1, per:34, late:true};
+  if(days >= 160 && days < 200) return {n:6, fall:2, per:18, petal:true};   // ilkbahar: ağaç çiçek açınca rüzgârda arada bir pembe yaprak
+  return null; }
+/* 11 Ara 2026 (kullanıcı: "beton sahanın dışında güzel bir ağaç olsun, yaprakları mevsimle değişsin"): tel örgünün arkasında, kaldırımda bir ağaç.
+   Haftaya göre: yeşilden sarıya → turuncu → kızıl, yapraklar seyrelir → çıplak dallar (Ocak-Şubat dallarda kar) → tomurcuk →
+   pembe çiçek → taze yeşil → gür yaz yeşili. Ağaç ve dalları her zaman aynı (sabit tohum), sadece mevsim değişir. */
+function treeAt(){ const d = szDays();
+  if(xmasGame()) return {leaf:0, col:["#8a5a2b", "#7a4a26"], blos:0, snow:true};   // yılbaşı: yapraksız, dallarda kar
+  const G = ["#4f8a3a", "#5d9a40", "#3f7a33"], Y = ["#c9b23a", "#a9b23a", "#d8a630"], O = ["#e08a2a", "#d9662a", "#efaa36"], R = ["#b8441f", "#a0381c", "#c8622a"], B = ["#8a5a2b", "#7a4a26"];
+  if(d < 0) return {leaf:1, col:G, blos:0};
+  if(d < 15) return {leaf:1, col:[...G, ...Y], blos:0};
+  if(d < 35) return {leaf:0.85, col:[...O, ...Y], blos:0};
+  if(d < 55) return {leaf:0.45, col:[...R, ...O], blos:0};
+  if(d < 75) return {leaf:0.12, col:B, blos:0};
+  if(d < 140){ const m = seasonDay(clamp(S.week, 1, PO_FINAL)).getMonth(); return {leaf:0, col:B, blos:0, snow:m <= 1}; }
+  if(d < 160) return {leaf:0.22, col:["#9ccf5a", "#b5dc6a"], blos:0.25, small:true};
+  if(d < 180) return {leaf:0.15, col:["#9ccf5a"], blos:1};
+  if(d < 200) return {leaf:0.75, col:["#7cc24a", "#9ccf5a", "#5fae3f"], blos:0.35};
+  return {leaf:1, col:["#3f8f36", "#4f9e3c", "#357a30"], blos:0}; }
+let TREE_G = null;
+function treeGeo(){ if(TREE_G) return TREE_G;
+  const seg = [], tips = []; let n = 0;
+  const gen = (x, y, a, len, dep) => { const x2 = x + Math.cos(a)*len, y2 = y + Math.sin(a)*len; seg.push([x, y, x2, y2, 1.2 + dep*1.9]);
+    if(!dep){ tips.push([x2, y2]); return; }
+    const sp = 0.42 + hrand(++n*3.1)*0.25, k = 0.72 + hrand(++n*1.7)*0.08;
+    gen(x2, y2, a - sp, len*k, dep - 1); gen(x2, y2, a + sp, len*k, dep - 1);
+    if(dep >= 2 && hrand(++n*5.3) < 0.5) gen(x2, y2, a + (hrand(++n)*0.4 - 0.2), len*k*0.85, dep - 2); };
+  gen(22, 398, -Math.PI/2 - 0.04, 50, 4);
+  return TREE_G = {seg, tips}; }
+/* 11 Ara 2026 (kullanıcı: "yılbaşı yaklaşırken ağaç ışıklandırılsın, sokak vs; evim sahnesinde ortadan geçen lamba gitsin, yılbaşında ışıklansın"):
+   Yılbaşı süsü ve kar oyunun takvimine bağlı (gerçek tarih değil): 25 Kasım – 6 Ocak arası haftalar. */
+// 11 Ara 2026 (kullanıcı: "karlı olsun yılbaşı zamanı, timeline'ımıza uygun olsun her şey"): yalnız oyunun takvimi; 25 Kasım – 6 Ocak (7. ve 8. hafta)
+const xmasDate = d => { const m = d.getMonth(); return m === 11 || (m === 10 && d.getDate() >= 25) || (m === 0 && d.getDate() <= 6); };
+const xmasGame = () => { try{ return !!(S && S.week) && xmasDate(seasonDay(clamp(S.week, 1, PO_FINAL))); }catch(e){ return false; } };
+const xmasOn = () => window.LIFE_XMAS ?? xmasGame();
+const XBULB = ["#ff4d5e", "#ffd34d", "#4dd98a", "#5aa8ff", "#ff9a3d", "#e889ff"];
+function xBulbs(g, pts, t, night, r = 1.3){   // renkli, sırayla göz kırpan ampuller; gece hâlelidir
+  pts.forEach(([x, y], i) => { const c = XBULB[i % XBULB.length], tw = 0.55 + 0.45*Math.sin(t*2.6 + i*1.7);
+    if(night){ g.globalAlpha = 0.55*tw; const rg = g.createRadialGradient(x, y, 0.2, x, y, r*5); rg.addColorStop(0, c); rg.addColorStop(1, c + "00"); g.fillStyle = rg; g.fillRect(x - r*5, y - r*5, r*10, r*10); }
+    g.globalAlpha = night ? 0.7 + 0.3*tw : 0.95; g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); });
+  g.globalAlpha = 1; }
+function xStrand(g, x0, y0, x1, y1, sag, n, t, night, r, wire){   // iki nokta arasında sarkan ampul dizisi
+  const cx = (x0 + x1)/2, cy = (y0 + y1)/2 + sag, pts = [];
+  g.strokeStyle = wire || (night ? "#15131a" : "#2f2b33"); g.lineWidth = Math.max(0.4, r*0.35); g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke();
+  for(let i = 0; i < n; i++){ const k = (i + 0.5)/n, u = 1 - k; pts.push([u*u*x0 + 2*u*k*cx + k*k*x1, u*u*y0 + 2*u*k*cy + k*k*y1 + r*0.8]); }
+  xBulbs(g, pts, t + x0*0.13, night, r); }
+function xStar(g, x, y, s, t, night){   // ağacın tepesinde altın yıldız
+  if(night){ g.globalAlpha = 0.45 + 0.15*Math.sin(t*1.8); const rg = g.createRadialGradient(x, y, 0.5, x, y, s*4); rg.addColorStop(0, "#ffe08a"); rg.addColorStop(1, "#ffe08a00"); g.fillStyle = rg; g.fillRect(x - s*4, y - s*4, s*8, s*8); g.globalAlpha = 1; }
+  g.fillStyle = "#ffd34d"; g.strokeStyle = "#b8860b"; g.lineWidth = s*0.12; g.beginPath();
+  for(let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? s*0.45 : s; g.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); }
+  g.closePath(); g.fill(); g.stroke(); }
+function drawTree(dark, wx){
+  const T = treeAt(), g = treeGeo(), nt = "#0b1020", dk = dark*0.62, sh = c => mixHex(c, nt, dk);
+  ctx.lineCap = "round"; ctx.strokeStyle = sh("#4a3426");
+  for(const [x1, y1, x2, y2, w] of g.seg){ ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+  if(T.snow || wx === "snow"){ ctx.strokeStyle = sh("#eef3fb"); for(const [x1, y1, x2, y2, w] of g.seg){ if(w < 3 || Math.abs(x2 - x1) < 4) continue; ctx.lineWidth = Math.max(1.5, w*0.45); ctx.beginPath(); ctx.moveTo(x1, y1 - w*0.5); ctx.lineTo(x2, y2 - w*0.5); ctx.stroke(); } }
+  ctx.lineCap = "butt";
+  const r0 = T.small ? 3.5 : 9;
+  g.tips.forEach(([x, y], i) => { for(let j = 0; j < 3; j++){ const h = i*7.1 + j*2.3; if(hrand(h) >= T.leaf) continue;
+    ctx.fillStyle = sh(T.col[Math.floor(hrand(h + 1.1)*T.col.length)]); ctx.beginPath();
+    ctx.arc(x + (hrand(h + 2.2) - 0.5)*16, y + (hrand(h + 3.3) - 0.5)*12, r0 + hrand(h + 4.4)*(T.small ? 2 : 6), 0, Math.PI*2); ctx.fill(); } });
+  if(T.blos) g.tips.forEach(([x, y], i) => { for(let j = 0; j < 5; j++){ const h = i*5.7 + j*1.9 + 40; if(hrand(h) >= T.blos) continue;
+    ctx.fillStyle = sh(hrand(h + 1) < 0.35 ? "#fff3f6" : hrand(h + 2) < 0.5 ? "#f6b6cb" : "#f39ab8"); ctx.beginPath();
+    ctx.arc(x + (hrand(h + 2.2) - 0.5)*20, y + (hrand(h + 3.3) - 0.5)*14, 2.6 + hrand(h + 4.4)*2.4, 0, Math.PI*2); ctx.fill(); } });
+  if(xmasGame()){ const t = M ? M.at || 0 : performance.now()/1000, pts = [];   // yılbaşı: dallara sarılı renkli ampuller, tepede yıldız
+    g.seg.forEach(([x1, y1, x2, y2, w], i) => { if(w > 7) return; for(const k of [0.3, 0.75]) pts.push([x1 + (x2 - x1)*k, y1 + (y2 - y1)*k + 1.5]); });
+    xBulbs(ctx, pts, t, dark > 0.3, 2.1);
+    const top = g.tips.reduce((a, b) => b[1] < a[1] ? b : a); xStar(ctx, top[0], top[1] - 6, 7, t, dark > 0.3); }
+}
 function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
   ctx.save();
   if(pose && pose.rot){ const px = x + 20, py = y - 124; ctx.translate(px, py); ctx.rotate(pose.rot); ctx.translate(-px, -py); }   // potaya asılıyken ellerin çevresinde sallanır
@@ -5842,10 +6077,18 @@ function drawWalkups(g, night){
   const C = night ? {brick:"#5b3d50", stone:"#8b8099", corn:"#2c2638", brown:"#47344c", cream:"#4b4862", deli:"#1f3d30", fe:"#121117", frame:"#9a91ab"}
                   : {brick:"#b5553f", stone:"#f1e6d6", corn:"#4b3a34", brown:"#7b4b3a", cream:"#dccdb3", deli:"#24523a", fe:"#1f1d22", frame:"#f7f1e8"};
   const lit = (x, y) => night && ((x*5 + y*3) >> 3) % 3 !== 0;   // gece pencerelerin çoğu yanar
+  const TM = window.LIFE_T ?? performance.now()/1000, St = (typeof S !== "undefined" && S) || {}, hrN = window.LIFE_HOUR ?? new Date().getHours();
+  const tcol = St.team ? teamColors(St.team) : ["#ff7a1a", "#9c3d00"];
   const win = (x, y, w, h) => {   // beyaz taş lentolu pencere: kasa, ortadan kayıt, taş denizlik
     R(C.stone, x - 2, y - 3.2, w + 4, 3.2); R(C.frame, x - 1.2, y - 1.2, w + 2.4, h + 2.4);
-    R(lit(x, y) ? LIT : night ? "#2a2c44" : "#8fc0e0", x, y, w, h); R(C.frame, x + w/2 - 0.5, y, 1, h); R(C.frame, x, y + h*0.36, w, 1);
-    R(C.stone, x - 2, y + h + 1.2, w + 4, 2); };
+    const k = ((x*73 + y*37) >> 1) % 11, on = lit(x, y), tv = night && k % 5 === 2;   // 11 Ara: her pencere başka (perde, stor, saksı, TV ışığı, siluet)
+    R(tv ? (Math.sin(TM*7 + x) + Math.sin(TM*2.3 + y) > 0.3 ? "#9cc4ff" : "#6f95d8") : on ? ["#f6cf73", "#f2b866", "#ffe0a0"][k % 3] : night ? "#2a2c44" : "#8fc0e0", x, y, w, h);
+    if(on && !tv && k === 7){ g.fillStyle = "rgba(50,34,44,.7)"; g.beginPath(); g.arc(x + w*0.27, y + h*0.62, 1.9, 0, 7); g.fill(); g.fillRect(x + w*0.27 - 2.6, y + h*0.62 + 1.6, 5.2, h*0.38 - 1.6); }
+    if(k % 3 === 0){ g.globalAlpha = night && !on ? 0.4 : 0.9; g.fillStyle = ["#c9705a", "#7fa37f", "#e8dcc4", "#6f8fc0"][k % 4]; g.fillRect(x, y, w*0.26, h); g.fillRect(x + w*0.74, y, w*0.26, h); g.globalAlpha = 1; }
+    else if(k % 3 === 1 && !tv){ g.globalAlpha = night && !on ? 0.35 : 0.8; R("#f4efe4", x, y, w, h*0.3); g.globalAlpha = 1; }
+    R(C.frame, x + w/2 - 0.5, y, 1, h); R(C.frame, x, y + h*0.36, w, 1);
+    R(C.stone, x - 2, y + h + 1.2, w + 4, 2);
+    if(k % 4 === 1){ R("#b5643c", x + 1.2, y + h - 1.8, 4, 3); g.fillStyle = night ? "#2a6142" : "#4fa64f"; g.beginPath(); g.arc(x + 3.2, y + h - 3.4, 2.6, 0, 7); g.fill(); } };
   const fireEscape = (x0, x1, levels) => {   // demir yangın merdiveni: kat platformları, korkuluk, çapraz merdiven
     g.strokeStyle = C.fe;
     levels.forEach((y, i) => { R(C.fe, x0, y, x1 - x0, 1.6); R(C.fe, x0, y - 8, x1 - x0, 0.9); for(let x = x0; x <= x1; x += 3.2) R(C.fe, x, y - 8, 0.6, 8);
@@ -5853,11 +6096,23 @@ function drawWalkups(g, night){
       const ny = levels[i + 1], ax = i % 2 ? x0 + 4 : x1 - 4, bx = i % 2 ? x1 - 10 : x0 + 10;
       g.lineWidth = 0.9; g.beginPath(); g.moveTo(ax, y + 1.6); g.lineTo(bx, ny); g.stroke();
       g.lineWidth = 0.5; g.beginPath(); for(let t = 0.15; t < 1; t += 0.17){ const lx = ax + (bx - ax)*t, ly = y + 1.6 + (ny - y - 1.6)*t; g.moveTo(lx - 1.6, ly); g.lineTo(lx + 1.6, ly); } g.stroke(); }); };
+  /* 11 Ara 2026 (kullanıcı: "timeline'ımıza uygun olsun her şey"): sokak ağaçları da sahadaki ağaç gibi oyunun haftasına göre değişir
+     (sonbaharda sararır, kışın çıplak dal, yılbaşında ve Ocak-Şubat'ta karlı, baharda çiçek). */
+  const TA = St.week ? treeAt() : {leaf:1, col:["#3a8541", "#58b058"], blos:0}, SNOWY = !!TA.snow || xmasOn();
+  const dk = c => night ? mixHex(c, "#0b1020", 0.5) : c;
   const tree = tx => {
     g.fillStyle = "rgba(0,0,0,.16)"; g.beginPath(); g.ellipse(tx + 4, 165, 15, 3.5, 0, 0, 7); g.fill();
     R("#3a2f28", tx - 6, 166, 12, 5); R("#5e4230", tx - 1.2, 112, 2.6, 56);
-    g.fillStyle = night ? "#1f4d34" : "#3a8541"; g.beginPath(); g.arc(tx, 106, 14, 0, 7); g.arc(tx - 10, 114, 9, 0, 7); g.arc(tx + 10, 114, 10, 0, 7); g.fill();
-    g.fillStyle = night ? "#2a6142" : "#58b058"; g.beginPath(); g.arc(tx - 4, 101, 6.5, 0, 7); g.arc(tx + 6, 108, 5.5, 0, 7); g.arc(tx - 9, 111, 4, 0, 7); g.fill(); };
+    const br = [[tx, 114, tx - 11, 101], [tx, 110, tx + 10, 97], [tx, 104, tx - 3, 91], [tx, 112, tx + 13, 108], [tx, 117, tx - 14, 111], [tx - 6, 106, tx - 12, 96], [tx + 5, 103, tx + 8, 93]];
+    g.strokeStyle = dk("#5e4230"); g.lineCap = "round";
+    br.forEach(([x1, y1, x2, y2], i) => { g.lineWidth = i < 5 ? 1.6 : 1; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); });
+    g.lineCap = "butt";
+    const dots = (n, cols, r0, seed) => { for(let i = 0; i < n; i++){ const h = tx*0.37 + i*7.1 + seed; g.fillStyle = dk(cols[Math.floor(hrand(h)*cols.length)]);
+      g.beginPath(); g.arc(tx + (hrand(h + 1.3) - 0.5)*30, 106 + (hrand(h + 2.7) - 0.5)*22, r0 + hrand(h + 3.9)*r0, 0, 7); g.fill(); } };
+    if(TA.leaf > 0) dots(Math.round(26*TA.leaf), TA.col, TA.leaf > 0.6 ? 4.2 : 2.6, 0);
+    if(TA.blos) dots(Math.round(22*TA.blos), ["#fff3f6", "#f6b6cb", "#f39ab8"], 1.6, 50);
+    if(SNOWY){ g.strokeStyle = night ? "#c9d2e6" : "#f4f8ff"; g.lineCap = "round";
+      br.forEach(([x1, y1, x2, y2], i) => { g.lineWidth = i < 5 ? 1.1 : 0.8; g.beginPath(); g.moveTo(x1 + (x2 - x1)*0.35, y1 + (y2 - y1)*0.35 - 0.9); g.lineTo(x2, y2 - 0.9); g.stroke(); }); g.lineCap = "butt"; } };
   const glow = (x, y, r, a) => { const rg = g.createRadialGradient(x, y, 1, x, y, r); rg.addColorStop(0, `rgba(255,214,120,${a})`); rg.addColorStop(1, "rgba(255,214,120,0)"); g.fillStyle = rg; g.fillRect(x - r, y - r, r*2, r*2); };
   // sen, günlük kıyafetle: tişört, kot, beyaz ayakkabı; cilt rengin oyundaki gibi (birim: ayaklar 0'da, boy ~116). stretch: sabah kolların yukarıda gerinirsin
   const skin = (typeof S !== "undefined" && S && S.skin) || "#c68642", hair = "#222";
@@ -5882,11 +6137,31 @@ function drawWalkups(g, night){
   R(C.brown, -4, 56, 110, 96); R(C.corn, -6, 50, 114, 6); for(let x = -4; x < 106; x += 5) R(C.corn, x, 56, 2.4, 2);
   for(const y of [64, 90]) for(const x of [10, 42, 74]) win(x, y, 13, 17);
   R(C.deli, -2, 116, 106, 36); R(night ? LIT : "#f2d79a", 6, 124, 34, 22); R(night ? LIT : "#f2d79a", 62, 124, 34, 22); R("#6b4a33", 45, 128, 12, 24);
+  { g.strokeStyle = night ? "#0b0b12" : "#3a3540"; g.lineWidth = 0.6; g.beginPath(); g.moveTo(0, 26); g.quadraticCurveTo(60, 44, 116, 29); g.stroke();   // telde asılı bir çift ayakkabı
+    g.save(); g.translate(59, 35.6); g.rotate(Math.sin(TM*1.1)*0.1); g.strokeStyle = "#f4f4f4"; g.lineWidth = 0.5; g.beginPath(); g.moveTo(0, 0); g.lineTo(-1.6, 6); g.moveTo(0, 0); g.lineTo(1.8, 8); g.stroke();
+    for(const [sx, sy] of [[-3.8, 6], [-0.4, 8]]){ g.fillStyle = "#e63946"; g.beginPath(); g.roundRect(sx, sy, 4.6, 2.6, 1); g.fill(); R("#f4f4f4", sx, sy + 2, 4.6, 0.8); } g.restore(); }
+  for(let x = -2, i = 0; x < 104; x += 7, i++){ g.fillStyle = i % 2 ? (night ? "#b9aec0" : "#f6eedd") : (night ? "#8a3a4a" : "#d9483b"); g.beginPath(); g.moveTo(x, 111); g.lineTo(x + 7, 111); g.lineTo(x + 7, 118); g.arc(x + 3.5, 118, 3.5, 0, Math.PI); g.closePath(); g.fill(); }   // çizgili tente
+  R("rgba(0,0,0,.22)", -2, 110, 106, 1.2);
+  R("#fdf6e3", 85, 129, 8.5, 11.5); g.fillStyle = "#ff7a1a"; g.beginPath(); g.arc(89.2, 133.2, 2.3, 0, 7); g.fill(); R("#2a2d38", 86.4, 137, 5.6, 0.8); R("#2a2d38", 86.4, 138.6, 3.6, 0.8);   // camda maç afişi
+  if(St.lastWin){ g.save(); g.translate(18, 132); g.rotate(-0.06); R("#fff", -9.5, -3.6, 19, 7.2); g.fillStyle = "#d63a3a"; g.font = "900 4.6px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("BRAVO!", 0, 0.3); g.restore(); }   // galibiyetten sonra
   for(const x of [8, 64]) for(let i = 0; i < 3; i++){ R("#3a3030", x + 4.7 + i*12, 120, 0.6, 4); g.fillStyle = "#fff8e8"; g.beginPath(); g.arc(x + 5 + i*12, 124, 2.2, 0, Math.PI); g.fill(); }
   // sağ: krem taş bina, yangın merdiveni
   R(C.cream, 306, 26, 60, 126); R(C.corn, 304, 20, 62, 6);
   for(const y of [34, 64, 94]) for(const x of [314, 340]) win(x, y, 12, 17);
   fireEscape(310, 360, [56, 86, 116]);
+  [[316, "#e8e4da", 5, 6], [323, "#5b8dd9", 4, 7], [331, "#e8b04a", 5, 5], [347, "#d9605b", 4.4, 6.5], [353, "#e8e4da", 4, 5]].forEach(([x, c, w, h], i) => { g.globalAlpha = night ? 0.7 : 1; R(c, x, 78.6, w, h + Math.sin(TM*1.3 + i)*0.3); g.globalAlpha = 1; });   // korkulukta çamaşır
+  { const lg = St.league | 0, mx = 320, my = 121;   // yan duvar: soluk grafiti, lig atladıkça takım renklerinde mural
+    g.save(); g.beginPath(); g.rect(mx, my, 42, 31); g.clip(); g.globalAlpha = night ? 0.62 : 0.92;
+    if(lg >= 1){ g.fillStyle = tcol[0]; g.beginPath(); g.ellipse(mx + 19, my + 16, 20, 12.5, -0.15, 0, 7); g.fill();
+      g.strokeStyle = tcol[1]; g.lineWidth = 2.6; g.beginPath(); g.moveTo(mx - 2, my + 27); g.quadraticCurveTo(mx + 18, my + 13, mx + 44, my + 24); g.stroke();
+      if(lg >= 2){ g.strokeStyle = "#fff"; g.lineWidth = 0.9; g.beginPath(); g.moveTo(mx + 2, my + 6); g.quadraticCurveTo(mx + 14, my + 1, mx + 26, my + 5); g.stroke(); }
+      g.fillStyle = "#fff"; g.font = "900 12px 'Barlow Condensed', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(St.num != null ? String(St.num) : "★", mx + 11, my + 16.5);
+    } else { g.globalAlpha *= 0.4; g.strokeStyle = night ? "#8f86a8" : "#8a7f9c"; g.lineWidth = 1.6; g.lineCap = "round"; g.beginPath(); g.moveTo(mx + 3, my + 20); g.quadraticCurveTo(mx + 9, my + 6, mx + 14, my + 19); g.quadraticCurveTo(mx + 18, my + 27, mx + 23, my + 12); g.stroke();
+      g.strokeStyle = "#c98a6a"; g.beginPath(); g.moveTo(mx + 4, my + 25); g.lineTo(mx + 22, my + 24); g.stroke(); }
+    g.restore();
+    R("#2a2d38", 347.4, 121, 1.6, 4); R(night ? "#c9cbd6" : "#f4f6fb", 341.5, 123.5, 13.4, 9.4); g.strokeStyle = "#ff7a1a"; g.lineWidth = 0.7; g.strokeRect(346, 127.4, 4.4, 3.6);   // duvara çakılı eski pota
+    g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 0.45; g.beginPath(); for(let i = 0; i <= 4; i++){ g.moveTo(344.2 + i*2, 134.6); g.lineTo(345.6 + i*1.3, 139.6); } g.stroke();
+    g.strokeStyle = "#ff7a1a"; g.lineWidth = 1.1; g.beginPath(); g.ellipse(348.2, 134.2, 4.3, 1.3, 0, 0, 7); g.stroke(); }
   // senin binan: kırmızı tuğla, dişli korniş, çatıda ahşap su kulesi
   const X0 = 118, X1 = 302, T = 34;
   R(C.brick, X0, T, X1 - X0, 152 - T); R(C.corn, X0 - 4, T - 7, X1 - X0 + 8, 7); for(let x = X0 - 3; x < X1 + 3; x += 5) R(C.corn, x, T, 2.4, 2.4);
@@ -5900,6 +6175,9 @@ function drawWalkups(g, night){
   for(const x of [128, 166]) win(x, F2, 14, 20);
   for(const x of [128, 166, 214, 256]) win(x, F1, 14, 18);
   fireEscape(122, 186, [66, 98, 128]);
+  for(const [x, y, fl] of [[125, 66, "#ff6b8b"], [178, 66, 0], [181, 98, "#ffd23f"]]){ R("#b5643c", x, y - 3, 3.6, 3); g.fillStyle = night ? "#2a6142" : "#4fa64f"; g.beginPath(); g.arc(x + 1.8, y - 4.6, 2.5, 0, 7); g.fill(); if(fl){ g.fillStyle = fl; g.beginPath(); g.arc(x + 1.2, y - 5.6, 0.9, 0, 7); g.arc(x + 3, y - 4.6, 0.8, 0, 7); g.fill(); } }
+  for(const [x, d] of night ? [[240, 1]] : [[236, 1], [243, -1], [283, 1]]){ const bob = Math.sin(TM*2.4 + x) > 0.86 ? 0.8 : 0;   // kornişte güvercinler
+    g.fillStyle = night ? "#3a3848" : "#8f93a3"; g.beginPath(); g.ellipse(x, 25.3, 2.5, 1.7, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x + d*1.9, 23.3 + bob, 1.15, 0, 7); g.fill(); R("#e9a13b", x + d*2.9 - 0.3, 23.2 + bob, 0.7, 0.5); }
   // giriş kapısı, mavi kapı numarası
   R(C.stone, 204, 128, 26, 3); R("#3b2a22", 208, 131, 18, 21); R(night ? LIT : "#9fc3dc", 211, 133, 12, 6); R("#2a1e18", 210, 140, 14, 12); R("#e9c46a", 221, 145, 1.4, 2.6);
   R("#1f5fbf", 233, 134, 9, 6); g.fillStyle = "#fff"; g.font = "bold 5px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("7", 237.5, 137.3);
@@ -5956,10 +6234,43 @@ function drawWalkups(g, night){
   g.fillStyle = night ? "rgba(0,0,0,.15)" : "rgba(120,115,105,.18)"; for(let x = 30; x < 360; x += 60) g.fillRect(x, 154.5, 0.6, 18.5);
   R(night ? "#77777f" : "#ecebe6", 0, 173, 360, 3); R("rgba(0,0,0,.2)", 0, 176, 360, 1);
   R(night ? "#2c2e36" : "#474a54", 0, 177, 360, 13); g.fillStyle = night ? "#c9c08a" : "#f2d24b"; for(let x = 4; x < 360; x += 22) g.fillRect(x, 183, 12, 1.4);
+  if(night){ g.fillStyle = "rgba(255,214,120,.2)"; g.beginPath(); g.moveTo(45, 152); g.lineTo(57, 152); g.lineTo(70, 173); g.lineTo(34, 173); g.closePath(); g.fill();   // şarküteri kapısından vuran ışık, ıslak asfaltta yansımalar
+    for(const [x, w, al] of [[187, 5, 0.16], [23, 12, 0.09], [79, 12, 0.09]]){ const rg = g.createLinearGradient(0, 177, 0, 190); rg.addColorStop(0, `rgba(255,220,140,${al})`); rg.addColorStop(1, "rgba(255,220,140,0)"); g.fillStyle = rg; g.beginPath(); g.moveTo(x - w, 177); g.lineTo(x + w, 177); g.lineTo(x + w*0.5, 190); g.lineTo(x - w*0.5, 190); g.closePath(); g.fill(); } }
+  [[9, ["#ff9f1c", "#ff9f1c", "#ffbf3f"]], [23, ["#e63946", "#c92a3a", "#e63946"]], [68, ["#8ac926", "#a8d84a", "#8ac926"]]].forEach(([x, f]) => {   // meyve kasaları
+    R(night ? "#6e5138" : "#a9743f", x, 150.5, 12.5, 6.5); R(night ? "#58402c" : "#8a5c30", x, 153.3, 12.5, 0.7); f.forEach((c, i) => { g.fillStyle = c; g.globalAlpha = night ? 0.8 : 1; g.beginPath(); g.arc(x + 2.4 + i*3.9, 150, 2, 0, 7); g.fill(); g.globalAlpha = 1; }); });
+  { g.fillStyle = "#1a1b22"; g.beginPath(); g.ellipse(100, 182, 6, 1.5, 0, 0, 7); g.fill();   // rögar kapağı ve buhar
+    for(let i = 0; i < 4; i++){ const p = (TM*0.22 + i/4) % 1; g.fillStyle = `rgba(255,255,255,${(1 - p)*(night ? 0.2 : 0.13)})`; g.beginPath(); g.arc(100 + Math.sin(p*5 + i*1.7)*3.2, 180 - p*26, 2 + p*5, 0, 7); g.fill(); } }
+  g.strokeStyle = night ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.75)"; g.lineWidth = 0.8; g.beginPath(); g.ellipse(348, 152.5, 14, 13, 0, 0.08, Math.PI - 0.08); g.stroke();   // potanın altında tebeşir çizgisi, kaldırımda unutulmuş top
+  g.fillStyle = "#ff7a1a"; g.beginPath(); g.arc(327, 170.6, 2.3, 0, 7); g.fill(); g.strokeStyle = "#7a3a08"; g.lineWidth = 0.4; g.beginPath(); g.moveTo(324.7, 170.6); g.lineTo(329.3, 170.6); g.moveTo(327, 168.3); g.lineTo(327, 172.9); g.stroke();
+  R(night ? "#4d5160" : "#7d828f", 172, 161.4, 7.6, 10); R(night ? "#3c4050" : "#646977", 171.2, 159.8, 9.2, 1.7); g.fillStyle = "rgba(0,0,0,.16)"; for(const x of [174, 176.2, 178.4]) g.fillRect(x, 162.4, 0.6, 8);   // çöp kutusu
   // kapıya çıkan basamaklar ve siyah korkuluklar
   for(let i = 0; i < 4; i++) R(night ? (i % 2 ? "#6c6c74" : "#77777f") : (i % 2 ? "#cfc6b8" : "#ddd5c8"), 205 - i*2, 152 + i*2.4, 24 + i*4, 2.4);
   g.strokeStyle = "#141318"; g.lineWidth = 1; g.beginPath(); g.moveTo(206, 140); g.lineTo(198, 161); g.moveTo(228, 140); g.lineTo(236, 161); g.stroke(); R("#141318", 197, 158, 2, 4); R("#141318", 235, 158, 2, 4);
+  const dayOut = !night && hrN >= 8;
+  if(dayOut){ const sk2 = "#e0ac7e";   // basamakta oturan komşu amca (gündüz)
+    R("#4a4f60", 216.6, 157, 2.2, 5.6); R("#4a4f60", 213.4, 157, 2.2, 5.6); R("#4a4f60", 211.6, 155.2, 7.2, 2.4); R("#2a2d38", 213.2, 162.2, 3, 1.2); R("#2a2d38", 216.4, 162.2, 3, 1.2);
+    R("#5b7a5a", 211.2, 148.2, 6, 7.4); g.fillStyle = sk2; g.beginPath(); g.arc(214.2, 145.6, 2.4, 0, 7); g.fill(); R("#3a3f55", 211.6, 142.6, 5.2, 1.5); R("#3a3f55", 215.4, 143.6, 2.6, 0.8);
+    g.strokeStyle = sk2; g.lineWidth = 1.1; g.beginPath(); g.moveTo(216.6, 150.4); g.lineTo(219, 153.6 + Math.sin(TM*0.9)*0.3); g.stroke(); }
+  { const fn = St.fans | 0, n = hrN >= 8 && hrN < 23 ? (fn >= 1000 ? 3 : fn >= 200 ? 2 : fn >= 30 ? 1 : 0) : 0, sks = ["#d9a273", "#8d5a3b", "#f1c9a5"];   // taraftar arttıkça imza bekleyen çocuklar
+    for(let i = 0; i < n; i++){ const x = [284, 291.5, 298][i], by = 170.6 - (i === 1 ? 0.8 : 0), c = [tcol[0], "#ffc62a", tcol[0]][i];
+      R("#3d4a6b", x - 1.7, by - 6, 1.5, 5.4); R("#3d4a6b", x + 0.3, by - 6, 1.5, 5.4); R("#f4f4f4", x - 2.1, by - 0.9, 2.1, 1.1); R("#f4f4f4", x + 0.2, by - 0.9, 2.1, 1.1);
+      g.fillStyle = c; g.beginPath(); g.roundRect(x - 2.5, by - 12.4, 5, 6.8, 1.2); g.fill();
+      g.strokeStyle = sks[i]; g.lineWidth = 1.1; g.lineCap = "round"; g.beginPath(); g.moveTo(x - 2.2, by - 11.4); g.lineTo(x - 4.3, by - 15.6 + Math.sin(TM*4 + i*2)*0.9); g.stroke();
+      if(i === 1) R("#fff", x - 5.6, by - 18.6 + Math.sin(TM*4 + 2)*0.9, 2.6, 3.2);
+      g.fillStyle = sks[i]; g.beginPath(); g.arc(x, by - 14.8, 2.3, 0, 7); g.fill(); g.fillStyle = "#2a2020"; g.beginPath(); g.arc(x, by - 15.4, 2.35, Math.PI, 0); g.fill();
+      if(i === 0){ g.fillStyle = "#ff7a1a"; g.beginPath(); g.arc(x + 3.3, by - 7.6, 1.9, 0, 7); g.fill(); } } }
   tree(110); tree(304);
+  /* 11 Ara 2026 (kullanıcı: "ortadan geçen lamba gitsin, yılbaşı zamanı ışıklandırılsın ağaç sokak vs"): ortadaki ampul dizisi kaldırıldı.
+     Yılbaşında (1 Ara – 6 Oca): iki ağaçta renkli ampuller ve yıldız, kornişte ve şarküteri tentesinde ampul dizisi, kapıda çelenk. */
+  if(xmasOn()){
+    for(const tx of [110, 304]){ const pts = []; for(let k = 0; k < 13; k++){ const a = k*2.39, rr = 3 + (k % 4)*3.6; pts.push([tx + Math.cos(a)*rr*1.15, 109 + Math.sin(a)*rr*0.62]); }
+      xBulbs(g, pts, TM + tx, night, 1.1); xStar(g, tx, 90.5, 3.6, TM, night); }
+    for(let x = X0 - 4; x < X1 + 4; x += 23.25) xStrand(g, x, T - 0.5, x + 23.25, T - 0.5, 3.2, 5, TM, night, 0.95);
+    for(let x = -2; x < 104; x += 21.2) xStrand(g, x, 118.5, x + 21.2, 118.5, 2.4, 4, TM + 3, night, 0.9);
+    { const wx = 217, wy = 146;   // kapıda çelenk
+      g.strokeStyle = night ? "#1d5a36" : "#2f8a4c"; g.lineWidth = 2.2; g.beginPath(); g.arc(wx, wy, 3.4, 0, 7); g.stroke();
+      xBulbs(g, [0, 1, 2, 3, 4, 5].map(i => [wx + Math.cos(i*1.05)*3.4, wy + Math.sin(i*1.05)*3.4]), TM, night, 0.55);
+      g.fillStyle = "#d63a3a"; g.beginPath(); g.moveTo(wx, wy + 3); g.lineTo(wx - 2.4, wy + 5.4); g.lineTo(wx - 2.4, wy + 2.2); g.closePath(); g.moveTo(wx, wy + 3); g.lineTo(wx + 2.4, wy + 5.4); g.lineTo(wx + 2.4, wy + 2.2); g.closePath(); g.fill(); } }
   { const lx = 186;   // sokak lambası
     R("#1c1a1e", lx, 128, 1.6, 44); R("#1c1a1e", lx - 1.5, 170, 4.6, 2.5); g.beginPath(); g.moveTo(lx - 2.5, 128); g.lineTo(lx + 4, 128); g.lineTo(lx + 2.8, 121); g.lineTo(lx - 1.3, 121); g.fill();
     R(night ? "#ffe9a8" : "#f3efe0", lx - 0.8, 122.5, 3.2, 4.5); R("#1c1a1e", lx - 1.6, 119.5, 4.8, 1.6);
@@ -5970,12 +6281,21 @@ function drawWalkups(g, night){
     g.strokeStyle = "#1c1a1e"; g.lineWidth = 0.9; g.beginPath(); g.arc(x, y, 4, 0, 7); g.moveTo(x + 16, y); g.arc(x + 12, y, 4, 0, 7); g.stroke();
     g.strokeStyle = "#e63946"; g.lineWidth = 1.1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 5, y - 6); g.lineTo(x + 10, y - 6); g.lineTo(x + 12, y); g.moveTo(x + 5, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y); g.moveTo(x + 6, y); g.lineTo(x + 10, y - 6); g.stroke();
     g.strokeStyle = "#1c1a1e"; g.beginPath(); g.moveTo(x + 10, y - 6); g.lineTo(x + 10.5, y - 8.5); g.lineTo(x + 12.5, y - 8.5); g.moveTo(x + 4, y - 7.5); g.lineTo(x + 7, y - 7.5); g.stroke(); }
-  if(window.LIFE_CAT || new Date().getMinutes() % 3 === 0){ const x = 289, y = 162;   // arada bir kara kedi (evlerdeki gibi)
+  { const [x, y] = (night ? [[223, 157.6], [175.8, 155.8], [150, 94]] : [[175.8, 155.8], [150, 94], [60, 168]])[hrN % 3];   // 11 Ara: kara kedi saate göre yer değiştirir (basamak, çöp kutusu, yangın merdiveni, şarküteri önü)
     g.fillStyle = "#15151c"; g.beginPath(); g.ellipse(x, y, 3.4, 3.8, 0, 0, 7); g.fill(); g.beginPath(); g.arc(x, y - 5, 2.6, 0, 7); g.fill();
     g.beginPath(); g.moveTo(x - 2.2, y - 6.2); g.lineTo(x - 1.8, y - 8.8); g.lineTo(x - 0.6, y - 6.6); g.fill(); g.beginPath(); g.moveTo(x + 2.2, y - 6.2); g.lineTo(x + 1.8, y - 8.8); g.lineTo(x + 0.6, y - 6.6); g.fill();
-    g.strokeStyle = "#15151c"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y + 2.5); g.quadraticCurveTo(x + 8, y + 1, x + 6.5, y - 3.5); g.stroke(); }
+    if(night){ g.fillStyle = "#ffe27a"; g.fillRect(x - 1.4, y - 5.4, 0.8, 0.8); g.fillRect(x + 0.6, y - 5.4, 0.8, 0.8); }
+    g.strokeStyle = "#15151c"; g.lineWidth = 1; g.beginPath(); g.moveTo(x + 3, y + 2.5); g.quadraticCurveTo(x + 8, y + 1, x + 6.5 + Math.sin(TM*1.8)*1.3, y - 3.5); g.stroke(); }
   // 10 Ara (kullanıcı: "araba caddeye paralel park etsin"): arabaların kaldırım boyunca park eder; ilki senin binanın önünde, sonrakiler şarküterinin ve sağdaki binanın önünde
   ["araba", "sporaraba", "suv"].filter(owns).forEach((id, i) => drawCarSide(g, [148, 52, 333][i], 181, 50, id, night));
+  if(SNOWY){   // 11 Ara 2026: karlı haftalar: kornişte ve tentede kar, kaldırımda kar yığınları, yağan kar (yılbaşında hep yağar)
+    const sc = night ? "#c9d2e6" : "#f4f8ff"; g.fillStyle = sc;
+    g.beginPath(); g.roundRect(X0 - 5, T - 9.5, X1 - X0 + 10, 3, 1.5); g.fill();
+    g.beginPath(); g.roundRect(-3, 109.5, 108, 2.4, 1.2); g.fill();
+    for(let i = 0; i < 9; i++){ const x = 8 + i*46 + hrand(i*3.3)*14, w = 16 + hrand(i*5.1)*16; g.beginPath(); g.ellipse(x, 172, w/2, 2.2 + hrand(i*7.7)*1.6, 0, Math.PI, 0); g.fill(); }
+    if(xmasOn() || hrand(St.week*1.7 + (St.season | 0)) < 0.5){ g.fillStyle = night ? "rgba(220,228,245,.85)" : "rgba(255,255,255,.9)";
+      for(let i = 0; i < 70; i++){ const sp = 6 + hrand(i*1.9)*8, x = (hrand(i*4.3)*430 + Math.sin(TM*0.8 + i)*6) % 430, y = (hrand(i*2.1)*200 + TM*sp) % 200;
+        g.beginPath(); g.arc(x, y, 0.5 + hrand(i*6.1)*0.8, 0, 7); g.fill(); } } }
   g.restore();
 }
 function drawLife(c){
@@ -6002,7 +6322,9 @@ function drawLife(c){
   // ev
   const hk = owns("villa") ? ["villa", 178, 150] : owns("buyukev") ? ["bighouse", 160, 152] : owns("ev") ? ["house", 140, 158] : null;
   if(hk){ const img = lifeImg(hk[0]); if(img.complete && img.naturalWidth) g.drawImage(img, hk[2], 152 - hk[1]*0.76, hk[1], hk[1]); }
-  else drawWalkups(g, night);   // 10 Ara: kiralık daire = New York tuğla apartmanı, senin dairen önü açık kesitle görünür
+  else { drawWalkups(g, night);   // 10 Ara: kiralık daire = New York tuğla apartmanı, senin dairen önü açık kesitle görünür
+    if(!c._lifeT && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches))   // 11 Ara: buhar, ampul, TV, kedi kuyruğu için yavaş döngü; ekran görünmüyorsa çizmez
+      c._lifeT = setInterval(() => { if(!c.isConnected || owns("ev")){ clearInterval(c._lifeT); c._lifeT = 0; return; } if(!document.hidden && c.offsetParent) drawLife(c); }, 110); }
   // arabalar dik park, önleri görünür: garaj varsa en son alınan dışarıda, diğerleri içeride; yoksa hepsi otoparkta yan yana
   if(gar){ if(cars.length) drawCarFront(g, 127, 184, 42, cars[cars.length - 1], night); }
   else if(hk) cars.forEach((id, i) => drawCarFront(g, 25 + i*50, 184, 42, id, night));   // kiradayken arabalar drawWalkups'ta caddeye paralel park eder
@@ -6163,7 +6485,18 @@ function drawSkyH(ex, ey, k, wx){
   ctx.fillStyle = g; ctx.fillRect(-ex, -ey, W + 2*ex, 400 + ey);
   if(wx !== "clear") return;
   const st = M.street, na = clamp((k.dark - 0.35)/0.6, 0, 1);
-  if(na > 0 && st){ ctx.fillStyle = "#fff"; st.spots.slice(0, 50).forEach(([a, b, c]) => { ctx.globalAlpha = na*(0.3 + 0.7*Math.abs(Math.sin(M.at*1.5 + c*9))); ctx.fillRect(-ex + a*(W + 2*ex), -ey + b*(330 + ey), 1.6, 1.6); });
+  if(na > 0 && st){ ctx.fillStyle = "#fff"; ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.7;   // 11 Ara (kullanıcı: "yıldızlar geceleri daha belirgin olsun"): daha çok yıldız, boyları farklı, en parlakları ışıldar
+    st.spots.forEach(([a, b, c], i) => { const x = -ex + a*(W + 2*ex), y = -ey + b*(330 + ey), tw = Math.abs(Math.sin(M.at*1.5 + c*9)), sz = 1.3 + c*1.7; ctx.globalAlpha = na*(0.45 + 0.55*tw); ctx.fillRect(x - sz/2, y - sz/2, sz, sz);
+      if(i % 9 === 0){ const r = sz*(1.6 + tw*1.6); ctx.globalAlpha = na*(0.25 + 0.45*tw); ctx.beginPath(); ctx.moveTo(x - r, y); ctx.lineTo(x + r, y); ctx.moveTo(x, y - r); ctx.lineTo(x, y + r); ctx.stroke(); } });
+    if(na > 0.6 && !M.pv && S){   // 11 Ara (kullanıcı: "her sezon bir kez yıldız kaysın, maç içinde yavaş yavaş, akıcı"): sezonun ilk gece sokak maçında gökyüzünü ~40 sn'de geçer
+      if(M.shootStar == null){ if(!M.drill && (window.STAR_NOW || S.starSeason !== S.season)){   // denemede window.STAR_NOW = 1 her maçta kaydırır
+        S.starSeason = S.season; M.shootStar = M.at + 6; } else M.shootStar = -1; }   // 11 Ara: M.star rakibin yıldız oyuncusu, karışmasın diye ayrı ad
+      const sp = window.STAR_SP ?? (M.shootStar < 0 ? -1 : (M.at - M.shootStar)/40);   // denemede window.STAR_SP yıldızı yolun bir noktasında sabitler
+      if(sp > 0 && sp < 1){ const e = sp*sp*(3 - 2*sp), hx = lerp(-30, W + 30, e), hy = lerp(110, 138, e) - Math.sin(e*Math.PI)*6, fa = Math.min(1, Math.sin(sp*Math.PI)*3)*na;
+        const dx = W + 60, dy = 28, dl = Math.hypot(dx, dy), ux = dx/dl, uy = dy/dl, tl = 78;
+        const tg = ctx.createLinearGradient(hx, hy, hx - ux*tl, hy - uy*tl); tg.addColorStop(0, `rgba(255,246,214,${0.9*fa})`); tg.addColorStop(0.35, `rgba(190,215,255,${0.4*fa})`); tg.addColorStop(1, "rgba(190,215,255,0)");
+        ctx.globalAlpha = 1; ctx.strokeStyle = tg; ctx.lineCap = "round"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx - ux*tl, hy - uy*tl); ctx.stroke(); ctx.lineCap = "butt";
+        ctx.fillStyle = `rgba(255,240,200,${0.28*fa})`; ctx.beginPath(); ctx.arc(hx, hy, 7, 0, 7); ctx.fill(); ctx.fillStyle = `rgba(255,255,245,${fa})`; ctx.beginPath(); ctx.arc(hx, hy, 2.4, 0, 7); ctx.fill(); } }
     ctx.globalAlpha = na; ctx.fillStyle = "#f4f1dc"; ctx.beginPath(); ctx.arc(300, 120, 16, 0, Math.PI*2); ctx.fill();
     ctx.fillStyle = k.c[0]; ctx.beginPath(); ctx.arc(307, 115, 14, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }
   if(k.sunUp){   // güneş: yüksekte küçük ve beyaz, ufukta büyük ve sıcak; alçaktayken ışınlar (sabah pembe, akşam turuncu)
@@ -6182,23 +6515,28 @@ function drawSkyH(ex, ey, k, wx){
   if(k.h > 6.8 && k.h < 17.5) drawBirds(ex, ey);
   drawPlane(ex, ey, night > 0.5);
 }
+const STREET_BG = 1.1;   // mahalle arka planının ölçeği (1 = eski hâl); gökyüzü ve saha ölçeklenmez
 function drawStreet(ex, ey){   // Mahalle: saate göre gökyüzü, binalar, tel örgü arkasında ayakta izleyenler
   const st = M.street; if(!st) return;
-  const wx = M.wx || "clear", k = skyAt(hourOf()), dark = k.dark;
+  const wx = M.wx || "clear", k = skyAt(hourOf()), dark = k.dark, wint = (szNow() === "winter" && seasonDay(clamp(S.week, 1, PO_FINAL)).getMonth() <= 1) || xmasGame();   // 11 Ara: Ocak-Şubat açık havada da kalan kar
   if(wx === "rain" || wx === "snow"){ drawOvercast(ex, ey, k, wx); if(wx === "rain") drawBolt(ex, ey); }   // kapalı, bulutlu gök
   else drawSkyH(ex, ey, k, wx);
+  ctx.fillStyle = wx === "clear" ? k.c[3] : mixHex(k.c[3], wx === "snow" ? "#c3c9d3" : "#7b8391", wx === "snow" ? 0.22 : 0.2); ctx.fillRect(-ex, 398, W + 2*ex, 400*STREET_BG - 396);   // büyüyen binaların arasından ufuk rengi görünsün
+  ctx.save(); ctx.translate(W/2, 0); ctx.scale(STREET_BG, STREET_BG); ctx.translate(-W/2, 0);   // 11 Ara (kullanıcı: "saha ile teller arası çok boşluk"): binalar, kaldırım, seyirci ve tel örgü birlikte büyür, tel örgünün dibi sahaya yaklaşır
   const day = clamp(1 - dark*1.8, 0, 1)*(k.sunUp ? clamp(k.elev/0.2, 0.25, 1) : 0.2), lowSun = wx === "clear" && k.sunUp ? clamp((0.35 - k.elev)/0.35, 0, 1) : 0;
   for(const b of st.bl){ ctx.fillStyle = b.c; ctx.fillRect(b.x, 400 - b.h, b.w, b.h);
     if(day > 0){ ctx.globalAlpha = day*0.85; ctx.fillStyle = lighten(b.c); ctx.fillRect(b.x, 400 - b.h, b.w, b.h); ctx.globalAlpha = 1; }
     for(const [wx2, wy, on] of b.win){ const r = hrand(wx2*3.1 + wy), lit = r < 0.08 + dark*0.62 && !(M.free && dark > 0.8 && Math.sin(M.at*0.4 + wx2) > 0.97);
       ctx.fillStyle = lit ? `rgba(255,${206 + Math.round(dark*10)},${120 + Math.round(dark*10)},${0.7 + dark*0.25})` : day > 0.4 ? "rgba(170,200,235,.7)" : "rgba(10,14,30,.6)"; ctx.fillRect(wx2, wy, 6, 8); }
     if(lowSun){ ctx.fillStyle = k.am ? `rgba(255,170,195,${0.3*lowSun})` : `rgba(255,140,70,${0.3*lowSun})`; ctx.fillRect(k.am ? b.x : b.x + b.w - 3, 400 - b.h, 3, b.h); ctx.fillRect(b.x, 400 - b.h, b.w, 2); }   // binaların güneşe bakan kenarı
-    if(wx === "snow"){ ctx.fillStyle = "#f2f6ff"; ctx.beginPath(); ctx.roundRect(b.x - 2, 400 - b.h - 4, b.w + 4, 7, 3); ctx.fill(); } }   // çatıda kar
+    if(wx === "snow"){ ctx.fillStyle = "#f2f6ff"; ctx.beginPath(); ctx.roundRect(b.x - 2, 400 - b.h - 4, b.w + 4, 7, 3); ctx.fill(); }
+    else if(wint){ ctx.fillStyle = "rgba(230,236,248,.75)"; ctx.beginPath(); ctx.roundRect(b.x + b.w*0.1, 400 - b.h - 2, b.w*0.55, 4, 2); ctx.fill(); } }   // 11 Ara: kışın açık havada çatılarda kalan kar   // çatıda kar
   const cl = courtLv();
   if(cl >= 4) drawFloodTowers(dark);
   if(cl >= 6) drawScoreboard(dark);
   ctx.fillStyle = "#3a3e47"; ctx.fillRect(-ex, 392, W + 2*ex, 40);   // kaldırım
   ctx.fillStyle = "rgba(255,255,255,.06)"; for(let x = -ex; x < W + ex; x += 34) ctx.fillRect(x, 392, 1.5, 40);
+  drawTree(dark, wx);
   for(const lx of [30, 250]){ ctx.fillStyle = "#1c1f2a"; ctx.fillRect(lx, 250, 4, 150); ctx.fillRect(lx, 250, 22, 3);   // sokak lambası
     ctx.fillStyle = "rgba(255,230,160,.9)"; ctx.beginPath(); ctx.ellipse(lx + 20, 255, 6, 3, 0, 0, Math.PI*2); ctx.fill();
     const lr = 60 + dark*55, la = clamp((dark - 0.08)*0.62, 0, 0.55);
@@ -6223,10 +6561,14 @@ function drawStreet(ex, ey){   // Mahalle: saate göre gökyüzü, binalar, tel 
   ctx.stroke();
   ctx.fillStyle = "#6d7482"; for(let x = -ex + 10; x < W + ex; x += 80) ctx.fillRect(x, 296, 3.5, 136);   // direkler
   ctx.fillRect(-ex, 296, W + 2*ex, 3);
+  if(xmasGame()) for(let x = -ex + 10; x < W + ex - 10; x += 80) xStrand(ctx, x + 2, 299, x + 82, 299, 9, 7, M.at || 0, dark > 0.3, 2);   // yılbaşı: direkten direğe ampul dizisi
   if(cl >= 4) drawFloodBeams(dark);
   ctx.fillStyle = "#454a55"; ctx.fillRect(-ex, 430, W + 2*ex, 100);   // saha kenarı asfalt
-  if(wx === "snow"){ ctx.fillStyle = "#e9eef8"; ctx.fillRect(-ex, 392, W + 2*ex, 6); ctx.fillRect(-ex, 294, W + 2*ex, 3); }   // kaldırımda ve tel örgünün üstünde kar
-  if(szNow() === "fall" && wx !== "snow") drawLeaves(ex, ey);   // 10 Ara 2026: Ekim-Kasım mahallede yaprak dökümü
+  if(wx === "snow"){ ctx.fillStyle = "#e9eef8"; ctx.fillRect(-ex, 392, W + 2*ex, 6); ctx.fillRect(-ex, 294, W + 2*ex, 3); }
+  else if(wint){ ctx.fillStyle = "rgba(226,232,244,.85)"; for(let i = 0; i < 7; i++){ const x = -ex + hrand(i*3.7 + 11)*(W + 2*ex), w = 18 + hrand(i*5.3)*30;   // kenarlara küreklenmiş kar yığınları
+    ctx.beginPath(); ctx.ellipse(x, 396, w/2, 4 + hrand(i*2.9)*3, 0, Math.PI, 0); ctx.fill(); } }   // kaldırımda ve tel örgünün üstünde kar
+  ctx.restore();
+  if(wx !== "snow") drawLeaves(ex, ey);   // 10 Ara 2026: Ekim-Kasım mahallede yaprak dökümü
   if(M.free || (M.drill && !M.tut)){ drawPracticeKit(ex); drawCatFamily(ex); }   // 8 Aralık 2026 (kullanıcı): kedi mahalle sahasındaki antrenmanda da gezinir   // serbest çalışma: yerde su ve havlu, sürekli gezinen kara kedi (ve 2. sezondan sonra yavruları)
   // 9 Aralık 2026 (kullanıcı: "maçta yerde havlu ve su olmasın"): maçtaki spor çantası ve su şişesi kaldırıldı
 }
@@ -6257,13 +6599,17 @@ const LEAF_C = ["#d9822b", "#c4531f", "#e8b23a", "#a8461d", "#b8701f"];
 function drawLeaf(x, y, a, sc, c){ ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(sc, sc); ctx.fillStyle = c;
   ctx.beginPath(); ctx.moveTo(-5, 0); ctx.quadraticCurveTo(0, -3.6, 5, 0); ctx.quadraticCurveTo(0, 3.6, -5, 0); ctx.fill();
   ctx.strokeStyle = "rgba(60,25,5,.45)"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(4, 0); ctx.stroke(); ctx.restore(); }
+const LEAF_LATE = ["#8a5a2b", "#6e4524", "#9b6a35", "#7a4a26", "#a0632a"];
 function drawLeaves(ex, ey){
-  const t = M.at || 0, span = W + 2*ex, hh = 430 + ey;
-  for(let i = 0; i < 22; i++) drawLeaf(-ex + hrand(i*5.1 + 1)*span, 432 + hrand(i*2.3 + 7)*12, hrand(i*1.7)*6, 0.8 + hrand(i*9.1)*0.5, LEAF_C[i % 5]);   // kenarda biriken
-  for(let i = 0; i < 12; i++){   // düşen yapraklar
-    const sp = 26 + (i % 4)*9, y = -ey + ((hrand(i*3.3 + 2)*hh + t*sp) % hh);
-    const x = -ex + ((hrand(i*7.7 + 4)*span + t*(10 + i % 3*4) + Math.sin(t*1.3 + i)*16) % span + span) % span;
-    drawLeaf(x, y, Math.sin(t*2.2 + i)*1.3 + i, 0.9 + (i % 3)*0.2, LEAF_C[(i + 2) % 5]);
+  const L = szLeaf(); if(!L) return;
+  const t = M.at || 0, span = W + 2*ex, hh = 430 + ey, C = L.petal ? ["#f6b6cb", "#f39ab8", "#fff3f6", "#f6b6cb", "#f8c8d8"] : L.late ? LEAF_LATE : LEAF_C;
+  for(let i = 0; i < L.n; i++) drawLeaf(-ex + hrand(i*5.1 + 1)*span, 432 + hrand(i*2.3 + 7)*12, hrand(i*1.7)*6, 0.8 + hrand(i*9.1)*0.5, C[i % 5]);   // kenarda biriken
+  for(let i = 0; i < L.fall; i++){   // arada bir uçuşan yaprak: her yaprak kendi aralığında bir kez süzülür, sonra bir süre hiç yaprak yok
+    const sp = 30 + (i % 3)*8, dur = hh/sp, per = L.per + i*7.3 + hrand(i*4.4)*8, ph = (t + hrand(i*6.1 + 3)*per) % per;
+    if(ph > dur) continue;
+    const y = -ey + ph*sp, x0 = -ex + hrand(i*7.7 + 4 + Math.floor((t + hrand(i*6.1 + 3)*per)/per)*1.31)*span;
+    const x = x0 + ph*(14 + i*4) + Math.sin(ph*1.6 + i)*22;
+    drawLeaf(x, y, Math.sin(ph*2.4 + i)*1.4 + i, 0.9 + (i % 3)*0.2, C[(i + 2) % 5]);
   }
 }
 /* v2.0 SERBEST ÇALIŞMA / HAVA: gökyüzü saate göre (sabah mavi, akşamüstü turuncu, gece lacivert), bulutlar, kuşlar, kedi, yağmur ve kar */
@@ -6432,7 +6778,8 @@ function drawBleachers(ex, dark){   // tel örgünün arkasında üç basamaklı
    Mahalle sahasında serbest çalışma boyunca kendi saatiyle yaşar: sahnenin saati M.t her atışta sıfırlanır, kedininki gerçek zamanla ilerler (M.cat atışlar arasında korunur).
    Tel örgüyle saha arasındaki asfaltta ve tel örgünün üstünde dolaşır: yürür, arada koşar, oturur, yalanır, gerinir, havlunun üstüne kıvrılıp uyur,
    havadaki topu başıyla izler, direğe tırmanıp tel örgünün üstünde yürür, oradan yere atlar; ara sıra kenardan çıkıp birkaç saniye sonra geri gelir. */
-const CAT_TOP = 293, CAT_G0 = 448, CAT_G1 = 515, KIT_Y = 514, TOWEL_X = 52, BOTTLE_X = 24;
+const CAT_TOP = Math.round(296*STREET_BG) - 3, CAT_G0 = Math.round(432*STREET_BG) + 2,   // 11 Ara: arka plan ölçeğiyle birlikte kayar (eski: 293, 448)
+   CAT_G1 = 515, KIT_Y = 514, TOWEL_X = 52, BOTTLE_X = 24;
 // 9 Aralık 2026 (kullanıcı: "üçlük antrenmanında kedi havlu üstünde başlamasın, tam oyuncunun arkasında kalıyor; tellerin üstündeyken pota hizasında gezmesin"):
 // oyuncu havluya yakınsa kedi havluya yatmaz; tel örgünün üstünde CAT_FMAX'ın sağına (pota tarafı) geçmez, tele hep soldan çıkar ve soldan iner.
 const CAT_FMAX = 270;
@@ -6457,7 +6804,7 @@ function catPlan(c, ex){
   const go = (tx, ty, sp, then) => { c.act = "walk"; c.tx = tx; c.ty = ty; c.sp = sp*(M.wx === "rain" ? 1.3 : 1); c.then = then || null; if(Math.abs(tx - c.x) > 1) c.dir = tx > c.x ? 1 : -1; };
   const spot = (far) => { const lo = far ? L + 8 : Math.max(L + 8, c.x - 130), hi = far ? R - 8 : Math.min(R - 8, c.x + 130);   // çoğunlukla yakına yürür
     let x = rnd(lo, hi); for(let i = 0; i < 8 && Math.abs(x - px) < 56; i++) x = rnd(lo, hi); return x; };   // oyuncunun tam arkasında dinlenmesin
-  const gy = () => rnd(CAT_G0 + 16, CAT_G1 - 3);
+  const gy = () => rnd(CAT_G0 + 6, CAT_G1 - 3);
   const rest = (k, d0, d1) => { c.act = k; c.dur = rnd(d0, d1); };
   const jumpDown = () => { if(c.x > CAT_FMAX - 50) c.dir = -1; c.act = "jump"; c.j = {x0:c.x, y0:c.y, x1:clamp(c.x + c.dir*rnd(24, 44), L, R), y1:rnd(458, 500), k:0}; };
   const stroll = () => { const r2 = Math.random();
@@ -6489,7 +6836,7 @@ function catPlan(c, ex){
     else if(r < 0.62) rest("loaf", 7, 14);
     else if(r < 0.72) stroll();
     else if(r < 0.94){   // en yakın direğe gidip tırman
-      const posts = []; for(let x = -ex + 10; x < W + ex; x += 80) if(x > L + 20 && x < Math.min(R - 20, CAT_FMAX - 10)) posts.push(x + 1.75);
+      const posts = []; for(let x0 = -ex + 10; x0 < W + ex; x0 += 80){ const x = W/2 + (x0 + 1.75 - W/2)*STREET_BG; if(x > L + 20 && x < Math.min(R - 20, CAT_FMAX - 10)) posts.push(x); }   // direkler arka plan ölçeğiyle
       const pX = posts.sort((a, b) => Math.abs(a - c.x) - Math.abs(b - c.x))[0];
       if(pX == null) return rest("sit", 4, 8);
       const sd = c.x <= pX ? 1 : -1;
@@ -6507,7 +6854,7 @@ function catPlan(c, ex){
 function catReturn(c, ex){
   const [L, R] = catLR(ex), fromL = Math.random() < 0.5; c.at = 0; c.towel = false; c.then = null;
   if(Math.random() < 0.6 && !catCalm()){ c.on = "fence"; c.y = CAT_TOP; c.x = L - 30; c.act = "walk"; c.tx = rnd(L + 30, CAT_FMAX); c.ty = CAT_TOP; c.sp = 12; }   // tele hep soldan girer
-  else { c.on = "ground"; c.y = rnd(CAT_G0 + 16, CAT_G1 - 3); c.x = fromL ? L - 30 : R + 30; c.act = "walk"; c.tx = rnd(L + 40, R - 40); c.ty = rnd(CAT_G0 + 16, CAT_G1 - 3); c.sp = 17; }
+  else { c.on = "ground"; c.y = rnd(CAT_G0 + 6, CAT_G1 - 3); c.x = fromL ? L - 30 : R + 30; c.act = "walk"; c.tx = rnd(L + 40, R - 40); c.ty = rnd(CAT_G0 + 6, CAT_G1 - 3); c.sp = 17; }
   c.dir = c.tx > c.x ? 1 : -1;
 }
 function catStep(c, dt, ex){
@@ -6637,7 +6984,7 @@ function kitCardModal(st){
 // kart: yuvaya yakın çekim (anne havlunun yanında yatar, yavrular yanında; isim konduysa başlarının üstünde adları)
 function kitCard(c, named){
   const g = c.getContext("2d"), oldC = ctx, oldM = M, VW = 124, sc = c.width/VW, x0 = KIT_NEST - 64, y0 = KIT_Y - 46, h = c.height/sc;
-  const pm = c._pm || (c._pm = {tc:teamColors(S.team), hour:18.9, tod:"evening", wx:"clear", t:0, at:0, free:true, ball:null, player:null});
+  const pm = c._pm || (c._pm = {pv:true, tc:teamColors(S.team), hour:18.9, tod:"evening", wx:"clear", t:0, at:0, free:true, ball:null, player:null});
   pm.t += 1/60; pm.at += 1/60; ctx = g; M = pm;
   try{
     if(!pm.cat) pm.cat = Object.assign(catNew(0), {act:"loaf", x:KIT_NEST + 30, y:KIT_Y - 1, dir:-1, dur:1e9, at:3, towel:false, on:"ground"});
@@ -6658,14 +7005,14 @@ function kitsNew(ex){
     const p = K.id === "pamuk" && a >= 30 ? 0.22 : a < 7 ? 1 : a < 20 ? 0.75 : 0.5;   // her seferinde hepsi gelmez
     if(Math.random() > p) return;
     const k = {K, i, x:KIT_NEST - 9 + i*9, y:KIT_Y - 1 + (i % 2)*2, dir:i % 2 ? -1 : 1, act:"curl", t:rnd(0, 5), at:0, dur:rnd(3, 10), ph:0, last:0, on:"ground", blink:rnd(2, 5)};
-    if(a >= 7){ if(Math.random() < 0.55){ k.act = "away"; k.dur = rnd(4, 30); } else { k.x = rnd(L + 40, R - 40); k.y = rnd(CAT_G0 + 18, CAT_G1 - 3); k.act = "sit"; k.dur = rnd(2, 6); } }
+    if(a >= 7){ if(Math.random() < 0.55){ k.act = "away"; k.dur = rnd(4, 30); } else { k.x = rnd(L + 40, R - 40); k.y = rnd(CAT_G0 + 7, CAT_G1 - 3); k.act = "sit"; k.dur = rnd(2, 6); } }
     out.push(k); });
   return out;
 }
 function kitReturn(k, ex){
   const a = kitAge(), [L, R] = catLR(ex), fromL = Math.random() < 0.5; k.at = 0; k.then = null;
   if(k.K.id === "tarcin" && a >= 12 && Math.random() < 0.45){ k.on = "fence"; k.y = CAT_TOP; k.x = L - 20; k.tx = CAT_FMAX - rnd(0, 60); k.ty = CAT_TOP; k.sp = 16; k.then = () => { k.act = "walk"; k.tx = L - 30; k.ty = CAT_TOP; k.dir = -1; k.then = null; }; }   // soldan tele çıkar, pota hizasına varmadan döner   // tel örgünün üstünden geçer
-  else { k.on = "ground"; k.y = rnd(CAT_G0 + 18, CAT_G1 - 3); k.x = fromL ? L - 20 : R + 20; k.tx = rnd(L + 40, R - 40); k.ty = rnd(CAT_G0 + 18, CAT_G1 - 3); k.sp = a >= 12 ? 28 : 18; }
+  else { k.on = "ground"; k.y = rnd(CAT_G0 + 7, CAT_G1 - 3); k.x = fromL ? L - 20 : R + 20; k.tx = rnd(L + 40, R - 40); k.ty = rnd(CAT_G0 + 7, CAT_G1 - 3); k.sp = a >= 12 ? 28 : 18; }
   k.act = "walk"; k.dir = k.tx > k.x ? 1 : -1;
 }
 function kitPlan(k, ex){
@@ -6673,7 +7020,7 @@ function kitPlan(k, ex){
   k.at = 0;
   const go = (tx, ty, sp, then) => { k.act = "walk"; k.tx = clamp(tx, L - 40, R + 40); k.ty = ty; k.sp = sp; k.then = then || null; if(Math.abs(k.tx - k.x) > 1) k.dir = k.tx > k.x ? 1 : -1; };
   const rest = (act, d0, d1) => { k.act = act; k.dur = rnd(d0, d1); };
-  const gy = () => rnd(CAT_G0 + 18, CAT_G1 - 3);
+  const gy = () => rnd(CAT_G0 + 7, CAT_G1 - 3);
   if(prev === "walk" && (k.x < L - 15 || k.x > R + 15)){ k.act = "away"; k.on = "ground"; k.dur = rnd(a >= 20 ? 12 : 5, a >= 20 ? 40 : 15); return; }
   if(prev === "walk" && k.then){ const th = k.then; k.then = null; return th(); }
   if(a < 2){   // yuvada: gözleri kapalı uyur, arada birkaç sendeleyen adım
@@ -6685,7 +7032,7 @@ function kitPlan(k, ex){
   const sib = (M.kits || []).filter(o => o !== k && o.act !== "away" && o.on === "ground"), b = M.ball;
   if(a >= 7 && b && !b.held && b.y > FLOOR - 60 && b.x > L && b.x < R && r < 0.45) return go(b.x + rnd(-10, 10), CAT_G1 - 3, 44, () => rest("pounce", 1.1, 1.1));   // yere düşen topun peşinde
   if(a < 7){   // annenin peşinde, arada yuvaya döner
-    if(mom && r < 0.5) return go(mom.x - mom.dir*rnd(14, 26), clamp(mom.y + rnd(-4, 6), CAT_G0 + 18, CAT_G1 - 2), 10 + a*1.5);
+    if(mom && r < 0.5) return go(mom.x - mom.dir*rnd(14, 26), clamp(mom.y + rnd(-4, 6), CAT_G0 + 7, CAT_G1 - 2), 10 + a*1.5);
     if(r < 0.62) return rest("sit", 2.5, 6);
     if(r < 0.74) return rest("pounce", 1.1, 1.1);
     if(r < 0.86) return go(KIT_NEST + rnd(-10, 14), KIT_Y - rnd(0, 4), 9, () => rest("curl", 5, 10));
@@ -7445,7 +7792,7 @@ function liveStart(){
   M.ru = roster(S.team, [M.meN], [S.num]);
   M.rt = roster(M.opp, [M.meN, ...M.ru.map(p=>p.nm)], []);
   M.meSlot = MY_SLOT[S.style] ?? 1;
-  M.onCourt = S.coach >= 35;
+  M.onCourt = S.coach >= 35 && !M.benchedNT;
   Object.assign(M, {steals:0, tov:0, stops:0, beaten:0, passBonus:0, matesBonus:0, ei:0, gt:0, qb:[0,0], qs:[], pend:[], wait:0.5, hold:false, ff:false, clk:null, mo:null, over:false});
   M.ev = buildScript();
   try{ M.speed = +localStorage.getItem(SPEED_KEY) || 1; }catch(e){ M.speed = 1; }
@@ -7455,6 +7802,7 @@ function liveStart(){
   $("lvHomeCr").innerHTML = crest(S.team, 34); $("lvAwayCr").innerHTML = crest(M.opp, 34, M.oc);
   $("lvUs").textContent = "0"; $("lvThem").textContent = "0"; $("lvQs").innerHTML = ""; $("feed").innerHTML = "";
   if(M.wx === "rain") feed(Lg("🌧️ Mahallede yağmur var: top kaygan, şutlar biraz daha zor.", "🌧️ It's raining on the block: slippery ball, shots a bit harder."), {cls:"sys"});
+  else if(M.wx === "snow") feed(Lg("❄️ Mahallede kar yağıyor: eller üşüyor, şutlar biraz daha zor.", "❄️ It's snowing on the block: cold hands, shots a bit harder."), {cls:"sys"});
   else if(M.tod === "night") feed(Lg("🌙 Gece maçı: sokak lambaları yandı, mahalle sahaya akın etti.", "🌙 Night game: the street lights are on and the block is out to watch."), {cls:"sys"});
   $("mo").classList.remove("on");
   updClock.s = null; updClock();
@@ -7585,6 +7933,7 @@ function introLine(i){
   else if(i === 1) feed(Lg(`Salon dolu, tribünlerde <b>${fmtN(crowd)}</b> seyirci var.`, `A packed house: <b>${fmtN(crowd)}</b> fans in the stands.`), {noTime:true});
   else if(i === 2){
     feed(M.onCourt ? Lg(`<b>${M.meFull}</b> ilk beşte, ${POS[M.meSlot]} olarak sahada.`, `<b>${M.meFull}</b> starts at ${POS[M.meSlot]}.`)
+      : M.benchedNT ? Lg(`<b>${M.meFull}</b> antrenmana gelmediği için koç onu yedekte başlattı.`, `<b>${M.meFull}</b> skipped practice and starts on the bench.`)
       : Lg(`<b>${M.meFull}</b> maça yedek kulübesinde başlıyor. Koçun güvenini kazanmak lazım.`, `<b>${M.meFull}</b> starts on the bench. Time to earn the coach's trust.`), {noTime:true, cls:"me"});
     // 10 Ara: hamle sayısı sabit değil; her maçın başında hatırlatılır
     feed(Lg(`Koç sana <b>${M.base} top</b> ayırdı. İyi oynarsan ve efor verirsen daha çok top gelir.`, `The coach has <b>${M.base} touches</b> planned for you. Play well and hustle, and more will come.`), {noTime:true, cls:"me", ic:"📋"});
@@ -8108,6 +8457,7 @@ function endMatch(){
   M.live = false; M.over = false; SFX.bed(0);
   if(M.us === M.them){ if(Math.random()<0.5) M.us += 1; else M.them += 1; }   // güvenlik: canlı akış beraberliği uzatmada çözer
   const win = M.us > M.them;
+  S.lastWin = win;   // 11 Ara: Evim sokağında şarküteri camına "BRAVO!" kâğıdı
   const rating = liveRating(win);
   if(M.nat) return endNatMatch(win, rating);
   balAfter(win, rating, M.us - M.them);
@@ -8136,14 +8486,15 @@ function endMatch(){
     myPts:res.myPts, made:res.made, att:res.att, ast:res.ast, dunks:res.dunks, perfects:res.perfects, steals:res.steals||0, swishes:res.swishes||0, alleys:res.alleys||0, alleyNm:res.alleyNm, threes:res.threes||0,
     recs, dCoach:S.coach-res.pre.coach, dMates:S.mates-res.pre.mates, dMorale:S.morale-res.pre.morale,
     base:res.base, earn:res.earn || 0, lost:res.lost || 0};
-  tblWeek(res.opp, win); fxAdd({w:r.week, o:res.opp, us:res.us, them:res.them, win});
+  if(poOn()) poResult(win); else tblWeek(res.opp, win);
+  fxAdd({w:r.week, o:res.opp, us:res.us, them:res.them, win});
   addNews(win ? "🏆" : "📉", () => `${shortName(S.team)} ${res.us}-${res.them} ${shortName(res.opp)} · ${res.myPts} ${Lg("sayı, not","pts, rating")} <b>${rating.toFixed(1)}</b>`);
   S.oppIndex++;
   r.natNote = natAfterGame(rating, r.week);
   { const we = weekEnd(); r.spon = we.spon; r.cost = we.cost; r.broke = we.broke; }
   // yorgun oynamak sakatlık riski taşır
   if(lowEnergy && Math.random() < (owns("fizyo") ? 0.15 : 0.3)*(owns("buz") ? 0.7 : 1)){ S.injured = owns("fizyo") ? 1 : rndi(1,2); r.inj = S.injured; addNews("🩹", () => Lg(`Yorgun oynadın ve sakatlandın: ${S.injured} hafta yoksun.`, `You played tired and got injured: out for ${S.injured} wk.`)); }
-  const se = S.week > SEASON_GAMES ? seasonEnd() : null;
+  const se = seasonOver() ? seasonEnd() : null;
   save();
   show("career"); setTab("vHub"); renderCareer();
   SFX.buzzer();
@@ -8418,13 +8769,14 @@ function bestChem(){ let b = null; for(const k in S.chem){ if(!k.startsWith(S.te
 // --- 6) SEZON SONU ÖDÜLLERİ ---
 const AWARDS = [
   {id:"mvp",    ic:"👑", nm:()=>Lg("Sezonun MVP'si","Season MVP"),     ok:a => a.g >= 6 && a.avg >= 7.6, k:8},
-  {id:"champ",  ic:"🏆", nm:()=>Lg("Lig Şampiyonu","League Champion"), ok:a => a.g >= 8 && a.w/a.g >= 0.75, k:6},
+  {id:"champ",  ic:"🏆", nm:()=>Lg("Lig Şampiyonu","League Champion"), ok:a => a.champ, k:6},   // 11 Ara 2026: playoff finalini kazanınca
   {id:"scorer", ic:"🔥", nm:()=>Lg("Sayı Kralı","Scoring Champ"),      ok:a => a.g >= 6 && a.ppg >= 14, k:4},
   {id:"assist", ic:"🤝", nm:()=>Lg("Asist Lideri","Assist Leader"),    ok:a => a.g >= 6 && a.apg >= 4, k:3},
   {id:"rookie", ic:"🌟", nm:()=>Lg("Yılın Çaylağı","Rookie of the Year"), ok:a => a.season === 1 && a.g >= 6 && a.avg >= 6.5, k:3},
 ];
 function seasonAwards(){
-  const ss = S.seasonStats, a = {g:ss.g, w:ss.w, avg:ss.g ? ss.ratingSum/ss.g : 0, ppg:ss.g ? ss.pts/ss.g : 0, apg:ss.g ? ss.ast/ss.g : 0, season:S.season};
+  const ss = S.seasonStats, a = {g:ss.g, w:ss.w, avg:ss.g ? ss.ratingSum/ss.g : 0, ppg:ss.g ? ss.pts/ss.g : 0, apg:ss.g ? ss.ast/ss.g : 0, season:S.season,
+    champ:!!(S.po && S.po.s === S.season && S.po.champ === S.team)};
   const got = AWARDS.filter(x => x.ok(a)).map(x => ({id:x.id, money:r10(lgWage()*x.k), fans:100*x.k*(1 + S.league)}));
   got.forEach(x => { S.money += x.money; S.fans += x.fans; S.trophies.push({id:x.id, season:S.season, league:S.league}); });
   if(got.length) reviewWant();
@@ -8499,18 +8851,18 @@ function tblGame(T, a, b, l, winA){
   else { B.w++; A.l++; B.pf += w; B.pa += lo; A.pf += lo; A.pa += w; }
 }
 function tblRound(l, T, me, opp, meWin){   // bir hafta: 8 takım → 4 maç
-  let rest = TEAMS[l].slice();
+  let rest = lgT(l).slice();
   if(me){ tblGame(T, me, opp, l, meWin); rest = rest.filter(t => t !== me && t !== opp); }
   rest.sort(() => Math.random() - 0.5);
   for(let i = 0; i + 1 < rest.length; i += 2) tblGame(T, rest[i], rest[i+1], l);
 }
 function ensureTbl(){
-  if(S.tbl && S.tbl.s === S.season && S.tbl.L.length === TEAMS.length && S.tbl.L.every((T, l) => Object.keys(T).length === TEAMS[l].length && TEAMS[l].every(t => T[t]))) return S.tbl;
-  const L = TEAMS.map(ts => Object.fromEntries(ts.map(t => [t, {g:0, w:0, l:0, pf:0, pa:0}])));
+  if(S.tbl && S.tbl.s === S.season && S.tbl.L.length === TEAMS.length && S.tbl.L.every((T, l) => Object.keys(T).length === lgT(l).length && lgT(l).every(t => T[t]))) return S.tbl;
+  const L = TEAMS.map((x, l) => Object.fromEntries(lgT(l).map(t => [t, {g:0, w:0, l:0, pf:0, pa:0}])));
   S.tbl = {s:S.season, L};
   // sezonun ortasında güncelleyen oyuncu: geçmiş haftalar doldurulur, bizim takımın rekoru sezon istatistiğiyle aynı olur
   const ss = S.seasonStats || {g:0, w:0}, past = Math.min(SEASON_GAMES, Math.max(0, S.week - 1));
-  for(let wk = 0; wk < past; wk++) TEAMS.forEach((ts, l) => {
+  for(let wk = 0; wk < past; wk++) TEAMS.forEach((x, l) => { const ts = lgT(l);
     if(l === S.league && ts.includes(S.team)){ const o = ts.filter(t => t !== S.team)[wk % (ts.length - 1)]; tblRound(l, L[l], S.team, o, wk < ss.w); }
     else tblRound(l, L[l]);
   });
@@ -8519,7 +8871,7 @@ function ensureTbl(){
 function tblWeek(opp, win){   // maç ya da sakat haftası bittiğinde çağrılır
   try{
     const T = ensureTbl();
-    TEAMS.forEach((ts, l) => { if(l === S.league && ts.includes(S.team) && ts.includes(opp)) tblRound(l, T.L[l], S.team, opp, win); else tblRound(l, T.L[l]); });
+    TEAMS.forEach((x, l) => { const ts = lgT(l); if(l === S.league && ts.includes(S.team) && ts.includes(opp)) tblRound(l, T.L[l], S.team, opp, win); else tblRound(l, T.L[l]); });
   }catch(e){}
 }
 function tblSorted(l){
@@ -8527,12 +8879,15 @@ function tblSorted(l){
   return Object.entries(T).sort((a, b) => (2*b[1].w + b[1].l) - (2*a[1].w + a[1].l) || (b[1].pf - b[1].pa) - (a[1].pf - a[1].pa) || b[1].pf - a[1].pf);
 }
 function tblHtml(l){
-  const rows = tblSorted(l).map(([t, r], i) => {
-    const d = r.pf - r.pa, me = t === S.team;
-    return `<tr class="${me ? "me" : ""}${i === 0 ? " lead" : ""}"><td>${i + 1}</td><td class="tn">${crest(t, 22)}<span>${tname(t)}</span></td><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td class="${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" : ""}${d}</td><td><b>${2*r.w + r.l}</b></td></tr>`;
+  const all = tblSorted(l), n = all.length;
+  const rows = all.map(([t, r], i) => {
+    const d = r.pf - r.pa, me = t === S.team, zc = l < DOM_LG - 1 && i < LG_UP ? " zup" : l > 0 && l < DOM_LG && i >= n - LG_DOWN ? " zdn" : "";
+    return `<tr class="${me ? "me" : ""}${i === 0 ? " lead" : ""}${zc}"><td>${i + 1}</td><td class="tn">${crest(t, 22)}<span>${tname(t)}</span></td><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td class="${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" : ""}${d}</td><td><b>${2*r.w + r.l}</b></td></tr>`;
   }).join("");
-  const note = l === S.league ? Lg(`Senin ligin · Hafta ${Math.min(S.week, SEASON_GAMES)}/${SEASON_GAMES}`, `Your league · Week ${Math.min(S.week, SEASON_GAMES)}/${SEASON_GAMES}`)
-    : l > S.league ? Lg("Üst lig · iyi oynarsan bir gün burada olacaksın", "Higher league · play well and you'll be here one day") : Lg("Alt lig", "Lower league");
+  const zU = l < DOM_LG - 1, zD = l > 0 && l < DOM_LG;
+  const zone = Lg(`${zU ? ` · ilk ${LG_UP} üst lige` : ""}${zD ? ` · son ${LG_DOWN} alt lige` : ""} · ilk 4 playoff`, `${zU ? ` · top ${LG_UP} promoted` : ""}${zD ? ` · bottom ${LG_DOWN} relegated` : ""} · top 4 playoffs`);
+  const note = (l === S.league ? Lg(`Senin ligin · Hafta ${Math.min(S.week, SEASON_GAMES)}/${SEASON_GAMES}`, `Your league · Week ${Math.min(S.week, SEASON_GAMES)}/${SEASON_GAMES}`)
+    : l > S.league ? Lg("Üst lig · iyi oynarsan bir gün burada olacaksın", "Higher league · play well and you'll be here one day") : Lg("Alt lig", "Lower league")) + zone;
   return `<div class="tbl-note">${note}</div><table class="ltbl"><thead><tr><th>#</th><th class="tn">${Lg("Takım","Team")}</th><th>O</th><th>${Lg("G","W")}</th><th>${Lg("M","L")}</th><th>+/-</th><th>P</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 function tblChips(l){ return LEAGUES.map((L, i) => `<button class="tl-ch ${i === l ? "on" : ""} ${i === S.league ? "mine" : ""}" data-tl="${i}">${i > S.league ? "⬆ " : ""}${L.name}</button>`).join(""); }
@@ -8547,11 +8902,14 @@ function myRank(){ try{ return tblSorted(S.league).findIndex(e => e[0] === S.tea
    Rakip sırası opponentName() ile aynı: lig listesinde (bizim takım hariç) S.oppIndex'ten başlayarak birer ilerler. */
 /* 8 Aralık 2026 (kullanıcı: "fikstürde sıradakinden sonrakilerin de tarihleri olsun, kaçıncı hafta olduğu ve milli ara da olsun"):
    sezon takvimi. 1. hafta Ekim'in ilk cumartesisi, maçlar her cumartesi; 5. haftadan sonra iki haftalık milli ara (FIBA penceresi). */
-const NAT_BREAK_AFTER = 5;
+const NAT_BREAK_AFTER = 4;
 const MON_TR = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"], MON_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function seasonDay(w, extra = 0){   // w. haftanın maç günü (Date)
   const y = 2026 + Math.max(0, (S.season || 1) - 1), d = new Date(y, 9, 1); d.setDate(1 + (6 - d.getDay() + 7) % 7);
-  d.setDate(d.getDate() + 7*(w - 1) + (w > NAT_BREAK_AFTER ? 14 : 0) + extra); return d;
+  /* 11 Ara 2026: maçlar her Cumartesi; aralar BREAKS'te (milli ara, devre arası, playoff öncesi). 1. hafta 3 Eki, 16. hafta 13 Mar,
+     yarı final 20 Mar, final 27 Mar civarı. Sonbahar 1-7, kış 8-14, ilkbahar 15-18. */
+  const gap = BREAKS.reduce((t, b) => t + (w > b.after ? b.wk*7 : 0), 0);
+  d.setDate(d.getDate() + 7*(w - 1) + gap + extra); return d;
 }
 const dayLbl = d => Lg(`${d.getDate()} ${MON_TR[d.getMonth()]} Cmt`, `Sat ${d.getDate()} ${MON_EN[d.getMonth()]}`);
 const natBreakLbl = () => { const a = seasonDay(NAT_BREAK_AFTER, 2), b = seasonDay(NAT_BREAK_AFTER, 13);
@@ -8559,16 +8917,27 @@ const natBreakLbl = () => { const a = seasonDay(NAT_BREAK_AFTER, 2), b = seasonD
     : Lg(`${a.getDate()} ${MON_TR[a.getMonth()]} – ${b.getDate()} ${MON_TR[b.getMonth()]}`, `${MON_EN[a.getMonth()]} ${a.getDate()} – ${MON_EN[b.getMonth()]} ${b.getDate()}`); };
 function fxAdd(g){ if(!S.fx || S.fx.s !== S.season) S.fx = {s:S.season, g:[]}; S.fx.g.push(g); }
 function fxHtml(){
-  const list = TEAMS[S.league].filter(t => t !== S.team), played = S.fx && S.fx.s === S.season ? S.fx.g : [];
+  const list = lgT(S.league).filter(t => t !== S.team), played = S.fx && S.fx.s === S.season ? S.fx.g : [];
   const rows = [];
   for(let w = 1; w <= SEASON_GAMES; w++){
     const g = played.find(x => x.w === w), o = g ? g.o : list[(S.oppIndex + (w - S.week)) % list.length], now = w === S.week;
     const res = g ? (g.inj ? `<span class="fx-r ${g.win ? "w" : "l"}">${g.win ? Lg("G","W") : Lg("M","L")} · 🩹</span>` : `<span class="fx-r ${g.win ? "w" : "l"}">${g.win ? Lg("G","W") : Lg("M","L")} ${g.us}–${g.them}</span>`)
       : now ? `<span class="fx-r nx">${Lg("SIRADAKİ","NEXT")}</span>` : `<span class="fx-r">—</span>`;
     rows.push(`<tr class="${now ? "me" : ""}${g ? " pl" : ""}"><td class="fx-w">${w}<small>${Lg("hf","wk")}</small></td><td class="tn">${crest(o, 22)}<span>${tname(o)}<small class="fx-d">${dayLbl(seasonDay(w))}</small></span></td><td>${res}</td></tr>`);
-    if(w === NAT_BREAK_AFTER) rows.push(`<tr class="fx-nat"><td colspan="3">${crest(NAT, 18)}<b>${Lg("MİLLİ ARA","NATIONAL BREAK")}</b><small>${natBreakLbl()} · ${Lg("lige iki hafta ara, milli maçlar oynanır", "two weeks off for international games")}</small></td></tr>`);
+    const br = BREAKS.find(b => b.after === w);
+    if(br){ const a = seasonDay(w, 2), b2 = seasonDay(w, br.wk*7 + 6), rng = `${a.getDate()} ${MON_TR[a.getMonth()]} – ${b2.getDate()} ${MON_TR[b2.getMonth()]}`, rngE = `${MON_EN[a.getMonth()]} ${a.getDate()} – ${MON_EN[b2.getMonth()]} ${b2.getDate()}`;
+      const t = br.k === "nat" ? [Lg("MİLLİ ARA","NATIONAL BREAK"), Lg(`${rng} · lige iki hafta ara, milli maçlar oynanır`, `${rngE} · two weeks off for international games`), crest(NAT, 18)]
+        : br.k === "winter" ? [Lg("DEVRE ARASI","WINTER BREAK"), Lg(`${rng} · yılbaşı tatili, altı hafta dinlenme`, `${rngE} · holiday break, six weeks of rest`), "❄️"]
+        : [Lg("PLAYOFF","PLAYOFFS"), Lg("İlk 4 takım: yarı final ve final · ilk 2 üst lige çıkar, son 2 düşer", "Top 4: semifinal and final · top 2 go up, bottom 2 go down"), "🏆"];
+      rows.push(`<tr class="fx-nat"><td colspan="3">${t[2]}<b>${t[0]}</b><small>${t[1]}</small></td></tr>`); }
   }
-  if(!played.length && S.week > 1) return `<div class="tbl-note">${Lg("Bu sezonun eski maçları kayıtlı değil, sıradakiler:", "Earlier games this season weren't recorded, upcoming:")}</div><table class="ltbl fx"><tbody>${rows.slice(S.week - 1 + (S.week > NAT_BREAK_AFTER ? 1 : 0)).join("")}</tbody></table>`;
+  if(S.po && S.po.s === S.season && S.po.st !== "out"){
+    [[PO_SEMI, Lg("YARI FİNAL","SEMIFINAL")], [PO_FINAL, Lg("FİNAL","FINAL")]].forEach(([w, nm]) => { const g = played.find(x => x.w === w), now = w === S.week && poOn();
+      const o = g ? g.o : now ? S.po.opp : null;
+      const res = g ? `<span class="fx-r ${g.win ? "w" : "l"}">${g.win ? Lg("G","W") : Lg("M","L")} ${g.inj ? "🩹" : `${g.us}–${g.them}`}</span>` : now ? `<span class="fx-r nx">${Lg("SIRADAKİ","NEXT")}</span>` : `<span class="fx-r">—</span>`;
+      rows.push(`<tr class="${now ? "me" : ""}${g ? " pl" : ""}"><td class="fx-w">🏆</td><td class="tn">${o ? crest(o, 22) : ""}<span>${o ? tname(o) : "?"}<small class="fx-d">${nm} · ${dayLbl(seasonDay(w))}</small></span></td><td>${res}</td></tr>`); });
+  }
+  if(!played.length && S.week > 1) return `<div class="tbl-note">${Lg("Bu sezonun eski maçları kayıtlı değil, sıradakiler:", "Earlier games this season weren't recorded, upcoming:")}</div><table class="ltbl fx"><tbody>${rows.slice(S.week - 1 + BREAKS.filter(b => S.week > b.after).length).join("")}</tbody></table>`;
   return `<div class="tbl-note">${LEAGUES[S.league].name} · ${Lg(`Sezon ${S.season}`, `Season ${S.season}`)}</div><table class="ltbl fx"><thead><tr><th>${Lg("Hf","Wk")}</th><th class="tn">${Lg("Rakip","Opponent")}</th><th>${Lg("Sonuç","Result")}</th></tr></thead><tbody>${rows.join("")}</tbody></table>`;
 }
 function showFixture(){ showModal(Lg("FİKSTÜR","FIXTURES"), Lg(`Sezon ${S.season}`, `Season ${S.season}`), `<div id="tblBody">${fxHtml()}</div>`, [{t:Lg("🏆 PUAN DURUMU","🏆 STANDINGS"), f:()=>showStandings()}, {t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {icon:"📅", cls:"wide"}); }
@@ -8603,7 +8972,11 @@ function weekEnd(){
   S.week++; S.dayUsed = 0; S.dayLog = []; S.oppStr = null; S.adDay = false; S.adRest = false;
   kitStory();
   { const af = academyFans(); if(af) S.fans += af; }
-  if(S.week === NAT_BREAK_AFTER + 1 && S.week <= SEASON_GAMES) addNews("🇹🇷", () => Lg(`Lige milli ara verildi (${natBreakLbl()}). ${S.week}. hafta maçı ${dayLbl(seasonDay(S.week))} günü.`, `The league breaks for internationals (${natBreakLbl()}). Week ${S.week} game is on ${dayLbl(seasonDay(S.week))}.`));
+  { const br = BREAKS.find(b => b.after === S.week - 1), nx = dayLbl(seasonDay(S.week));   // 11 Ara 2026: aralar takvimde; arada dinlenilir
+    if(br && br.k === "nat" && S.week <= SEASON_GAMES){ S.energy = clamp(S.energy + 30, 0, 100); if(S.injured > 0) S.injured = Math.max(0, S.injured - 2);
+      addNews("🇹🇷", () => Lg(`Lige iki hafta milli ara verildi. Dinlendin (+30 enerji). ${S.week}. hafta maçı ${nx} günü.`, `Two-week international break. You rested (+30 energy). Week ${S.week} is on ${nx}.`)); }
+    if(br && br.k === "winter" && S.week <= SEASON_GAMES){ S.energy = 100; S.morale = clamp(S.morale + 6, 5, 100); S.injured = 0;
+      addNews("❄️", () => Lg(`Devre arası! Lig yılbaşı için altı hafta durdu. Ailenle tatil yaptın, enerjin doldu, sakatlıkların geçti. Lig ${nx} günü dönüyor.`, `Winter break! The league stops for six weeks over the holidays. You rested with your family, full energy, injuries healed. The league returns on ${nx}.`)); } }
   return {spon, cost, broke};
 }
 
@@ -8614,12 +8987,12 @@ function skipWeek(){
   S.money += wage;
   S.coach = clamp(S.coach - 2, 0, 100);
   S.injured--;
-  { const o = opponentName(), w = Math.random() < 0.45; tblWeek(o, w); fxAdd({w:S.week, o, win:w, inj:true}); }
+  { const o = opponentName(), w = Math.random() < 0.45; if(poOn()) poResult(w); else tblWeek(o, w); fxAdd({w:S.week, o, win:w, inj:true}); }
   S.oppIndex++;
   const weekly = weekEnd();
   S.energy = clamp(S.energy + 15, 0, 100);
   addNews("🩹", () => Lg(`${shortName(S.team)} bu hafta sensiz oynadı.`, `The ${shortName(S.team)} played without you this week.`));
-  const se = S.week > SEASON_GAMES ? seasonEnd() : null;
+  const se = seasonOver() ? seasonEnd() : null;
   save(); renderCareer();
   showModal(Lg("Tedavi Haftası","Recovery Week"), Lg(`${S.team} bu hafta sensiz oynadı.`, `${tname(S.team)} played without you this week.`),
     `${Lg("Yarım maaş","Half wage")} <b class="p">+${fmt(wage)}</b>` + (weekly.spon ? ` · ${Lg("Sponsor","Sponsors")} <b class="p">+${fmt(weekly.spon)}</b>` : "") + (weekly.cost.all ? ` · ${Lg("Giderler","Costs")} <b class="n">−${fmt(weekly.cost.all)}</b>` : "") +
@@ -8641,7 +9014,7 @@ function fxChips(o){
    Ret: takımın sadakatini sever (uyum ve moral artar). */
 const canLeague = lg => lg < LEAGUES.length && tierIdx(ovr()) >= LEAGUES[lg].tier;   // o lige çıkacak kart seviyesi var mı
 function makeOffer(lg, avg, taken){
-  const team = pick(TEAMS[lg].filter(t => t !== S.team && !taken.includes(t)));
+  const team = pick(lgT(lg).filter(t => t !== S.team && !taken.includes(t)));
   return {team, lg, mult:Math.round((1.05 + Math.random()*0.4 + Math.max(0, avg - 6.5)*0.1)*20)/20,
     bonus:Math.round(LEAGUES[lg].wage*rnd(1.5, 3.2)/10)*10, starter:Math.random() < 0.5 + Math.max(0, avg - 6)*0.2};
 }
@@ -8723,6 +9096,43 @@ function ageEffects(){
   S.skills.hiz = clamp(S.skills.hiz - dh, 1, 99); S.skills.savunma = clamp(S.skills.savunma - ds, 1, 99);
   addNews("🎂", () => Lg(`${a} yaşına girdin. Hız <b>−${dh.toFixed(1).replace(".", ",")}</b>, Savunma <b>−${ds.toFixed(1).replace(".", ",")}</b>. Antrenmanla formunu koruyabilirsin.`, `You turned ${a}. Speed <b>−${dh.toFixed(1)}</b>, Defense <b>−${ds.toFixed(1)}</b>. Training keeps you in shape.`));
 }
+/* 11 Ara 2026 PLAYOFF: 16. haftadan sonra tablonun ilk 4'ü. 1-4 ve 2-3 yarı final (17. hafta), kazananlar finalde (18. hafta).
+   İlk 4'te değilsen sezon 16. haftada biter, playoff simüle edilir ve şampiyon haberlerde duyurulur. */
+const poSim = (a, b) => Math.random() < 1/(1 + Math.exp(-(teamPow(a, S.league) - teamPow(b, S.league))/9)) ? a : b;
+function poStart(){
+  const tb = tblSorted(S.league).map(e => e[0]), seed = tb.indexOf(S.team) + 1, top = tb.slice(0, 4);
+  S.po = {s:S.season, top, seed, pos:seed, st:"out", champ:null};
+  if(seed >= 1 && seed <= 4){ S.po.st = "semi"; S.po.opp = top[4 - seed]; const ot = top.filter(t => t !== S.team && t !== S.po.opp); S.po.other = poSim(ot[0], ot[1]);
+    addNews("🏆", () => Lg(`PLAYOFF! Ligi ${seed}. bitirdin. Yarı finalde rakip ${S.po.opp}.`, `PLAYOFFS! You finished #${seed}. Semifinal vs ${tname(S.po.opp)}.`)); }
+  else { const a = poSim(top[0], top[3]), b = poSim(top[1], top[2]); S.po.champ = poSim(a, b);
+    addNews("📋", () => Lg(`Ligi ${seed}. sırada bitirdin, playoff'a kalamadın. Şampiyon ${S.po.champ} oldu.`, `You finished #${seed} and missed the playoffs. ${tname(S.po.champ)} won the title.`)); }
+}
+function poResult(win){
+  const p = S.po; if(!p) return;
+  if(p.st === "semi"){ if(win){ p.st = "final"; p.opp = p.other; addNews("🔥", () => Lg(`FİNALDESİN! Rakip ${p.opp}.`, `YOU'RE IN THE FINAL! vs ${tname(p.opp)}.`)); }
+    else { p.st = "lost"; p.champ = poSim(p.opp, p.other); addNews("📉", () => Lg(`Yarı finalde elendin. Şampiyon ${p.champ} oldu.`, `Out in the semifinal. ${tname(p.champ)} won the title.`)); } }
+  else if(p.st === "final"){ p.st = "done"; p.champ = win ? S.team : p.opp;
+    addNews(win ? "🏆" : "🥈", () => win ? Lg(`ŞAMPİYONSUN! ${S.team} kupayı kaldırdı!`, `CHAMPIONS! The ${tname(S.team)} lift the trophy!`) : Lg(`Finali kaybettin. Şampiyon ${p.champ}.`, `You lost the final. ${tname(p.champ)} are champions.`)); }
+}
+function seasonOver(){
+  if(S.week <= SEASON_GAMES) return false;
+  if(!S.po || S.po.s !== S.season) poStart();
+  return !poOn();
+}
+// sezon sonu: yurt içi liglerde ilk 2 yükselir, son 2 düşer (tüm liglerde aynı anda); oyuncunun takımı yükseldi mi / düştü mü
+function lgMoves(){
+  lgT(0); const sorted = TEAMS.map((x, l) => tblSorted(l).map(e => e[0]));
+  const r = {pos:sorted[S.league].indexOf(S.team) + 1, n:sorted[S.league].length, up:false, down:false, moved:[]};
+  for(let l = 0; l < DOM_LG - 1; l++){
+    const up = sorted[l].slice(0, LG_UP), dn = sorted[l + 1].slice(-LG_DOWN);
+    S.lgT[l] = S.lgT[l].filter(t => !up.includes(t)).concat(dn);
+    S.lgT[l + 1] = S.lgT[l + 1].filter(t => !dn.includes(t)).concat(up);
+    if(l === S.league && up.includes(S.team)) r.up = true;
+    if(l + 1 === S.league && dn.includes(S.team)) r.down = true;
+    r.moved.push({l, up, dn});
+  }
+  return r;
+}
 function seasonEnd(){
   academySeason();
   const aw = seasonAwards();
@@ -8730,19 +9140,26 @@ function seasonEnd(){
   const avg = ss.g ? ss.ratingSum/ss.g : 5;
   const r = {avg, season:S.season, g:ss.g, w:ss.w, aw};
   const up = PROMO[S.league] ?? 99, moved = S.movedSeason === S.season;   // sezon içinde transferle lig atladıysan aynı sezon ikinci terfi yok
+  const mv = lgMoves(), po = S.po && S.po.s === S.season ? S.po : null;
+  r.pos = mv.pos; r.n = mv.n; r.poSt = po ? po.st : ""; r.champ = po ? po.champ : null; r.lg0 = S.league;
   const nx = S.league + 1;
-  if(avg >= up && !moved && nx < LEAGUES.length && canLeague(nx)){   // üst ligden teklifler: oyuncu seçer (showSeasonEnd)
+  if(mv.up){ S.league++; r.kind = "teamUp"; S.coach = clamp(S.coach + 5, 0, 100); S.mates = clamp(S.mates + 6, 0, 100); }   // takımla birlikte üst lige
+  else if(mv.down){ S.league--; r.kind = "teamDown"; S.morale = clamp(S.morale - 6, 5, 100);
+    if(avg >= 6.0){ r.kind = "teamDownOffers"; const taken = []; r.offers = [0,1].map(() => { const o = makeOffer(S.league + 1, avg, taken); taken.push(o.team); return o; }); } }
+  else if(avg >= up && !moved && nx < LEAGUES.length && canLeague(nx)){   // üst ligden teklifler: oyuncu seçer (showSeasonEnd)
     r.kind = "offers"; const taken = []; r.offers = [0,1,2].map(() => { const o = makeOffer(nx, avg, taken); taken.push(o.team); return o; });
   }
-  else if(avg < 4.5 && S.league > 0){ S.league--; S.team = pick(TEAMS[S.league]); r.kind = "down"; S.wageMult = 1; }
+  else if(avg < 4.5 && S.league > 0){ S.league--; S.team = pick(lgT(S.league)); r.kind = "down"; S.wageMult = 1; }
   else { r.kind = "stay"; if(avg >= up && nx < LEAGUES.length && !canLeague(nx)) r.tierBlock = nx; }
   r.natCall = natRoll();
   r.team = S.team;
-  addNews(r.kind === "up" ? "🚀" : r.kind === "down" ? "📦" : "📅",
+  if(r.kind === "teamUp") addNews("🚀", () => Lg(`${S.team} ligi ${r.pos}. bitirdi ve ${LEAGUES[S.league].name}'e YÜKSELDİ!`, `The ${tname(S.team)} finished #${r.pos} and were PROMOTED to the ${LEAGUES[S.league].name}!`));
+  if(r.kind === "teamDown" || r.kind === "teamDownOffers") addNews("📉", () => Lg(`${S.team} ligi ${r.pos}. bitirdi ve küme düştü.`, `The ${tname(S.team)} finished #${r.pos} and were relegated.`));
+  addNews(r.kind === "up" || r.kind === "teamUp" ? "🚀" : r.kind === "down" ? "📦" : "📅",
     () => r.kind === "offers" ? Lg("Üst lig kulüplerinden transfer teklifleri geldi", "Transfer offers arrived from higher-league clubs")
     : r.kind === "up" ? Lg(`Transfer! Yeni takımın ${S.team} (${LEAGUES[S.league].name})`, `Transfer! Your new team: ${tname(S.team)} (${LEAGUES[S.league].name})`)
     : r.kind === "down" ? Lg(`Kulüp değişti: ${S.team}`, `New club: ${tname(S.team)}`) : Lg(`${S.team} ile yeni sezon başlıyor`, `A new season begins with ${tname(S.team)}`));
-  S.season++; S.age++; S.week = 1; S.oppIndex = 1;
+  S.season++; S.age++; S.week = 1; S.oppIndex = 1; S.po = null; lgFix();
   ageEffects();
   S.seasonStats = {g:0,w:0,pts:0,made:0,att:0,ast:0,ratingSum:0};
   S.energy = 100;
@@ -8752,10 +9169,34 @@ function showSeasonEnd(r){
   showAwards(r.aw);
   const L = LEAGUES[S.league];
   const sub = Lg(`Sezon ${r.season} · ${r.w}G ${r.g-r.w}M · Ort. not ${r.avg.toFixed(1)}`, `Season ${r.season} · ${r.w}W ${r.g-r.w}L · Avg rating ${r.avg.toFixed(1)}`);
+  // 11 Ara 2026: lig sırası ve playoff sonucu her sezon sonunda
+  const poTxt = r.poSt === "done" ? (r.champ === r.team ? Lg("🏆 <b>ŞAMPİYON!</b>", "🏆 <b>CHAMPIONS!</b>") : Lg("🥈 Finalde kaybettin", "🥈 Lost the final"))
+    : r.poSt === "lost" ? Lg("Yarı finalde elendin", "Out in the semifinal") : Lg("Playoff'a kalamadın", "Missed the playoffs");
+  const sumL = r.pos ? `<div class="se-sum">${Lg(`Lig sırası <b>${r.pos}.</b> / ${r.n}`, `League finish <b>#${r.pos}</b> of ${r.n}`)} · ${poTxt}${r.champ && r.champ !== r.team ? ` · ${Lg("Şampiyon", "Champion")} ${tname(r.champ)}` : ""}</div>` : "";
+  if(r.kind === "teamUp" || r.kind === "teamDown"){
+    const upk = r.kind === "teamUp";
+    showModal(upk ? Lg("ÜST LİGE ÇIKTINIZ!","PROMOTED!") : Lg("KÜME DÜŞTÜNÜZ","RELEGATED"), sub,
+      sumL + (upk ? Lg(`<b>${r.team}</b> ligi ilk ${LG_UP}'de bitirdi! Takımınla birlikte artık <b>${L.name}</b>'desin.<br>Yeni maaşın: <b class="p">${fmt(Math.round(L.wage*(S.wageMult||1)))}</b> / maç`,
+                       `The <b>${tname(r.team)}</b> finished in the top ${LG_UP}! You move up with your team to the <b>${L.name}</b>.<br>New wage: <b class="p">${fmt(Math.round(L.wage*(S.wageMult||1)))}</b> / game`)
+                  : Lg(`<b>${r.team}</b> ligi son ${LG_DOWN}'de bitirdi. Gelecek sezon <b>${L.name}</b>'de oynayacaksınız. Güçlü dön, takımını yeniden yukarı taşı!`,
+                       `The <b>${tname(r.team)}</b> finished in the bottom ${LG_DOWN}. Next season you play in the <b>${L.name}</b>. Come back stronger and take your team up again!`)),
+      [{t: upk ? Lg("YENİ LİGE!","TO THE NEW LEAGUE!") : Lg("DEVAM","CONTINUE")}],
+      {icon:crest(r.team, 72), tag:Lg("SEZON SONU","SEASON END"), cls: upk ? "gold" : "", onShow: ()=>{ if(upk){ confetti(180); SFX.levelup(); SFX.cheer(true); } }});
+    if(r.natCall) natCallModal();
+    return;
+  }
+  if(r.kind === "teamDownOffers"){
+    offerPicker(r.offers, Lg("KÜME DÜŞTÜNÜZ","RELEGATED"), sub,
+      sumL + Lg(`<b>${r.team}</b> küme düştü ama iyi oynadın: <b>${LEAGUES[r.lg0].name}</b> kulüpleri seni istiyor. Ligde kal ya da takımınla birlikte aşağı in.`,
+                `The <b>${tname(r.team)}</b> went down, but you played well: <b>${LEAGUES[r.lg0].name}</b> clubs want you. Stay up, or go down with your team.`),
+      Lg(`${tname(S.team)} ile alt lige in`, `Go down with the ${tname(S.team)}`), ()=>rejectOffer(r.offers[0]));
+    if(r.natCall) natCallModal();
+    return;
+  }
   if(r.kind === "offers"){
     const pro = r.offers[0].lg === LEAGUES.length - 1;
     offerPicker(r.offers, pro ? Lg("AMERİKA'DAN TEKLİFLER!","OFFERS FROM AMERICA!") : Lg("ÜST LİGDEN TEKLİFLER!","OFFERS FROM ABOVE!"), sub,
-      Lg(`Harika sezon! <b>${LEAGUES[r.offers[0].lg].name}</b> kulüpleri seni istiyor. Birini seç.`, `What a season! <b>${LEAGUES[r.offers[0].lg].name}</b> clubs want you. Pick one.`),
+      sumL + Lg(`Harika sezon! <b>${LEAGUES[r.offers[0].lg].name}</b> kulüpleri seni istiyor. Birini seç.`, `What a season! <b>${LEAGUES[r.offers[0].lg].name}</b> clubs want you. Pick one.`),
       Lg(`${tname(S.team)} ile kal`, `Stay with ${tname(S.team)}`), ()=>rejectOffer(r.offers[0]));
     confetti(160); SFX.levelup(); SFX.cheer(true);
     if(r.natCall) natCallModal();
@@ -8767,7 +9208,7 @@ function showSeasonEnd(r){
     : r.kind === "down" ? Lg(`Zor bir sezondu. Kulübün seni gönderdi; yeni takımın <b>${r.team}</b> (${L.name}).`, `A tough season. Your club let you go; your new team is <b>${tname(r.team)}</b> (${L.name}).`)
     : r.tierBlock != null ? Lg(`<b>${r.team}</b> ile bir sezon daha.<br>`, `Another season with <b>${tname(r.team)}</b>.<br>`) + tierNote(r.tierBlock)
     : Lg(`<b>${r.team}</b> ile bir sezon daha devam. Üst lig için ortalama <b>${promoGoal()}</b> gerekiyor.`, `Another season with <b>${tname(r.team)}</b>. You need an average of <b>${promoGoal()}</b> to move up.`);
-  showModal(head, sub, body,
+  showModal(head, sub, sumL + body,
     [{t: r.kind === "up" ? Lg("YENİ MACERAYA!","NEW ADVENTURE!") : Lg("DEVAM","CONTINUE")}],
     {icon:crest(r.team, 72), tag:Lg("SEZON SONU","SEASON END"), cls: r.kind === "up" ? "gold" : "", onShow: ()=>{ if(r.kind === "up"){ confetti(160); SFX.levelup(); SFX.cheer(true); } }});
   if(r.natCall) natCallModal();
@@ -8776,7 +9217,7 @@ function showSeasonEnd(r){
 /* v1.3 MİLLİ TAKIM. Seçilme şansı: genel reyting, lig, sezon ortalaması ve gözlemci puanı (S.nat.pts).
    Bazı haftalar (SCOUT_WEEKS) milli takım gözlemcisi maçı izler: merkezde önceden uyarılır; iyi oynarsan puan kazanırsın ("dikkatini çektin").
    Sezon sonunda şansa göre çağrı gelir; milli maç oynanır (sezon istatistiğine sayılmaz, hafta ilerlemez). */
-const SCOUT_WEEKS = [3, 6, 9];
+const SCOUT_WEEKS = [3, 7, 10];
 const scoutWeek = () => !!S && SCOUT_WEEKS.includes(S.week) && !S.injured;
 function natChance(){
   const ss = S.seasonStats, avg = ss.g ? ss.ratingSum/ss.g : 6, n = S.nat || {pts:0};
@@ -8998,8 +9439,8 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
         const left = 3 - (S.dayUsed || 0), sub = $q("small", play);
         if(sub && S.evalWait) sub.textContent = Lg("Koç ilk antrenmanını izleyecek: iyi geçerse ilk beştesin", "Coach watches your first practice: do well and you start");
         else if(sub && lowEnergy()) sub.textContent = Lg(`⚠ Enerjin düşük (${Math.round(S.energy)}) · önce dinlen`, `⚠ Low energy (${Math.round(S.energy)}) · rest first`);
-        else if(sub && !(S.injured > 0)) sub.textContent = Lg(`${left > 0 ? `${left} antrenman hakkı` : "Hazırsın"} · ${S.coach >= 35 ? "ilk beştesin" : "yedektesin"}`,
-          `${left > 0 ? `${left} training day${left > 1 ? "s" : ""}` : "Ready"} · ${S.coach >= 35 ? "starting" : "bench"}`); }
+        else if(sub && !(S.injured > 0)) sub.textContent = Lg(`${left > 0 ? `${left} antrenman hakkı` : "Hazırsın"} · ${isStarter() ? "ilk beştesin" : "yedektesin"}`,
+          `${left > 0 ? `${left} training day${left > 1 ? "s" : ""}` : "Ready"} · ${isStarter() ? "starting" : "bench"}`); }
       const hr = q(".hubrow"), rk = myRank(), al = (S.album || []).length, nb = BADGES.filter(b => S.badges[b.id]).length, nk = (S.trophies || []).length;
       const tiles = el(`<div class="y-tiles">
         <button class="y-tile" data-act="table">${im("bar-chart", "")}<b>${Lg("Puan Durumu","Standings")}</b><small>${rk ? Lg(`${rk}. sıra`, `#${rk}`) : "–"}</small></button>
@@ -9202,7 +9643,7 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     const hv = rowBy(Lg("Hava", "Conditions")), sh = rowBy(Lg("Saha", "Court"));
     if(hv && /Kapalı|Indoor/.test(hv.textContent)){ if(sh) sh.lastElementChild.insertAdjacentHTML("beforeend", ` <small class="y2-dim">· ${Lg("kapalı salon", "indoor")}</small>`); hv.remove(); }
     const me = rowBy(Lg("Durumun", "You"));
-    if(me) me.lastElementChild.innerHTML = `${Lg("Enerji", "Energy")} ${Math.round(S.energy)} · ${Lg("Moral", "Morale")} ${Math.round(S.morale)}<small class="y2-sub">${S.coach >= 35 ? Lg("İlk beştesin", "You're starting") : Lg("Yedekten başlıyorsun", "You start on the bench")}</small>`;
+    if(me) me.lastElementChild.innerHTML = `${Lg("Enerji", "Energy")} ${Math.round(S.energy)} · ${Lg("Moral", "Morale")} ${Math.round(S.morale)}<small class="y2-sub">${isStarter() ? Lg("İlk beştesin", "You're starting") : Lg("Yedekten başlıyorsun", "You start on the bench")}</small>`;
     if(!S.natGame && rows.length){ const ss = S.seasonStats, g = ss.g, goal = PROMO[S.league] ?? 6.5, avg = g ? ss.ratingSum/g : null, tn = tierNeed();
       const r = el(`<div class="pv-row"><span>${Lg("Sezon hedefi", "Season goal")}</span><b>${avg == null ? Lg(`Not ortalaması ${dec(goal)}+`, `Average rating ${dec(goal)}+`) : `${Lg("Ortalaman", "Your avg")} <em class="${avg >= goal ? "y2-ok" : "y2-no"}">${dec(avg)}</em> / ${dec(goal)}`}<small class="y2-sub">${!tn ? Lg("Zirvede kalmak için", "To stay on top") : tn.ok ? Lg("Tutturursan üst lige geçersin", "Hit it to move up a league") : Lg(`${tn.nm} kart da gerek · ${tn.cur}/${tn.min} yetenek`, `Also needs a ${tn.nm} card · ${tn.cur}/${tn.min}`)}</small></b></div>`);
       (me || rows[rows.length - 1]).after(r); }
@@ -9225,7 +9666,8 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     const tb = $q("#tblBody", box), on = $q("#tlChips .tl-ch.on", box); if(!tb || !on || !on.classList.contains("mine") || $q(".y2-tgoal", tb)) return;
     const note = $q(".tbl-note", tb); if(!note) return;
     const ss = S.seasonStats, g = ss.g, w = ss.w, goal = PROMO[S.league] ?? 6.5, avg = g ? ss.ratingSum/g : null, top = S.league >= LEAGUES.length - 1, tn = tierNeed();
-    note.insertAdjacentHTML("afterend", `<div class="y2-tgoal"><div>${im("trophy", "")}<p><b>${Lg("Şampiyonluk", "League title")}</b><small>${Lg(`%75 galibiyet<br>şu an <em>${w}/${g}</em>`, `Win 75%<br>now <em>${w}/${g}</em>`)}</small></p></div>
+    note.insertAdjacentHTML("afterend", `<div class="y2-tgoal"><div>${im("trophy", "")}<p><b>${Lg("Şampiyonluk", "League title")}</b><small>${(() => { const rk = myRank(), up = S.league < DOM_LG - 1;   // 11 Ara 2026: şampiyon playoff'ta belirlenir
+        return Lg(`İlk 4 → playoff${up ? ` · ilk ${LG_UP} takımca yükselir` : ""}<br>şu an <em>${rk || "–"}. sıra</em>`, `Top 4 → playoffs${up ? ` · top ${LG_UP} promoted` : ""}<br>now <em>#${rk || "–"}</em>`); })()}</small></p></div>
       <div>${im("up", "")}<p><b>${top ? Lg("Zirvede kal", "Stay on top") : Lg("Üst lige geçiş", "Move up")}</b><small>${Lg(`Not ort. ${dec(goal)}+ · şu an <em>${avg == null ? "–" : dec(avg)}</em>`, `Avg ${dec(goal)}+ · now <em>${avg == null ? "–" : dec(avg)}</em>`)}${tn ? `<br>${Lg(`${tn.nm} kart · <em>${tn.cur}/${tn.min}</em>`, `${tn.nm} card · <em>${tn.cur}/${tn.min}</em>`)}${tn.ok ? " ✓" : ""}` : ""}</small></p></div></div>`);
   }
   function albumY(box){   // albüm: rekorun rakibi ve tarihi okunur
