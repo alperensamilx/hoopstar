@@ -1960,7 +1960,7 @@ function playerCard(p, help){
   const attrs = [[Lg("ŞUT","SHT"),p.skills.sut],[Lg("ÜÇLÜK","3PT"),p.skills.ucluk],[Lg("PAS","PASS"),p.skills.pas],[Lg("SAV","DEF"),p.skills.savunma],[Lg("HIZ","SPD"),p.skills.hiz]];
   return `<div class="pcard" data-tier="${tc}">
     <div class="pc-num">${p.num}</div>
-    <div class="pc-left"${help ? ` data-act="skillhelp" role="button"` : ""}><b class="ovr">${o}</b><small>${Lg("YETENEK","OVR")}${help ? `<i class="pc-q">?</i>` : ""}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
+    <div class="pc-left"${help ? ` data-act="skillhelp" role="button"` : ""}><b class="ovr">${o}</b><small>${Lg("YETENEK","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
     ${avatar(p.skin, teamColors(p.team), p.num, p.acc)}
     <div class="pc-name"><b>${esc(p.name)}</b><small>${crest(p.team,16)} ${tname(p.team)} · ${Lg(`${p.age} yaş`, `age ${p.age}`)}</small></div>
     <div class="pc-attrs">${attrs.map(([k,v])=>`<div><b>${Math.floor(v)}</b><small>${k}</small></div>`).join("")}</div>
@@ -2134,7 +2134,7 @@ function renderShop(){
       ${sec(Lg("Ailene","For your family"))}${grid(SHOP_CAT.aile)}`; }   // 10 Ara 2026: Ailem = moral + aile hediyeleri
   else if(LIFE_TAB === "mah") life = `${courtCard()}${academyCard()}`;
   else life = `${homeCard()}<button class="y-golux" data-act="toluxury">${im("car", "")}<span>${Lg("Yeni ev ve araba: <b>Mağaza › Lüks</b>", "New homes and cars: <b>Shop › Luxury</b>")}</span><i>›</i></button>`;
-  $("vLife").innerHTML = `${lifeCard()}${stabs(LIFE_TABS, LIFE_TAB)}${life}`;
+  $("vLife").innerHTML = `${LIFE_TAB === "mah" ? mahCard() : lifeCard()}${stabs(LIFE_TABS, LIFE_TAB)}${life}`;
   let body = "";
   if(tab === "family") body = `<p class="hint">${Lg("Ailene aldıkların moralini yükseltir. Araba ve ev her hafta da moral getirir.", "Gifts for your family lift your morale. A car or a house adds morale every week too.")}</p>${grid(SHOP_CAT.aile)}`;
   else if(tab === "kendine") body = `<p class="hint">${Lg("Emeğinin karşılığını al: kendine aldıkların taraftar ve her hafta moral getirir.", "Enjoy what you earned: treats for yourself bring fans and weekly morale.")}</p>${grid(SHOP_CAT.kendine)}`;
@@ -2154,6 +2154,7 @@ function renderShop(){
   else body = `<p class="hint">${Lg("Enerji, antrenman ve sağlık: maça hazır çık.", "Energy, training and health: be ready for game day.")}</p>${grid(SHOP_CAT.perf)}`;
   $("vShop").innerHTML = `<section class="pn yellow bal"><div><small>${Lg("BAKİYE","BALANCE")}</small><b>${fmt(S.money)}</b></div>${im("moneybag","")}</section>${stabs(SHOP_TABS, tab)}${body}`;
   { const c = document.getElementById("lifeCv"); if(c) drawLife(c); }
+  { const c = document.getElementById("mahCv"); if(c) mahLoop(c); }
 }
 function renderSpon(){
   const full = S.sponsors.length >= maxSpon();
@@ -2185,7 +2186,24 @@ function renderNav(){
   badge("bTrain", !inj && daysLeft > 0 && S.energy >= 20 ? daysLeft : "");
   badge("bShop", SHOP.some(it=>!it.use && !it.gift && !owns(it.id) && S.money >= it.price) ? "!" : "");   // 10 Ara 2026: Mağaza; bir kerelik aile hediyeleri artık Yaşam'da
   badge("bLife", SHOP.some(it=>it.gift && !it.gift.cool && !owns(it.id) && S.money >= it.price) ? "!" : "");
+  trainIcon();
   badge("bSpon", S.sponsors.length < maxSpon() && SPONSORS.some(sp=>S.fans >= sp.fans && !S.sponsors.includes(sp.id)) ? "!" : "");
+}
+// 10 Ara 2026 (kullanıcı: "antrenman logosuna bizim karakterimizi koyalım, aynı şekilde"): alt menüdeki Antrenman simgesi oyuncunun kendisi
+// (takım forması, ten rengi, numara, takılı aksesuarlar, top deseni) top sürerken. Görünüş değişmedikçe yeniden çizilmez.
+let trainIcKey = "";
+function trainIcon(){
+  const img = document.querySelector('#nav [data-tab="vTrain"] img'); if(!img || !S) return;
+  const [tc, tc2] = teamColors(S.team), key = JSON.stringify([tc, tc2, S.skin, S.num, S.acc, S.balls && S.balls.on]);
+  if(key === trainIcKey) return;
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d"), old = ctx, X = 50, Y = 125;   // figür simgeyi boydan doldurur; top elin hemen altında, oyundakinden iri
+  ctx = g;
+  try{ g.setTransform(1, 0, 0, 1, 0, 0);
+    drawPerson(X, Y, tc, S.skin, "pose", String(S.num), tc2, S.acc, Y, {k:"dribble", tx:X + 26, ty:Y - 48});
+    g.save(); g.translate(X + 29, Y - 33); g.scale(1.5, 1.5); drawBall({x:0, y:0, ang:0.5}); g.restore();
+    img.src = c.toDataURL("image/png"); trainIcKey = key;
+  }catch(e){} finally{ ctx = old; }
 }
 function renderCareer(){ renderTop(); renderHub(); renderTrain(); renderShop(); renderSpon(); renderNav(); animateBars(); }
 
@@ -5376,6 +5394,18 @@ function lifeCard(){
   const cars = ["suv", "sporaraba", "araba"].filter(owns).length;
   return `<section class="pn white life-card"><canvas id="lifeCv" width="720" height="380"></canvas>
     <div class="life-tx"><b>${hs}</b><small>${cars ? Lg(`${cars} araba`, `${cars} car${cars > 1 ? "s" : ""}`) : Lg("Araba yok","No car")} · ${Lg(`Ev ${homeLv()}/${HOME_UP.length}`, `Home ${homeLv()}/${HOME_UP.length}`)}</small></div></section>`;
+}
+// 10 Ara 2026 (kullanıcı: "Mahallem'e tıklayınca beton saha açılsın"): Mahallem sekmesinde üstte ev yerine mahalle sahası, bugünkü tadilatıyla.
+// Oyuncu serbest atış çizgisinde; projektörler varsa akşam ışıklar yanık. Sahneye dokununca sahaya çıkılır (SAHAYI GÖR ile aynı).
+function mahCard(){
+  const lv = courtLv();
+  return `<section class="pn white life-card mah-card" data-act="courtsee" role="button"><canvas id="mahCv" width="720" height="380"></canvas>
+    <div class="life-tx"><b>${Lg("Mahalle sahası","Street court")}</b><small>${Lg(`Tadilat ${lv}/${COURT_UP.length} · dokun, sahaya çık`, `Upgrades ${lv}/${COURT_UP.length} · tap to play`)}</small></div></section>`;
+}
+function mahLoop(c){
+  const lit = courtLv() >= 4, o = {v:0, wx:"clear", lv:courtLv(), fans:true, y0:126, hour:lit ? 20.1 : 18.6, tod:lit ? "night" : "evening"};
+  const paint = () => { if(c.isConnected) scenePreview(c, o); };   // ev sahnesi gibi durağan: sürekli çizim pili yormasın; görseller yüklenince bir-iki kez tazelenir
+  paint(); setTimeout(paint, 350); setTimeout(paint, 1500);
 }
 function homeCard(){
   const lv = homeLv(), nx = HOME_UP[lv], open = owns("ev");
