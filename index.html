@@ -1275,7 +1275,7 @@
       <div id="cPreview"></div>
       <!-- 11 Ara 2026 (kullanıcı: "oyuncu oluştur ekranı kaydırmadan görünsün, isimle forma numarası aynı sırada"): isim + numara bir satır, milliyet + lig bir satır -->
       <div class="frow">
-        <div class="field f-name"><label data-en="NAME">İSİM</label><div class="inrow"><input id="cName" maxlength="16" autocomplete="off" spellcheck="false"><button class="iconbtn" data-act="dice" aria-label="Rastgele isim"><img class="em" src="assets/em/die.png" alt=""></button></div></div>
+        <div class="field f-name"><label data-en="NAME">İSİM</label><div class="inrow"><input id="cName" maxlength="16" autocomplete="off" spellcheck="false"></div></div>
         <div class="field f-num"><label data-en="NUMBER">NUMARA</label><div class="stepper sm"><button data-num="-1">−</button><b id="cNum">23</b><button data-num="1">+</button></div></div>
       </div>
       <div class="frow" id="cNatField">
@@ -1889,11 +1889,15 @@ function leagueColors(){
 function teamColors(name){ return (TEAM_COL[name] && !TEAMS.flat().includes(name)) ? TEAM_COL[name] : (leagueColors()[name] || baseColors(name)); }
 const colDist = (a, b) => { const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16)); const x = p(a), y = p(b); return Math.hypot(x[0]-y[0], x[1]-y[1], x[2]-y[2]); };
 // Rakip forması seninkine çok benziyorsa (iki sarı, iki kırmızı) rakip deplasman renklerine (ikinci rengi öne) geçer
+/* 12 Ara 2026 (kullanıcı: "formalar neredeyse aynı, ayırt edilmiyor; renkleri aynıysa biri kırmızı biri beyaz ağırlıklı olsun"): eşik 110 düşüktü
+   (kırmızı-turuncu, mavi-lacivert geçiyordu). Ana renkler yakınsa rakip deplasman forması giyer: seninki koyuysa BEYAZ ağırlıklı (kendi rengi şerit),
+   seninki açıksa KOYU ağırlıklı. İkinci rengi seninkinden çok farklıysa ve beyaz/koyu değilse onu öne alır. */
+const colLum = h => { const p = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return 0.299*p[0] + 0.587*p[1] + 0.114*p[2]; };
 function oppColors(opp){
-  const a = teamColors(opp), m = teamColors(S.team);
-  if(colDist(a[0], m[0]) > 110) return a;
-  if(colDist(a[1], m[0]) > 110) return [a[1], a[0]];
-  return PALETTE[(hashStr(opp) + 3) % PALETTE.length];
+  const a = teamColors(opp), m = teamColors(S.team), far = (x, y) => colDist(x, y) > 170;
+  const d = colDist(a[0], m[0]); if(d > 170 || (d > 120 && Math.abs(colLum(a[0]) - colLum(m[0])) > 60)) return a;
+  const light = colLum(m[0]) > 165, base = light ? "#1d2130" : "#f4f4f4", trim = colDist(a[0], base) > 150 ? a[0] : a[1];
+  return [base, trim];
 }
 /* --- İkonlar: Fluent 3D görselleri (assets/em). Emoji karakteri → dosya adı --- */
 const EM = {"🛏":"bed","🏃":"runner","📷":"camera","🛍":"bags","⛵":"sailboat","🎟":"tickets","💐":"bouquet","🏖":"beach","👕":"jersey","🍽":"heart","🤝":"handshake","⚡":"bolt","🎯":"target","🩹":"bandage","🏀":"ball","🔥":"fire","🔊":"sound-on","🔇":"sound-off","💥":"boom","🥤":"drink","🛡":"shield","😴":"sleep",
@@ -2399,7 +2403,7 @@ function renderHub(){
       <div class="inset blue mc-vs">
         <div class="tm">${crest(NG ? NAT : S.team,50)}<b>${tname(NG ? NAT : S.team)}</b><small>${NG ? Lg("Milli Takım","National Team") : `${ss.w}${Lg("G","W")} · ${g-ss.w}${Lg("M","L")}`}</small></div>
         <span class="vs">VS</span>
-        <div class="tm">${crest(opp,50,oppColors(opp))}<b>${tname(opp)}</b><small>${starRow(stars)}</small></div>
+        <div class="tm">${crest(opp,50)}<b>${tname(opp)}</b><small>${starRow(stars)}</small></div>
       </div>
       <button class="tblbtn" data-act="table">📊 ${Lg("PUAN DURUMU","STANDINGS")}<b>${myRank() ? Lg(`${myRank()}. sıradasın`, `You're #${myRank()}`) : ""}</b><i>›</i></button>
       <button class="tblbtn" data-act="album">📖 ${Lg("KARİYER ALBÜMÜ","CAREER ALBUM")}<b>${Lg(`${(S.album||[]).length} anı`, `${(S.album||[]).length} memories`)}</b><i>›</i></button>
@@ -2536,7 +2540,7 @@ function renderSpon(){
     if(i >= maxSpon()) return `<div class="slot lk" title="${TIERS[t].nm}"><img src="assets/em/lock.png" alt=""><small>${TIERS[t].nm}</small></div>`;   // kilitli yuva: hangi seviyede açılır
     return sp ? `<div class="slot full">${emo(sp.ic,"")}</div>` : `<div class="slot">${plusGlyph}</div>`; }).join("");
   $("vSpon").innerHTML = `<div class="y-subhead"><button data-tab="vHub">‹ ${Lg("Kariyer","Career")}</button><b>${Lg("Sponsorlar","Sponsors")}</b></div><section class="pn sphead"><div><small>${Lg("HAFTALIK GELİR","WEEKLY INCOME")}</small><b>${fmt(sponsorWeekly())}</b></div><div class="slots">${slots}</div></section>
-    ${brandHtml()}
+    ${S.league < BRAND_LG ? "" : brandHtml()}
     <p class="hint">${Lg(`Taraftarın arttıkça büyük markalar kapını çalar. Aynı anda en fazla ${maxSpon()} sponsorla çalışabilirsin; ödemeler her hafta yatar.`,
       `As your fan base grows, bigger brands come knocking. You can have up to ${maxSpon()} sponsors at a time; they pay every week.`)}</p>
     ${SPONSORS.map(sp=>{
@@ -2548,7 +2552,8 @@ function renderSpon(){
         <span class="sp-logo" style="background-image:url(assets/ui/sq-${SP_SQ[sp.id]}.png)">${emo(sp.ic,"")}</span>
         <div class="sp-tx"><b>${sp.nm}</b><small>${Lg("Haftalık","Weekly")} <em>${fmt(sp.pay)}</em></small>${mine ? ` <span class="tag green sm">${Lg("AKTİF","ACTIVE")}</span>` : ""}
           ${!open&&!mine ? `<div class="req">${meter("sp-"+sp.id, 100*S.fans/sp.fans, "blue thin")}<small>${im("megaphone")} ${fmtN(S.fans)} / ${fmtN(sp.fans)} ${Lg("taraftar","fans")}</small></div>` : ""}</div>
-        ${right}</div>`; }).join("")}`;
+        ${right}</div>`; }).join("")}
+    ${S.league < BRAND_LG ? brandHtml() : ""}`;   // 12 Ara 2026 (kullanıcı: "sponsorda kendi markan açılana kadar en altta olsun")
 }
 
 function renderTop(){ countTo($("tMoney"), "money", S.money, fmtM); countTo($("tFans"), "fans", S.fans, fmtN); }
@@ -2837,7 +2842,7 @@ function matchPreview(okLow){
   showSheet(`<div class="pv">
     <div class="pv-top"><span class="tag yellow">${nat ? Lg("MİLLİ MAÇ","NATIONAL TEAM") : LEAGUES[S.league].name}</span><b>${nat ? "" : wkLbl()}</b></div>
     ${nat ? `<div class="pv-sel">⭐ ${Lg(`<b>Milli takıma seçildin!</b> Federasyon seni ${NAT} kadrosuna çağırdı${S.natGame.bench ? ", ilk maçına yedekten başlıyorsun" : ""}.`, `<b>You made the national team!</b> The federation called you up to ${NAT}${S.natGame.bench ? ", starting on the bench" : ""}.`)}</div>` : ""}
-    <div class="pv-vs">${tm(me, null, nat ? "" : `${rank(me) ? Lg(`${rank(me)}. sıra`, `#${rank(me)}`) + " · " : ""}${rec(me)}`)}<span class="vs">VS</span>${tm(opp, oppColors(opp), nat ? "" : `${rank(opp) ? Lg(`${rank(opp)}. sıra`, `#${rank(opp)}`) + " · " : ""}${rec(opp)}`)}</div>
+    <div class="pv-vs">${tm(me, null, nat ? "" : `${rank(me) ? Lg(`${rank(me)}. sıra`, `#${rank(me)}`) + " · " : ""}${rec(me)}`)}<span class="vs">VS</span>${tm(opp, null, nat ? "" : `${rank(opp) ? Lg(`${rank(opp)}. sıra`, `#${rank(opp)}`) + " · " : ""}${rec(opp)}`)}</div>
     <div class="pv-row"><span>${Lg("Rakip gücü","Opponent")}</span><b>${starRow(stars)}</b></div>
     ${nat ? "" : `<div class="pv-row"><span>${Lg("Son maçların","Your form")}</span><b class="pv-form">${form}</b></div>`}
     <div class="pv-row"><span>${Lg("Saha","Court")}</span><b>${FREE_V[vi]()}</b></div>
@@ -3410,7 +3415,7 @@ function daysFullCheck(){
   const NM = {sut:Lg("Şut","Shooting"), ucluk:Lg("Üçlük","Threes"), savunma:Lg("Savunma","Defense"), hiz:Lg("Hız","Speed"), pas:Lg("Pas","Passing"), rest:Lg("Dinlendin","Rested")};   // 10 Ara 2026: haftanın özeti ve sıradaki maç
   const opp = S.natGame ? S.natGame.opp : opponentName(), days = [0, 1, 2].map(i => { const k = S.dayLog[i]; return `<div class="y2-day">${im(DAY_IM[k] || "check", "")}<small>${NM[k] || Lg("Çalıştın","Trained")}</small></div>`; }).join("");
   showModal(Lg("ANTRENMAN HAKLARIN BİTTİ","NO TRAINING DAYS LEFT"), "", `${Lg("Bu haftanın 3 günü doldu. Sıra maçta!", "All 3 days are used. Game time!")}<div class="y2-week">${days}</div>
-      <div class="y2-next">${crest(S.natGame ? NAT : S.team, 30)}<b>VS</b>${crest(opp, 30, oppColors(opp))}<div><b>${tname(opp)}</b>${starRow(1 + Math.round(oppStrength()*4))}</div></div>
+      <div class="y2-next">${crest(S.natGame ? NAT : S.team, 30)}<b>VS</b>${crest(opp, 30)}<div><b>${tname(opp)}</b>${starRow(1 + Math.round(oppStrength()*4))}</div></div>
       <small class="y2-en">${Lg("Enerjin","Energy")} ${Math.round(S.energy)}/100</small>`,
     [{t:Lg("MAÇA ÇIK","PLAY THE GAME"), f:()=>play()}, {t:Lg("Sonra","Later"), cls:"ghost"}], {icon:"🏀", tag:Lg("HAFTA","WEEK")});
 }
@@ -5079,7 +5084,10 @@ function physics(dt){
     if(b.x < BALL_R && !((M.phase === "flight" || M.phase === "result") && !b.blocked && !M.atk)){ b.x = BALL_R; b.vx = Math.abs(b.vx)*0.6; }   // 8 Aralık 2026: şuttan seken top sol kenardan geri dönmez, ekrandan çıkar
     if(b.scored && b.y > RIM_Y + NET_LEN && b.vx < 70) b.vx += 260*h;   // giren top fileden düşünce sağa, potanın altından dışarı yuvarlanır
     if(!b.held && b.x > BOARD_X + 8 && b.y < BOARD_TOP) b.over = true;   // 8 Aralık 2026: tahtanın üstünden aşan top dışarı gider; ekran kenarından geri dönüp potaya düşmez
-    if(b.x > W - BALL_R && !(b.scored && b.y > BOARD_BOT) && !b.over){ b.x = W-BALL_R; b.vx = -Math.abs(b.vx)*0.6; }   // giren top direğe çarpıp geri dönmez, ekrandan çıkar
+    /* 12 Ara 2026 (kullanıcı: "top potanın altında direğe çarpıp oyuna dönüyor; dışarıda olması gerekiyor, o zaman oyun devam etmesin"):
+       tahtanın altından direğe (BOARD_X+16'dan sağı) değen kaçmış top DIŞARI sayılır: duvardan geri dönmez, ribaund olmaz. */
+    if(!b.held && !b.scored && !b.out && b.y > BOARD_BOT && b.x + BALL_R > BOARD_X + 16) b.out = true;
+    if(b.x > W - BALL_R && !(b.scored && b.y > BOARD_BOT) && !b.over && !b.out){ b.x = W-BALL_R; b.vx = -Math.abs(b.vx)*0.6; }   // giren top direğe çarpıp geri dönmez, ekrandan çıkar
   }
   // v1.5: top çemberin arkasında (çember ile tahta arasında) takılı kalırsa kısa süre sonra öne doğru düşürülür
   if(!b.held && Math.abs(b.y - RIM_Y) < 26 && b.x > RIM_F - 14 && b.x < BOARD_X + 6 && Math.hypot(b.vx, b.vy) < 70){
@@ -5397,16 +5405,16 @@ function update(dt){
     physics(dt);
     M.trail.push({x:M.ball.x, y:M.ball.y}); if(M.trail.length>14) M.trail.shift();
     const b = M.ball;
-    if(M.rb && !M.rb.done && (M.rb.n || 0) < RB_MAX && !b.scored && !b.blocked && b.vy > 0 && b.y > RIM_Y + 62 && b.x > 40 && b.x < 400 && (b.rimHit || b.boardHit || b.x > RIM_F - 30 || M.t > 0.5)){ reboundStart(); return true; }
-    const done = b.bounces >= 2 || M.t > (M.heave ? 7 : 4) || (b.x < -BALL_R*2 && b.vx < 0 && !b.blocked) ||   // 11 Ara 2026: uzak şut ekranın solundan (x<0) atılıyor; sola giden top dışarı sayılır, sağa giden değil
+    if(M.rb && !M.rb.done && (M.rb.n || 0) < RB_MAX && !b.scored && !b.blocked && !b.out && !(b.vx > 0 && b.x > BOARD_X - 12) && b.vy > 0 && b.y > RIM_Y + 62 && b.x > 40 && b.x < 400 && (b.rimHit || b.boardHit || b.x > RIM_F - 30 || M.t > 0.5)){ reboundStart(); return true; }
+    const done = b.out || b.bounces >= 2 || M.t > (M.heave ? 7 : 4) || (b.x < -BALL_R*2 && b.vx < 0 && !b.blocked) ||   // 11 Ara 2026: uzak şut ekranın solundan (x<0) atılıyor; sola giden top dışarı sayılır, sağa giden değil
       (b.scored && b.y > FLOOR-BALL_R-2) || (b.blocked && b.bounces>=1);
-    if(done && M.rb && M.rb.n && !b.scored && !b.blocked){   // v2.0: kaçan ikinci şans ribaund alanının dışına sekti: top yerde kalmasın, rakip koşup alır ve uzaklaştırır
+    if(done && M.rb && M.rb.n && !b.scored && !b.blocked && !b.out){   // v2.0: kaçan ikinci şans ribaund alanının dışına sekti: top yerde kalmasın, rakip koşup alır ve uzaklaştırır
       const r = M.rb; r.done = true; r.caught = false; r.n++; r.win = "them"; M.phase = "rebound"; M.t = 0;
       banner(Lg("RİBAUND RAKİPTE","THEIR REBOUND"), "var(--muted)"); return true;
     }
     if(done){
       if(!b.scored && !b.blocked){
-        banner(b.rimHit ? Lg("ÇEMBERDEN DÖNDÜ","RIMMED OUT") : Lg("KAÇTI","MISSED"), "var(--muted)");
+        banner(b.out ? Lg("DIŞARI","OUT OF BOUNDS") : b.rimHit ? Lg("ÇEMBERDEN DÖNDÜ","RIMMED OUT") : Lg("KAÇTI","MISSED"), "var(--muted)");
         if(!M.drill) SFX.groan();
       }
       M.phase = "result"; M.t = 0;
@@ -5601,7 +5609,15 @@ function drawTrainStaff(ex){
     const xs = [M.player, M.mate, M.mate2, M.atk, ...(M.defs || []), ...(M.mates || [])].filter(Boolean).map(p => p.x);
     const spot = avoid => { let best = null, bg = -1; for(let c = -(ex || 0) + 30; c < Math.min(W + (ex || 0) - 40, BASE_X - 40); c += 10){
       const g = Math.min(xs.length ? Math.min(...xs.map(v => Math.abs(v - c))) : 99, ...avoid.map(v => Math.abs(v - c)*1.4)); if(g > bg + 3){ bg = g; best = c; } } return best ?? 40; };
-    M.coachX = coach ? spot([]) : null; M.camX = cam ? spot(M.coachX != null ? [M.coachX] : []) : null; }
+    /* 12 Ara 2026 (kullanıcı: "kamera üstünde yazmasına gerek yok; antrenman başlayınca neredeyse orada kalsın, farklı antrenmanlarda farklı yerde başlayabilir"):
+       kamera antrenmanın ilk tekrarında boş yerlerden rastgele birine kurulur (M.drill.camX) ve antrenman boyunca orada kalır; yalnızca bir oyuncunun
+       tam üstüne düşerse en yakın boş yere birkaç adım kayar. Antrenör her tekrarda kameraya çarpmayan boş yere geçer. */
+    const L = -(ex || 0) + 30, Rr = Math.min(W + (ex || 0) - 40, BASE_X - 40), gap = c => xs.length ? Math.min(...xs.map(v => Math.abs(v - c))) : 99;
+    if(cam){ const D = M.drill || M; let cx = D.camX;
+      if(cx == null){ const ok = []; for(let c = Math.max(L, 24); c < Rr; c += 10) if(gap(c) > 34) ok.push(c); /* dar ekranda da görünsün */ cx = ok.length ? pick(ok) : spot([]); }
+      else if(gap(cx) < 24){ let b = cx, bd = 1e9; for(let c = L; c < Rr; c += 5) if(gap(c) >= 24 && Math.abs(c - cx) < bd){ bd = Math.abs(c - cx); b = c; } cx = b; }
+      D.camX = cx; M.camX = cx; } else M.camX = null;
+    M.coachX = coach ? spot(M.camX != null ? [M.camX] : []) : null; }
   const t = M.at || M.t || 0, y = fy(-7.5*CM) - 16, s = 0.74, px = M.player ? M.player.x : W/2;
   if(M.camX != null){ const x = M.camX, f = px >= x ? 1 : -1;
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
@@ -5640,7 +5656,7 @@ function drawTrainStaff(ex){
     ctx.restore();
     if(blow && ph < 0.35){ ctx.save(); ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.5; for(let i = 0; i < 3; i++){ ctx.beginPath(); ctx.arc(x + f*14*s, y - 76*s, 6 + i*4, -0.6, 0.6); ctx.stroke(); } ctx.restore(); } }
   if(t < 3.5){ ctx.save(); ctx.globalAlpha = Math.min(1, (3.5 - t)*0.8); ctx.font = "800 11px 'Barlow Condensed', sans-serif"; ctx.textAlign = "center";
-    [[M.coachX, Lg("ANTRENÖR", "COACH"), "rgba(36,71,154,.92)"], [M.camX, Lg("KAMERA", "CAMERA"), "rgba(200,16,46,.9)"]].forEach(([x, tx, c]) => { if(x == null) return;
+    [[M.coachX, Lg("ANTRENÖR", "COACH"), "rgba(36,71,154,.92)"]].forEach(([x, tx, c]) => { if(x == null) return;
       const tw = ctx.measureText(tx).width + 10; ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x - tw/2, y - 84*s - 22, tw, 15, 5); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillText(tx, x, y - 84*s - 11); });
     ctx.restore(); }
 }
@@ -5675,18 +5691,69 @@ const FLAGS = {"Yunanistan":["h","#0d5eaf","#f4f4f4","#0d5eaf","#f4f4f4","#0d5ea
   "Romanya":["v","#002b7f","#fcd116","#ce1126"], "Bulgaristan":["h","#f4f4f4","#00966e","#d62612"], "Nijerya":["v","#008751","#f4f4f4","#008751"], "Senegal":["v","#00853f","#fdef42","#e31b23"],
   "Mısır":["h","#ce1126","#f4f4f4","#17181f"], "Fas":["h","#c1272d","#006233","#c1272d"], "Tunus":["h","#e70013","#f4f4f4","#e70013"], "İran":["h","#239f40","#f4f4f4","#da0000"],
   "Lübnan":["h","#ed1c24","#f4f4f4","#ed1c24"], "Ürdün":["h","#17181f","#f4f4f4","#007a3d"], "Kazakistan":["h","#00afca","#fec50c","#00afca"], "Dominik Cumhuriyeti":["h","#002d62","#f4f4f4","#ce1126"]};
-// 11 Ara 2026: ülke seçiminde küçük bayrak (FLAGS şeritlerinden; Türkiye ay-yıldızlı)
+/* 12 Ara 2026 (kullanıcı: "ülke bayrakları doğru olsun, tribünde İngiltere yanlış mesela"): bayraklar şerit yerine gerçek desenleriyle (30x20).
+   Seçim listesi ve tribündeki sallanan bayraklar aynı çizimi kullanır (tribünde SVG resmi önbellekten çizilir). */
+const fStar = (cx, cy, r, col, rot = -Math.PI/2) => { let d = ""; for(let i = 0; i < 10; i++){ const a = rot + i*Math.PI/5, q = i % 2 ? r*0.4 : r; d += (i ? "L" : "M") + (cx + Math.cos(a)*q).toFixed(2) + " " + (cy + Math.sin(a)*q).toFixed(2); } return `<path d="${d}Z" fill="${col}"/>`; };
+const fH = (...c) => c.map((x, i) => `<rect y="${(20*i/c.length).toFixed(2)}" width="30" height="${(20/c.length + 0.3).toFixed(2)}" fill="${x}"/>`).join("");
+const fV = (...c) => c.map((x, i) => `<rect x="${(30*i/c.length).toFixed(2)}" width="${(30/c.length + 0.3).toFixed(2)}" height="20" fill="${x}"/>`).join("");
+const fR = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`, fC = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const fNordic = (bg, cr, in2) => fR(0, 0, 30, 20, bg) + fR(8, 0, 4, 20, cr) + fR(0, 8, 30, 4, cr) + (in2 ? fR(9, 0, 2, 20, in2) + fR(0, 9, 30, 2, in2) : "");
+const fUK = () => fR(0, 0, 15, 10, "#012169") + `<path d="M0 0L15 10M15 0L0 10" stroke="#fff" stroke-width="2.2"/><path d="M0 0L15 10M15 0L0 10" stroke="#c8102e" stroke-width=".8"/>` + fR(6, 0, 3, 10, "#fff") + fR(0, 3.5, 15, 3, "#fff") + fR(6.8, 0, 1.4, 10, "#c8102e") + fR(0, 4.3, 15, 1.4, "#c8102e");
+const FLAG_ART = {
+  "Türkiye": () => fR(0, 0, 30, 20, "#e30a17") + fC(11.2, 10, 5.4, "#fff") + fC(12.6, 10, 4.3, "#e30a17") + fStar(18.4, 10, 2.5, "#fff", Math.PI),
+  "Yunanistan": () => [..."bwbwbwbwb"].map((k, i) => fR(0, (20*i/9).toFixed(2), 30, 2.5, k === "b" ? "#0d5eaf" : "#fff")).join("") + fR(0, 0, 11.1, 11.1, "#0d5eaf") + fR(4.45, 0, 2.2, 11.1, "#fff") + fR(0, 4.45, 11.1, 2.2, "#fff"),
+  "ABD": () => Array.from({length:13}, (_, i) => fR(0, (20*i/13).toFixed(2), 30, 1.8, i % 2 ? "#fff" : "#b22234")).join("") + fR(0, 0, 12, 10.8, "#0a3161") + Array.from({length:12}, (_, i) => fC(1.6 + (i % 4)*2.9, 1.8 + Math.floor(i/4)*3.4, 0.55, "#fff")).join(""),
+  "Kanada": () => fR(0, 0, 30, 20, "#fff") + fR(0, 0, 7.5, 20, "#d80621") + fR(22.5, 0, 7.5, 20, "#d80621") + fStar(15, 9.4, 5, "#d80621") + fR(14.4, 12, 1.2, 4, "#d80621"),
+  "Brezilya": () => fR(0, 0, 30, 20, "#009c3b") + `<path d="M15 2.2L27.5 10L15 17.8L2.5 10Z" fill="#ffdf00"/>` + fC(15, 10, 4.6, "#002776") + `<path d="M10.6 9.2Q15 8 19.4 11" stroke="#fff" stroke-width=".8" fill="none"/>`,
+  "Arjantin": () => fH("#74acdf", "#fff", "#74acdf") + fC(15, 10, 2.2, "#f6b40e"),
+  "Meksika": () => fV("#006847", "#fff", "#ce1126") + fC(15, 10, 2.4, "#8c5a2b"),
+  "Porto Riko": () => fH("#ed0000", "#fff", "#ed0000", "#fff", "#ed0000") + `<path d="M0 0L13 10L0 20Z" fill="#0050f0"/>` + fStar(4.6, 10, 2.6, "#fff"),
+  "Avustralya": () => fR(0, 0, 30, 20, "#012169") + fUK() + fStar(7.5, 15.2, 2.4, "#fff") + fStar(22.5, 4, 1.3, "#fff") + fStar(26, 9, 1.3, "#fff") + fStar(22.5, 16, 1.3, "#fff") + fStar(19.5, 9.5, 1.1, "#fff"),
+  "Yeni Zelanda": () => fR(0, 0, 30, 20, "#012169") + fUK() + fStar(22.5, 5, 1.5, "#c8102e") + fStar(25.5, 10, 1.5, "#c8102e") + fStar(22.5, 16, 1.5, "#c8102e") + fStar(19.5, 10, 1.3, "#c8102e"),
+  "Japonya": () => fR(0, 0, 30, 20, "#fff") + fC(15, 10, 6, "#bc002d"),
+  "Çin": () => fR(0, 0, 30, 20, "#de2910") + fStar(5, 5, 3, "#ffde00") + fStar(10, 2, 1, "#ffde00") + fStar(12, 4, 1, "#ffde00") + fStar(12, 7, 1, "#ffde00") + fStar(10, 9, 1, "#ffde00"),
+  "Güney Kore": () => fR(0, 0, 30, 20, "#fff") + `<path d="M10 10A5 5 0 0 1 20 10Z" fill="#cd2e3a"/><path d="M10 10A5 5 0 0 0 20 10Z" fill="#0047a0"/>` + fC(12.5, 10, 2.5, "#cd2e3a") + fC(17.5, 10, 2.5, "#0047a0")
+    + [[4, 3.5, 0.6], [26, 3.5, -0.6], [4, 16.5, -0.6], [26, 16.5, 0.6]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a*57})"><rect x="-2.4" y="-1.6" width="4.8" height=".7" fill="#000"/><rect x="-2.4" y="-.35" width="4.8" height=".7" fill="#000"/><rect x="-2.4" y=".9" width="4.8" height=".7" fill="#000"/></g>`).join(""),
+  "Filipinler": () => fH("#0038a8", "#ce1126") + `<path d="M0 0L17 10L0 20Z" fill="#fff"/>` + fC(5.5, 10, 2.3, "#fcd116") + fStar(1.6, 2.6, .9, "#fcd116") + fStar(1.6, 17.4, .9, "#fcd116") + fStar(13.8, 10, .9, "#fcd116"),
+  "Hırvatistan": () => fH("#ff0000", "#fff", "#171796") + fR(12, 4.5, 6, 7.5, "#fff") + [0, 1, 2, 3, 4].map(r => [0, 1, 2, 3].filter(c => (r + c) % 2 === 0).map(c => fR(12 + c*1.5, 4.5 + r*1.5, 1.5, 1.5, "#ff0000")).join("")).join(""),
+  "Bosna-Hersek": () => fR(0, 0, 30, 20, "#002395") + `<path d="M8 0H24V16Z" fill="#fecb00"/>` + [0, 1, 2, 3, 4, 5].map(i => fStar(6 + i*2.7, 1 + i*2.7, 1.1, "#fff")).join(""),
+  "Karadağ": () => fR(0, 0, 30, 20, "#d4af37") + fR(1.2, 1.2, 27.6, 17.6, "#c40308") + fC(15, 10, 4, "#d4af37") + fC(15, 10, 2.4, "#c40308"),
+  "Letonya": () => fR(0, 0, 30, 20, "#9e3039") + fR(0, 8, 30, 4, "#fff"),
+  "Çekya": () => fH("#fff", "#d7141a") + `<path d="M0 0L15 10L0 20Z" fill="#11457e"/>`,
+  "Gürcistan": () => fR(0, 0, 30, 20, "#fff") + fR(13, 0, 4, 20, "#ff0000") + fR(0, 8, 30, 4, "#ff0000") + [[6.5, 4], [23.5, 4], [6.5, 16], [23.5, 16]].map(([x, y]) => fR(x - 1.7, y - .5, 3.4, 1, "#ff0000") + fR(x - .5, y - 1.7, 1, 3.4, "#ff0000")).join(""),
+  "Azerbaycan": () => fH("#00b5e2", "#ef3340", "#509e2f") + fC(14, 10, 2.6, "#fff") + fC(14.8, 10, 2.1, "#ef3340") + fStar(17.6, 10, 1.3, "#fff"),
+  "Portekiz": () => fR(0, 0, 12, 20, "#006600") + fR(12, 0, 18, 20, "#ff0000") + fC(12, 10, 3.6, "#ffe000") + `<path d="M10 8h4v3.4a2 2 0 0 1-4 0Z" fill="#fff" stroke="#ff0000" stroke-width=".6"/>`,
+  "İngiltere": () => fR(0, 0, 30, 20, "#fff") + fR(12.6, 0, 4.8, 20, "#ce1124") + fR(0, 7.6, 30, 4.8, "#ce1124"),
+  "İsveç": () => fNordic("#006aa7", "#fecc00"), "Finlandiya": () => fNordic("#fff", "#003580"),
+  "İsviçre": () => fR(0, 0, 30, 20, "#ff0000") + fR(13.2, 4, 3.6, 12, "#fff") + fR(9, 8.2, 12, 3.6, "#fff"),
+  "Senegal": () => fV("#00853f", "#fdef42", "#e31b23") + fStar(15, 10.3, 2.6, "#00853f"),
+  "Mısır": () => fH("#ce1126", "#fff", "#17181f") + fC(15, 10, 2, "#c09300"),
+  "Fas": () => fR(0, 0, 30, 20, "#c1272d") + `<path d="${(() => { let d = ""; for(let i = 0; i < 5; i++){ const a = -Math.PI/2 + i*4*Math.PI/5; d += (i ? "L" : "M") + (15 + Math.cos(a)*4.6).toFixed(2) + " " + (10.4 + Math.sin(a)*4.6).toFixed(2); } return d + "Z"; })()}" fill="none" stroke="#006233" stroke-width="1"/>`,
+  "Tunus": () => fR(0, 0, 30, 20, "#e70013") + fC(15, 10, 5, "#fff") + fC(14.2, 10, 3.6, "#e70013") + fC(15.4, 10, 3, "#fff") + fStar(15.8, 10, 1.8, "#e70013", 0),
+  "İran": () => fH("#239f40", "#fff", "#da0000") + fC(15, 10, 1.8, "#da0000") + fC(15, 10, 1.1, "#fff"),
+  "Lübnan": () => fR(0, 0, 30, 20, "#fff") + fR(0, 0, 30, 5, "#ed1c24") + fR(0, 15, 30, 5, "#ed1c24") + `<path d="M15 6L19.5 13H10.5Z" fill="#00a651"/>` + fR(14.4, 12.6, 1.2, 1.6, "#00a651"),
+  "Ürdün": () => fH("#17181f", "#fff", "#007a3d") + `<path d="M0 0L14 10L0 20Z" fill="#ce1126"/>` + fStar(4.8, 10, 1.6, "#fff"),
+  "Kazakistan": () => fR(0, 0, 30, 20, "#00afca") + fC(15, 9, 3.4, "#fec50c") + `<path d="M11 15Q15 17 19 15" stroke="#fec50c" stroke-width="1" fill="none"/>` + fR(2, 1, 1.2, 18, "#fec50c"),
+  "Dominik Cumhuriyeti": () => fR(0, 0, 30, 20, "#fff") + fR(0, 0, 13, 8, "#002d62") + fR(17, 12, 13, 8, "#002d62") + fR(17, 0, 13, 8, "#ce1126") + fR(0, 12, 13, 8, "#ce1126") + fC(15, 10, 1.6, "#3a7a3a"),
+};
+function flagInner(nm){
+  if(FLAG_ART[nm]) return FLAG_ART[nm]();
+  const f = FLAGS[nm] || ["h", ...(TEAM_COL[nm] || ["#888", "#ccc"])];
+  return f[0] === "h" ? fH(...f.slice(1)) : fV(...f.slice(1));
+}
 function flagSvg(nm, w = 26){
-  const h = Math.round(w*0.68), W = 30, H = 20; let b = "";
-  if(nm === "Türkiye") b = `<rect width="30" height="20" fill="#e30a17"/><circle cx="11.5" cy="10" r="5.6" fill="#fff"/><circle cx="13" cy="10" r="4.5" fill="#e30a17"/><circle cx="18.6" cy="10" r="2" fill="#fff"/>`;
-  else { const f = FLAGS[nm] || ["h", ...(TEAM_COL[nm] || ["#888", "#ccc"])], n = f.length - 1;
-    for(let i = 0; i < n; i++) b += f[0] === "h" ? `<rect y="${(H*i/n).toFixed(2)}" width="${W}" height="${(H/n + 0.3).toFixed(2)}" fill="${f[i + 1]}"/>` : `<rect x="${(W*i/n).toFixed(2)}" width="${(W/n + 0.3).toFixed(2)}" height="${H}" fill="${f[i + 1]}"/>`; }
-  return `<svg class="flag" width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><clipPath id="fg"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#fg)">${b}</g><rect x=".5" y=".5" width="29" height="19" rx="2.6" fill="none" stroke="rgba(255,255,255,.35)"/></svg>`;
+  const h = Math.round(w*0.68);
+  return `<svg class="flag" width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><clipPath id="fg"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#fg)">${flagInner(nm)}</g><rect x=".5" y=".5" width="29" height="19" rx="2.6" fill="none" stroke="rgba(255,255,255,.35)"/></svg>`;
+}
+const FLAG_IMG = {};
+function flagImg(nm){   // tribündeki bayrak için SVG resmi (bir kez yüklenir)
+  if(!FLAG_IMG[nm]){ const im = new Image(); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 30 20">${flagInner(nm)}</svg>`); FLAG_IMG[nm] = im; }
+  const im = FLAG_IMG[nm]; return im.complete && im.naturalWidth ? im : null;
 }
 function drawFlag(x, y, w, h, nm, ph){
   ctx.save(); ctx.translate(x, y); ctx.transform(1, Math.sin(ph)*0.14, 0, 1, 0, 0);
-  if(nm === "Türkiye"){ ctx.fillStyle = "#e30a17"; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w*0.38, h/2, h*0.3, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = "#e30a17"; ctx.beginPath(); ctx.arc(w*0.45, h/2, h*0.24, 0, Math.PI*2); ctx.fill(); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w*0.66, h/2, h*0.11, 0, Math.PI*2); ctx.fill(); }
+  const im = flagImg(nm);
+  if(im) ctx.drawImage(im, 0, 0, w, h);
   else { const f = FLAGS[nm] || ["h", M.oc[0], M.oc[1]], n = f.length - 1;
     for(let i = 0; i < n; i++){ ctx.fillStyle = f[i + 1]; if(f[0] === "h") ctx.fillRect(0, h*i/n, w, h/n + 0.4); else ctx.fillRect(w*i/n, 0, w/n + 0.4, h); } }
   ctx.restore();
@@ -9746,7 +9813,7 @@ function fxHtml(){
         : br.k === "winter" ? [Lg("DEVRE ARASI","WINTER BREAK"), Lg(`${rng} · yılbaşı tatili, altı hafta dinlenme`, `${rngE} · holiday break, six weeks of rest`), "❄️"]
         : [Lg("PLAYOFF","PLAYOFFS"), Lg("İlk 4 takım: yarı final ve final · sonra yükselme ve düşme", "Top 4: semifinal and final · then promotion and relegation"), "🏆"];
       rows.push(`<tr class="fx-nat"><td colspan="3">${t[2]}<b>${t[0]}</b><small>${t[1]}</small></td></tr>`);
-      if(br.k === "nat" && S.natGame && w === S.week - 1) rows.push(`<tr class="me"><td class="fx-w">⭐</td><td class="tn">${crest(S.natGame.opp, 22, oppColors(S.natGame.opp))}<span>${tname(NAT)} – ${tname(S.natGame.opp)}<small class="fx-d">${Lg("Milli maç · seçildin","International · selected")}</small></span></td><td><span class="fx-r nx">${Lg("SIRADAKİ","NEXT")}</span></td></tr>`); }
+      if(br.k === "nat" && S.natGame && w === S.week - 1) rows.push(`<tr class="me"><td class="fx-w">⭐</td><td class="tn">${crest(S.natGame.opp, 22)}<span>${tname(NAT)} – ${tname(S.natGame.opp)}<small class="fx-d">${Lg("Milli maç · seçildin","International · selected")}</small></span></td><td><span class="fx-r nx">${Lg("SIRADAKİ","NEXT")}</span></td></tr>`); }
   }
   if(S.po && S.po.s === S.season && S.po.st !== "out"){
     [[PO_SEMI, Lg("YARI FİNAL","SEMIFINAL")], [PO_FINAL, Lg("FİNAL","FINAL")]].forEach(([w, nm]) => { const g = played.find(x => x.w === w), now = w === S.week && poOn();
@@ -9818,7 +9885,12 @@ function relSeason(){ const R = relInit();   // yeni sezon: ayrıldıysan yeni s
 function sponOffers(){ return S.sponsors.length < maxSpon() ? SPONSORS.filter(sp => S.fans >= sp.fans && !S.sponsors.includes(sp.id)) : []; }
 function sponWeek(){ const av = sponOffers();
   if(!S.sponSeen) S.sponSeen = [];   // 11 Ara 2026: ilk teklifler de "yeni teklif" olarak bildirilir
-  const fresh = av.filter(x => !S.sponSeen.includes(x.id)); fresh.forEach(x => S.sponSeen.push(x.id));
+  /* 12 Ara 2026 (kullanıcı: "yeni sponsorluklar gelince bildirim gelmiyor, geldikçe maç önü ilk geldiğindeki gibi hatırlatsın"): yuvalar doluyken
+     sponOffers boş döndüğü için yeni açılan markalar hiç bildirilmiyordu. Artık taraftar sınırına ulaşılan her yeni marka bildirilir. */
+  const full = S.sponsors.length >= maxSpon();
+  const fresh = SPONSORS.filter(sp => S.fans >= sp.fans && !S.sponsors.includes(sp.id) && !S.sponSeen.includes(sp.id)); fresh.forEach(x => S.sponSeen.push(x.id));
+  if(fresh.length && full){ relNote("spon", Lg("Yeni sponsor talebin var!", "New sponsor offer!"), Lg(`<b>${fresh.map(x => x.nm).join(", ")}</b> seninle anlaşmak istiyor (haftalık en fazla <b>+${fmt(Math.max(...fresh.map(x => x.pay)))}</b>). Yuvaların dolu: istersen daha az ödeyen bir sponsoru bırakıp bununla anlaşabilirsin.`, `<b>${fresh.map(x => x.nm).join(", ")}</b> want a deal (up to <b>+${fmt(Math.max(...fresh.map(x => x.pay)))}</b> a week). Your slots are full: drop a lower-paying sponsor to sign.`));
+    addNews("🤝", () => Lg(`Yeni sponsor talebi: ${fresh.map(x => x.nm).join(", ")}.`, `New sponsor offer: ${fresh.map(x => x.nm).join(", ")}.`)); return; }
   if(fresh.length){ relNote("spon", Lg("Yeni sponsor talebin var!", "New sponsor offer!"), Lg(`<b>${fresh.map(x => x.nm).join(", ")}</b> seninle anlaşmak istiyor. Haftalık ödeme: en fazla <b>+${fmt(Math.max(...fresh.map(x => x.pay)))}</b>.`, `<b>${fresh.map(x => x.nm).join(", ")}</b> want${fresh.length > 1 ? "" : "s"} to sign you. up to <b>+${fmt(Math.max(...fresh.map(x => x.pay)))}</b> a week.`));
     addNews("🤝", () => Lg(`Yeni sponsor talebi: ${fresh.map(x => x.nm).join(", ")}.`, `New sponsor offer: ${fresh.map(x => x.nm).join(", ")}.`)); }
   else if(!S.sponsors.length && av.length && (S.sponRem || 0) < 4){ S.sponRem = (S.sponRem || 0) + 1;
@@ -10150,7 +10222,7 @@ function natCallModal(){
     Lg(`Federasyon seni kadroya aldı! Milli formayı giyeceksin.${S.natGame.bench ? " İlk milli maçına <b>yedekten</b> başlayacaksın." : ""}<br><small>Milli maç sezon istatistiğine sayılmaz.</small>`,
        `The federation picked you! You'll wear the national jersey.<br><small>Doesn't count toward season stats.</small>`) + natRew(),
     [{t:Lg("MİLLİ MAÇA ÇIK","PLAY FOR YOUR COUNTRY"), f:()=>setTimeout(play, 50)}, {t:Lg("Sonra","Later"), cls:"ghost"}],
-    {icon:`<span class="big-crest y2-vs">${crest(NAT, 72)}<span class="y2-vsx">VS</span>${crest(opp, 72, oppColors(opp))}</span>`, tag:Lg("MİLLİ TAKIM","NATIONAL TEAM"), cls:"gold", onShow:()=>{ confetti(140); SFX.levelup(); SFX.cheer(true); }});
+    {icon:`<span class="big-crest y2-vs">${crest(NAT, 72)}<span class="y2-vsx">VS</span>${crest(opp, 72)}</span>`, tag:Lg("MİLLİ TAKIM","NATIONAL TEAM"), cls:"gold", onShow:()=>{ confetti(140); SFX.levelup(); SFX.cheer(true); }});
 }
 // 10 Ara 2026: milli maçın somut ödülleri (endNatMatch formülü; taraftar 12 sayı, not 7 ve galibiyetle tahmin)
 function natRew(){
