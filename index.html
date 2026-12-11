@@ -3208,8 +3208,11 @@ const TRY_N = 3;
 const TRY_STEPS = [
   {ic:"🎯", nm:()=>Lg("ŞUT","SHOOTING"), guide:true, cfg:()=>({type:"shot", range:"mid", px:FT_X - 20, solo:true}), ok:()=>!!M.ball.scored,
    hint:()=>Lg("Topa dokun, parmağını geri çek. Topun yanındaki gösterge yeşile gelince bırak", "Touch the ball and pull back. Release when the meter next to the ball turns green")},
-  {ic:"💥", nm:()=>Lg("SMAÇ","DUNK"), cfg:()=>({type:"drive", fast:true, dp:1, zk:1}), ok:()=>!!(M.dunk && M.ball.scored),
-   hint:()=>Lg("Önün boş, potaya koş! Gösterge YEŞİL bölgedeyken dokun → smaç", "Open lane, attack the rim! Tap while the marker is in the GREEN zone → dunk")},
+  // 11 Ara 2026 (kullanıcı: "smaçta ilk normal smaç, sonra alley-oop, sonra yine normal smaç; hepsinde farklı smaç: tomahawk, yel değirmeni, iki elle bomba sırayla")
+  {ic:"💥", nm:()=>Lg("SMAÇ","DUNK"), cfg:()=>M.drill.r === 1 ? {type:"drive", fast:true, alley:true, dk:"windmill"} : {type:"drive", fast:true, dp:1, zk:1, dk:M.drill.r === 0 ? "tomahawk" : "power"},
+   ok:()=>!!(M.dunk && M.ball.scored),
+   hint:()=>M.alley ? Lg("Alley-oop! Top arkadaşında, sen potaya koşuyorsun. Gösterge YEŞİLdeyken dokun: o havaya atar, sen çakarsın", "Alley-oop! Your teammate has the ball, you run to the rim. Tap on GREEN: he lobs it, you slam it")
+     : Lg("Önün boş, potaya koş! Gösterge YEŞİL bölgedeyken dokun → smaç", "Open lane, attack the rim! Tap while the marker is in the GREEN zone → dunk")},
   {ic:"🏹", nm:()=>Lg("ÜÇLÜK","THREE-POINTER"), cfg:()=>({type:"shot", range:"three", px:Math.round(HOOP_CX_ - 276 - 14), solo:true}), ok:()=>!!M.ball.scored,
    hint:()=>Lg("Üçlük çizgisinin gerisindesin. Pota uzak: daha çok çek, yine yeşilde bırak", "You're behind the three-point line. The rim is far: pull further, still release on green")},
   {ic:"🛡️", nm:()=>Lg("BLOK","BLOCK"), cfg:()=>({type:"block"}), ok:()=>M.dres === "blk" || !!(M.blk && M.blk.q === "block"),
@@ -4053,7 +4056,7 @@ function setupScene(cfg){
   M.press = M.type === "shot" && M.defs.length === 1 && !M.fast ? {x0:M.defs[0].x, to:M.player.x + 44} : null;
   M.drag = null; M.trail = []; M.meterT = 0; M.release = null; M.perf = null; M.flash = 0; M.ballGlow = false; M.wasTut = false;
   M.cel = null; M.celMate = null; M.sweat = []; M.photos = []; M.photoUntil = 0; M.refP = null; M.refX = null; M.refT = null;   // 10 Ara 2026 maç görselleri (dev ekran tekrarı M.rep maç boyunca kalır)
-  M.shooter = "me"; M.dunk = false; M.driveResult = null; M.dunkSt = null; M.rimT = null; M.netHit = 0; netInit();
+  M.shooter = "me"; M.dunk = false; M.driveResult = null; M.dunkSt = null; M.dkForce = cfg.dk || null; M.rimT = null; M.netHit = 0; netInit();
   M.shotDist = Math.abs(HOOP_CX - (px+14));
   M.isThree = M.type === "shot" || M.type === "double" ? M.shotDist >= THREE_DIST : false;
   M.vmax = Math.min(M.heave ? HEAVE_VMAX : VMAX, minSpeed(M.ball.x, M.ball.y)*REACH);                                  // tam çekişin hızı (mesafeye göre)
@@ -4092,6 +4095,9 @@ function setupScene(cfg){
   M.helpK = assistKey(); M.assist = !!(M.tut || (!S.tutDone && (S.help[M.helpK] || 0) < 1));
   if(M.assist && !M.tut){ S.help[M.helpK] = (S.help[M.helpK] || 0) + 1; save(); }
   if(M.assist && (M.type === "drive" || !M.tut)) M.tip = true;
+  if(M.tryout){ M.mp /= meterSlowK(); M.dp /= meterSlowK(); }   // seçmeler: gösterge de oyunla aynı hızda (ağır çekim yok)
+  else if(M.assist){ M.mp *= 1.1; M.dp *= 1.1; }   // ilk denemeler: yalnızca gösterge hafif yavaş (sahne normal hızda)
+  if(M.heave) M.mp *= 1.2;   // uzaktan atış: nişan göstergesi hafif yavaş
   if(M.tip){ S.tips[tk] = 1; save(); }
   if(M.tut) M.tip = true;   // eğitim: ipucu, DOKUN halkası ve affedici pas tanıtımı her adımda açık
   /* v1.1: şut rehberi ilk isabetli şuta kadar (en çok 3 deneme, ilk maçlarda) sürer. Kullanıcı: "ilk şut atarken nasıl atacağına dair yardımcı olmuyor".
@@ -4633,7 +4639,7 @@ function driveTap(){
   M.isThree = false;
   buzz(10);
   $("hint").textContent = "";
-  if(res === "dunk"){ M.dunkSt = pickDunk(); perfectFx(M.player.x + 14, FLOOR - HAND_Y, Lg("MÜKEMMEL!","PERFECT!")); }
+  if(res === "dunk"){ M.dunkSt = (M.dkForce && DUNKS.find(d => d.k === M.dkForce)) || pickDunk(); perfectFx(M.player.x + 14, FLOOR - HAND_Y, Lg("MÜKEMMEL!","PERFECT!")); }
 }
 // savunma: göstergeye dokununca sonuç belli olur, kısa bir canlandırmadan sonra alıştırma biter
 function defendTap(late){   // late: süre doldu, dokunulmadı: gösterge nerede olursa olsun geçilirsin
@@ -5077,8 +5083,9 @@ function update(dt){
   if(M.slow > 0){ M.slow -= dt; dt *= 0.4; }
   /* 11 Ara 2026 (kullanıcı: "smaçı ilk yapışlarda tam yapabilmesi için biraz ağır çekim olsun, tam burada dokun diye uyarı çıksın"):
      ilk 3 smaç denemesinde (ve eğitimde) sahne yavaşlar, gösterge yeşile yaklaşınca daha da yavaşlar; yeşil bölge biraz geniştir. */
-  if(M.assist && ASSIST_PH.includes(M.phase)) dt *= ASSIST_SLOW;
-  else if(M.heave && M.phase === "aim") dt *= 0.55;   // son saniye uzak şutu: nişan yavaş; 11 Ara 2026 (kullanıcı: "top potaya ağır çekim gidiyor"): uçuş normal hızda   // ilk denemeler: sahne baştan sona ağır çekim
+  /* 11 Ara 2026 (kullanıcı: "sadece bar ağır çekim olsun, oyun yine normal aksın ... bar da çok yavaş olmasın, oyunla aynı hızda olsun hatta";
+     "kaldıralım ağır çekimi seçmelerde"): sahne artık hiç yavaşlamaz. İlk denemelerde ve uzaktan atışta yalnızca gösterge biraz yavaş döner
+     (bkz. setupScene: M.mp / M.dp), seçmelerde gösterge de normal hızda. */   // son saniye uzak şutu: nişan yavaş; 11 Ara 2026 (kullanıcı: "top potaya ağır çekim gidiyor"): uçuş normal hızda   // ilk denemeler: sahne baştan sona ağır çekim
   if(M.swipe) M.swipe.t += dt;   // filesiz basketteki kısa ağır çekim
   if(M.sparks){ for(const p of M.sparks){ p.t += dt; p.vy += 420*dt; p.x += p.vx*dt; p.y += p.vy*dt; } M.sparks = M.sparks.filter(p => p.t < p.life); }
   if(M.ring && (M.ring += dt) > 0.55) M.ring = 0;
@@ -8073,7 +8080,7 @@ function drawMeter(){
    Kısa ekranlarda (iPhone SE) eski yerinde (y=600) kalır. Dokunma ekranın her yerinde geçerli. İlk kez açılınca yeşil bölgede yanıp sönen halka sürer. */
 // ilk denemelerin büyük uyarısı (smaçtaki "DOKUN!" ile aynı görünüm)
 function bigCue(txt, x, y, col = "#5dffb4", sz = 34){
-  const k = 1 + Math.sin(M.t*14/ASSIST_SLOW)*0.06; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.textAlign = "center";
+  const k = 1 + Math.sin(M.t*14)*0.06; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.textAlign = "center";
   ctx.font = `900 italic ${sz}px 'Barlow Condensed', sans-serif`; ctx.lineJoin = "round"; ctx.lineWidth = 6; ctx.strokeStyle = "rgba(0,0,0,.6)"; ctx.strokeText(txt, 0, 0);
   ctx.fillStyle = col; ctx.fillText(txt, 0, 0); ctx.restore(); }
 function smallCue(txt, x, y){ ctx.save(); ctx.textAlign = "center"; ctx.font = "800 italic 17px 'Barlow Condensed', sans-serif"; ctx.lineJoin = "round";
