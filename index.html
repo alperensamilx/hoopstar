@@ -2837,17 +2837,18 @@ function kidsPlay(i){
   const A = [clamp(mv(P.x, S)/110, 0.6, 1.4)]; [tp, td, 0.24, tf, 0.42, 0.5, clamp(mv(R0, E.x)/110, 0.8, 1.6)].forEach(d => A.push(A[A.length - 1] + d));   // a1..a8
   return KID_C = {i, P, E, sh, hp, dsh, dhp, S, Q, xs, sx, made, pass, drive, rb, cx, A, cross:r(10) < 0.5};
 }
+const K4 = [0, 1, 2, 3];
 function drawKidsGame(t){
   const i = Math.floor(t/KID_SLOT), u = t - i*KID_SLOT, p = kidsPlay(i), [a1, a2, a3, a4, a5, a6, a7, a8] = p.A;
   const x = [0, 1, 2, 3], jm = [0, 0, 0, 0], hand = k => FLOOR - 66 - jm[k], drib = (k, sp = 7) => [x[k] + 11, FLOOR - 14 - Math.abs(Math.sin(t*sp))*38];
   let bx, by;
-  if(u < a1){ const e = kEase(u/a1); x.forEach(k => x[k] = lerp(p.P.x[k], p.S[k], e)); [bx, by] = drib(p.P.h); }
-  else if(u < a2){ x.forEach(k => x[k] = p.S[k]); const e = (u - a1)/(a2 - a1), from = p.P.h;   // pas
+  if(u < a1){ const e = kEase(u/a1); K4.forEach(k => x[k] = lerp(p.P.x[k], p.S[k], e)); [bx, by] = drib(p.P.h); }
+  else if(u < a2){ K4.forEach(k => x[k] = p.S[k]); const e = (u - a1)/(a2 - a1), from = p.P.h;   // pas
     bx = lerp(x[from] + 11, x[p.sh] + 11, e); by = lerp(hand(from), hand(p.sh), e) - Math.sin(e*Math.PI)*22; }
-  else if(u < a3){ const e = kEase((u - a2)/(a3 - a2)); x.forEach(k => x[k] = p.S[k] + Math.sin(t*1.3 + k)*3);   // sürer (savunmacısı yanında)
+  else if(u < a3){ const e = kEase((u - a2)/(a3 - a2)); K4.forEach(k => x[k] = p.S[k] + Math.sin(t*1.3 + k)*3);   // sürer (savunmacısı yanında)
     x[p.sh] = lerp(p.sx, p.xs, e); x[p.dsh] = lerp(p.S[p.dsh], p.Q[p.dsh], kEase((u - a2)/(a3 - a2) - 0.08));
     [bx, by] = drib(p.sh, p.cross ? 9 : 7); if(p.cross && Math.sin(t*4.5) > 0.6) bx -= 18; }
-  else { x.forEach(k => x[k] = p.Q[k]);
+  else { K4.forEach(k => x[k] = p.Q[k]);
     if(u < a4){ const e = (u - a3)/(a4 - a3); jm[p.sh] = Math.sin(e*Math.PI/2)*(p.drive ? 30 : 22); jm[p.dsh] = Math.sin(e*Math.PI/2)*16; bx = x[p.sh] + 9; by = FLOOR - 86 - jm[p.sh]; }   // kalkış
     else if(u < a5){ const e = (u - a4)/(a5 - a4), x0 = p.Q[p.sh] + 9, y0 = FLOOR - 86 - (p.drive ? 30 : 22), x1 = p.made ? HOOP_CX : RIM_F + 3, y1 = RIM_Y - 5;
       jm[p.sh] = Math.max(0, Math.cos(e*Math.PI/2))*(p.drive ? 30 : 22); jm[p.dsh] = Math.max(0, 1 - e*2)*16;
@@ -2861,12 +2862,16 @@ function drawKidsGame(t){
         if(p.made){ bx = lerp(HOOP_CX - 10, p.cx + 11, e); by = FLOOR - 14 - Math.abs(Math.sin(e*Math.PI*2))*22*(1 - e); }   // yerde seker, alır
         else { bx = lerp(p.cx + 6, p.cx + 11, e); by = lerp(FLOOR - 70, hand(p.rb), e); jm[p.rb] = Math.sin(e*Math.PI)*12; } }
       else { const R = p.Q.slice(); R[p.rb] = p.cx; const e = kEase((u - a7)/(a8 - a7));   // dışarı çıkarır, herkes yerine
-        x.forEach(k => x[k] = lerp(R[k], p.E.x[k], e) + (u > a8 ? Math.sin(t*1.1 + k*1.7)*4 : 0)); [bx, by] = drib(p.rb, u > a8 ? 5 : 7); }
+        K4.forEach(k => x[k] = lerp(R[k], p.E.x[k], e) + (u > a8 ? Math.sin(t*1.1 + k*1.7)*4 : 0)); [bx, by] = drib(p.rb, u > a8 ? 5 : 7); }
     }
   }
   const kid = k => { const K = KIDS[k]; ctx.save(); ctx.translate(x[k], FLOOR); ctx.scale(0.72, 0.72); ctx.translate(-x[k], -FLOOR);
     drawPerson(x[k], FLOOR - jm[k]/0.72, K.j, K.s, K.r, K.n, K.sh); ctx.restore(); };
   [0, 1, 2, 3].sort((a, b) => x[a] - x[b]).forEach(kid);
+  // 11 Ara 2026: evreler arasında top sıçramasın (sürme → pas → kalkış geçişleri); şut ve düşüşte serbest
+  const fly = u >= a4 && u < a6, KB = drawKidsGame.kb, dt = KB ? t - KB.t : 1;
+  if(!fly && KB && dt > 0 && dt < 0.15){ const dx = bx - KB.x, dy = by - KB.y, d = Math.hypot(dx, dy), mx = 620*dt; if(d > mx){ bx = KB.x + dx/d*mx; by = KB.y + dy/d*mx; } }
+  drawKidsGame.kb = {t, x:bx, y:by};
   drawBall({x:bx, y:by, ang:t*3});
 }
 function scenePreview(c, o){
@@ -2881,7 +2886,7 @@ function scenePreview(c, o){
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(sc, 0, 0, sc, ex*sc, -y0*sc);
     drawCrowd(ex, 0); drawFloor(ex, 0); if(street && pm.wx !== "clear") drawGroundWx(ex, 0);
     drawHoopRig(); drawRim("back"); drawNet("back");   // 8 Aralık 2026: önizlemede file de görünür (yeni file adımı dahil)
-    if(o.kids) drawKidsGame(pm.t);
+    if(o.kids) drawKidsGame(pm.kt ?? performance.now()/1000);   // 11 Ara 2026 (kullanıcı: "çocuklar yerlerine ışınlanıyor"): saat duvar saatinden; kart yeniden çizilince oyun baştan başlamaz
     else { const px = FT_X - 20; drawPerson(px, FLOOR, pm.tc[0], S.skin, "me", String(S.num), pm.tc[1], S.acc); drawBall({x:px + 14, y:FLOOR - HAND_Y, ang:pm.t*0.5}); }
     drawNet("front"); drawRim("front");
     if(street){ g.setTransform(1, 0, 0, 1, 0, 0); const dk = skyAt(hourOf()).dark; if(dk > 0.6){ g.globalAlpha = (dk - 0.6)/0.4; drawNightVignette(); g.globalAlpha = 1; }
@@ -3884,7 +3889,7 @@ function setupScene(cfg){
   M.heave = !!cfg.heave;
   const hvX = cfg.heave ? Math.round((BASE_X - 14*CM*COURT_K) - (Math.random() < 0.3 ? rnd(40, 80) : rnd(0, 22))) : 0;
   M.zoom = cfg.heave ? Math.min(HEAVE_ZOOM, 330/(HOOP_CX - hvX + 60)) : 0;
-  const px = cfg.heave ? hvX : cfg.px ?? (M.type === "drive" ? (M.fast ? rnd(40, 90) : rnd(60, 170))
+  const px = cfg.heave ? hvX : cfg.px ?? (M.type === "drive" ? (cfg.alley ? rnd(140, 172) : M.fast ? rnd(40, 90) : rnd(60, 170))
     : cfg.range === "three" ? rnd(18, 46) : cfg.range === "mid" ? rnd(FT_X - 34, FT_X + 4) : rnd(46, 225));
   // v0.14: normal şut serbest atış çizgisinin çevresinden (potaya ~3,6-4,9 m), üçlük çizginin hemen gerisinden (~8,8-9,9 m).
   // Önceden orta mesafe çizginin hemen içine, üçlük hemen dışına düşebiliyordu ve ikisi aynı yerden atılıyor gibi görünüyordu.
@@ -3963,7 +3968,7 @@ function setupScene(cfg){
   }
   M.mateAo = false;
   M.alley = cfg.alley ? {nm:M.mateNm} : null;   // v2.0 alley-oop: top arkadaşta, sen potaya koşarsın
-  if(M.alley) M.mate = {x:Math.max(36, px - 120), y:FLOOR, jump:0, jt:-1, num:jn(true, 1), kick:false};
+  if(M.alley) M.mate = {x:px - 100, y:FLOOR, jump:0, jt:-1, num:jn(true, 1), kick:false};   // 11 Ara 2026 (kullanıcı: "alley-oop olacaksa elinde top olmasın baştan"): top açıkça arkadaşta, sen önde topsuz koşarsın
   M.mp = (cfg.meter || METER_PERIOD)*(1 - lgDiff()*0.2)*meterSlowK();   // üst ligde bırakış göstergesi en çok %20 hızlanır;         // bırakış göstergesinin turu (serbest atış çalışmasında daha hızlı)
   M.ball = {x:px+14, y:FLOOR-HAND_Y, vx:0, vy:0, held:true, bounces:0, scored:false, rimHit:false, blocked:false, flightT:0, spin:0, ang:0, lastHit:0};
   if(M.alley){ M.ball.x = M.mate.x + 14; M.lob = null; }
@@ -4026,6 +4031,7 @@ function setupScene(cfg){
     M.type === "passdrill" ? (M.passAlley && !M.drill ? Lg("Potanın dibindeki arkadaşına pas ver → ALLEY-OOP!", "Pass to the teammate by the rim → ALLEY-OOP!") : Lg("Boşa çıkan arkadaşına dokun → pas", "Tap the teammate who gets open → pass")) :
     M.type === "defend" ? Lg("Gösterge YEŞİL bölgedeyken dokun → top çal", "Tap while the marker is in the GREEN zone → steal") :
     M.type === "block" ? Lg("Rakip şuta kalkınca dokun: zıpla ve blokla. Erken zıplarsan seni yemler!", "Tap when he rises to shoot: jump and block. Jump early and he'll fake you out!") :
+    M.type === "drive" && M.alley ? Lg("Alley-oop! Topu arkadaşın havaya atacak. Gösterge YEŞİL bölgedeyken dokun → çak", "Alley-oop! Your teammate will lob it. Tap while the marker is in the GREEN zone → slam it") :
     M.type === "drive"  ? (M.fast ? Lg("Hızlı hücum! Gösterge YEŞİL bölgedeyken dokun → smaç", "Fast break! Tap while the marker is in the GREEN zone → dunk")
                                   : Lg("Potaya sür! Gösterge YEŞİL bölgedeyken dokun → smaç", "Drive to the rim! Tap while the marker is in the GREEN zone → dunk")) :
     M.type === "double" ? (M.mate2 ? Lg("Çift savunma, savunma kapanıyor! Hemen at ya da boştaki arkadaşlarından birine dokunup pas ver", "Double team, the defense is closing in! Shoot fast or tap an open teammate to pass")
@@ -4087,6 +4093,7 @@ function setHint(txt){
   else if(M.type === "passdrill") t = Lg("PAS VER","PASS");
   else if(M.type === "defend") t = Lg("TOPU ÇAL","STEAL IT");
   else if(M.type === "block") t = Lg("BLOK ZAMANI","BLOCK IT");
+  else if(M.type === "drive" && M.alley){ t = "ALLEY-OOP"; cut(/^Alley-oop! /); }
   else if(M.type === "drive"){ if(M.fast){ t = Lg("HIZLI HÜCUM","FAST BREAK"); cut(/^(Hızlı hücum|Fast break)! /); } else { t = Lg("POTAYA SÜR","DRIVE IN"); cut(/^(Potaya sür|Drive to the rim)! /); } }
   else if(M.type === "double"){ t = Lg("ÇİFT SAVUNMA","DOUBLE TEAM"); cut(/^(Çift savunma|Double team), /); }
   else if(M.heave){ t = Lg("SON SANİYE","LAST SECOND"); cut(/^(Son saniye|Last second)! /); }
@@ -4993,7 +5000,7 @@ function update(dt){
   /* 11 Ara 2026 (kullanıcı: "smaçı ilk yapışlarda tam yapabilmesi için biraz ağır çekim olsun, tam burada dokun diye uyarı çıksın"):
      ilk 3 smaç denemesinde (ve eğitimde) sahne yavaşlar, gösterge yeşile yaklaşınca daha da yavaşlar; yeşil bölge biraz geniştir. */
   if(M.assist && ASSIST_PH.includes(M.phase)) dt *= ASSIST_SLOW;
-  else if(M.heave && (M.phase === "aim" || M.phase === "flight")) dt *= 0.55;   // son saniye uzak şutu: ağır çekime yakın   // ilk denemeler: sahne baştan sona ağır çekim
+  else if(M.heave && M.phase === "aim") dt *= 0.55;   // son saniye uzak şutu: nişan yavaş; 11 Ara 2026 (kullanıcı: "top potaya ağır çekim gidiyor"): uçuş normal hızda   // ilk denemeler: sahne baştan sona ağır çekim
   if(M.swipe) M.swipe.t += dt;   // filesiz basketteki kısa ağır çekim
   if(M.sparks){ for(const p of M.sparks){ p.t += dt; p.vy += 420*dt; p.x += p.vx*dt; p.y += p.vy*dt; } M.sparks = M.sparks.filter(p => p.t < p.life); }
   if(M.ring && (M.ring += dt) > 0.55) M.ring = 0;
@@ -5058,7 +5065,7 @@ function update(dt){
     if(M.phase === "drive"){
       // oyuncu potaya doğru yavaşça ilerler
       M.player.x = Math.min(M.player.x + dt*20, RIM_F - 70);
-      if(M.alley){ M.mate.x = Math.min(M.mate.x + dt*14, M.player.x - 70); M.ball.x = M.mate.x + 14; M.ball.y = FLOOR - HAND_Y - Math.abs(Math.sin(M.t*5))*5; M.player.pose = null; }
+      if(M.alley){ M.mate.x = Math.min(M.mate.x + dt*20, M.player.x - 95); bounceDrib(M.mate, M.t*2.2); M.player.pose = null; }
       else bounceDrib(M.player, M.t*2.2);   // v1.5: sürerken top sektirilir
       if(M.fast) M.defs[0].x = Math.min(M.defs[0].x + dt*24, M.player.x - 30);   // arkadan kovalıyor
       else M.defs[0].x = Math.max(M.defs[0].x, M.player.x + 40);
@@ -6248,10 +6255,10 @@ function mahCard(){
 }
 function mahLoop(c){
   const lit = courtLv() >= 4, o = {v:0, wx:"clear", lv:courtLv(), fans:true, y0:126, hour:lit ? 20.1 : 18.6, tod:lit ? "night" : "evening", kids:true, dt:0.066};
-  // 11 Ara 2026: çocuklar oynadığı için sahne yavaş bir döngüyle (15 kare/sn) canlı; ekran görünmüyorsa çizmez, sekme kapanınca durur
+  // 11 Ara 2026: çocuklar oynadığı için sahne 30 kare/sn canlı; ekran görünmüyorsa çizmez, sekme kapanınca durur
   const paint = () => { if(c.isConnected && !document.hidden && c.offsetParent) scenePreview(c, o); };
   scenePreview(c, o); if(c._mahT) clearInterval(c._mahT);
-  c._mahT = setInterval(() => { if(!c.isConnected){ clearInterval(c._mahT); return; } paint(); }, 66);
+  c._mahT = setInterval(() => { if(!c.isConnected){ clearInterval(c._mahT); return; } paint(); }, 33);
 }
 function homeCard(){
   const lv = homeLv(), nx = HOME_UP[lv], open = owns("ev");
@@ -8033,7 +8040,7 @@ function drawDriveBar(){
   const mx = x0 + w*m; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.roundRect(mx - 2, y - 6, 4, h + 12, 2); ctx.fill();
   ctx.lineJoin = "round"; ctx.font = "800 italic 17px 'Barlow Condensed', sans-serif";
   const near = M.assist && !inG && m > z.g0 - 0.16 && m < z.g0;
-  const cap = M.assist && inG ? Lg("TAM ŞİMDİ DOKUN!","TAP RIGHT NOW!") : near ? Lg("Hazırlan… yeşile giriyor","Get ready… entering green") : M.tip && inG ? Lg("ŞİMDİ DOKUN!","TAP NOW!") : def ? Lg("YEŞİLDE DOKUN → TOP ÇAL","TAP ON GREEN → STEAL") : Lg("YEŞİLDE DOKUN → SMAÇ","TAP ON GREEN → DUNK");
+  const cap = M.assist && inG ? Lg("TAM ŞİMDİ DOKUN!","TAP RIGHT NOW!") : near ? Lg("Hazırlan… yeşile giriyor","Get ready… entering green") : M.tip && inG ? Lg("ŞİMDİ DOKUN!","TAP NOW!") : def ? Lg("YEŞİLDE DOKUN → TOP ÇAL","TAP ON GREEN → STEAL") : M.alley ? Lg("YEŞİLDE DOKUN → ALLEY-OOP","TAP ON GREEN → ALLEY-OOP") : Lg("YEŞİLDE DOKUN → SMAÇ","TAP ON GREEN → DUNK");
   ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)"; ctx.strokeText(cap, W/2, y - 14);
   ctx.fillStyle = q ? "#7ff0bd" : "#ffffff"; ctx.fillText(cap, W/2, y - 14);
   if(M.tip){ const r = 13 + Math.sin(M.t*10)*3;   // ilk kez: yeşil bölgede yanıp sönen dokunma halkası
@@ -8534,7 +8541,7 @@ const MOPT = {
   alley:{ic:"🙌", get t(){ return "ALLEY-OOP"; }, d:c=>Lg(`${c.a} havaya atar, sen çakarsın!`, `${c.a} lobs it, you slam it!`), cfg:{type:"drive", fast:true, alley:true}},
   guard:{ic:"🛡️", get t(){ return Lg("YERİNDE SAVUN", "STAY IN FRONT"); }, get d(){ return Lg("Güvenli: yolunu kapat", "Safe: cut off the lane"); },          auto:true},
 };
-const MTYPE = {first:["dunk","alley"], first1:["dunk"], alley1:["alley"], heave:["heave","pass","hold"], open:["shot","drive","pass"], three:["shot3","drive","pass"], double:["pass","force"], fast:["dunk","shot","pass"], defense:["block","steal"]};
+const MTYPE = {first:["dunk","alley"], first1:["dunk","alley","shot"], dunk1:["dunk"], alley1:["alley"], heave:["heave","pass","hold"], open:["shot","drive","pass"], three:["shot3","drive","pass"], double:["pass","force"], fast:["dunk","shot","pass"], defense:["block","steal"]};
 const passChance = dbl => clamp(0.36 + S.skills.pas/190 + (S.mates-50)/400 + (M.passBonus||0) + (dbl ? 0.08 : 0), 0.3, 0.92);
 const badPassChance = () => Math.max(0.015, 0.12 - S.skills.pas/850);
 const stealChance = () => clamp(0.18 + hizEff()/400 + S.skills.savunma/200, 0.15, 0.75);   // Savunma becerisi
@@ -8544,7 +8551,7 @@ function moChance(id, type){
   return eb + {shot:clamp(0.38 + k.sut/220 + ovr()/500, .2, .9), shot3:clamp(0.22 + k.ucluk/200 + k.sut/450, .15, .85), drive:clamp(0.32 + h/170, .2, .9),
     heave:0.15, hold:1, alley:clamp(0.5 + h/260 + (M && M.mo ? chem(M.mo.c.a) : 0)/300, .3, .92), block:clamp(0.32 + S.skills.savunma/200, 0.3, 0.8), dunk:clamp(0.5 + h/200, .3, .95), force:clamp(0.16 + k.sut/320, .1, .6), pass:passChance(type === "double"), steal:stealChance(), guard:guardChance()}[id] - (id === "hold" ? eb : 0);
 }
-const FASTISH = t => t === "first" || t === "first1" || t === "alley1";
+const FASTISH = t => t === "first" || t === "first1" || t === "dunk1" || t === "alley1";
 function triggerMoment(e){
   M.hold = true; M.ff = false;
   if(!e.chain) M.cur++;
@@ -8552,8 +8559,11 @@ function triggerMoment(e){
   /* 11 Ara 2026 (kullanıcı: "ilk smaç ve bütün hareketler gösterilsin ilk maçta"): ilk maçta hamleler sırayla: smaç/alley-oop, şut, savunma (top çal/blok),
      üçlük, çift savunma (pas/zor şut), yine savunma. Sonrası normal. */
   // 11 Ara 2026 (kullanıcı: "ilk smaç, sonra şut, sonra alley-oop mutlaka yaptırılsın"): ilk üç hücum tek seçenekli smaç → şut → alley-oop
-  const FIRST_SEQ = ["first1", "open", "alley1", "defense", "three", "double", "defense"];
-  const fseq = !M.nat && S.career.g === 0 && !e.heave && !e.chain && M.cur <= FIRST_SEQ.length ? FIRST_SEQ[M.cur - 1] : null;
+  /* 11 Ara 2026 (kullanıcı: "her maçın başında ilk hareket smaç olmasın, sadece ilk maçta seçenek smaç, alley-oop ya da şut olsun"): ilk maçın ilk hücumunda
+     üç seçenek var; sonraki iki hücum, seçilmeyen ikisini sırayla (smaç → şut → alley-oop) yaptırır. Diğer maçlar normal başlar. */
+  const FIRST_SEQ = ["first1", "next", "next", "defense", "three", "double", "defense"];
+  let fseq = !M.nat && S.career.g === 0 && !e.heave && !e.chain && M.cur <= FIRST_SEQ.length ? FIRST_SEQ[M.cur - 1] : null;
+  if(fseq === "next"){ const dn = M.fDone || []; fseq = [["dunk", "dunk1"], ["shot", "open"], ["alley", "alley1"]].find(([k]) => !dn.includes(k))?.[1] || "three"; }
   const clutch = !fseq && !e.def && !e.fast && e.last && M.gt > GAME - 130 && Math.abs(diff) <= 6;
   let type = e.heave ? "heave" : e.fast ? "fast" : e.def ? "defense" : clutch ? pick(["open","three"]) : M.cur === 1 ? pick(["open","three"])
     : (r => { const f = [0.9, 0.8, 0.62][tacticLv()], d = [0.66, 0.58, 0.5][tacticLv()]; return r < .32 ? "open" : r < d ? "three" : r < f ? "double" : "fast"; })(Math.random());   // hücum taktiği: daha çok hızlı hücum
@@ -8566,7 +8576,6 @@ function triggerMoment(e){
   /* 11 Ara 2026 (kullanıcı: "maçta ilk hareket smaç olsun, alley-oop ya da smaça git seçenek olsun"): maçın ilk hücum anı hızlı hücum,
      seçenekler SMAÇA GİT ve ALLEY-OOP. Bu, maçın garantili alley-oop fırsatı sayılır. */
   if(fseq){ type = fseq; if(fseq === "first1") M.alleyOff = true; }
-  else if(M.cur === 1 && !e.def && !e.heave && !clutch){ type = "first"; M.alleyOff = true; }
   const offT = ["open","three","fast"];
   if(!M.alleyOff && !e.def && !e.heave && !clutch && !offT.includes(type) && M.cur >= (M.moments || 4)) type = "fast";
   const alleyForce = !M.alleyOff && offT.includes(type) && !clutch && (M.cur >= 2 || M.cur >= (M.moments || 4));
@@ -8637,7 +8646,8 @@ function chooseMoment(id){
   SFX.tap(); buzz(10);
   const o = MOPT[id];
   if(o.cfg){ M.mateNm = m.c.a; M.dc = m.c; M.passAlley = id === "pass" && moOpts(m).includes("alley");
-    M.forceDunk = !M.nat && S.career.g === 0 && (m.type === "first1" || m.type === "alley1");   // 11 Ara 2026: ilk maçın ilk smacı ve alley-oop'u kesin olur (oyuncu hareketi görsün)
+    if(!M.nat && S.career.g === 0){ const k = id === "dunk" ? "dunk" : id === "alley" ? "alley" : id === "shot" || id === "shot3" ? "shot" : null; if(k) (M.fDone = M.fDone || []).push(k); }
+    M.forceDunk = !M.nat && S.career.g === 0 && ["first1", "dunk1", "alley1"].includes(m.type) && (id === "dunk" || id === "alley");   // 11 Ara 2026: ilk maçın ilk smacı ve alley-oop'u kesin olur (oyuncu hareketi görsün)
     sceneStart(o.cfg); }
   else if(id === "pass") passResolve(m);
   else if(id === "hold"){ feed(sayT("heaveHold", m.c, KO, "o_")[0], {cls:"me", ic:"⏱️"}); liveResume(1.2); }
