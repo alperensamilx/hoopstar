@@ -559,8 +559,21 @@
   .stepper button:active{transform:scale(.92)}
   .stepper b{min-width:70px;text-align:center;font-family:var(--display);font-weight:800;font-style:italic;font-size:38px}
   .swatches{display:flex;gap:12px}
-  .natpick{display:flex;flex-wrap:wrap;gap:7px}.natpick button{display:flex;align-items:center;gap:5px;padding:5px 9px 5px 6px;border-radius:12px;background:rgba(255,255,255,.08);color:#fff;font:700 13px var(--ui)}
-  .natpick button svg{width:20px;height:22px}.natpick button.on{background:var(--orange);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .frow{display:flex;gap:10px}.frow>.field{flex:1;min-width:0}.frow>.f-num{flex:0 0 auto}
+  #create .field{margin-top:12px}
+  .stepper.sm{gap:4px}.stepper.sm button{width:34px;height:48px;border-radius:12px;font-size:22px}.stepper.sm b{min-width:40px;font-size:28px}
+  .selw{position:relative;display:flex;align-items:center;height:48px;border-radius:14px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12)}
+  .selw>span{position:absolute;left:9px;top:50%;transform:translateY(-50%);pointer-events:none;display:flex}.selw>span svg{display:block}
+  .selw::after{content:"";position:absolute;right:13px;top:50%;width:8px;height:8px;margin-top:-6px;border:solid rgba(255,255,255,.7);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);pointer-events:none}
+  .selw select{appearance:none;-webkit-appearance:none;width:100%;height:100%;border:0;background:transparent;color:#fff;font:700 15px var(--body);padding:0 30px 0 41px;outline:none;text-overflow:ellipsis}
+  .selw select option{color:#111}
+  .selw:focus-within{box-shadow:inset 0 0 0 2px var(--orange)}
+  @media (max-height:740px){   /* küçük ekran (iPhone SE vb.): oyuncu oluştur kaydırmadan sığsın */
+    #create .field{margin-top:7px}#create .field label{margin-bottom:4px;font-size:12px}
+    #create .inrow input,#create .selw,#create .stepper.sm button{height:42px}#create .inrow .iconbtn{width:42px;height:42px}
+    #create .swatches button{width:36px;height:36px}#create .styles button{padding:6px 4px}#create .styles small{display:none}
+    #create .content{padding-bottom:2px}#create .cfoot{padding-top:4px;padding-bottom:calc(var(--sbm) + 8px)}#create .field{margin-top:6px}
+  }
   .swatches button{width:44px;height:44px;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
   .swatches button.on{box-shadow:0 0 0 3px var(--bg0),0 0 0 5px var(--orange)}
   .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -1260,9 +1273,15 @@
     <div class="chead"><button class="iconbtn" data-act="back" aria-label="Geri"><img src="assets/ic/left.png" alt=""></button><h2 id="cTitle">OYUNCUNU OLUŞTUR</h2></div>
     <div class="content">
       <div id="cPreview"></div>
-      <div class="field"><label data-en="NAME">İSİM</label><div class="inrow"><input id="cName" maxlength="16" autocomplete="off" spellcheck="false"><button class="iconbtn" data-act="dice" aria-label="Rastgele isim"><img class="em" src="assets/em/die.png" alt=""></button></div></div>
-      <div class="field"><label data-en="JERSEY NUMBER">FORMA NUMARASI</label><div class="stepper"><button data-num="-1">−</button><b id="cNum">23</b><button data-num="1">+</button></div></div>
-      <div class="field" id="cNatField"><label data-en="NATIONALITY">MİLLİYET</label><div class="natpick" id="cNat"></div></div>
+      <!-- 11 Ara 2026 (kullanıcı: "oyuncu oluştur ekranı kaydırmadan görünsün, isimle forma numarası aynı sırada"): isim + numara bir satır, milliyet + lig bir satır -->
+      <div class="frow">
+        <div class="field f-name"><label data-en="NAME">İSİM</label><div class="inrow"><input id="cName" maxlength="16" autocomplete="off" spellcheck="false"><button class="iconbtn" data-act="dice" aria-label="Rastgele isim"><img class="em" src="assets/em/die.png" alt=""></button></div></div>
+        <div class="field f-num"><label data-en="NUMBER">NUMARA</label><div class="stepper sm"><button data-num="-1">−</button><b id="cNum">23</b><button data-num="1">+</button></div></div>
+      </div>
+      <div class="frow" id="cNatField">
+        <div class="field"><label data-en="NATIONALITY">MİLLİYET</label><div class="selw"><span id="cNatCr"></span><select id="cNat" aria-label="Milliyet"></select></div></div>
+        <div class="field"><label data-en="LEAGUE">LİG</label><div class="selw"><span id="cLgCr"></span><select id="cLg" aria-label="Lig"></select></div></div>
+      </div>
       <div class="field"><label data-en="SKIN TONE">TEN RENGİ</label><div class="swatches" id="cSkin"></div></div>
       <div class="field" id="cStyleField"><label data-en="PLAY STYLE">OYUN TARZI</label><div class="styles" id="cStyle"></div></div>
     </div>
@@ -1411,11 +1430,74 @@ TEAM_DB.flat().forEach(t => { TEAM_EN[t[0]] = t[1]; if(t[2]) TEAM_COL[t[0]] = [t
 let NAT = "Türkiye";
 const NATIONS = [["Yunanistan","Greece","#0d5eaf","#f4f4f4"],["Sırbistan","Serbia","#c6363c","#0c4076"],["İspanya","Spain","#c60b1e","#ffc400"],
   ["Fransa","France","#0055a4","#f4f4f4"],["Litvanya","Lithuania","#006a44","#fdb913"],["Slovenya","Slovenia","#005ce5","#f4f4f4"],
-  ["İtalya","Italy","#0066cc","#f4f4f4"],["Almanya","Germany","#17181f","#dd0000"]];
+  ["İtalya","Italy","#0066cc","#f4f4f4"],["Almanya","Germany","#17181f","#dd0000"],
+  // 11 Ara 2026 (kullanıcı: "milliyette Türk, Alman, Amerikan, İspanyol vs. daha çok ülke olsun, liste açılsın"): seçilebilir ülkeler
+  ["ABD","USA","#0a3161","#b31942"],["Kanada","Canada","#d80621","#f4f4f4"],["Brezilya","Brazil","#009c3b","#ffdf00"],["Arjantin","Argentina","#74acdf","#f4f4f4"],
+  ["Meksika","Mexico","#006847","#ce1126"],["Porto Riko","Puerto Rico","#ed0000","#0050f0"],["Avustralya","Australia","#012169","#ffcd00"],["Yeni Zelanda","New Zealand","#17181f","#f4f4f4"],
+  ["Japonya","Japan","#f4f4f4","#bc002d"],["Çin","China","#de2910","#ffde00"],["Güney Kore","South Korea","#f4f4f4","#cd2e3a"],["Filipinler","Philippines","#0038a8","#ce1126"],
+  ["Hırvatistan","Croatia","#ff0000","#171796"],["Bosna-Hersek","Bosnia and Herzegovina","#002395","#fecb00"],["Karadağ","Montenegro","#c40308","#d4af37"],["Letonya","Latvia","#9e3039","#f4f4f4"],
+  ["Estonya","Estonia","#0072ce","#17181f"],["Polonya","Poland","#dc143c","#f4f4f4"],["Çekya","Czechia","#11457e","#d7141a"],["Ukrayna","Ukraine","#0057b7","#ffd700"],
+  ["Gürcistan","Georgia","#f4f4f4","#ff0000"],["Azerbaycan","Azerbaijan","#00b5e2","#ef3340"],["Portekiz","Portugal","#006600","#ff0000"],["Hollanda","Netherlands","#f36c21","#21468b"],
+  ["Belçika","Belgium","#17181f","#fdda24"],["İngiltere","England","#f4f4f4","#ce1124"],["İrlanda","Ireland","#169b62","#ff883e"],["İsveç","Sweden","#006aa7","#fecc00"],
+  ["Finlandiya","Finland","#f4f4f4","#003580"],["Avusturya","Austria","#ed2939","#f4f4f4"],["İsviçre","Switzerland","#ff0000","#f4f4f4"],["Macaristan","Hungary","#436f4d","#cd2a3e"],
+  ["Romanya","Romania","#002b7f","#fcd116"],["Bulgaristan","Bulgaria","#00966e","#d62612"],["Nijerya","Nigeria","#008751","#f4f4f4"],["Senegal","Senegal","#00853f","#fdef42"],
+  ["Mısır","Egypt","#ce1126","#17181f"],["Fas","Morocco","#c1272d","#006233"],["Tunus","Tunisia","#e70013","#f4f4f4"],["İran","Iran","#239f40","#da0000"],
+  ["Lübnan","Lebanon","#ed1c24","#00a651"],["Ürdün","Jordan","#17181f","#007a3d"],["Kazakistan","Kazakhstan","#00afca","#fec50c"],["Dominik Cumhuriyeti","Dominican Republic","#002d62","#ce1126"]];
 const NAT_STAR = {"Sırbistan":["Marko Petrović","Luka Jovanović"], "Yunanistan":["Nikos Papadakis","Giorgos Ioannou"], "İspanya":["Pablo Martín","Sergio Ruiz"], "Fransa":["Hugo Laurent","Théo Moreau"],
   "Litvanya":["Tomas Kazlauskas","Mantas Petraitis"], "Slovenya":["Jan Kovač","Luka Horvat"], "İtalya":["Marco Rossi","Luca Bianchi"], "Almanya":["Jonas Weber","Leon Fischer"]};   // 10 Ara 2026: milli maçta rakip yıldızın adı
 TEAM_EN["Türkiye"] = "Türkiye"; TEAM_COL["Türkiye"] = ["#e30a17", "#f4f4f4"]; TEAM_EM["Türkiye"] = "⭐";
-const ALL_NAT = [["Türkiye","Türkiye","#e30a17","#f4f4f4"], ...NATIONS];
+const ALL_NAT = [["Türkiye","Türkiye","#e30a17","#f4f4f4"], ...NATIONS].sort((a, b) => a[0] === "Türkiye" ? -1 : b[0] === "Türkiye" ? 1 : a[0].localeCompare(b[0], "tr"));
+// 11 Ara 2026 (kullanıcı: "milliyette Türk, İtalyan vs. demiştim, yine Türkiye yazıyor"): milliyet listesinde ülke adı değil milliyet
+const NAT_DEM = {"Türkiye":["Türk","Turkish"],"Yunanistan":["Yunan","Greek"],"Sırbistan":["Sırp","Serbian"],"İspanya":["İspanyol","Spanish"],"Fransa":["Fransız","French"],
+  "Litvanya":["Litvanyalı","Lithuanian"],"Slovenya":["Sloven","Slovenian"],"İtalya":["İtalyan","Italian"],"Almanya":["Alman","German"],"ABD":["Amerikan","American"],
+  "Kanada":["Kanadalı","Canadian"],"Brezilya":["Brezilyalı","Brazilian"],"Arjantin":["Arjantinli","Argentine"],"Meksika":["Meksikalı","Mexican"],"Porto Riko":["Porto Rikolu","Puerto Rican"],
+  "Avustralya":["Avustralyalı","Australian"],"Yeni Zelanda":["Yeni Zelandalı","New Zealander"],"Japonya":["Japon","Japanese"],"Çin":["Çinli","Chinese"],"Güney Kore":["Koreli","Korean"],
+  "Filipinler":["Filipinli","Filipino"],"Hırvatistan":["Hırvat","Croatian"],"Bosna-Hersek":["Boşnak","Bosnian"],"Karadağ":["Karadağlı","Montenegrin"],"Letonya":["Letonyalı","Latvian"],
+  "Estonya":["Estonyalı","Estonian"],"Polonya":["Polonyalı","Polish"],"Çekya":["Çek","Czech"],"Ukrayna":["Ukraynalı","Ukrainian"],"Gürcistan":["Gürcü","Georgian"],
+  "Azerbaycan":["Azerbaycanlı","Azerbaijani"],"Portekiz":["Portekizli","Portuguese"],"Hollanda":["Hollandalı","Dutch"],"Belçika":["Belçikalı","Belgian"],"İngiltere":["İngiliz","English"],
+  "İrlanda":["İrlandalı","Irish"],"İsveç":["İsveçli","Swedish"],"Finlandiya":["Finli","Finnish"],"Avusturya":["Avusturyalı","Austrian"],"İsviçre":["İsviçreli","Swiss"],
+  "Macaristan":["Macar","Hungarian"],"Romanya":["Romen","Romanian"],"Bulgaristan":["Bulgar","Bulgarian"],"Nijerya":["Nijeryalı","Nigerian"],"Senegal":["Senegalli","Senegalese"],
+  "Mısır":["Mısırlı","Egyptian"],"Fas":["Faslı","Moroccan"],"Tunus":["Tunuslu","Tunisian"],"İran":["İranlı","Iranian"],"Lübnan":["Lübnanlı","Lebanese"],
+  "Ürdün":["Ürdünlü","Jordanian"],"Kazakistan":["Kazak","Kazakh"],"Dominik Cumhuriyeti":["Dominikli","Dominican"]};
+const demOf = k => NAT_DEM[k] ? Lg(NAT_DEM[k][0], NAT_DEM[k][1]) : tname(k);
+/* 11 Ara 2026 (kullanıcı: "o ülkelerin olduğu ligler de olsun, lig de seçelim"): kariyerin başladığı ülke (S.lgNat). Mahalle ve Bölgesel ligler sokak takımları,
+   2. Lig ve 1. Lig o ülkenin şehirlerinin takımları (adlar uydurma: şehir + lakap); Avrupa ve Amerika ligleri herkes için aynı. */
+const LG_CITY = {
+  "Almanya":["Berlin","Münih","Hamburg","Köln","Frankfurt","Stuttgart","Düsseldorf","Dortmund","Leipzig","Bremen","Dresden","Hannover","Nürnberg","Bonn","Mannheim","Ulm","Bamberg",
+    "Oldenburg","Ludwigsburg","Würzburg","Göttingen","Chemnitz","Braunschweig","Heidelberg","Rostock","Jena","Vechta","Kiel"],
+  "İspanya":["Madrid","Barselona","Valensiya","Sevilla","Malaga","Bilbao","Zaragoza","Vitoria","Murcia","Granada","Tenerife","Gran Canaria","Badalona","Manresa","Girona","Palma","Santander",
+    "Burgos","Valladolid","Oviedo","Lleida","Leon","Caceres","Cordoba","Almeria","Alicante","Salamanca","Huelva"],
+  "İtalya":["Milano","Roma","Bologna","Torino","Napoli","Venedik","Floransa","Cenova","Varese","Brescia","Trento","Sassari","Pesaro","Cremona","Reggio Emilia","Treviso","Tortona",
+    "Verona","Udine","Cantu","Trieste","Pistoia","Bergamo","Rimini","Forli","Ferrara","Bari","Palermo"],
+  "Fransa":["Paris","Lyon","Marsilya","Monako","Nantes","Strazburg","Bordeaux","Lille","Nice","Limoges","Le Mans","Dijon","Cholet","Pau","Nanterre","Bourg","Le Havre",
+    "Rouen","Orleans","Tours","Nancy","Reims","Brest","Toulouse","Montpellier","Rennes","Grenoble","Antibes"],
+  "Yunanistan":["Atina","Pire","Selanik","Patras","Larissa","Heraklion","Volos","Kavala","Rodos","Korfu","Lamia","Kalamata","Ioannina","Hanya","Trikala","Serres","Kozani",
+    "Drama","İskeçe","Gümülcine","Kastoria","Veria","Katerini","Agrinio","Tripoli","Halkida","Sparta","Nafplio"],
+  "Sırbistan":["Belgrad","Novi Sad","Niş","Kragujevac","Subotica","Zrenjanin","Pancevo","Cacak","Kraljevo","Smederevo","Valjevo","Sabac","Leskovac","Uzice","Vrsac","Sombor","Zemun",
+    "Novi Pazar","Pirot","Zajecar","Krusevac","Jagodina","Loznica","Bor","Kikinda","Sremska Mitrovica","Vranje","Obrenovac"],
+  "Litvanya":["Vilnius","Kaunas","Klaipeda","Siauliai","Panevezys","Alytus","Marijampole","Mazeikiai","Jonava","Utena","Kedainiai","Telsiai","Taurage","Ukmerge","Visaginas","Palanga","Plunge",
+    "Kretinga","Silute","Radviliskis","Druskininkai","Rokiskis","Birzai","Elektrenai","Gargzdai","Jurbarkas","Prienai","Raseiniai"],
+  "ABD":["Seattle","Portland","San Diego","Las Vegas","Kansas City","St. Louis","Pittsburgh","Baltimore","Cincinnati","Nashville","Louisville","Columbus","Omaha","Albuquerque","Tucson","Buffalo","Richmond",
+    "Boise","Spokane","Fresno","Reno","Tulsa","Wichita","Des Moines","Madison","Syracuse","Raleigh","Savannah"]
+};
+const LG_NICK = [["Kartalları","Eagles","🦅"],["Kurtları","Wolves","🐺"],["Aslanları","Lions","🦁"],["Ejderleri","Dragons","🐉"],["Ayıları","Bears","🐻"],["Fırtınası","Storm","🌪"],
+  ["Yıldızları","Stars","⭐"],["Şimşekleri","Thunder","⚡"],["Dalgaları","Waves","🌊"],["Alevleri","Flames","🔥"],["Kaplanları","Tigers","🐅"],["Baykuşları","Owls","🦉"],["Boğaları","Bulls","🐂"],
+  ["Şövalyeleri","Knights","🛡"],["Kralları","Kings","👑"],["Rüzgârı","Wind","🌬"],["Kuleleri","Towers","🗼"],["Atları","Stallions","🐎"],["Güneşi","Sun","☀"],["Kalesi","Fortress","🏰"],
+  ["Yelkenlileri","Sailors","⛵"],["Horozları","Roosters","🐓"],["Elmasları","Diamonds","💎"],["Savaşçıları","Battlers","⚔"],["Buzulları","Glaciers","❄"],["Yaprakları","Leaves","🍃"]];
+const LG_PAL = [["#d71920","#f4f4f4"],["#0b2a5b","#ffd200"],["#00843d","#f4f4f4"],["#17181f","#f28c28"],["#5b2d8e","#f4f4f4"],["#004d98","#d71920"],["#ffd200","#17181f"],
+  ["#7a1631","#3fa9f5"],["#f28c28","#0b2a5b"],["#3fa9f5","#f4f4f4"],["#0a8f3c","#ffd200"],["#e2001a","#17181f"],["#1b2f6b","#f4f4f4"],["#17181f","#f4f4f4"],["#a50044","#ffd200"],
+  ["#00a3a1","#17181f"],["#f4f4f4","#d71920"],["#4b7f2a","#f4f4f4"],["#c4ced4","#0b2a5b"],["#ff6b9a","#17181f"]];
+const LG_NATS = ["Türkiye", ...Object.keys(LG_CITY)];
+const TR_TIER = [TEAMS[2].slice(), TEAMS[3].slice()];   // Türkiye'nin el yapımı 2. ve 1. lig takımları
+function setLgNat(c){   // TEAMS[2] ve TEAMS[3]'ü seçilen ülkenin takımlarıyla doldurur (uzunluklar aynı kalır, kayıttaki lgT bozulmaz)
+  const cities = LG_CITY[c];
+  if(!cities){ TEAMS[2] = TR_TIER[0].slice(); TEAMS[3] = TR_TIER[1].slice(); TCOL_C = null; return; }
+  const ci = LG_NATS.indexOf(c), mk = (city, i) => { const n = LG_NICK[(i*7 + ci*3) % LG_NICK.length], nm = `${city} ${n[0]}`;
+    const en = `${city} ${n[1]}`; TEAM_EN[nm] = en; TEAM_COL[nm] = LG_PAL[(i*3 + ci*5) % LG_PAL.length]; TEAM_EM[nm] = n[2]; return nm; };
+  TEAMS[3] = cities.slice(0, TR_TIER[1].length).map((x, i) => mk(x, i));
+  TEAMS[2] = cities.slice(TR_TIER[1].length, TR_TIER[1].length + TR_TIER[0].length).map((x, i) => mk(x, i + 17));
+  TCOL_C = null;
+}
 const setNat = () => { NAT = (S && S.nation && ALL_NAT.some(n => n[0] === S.nation)) ? S.nation : "Türkiye"; };
 NATIONS.forEach(n => { TEAM_EN[n[0]] = n[1]; TEAM_COL[n[0]] = [n[2], n[3]]; TEAM_EM[n[0]] = "🌍"; });
 /* 11 Ara 2026 (kullanıcı: "maçlar her hafta olsun, sezon aralarla uzasın; takımım üst lige yükselsin, küme düşme de olsun"):
@@ -1537,7 +1619,7 @@ const SIG_SHOE = 7;
 const STREET_SHOE = {get nm(){ return Lg("Sokak","Street"); }, c:["#24479a","#ff8a1a","#ff8a1a"]};
 const ACC = [
   {id:"ayakkabi", ic:"shoe", img:"sneaker", get nm(){ return Lg("Ayakkabı","Sneakers"); }, shoes:true},
-  {id:"bandana", ic:"ribbon", img:"headband", price:250, get nm(){ return Lg("Bandana","Headband"); }, get models(){ return [Lg("Düz","Plain"), Lg("Çizgili","Striped"), Lg("Puantiyeli","Dotted")]; }},
+  {id:"bandana", ic:"ribbon", img:"headband", price:250, get nm(){ return Lg("Bandana","Headband"); }, get models(){ return [Lg("Düz","Plain"), Lg("Çizgili","Striped"), Lg("Kenarlı","Trimmed")]; }},
   {id:"bileklik", ic:"gem", img:"wristband", price:150, get nm(){ return Lg("Bileklik","Wristbands"); }, get models(){ return [Lg("İnce","Thin"), Lg("Kalın","Thick"), Lg("Çizgili","Striped")]; }},
   {id:"corap", ic:"runner", img:"socks", price:200, get nm(){ return Lg("Uzun Çorap","Tall Socks"); }},
 ];
@@ -1716,6 +1798,7 @@ function load(){
   let s = null;
   try{ s = JSON.parse(String(localStorage.getItem(SAVE_KEY)).replace(/Tel Aviv Sarıları/g, "Zagreb Ejderleri")); }catch(e){}   // 11 Ara 2026 (kullanıcı): takımın adı değişti, eski kayıtlarda da
   if(s && s.skills){
+    setLgNat(s.lgNat);   // 11 Ara 2026: kariyerin ülkesi (2. ve 1. lig takımları)
     if(s.name == null) s._legacy = true;            // isimsiz eski kayıt: devam ederken oyuncu düzenlenir
     const d = newCareer();
     for(const k in d) if(s[k] == null) s[k] = d[k]; // eski kayıtları yeni alanlarla tamamla
@@ -1741,7 +1824,7 @@ function load(){
     }
     s._shop15 = true;
     s.league = clamp(s.league|0, 0, LEAGUES.length - 1);
-    { const li = TEAMS.findIndex(l => l.includes(s.team)); if(li >= 0) s.league = li; }   // v1.4: Bölgesel Lig geri geldi, lig sırası kaydı takıma göre bulunur
+    { const LL = Array.isArray(s.lgT) && s.lgT.length === TEAMS.length ? s.lgT : TEAMS, li = LL.findIndex(l => Array.isArray(l) && l.includes(s.team)); if(li >= 0) s.league = li; }   // v1.4: Bölgesel Lig geri geldi, lig sırası kaydı takıma göre bulunur
     const inLg = Array.isArray(s.lgT) && s.lgT[s.league] ? s.lgT[s.league] : TEAMS[s.league];   // 11 Ara 2026: takımlar lig değiştirebilir (lgT)
     if(!inLg.includes(s.team)) s.team = TEAMS.flat().includes(s.team) ? s.team : TEAMS[s.league][hashStr(String(s.team)) % TEAMS[s.league].length];   // v1.3: lig ve takım adları yenilendi
     if(!s.nat) s.nat = {pts:0, caps:0, calls:0};
@@ -2237,8 +2320,8 @@ function playerCard(p, help){
   return `<div class="pcard" data-tier="${tc}">
     <div class="pc-num">${p.num}</div>
     <div class="pc-left"${help ? ` data-act="skillhelp" role="button"` : ""}><b class="ovr">${o}</b><small>${Lg("YETENEK","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
-    ${avatar(p.skin, teamColors(p.team), p.num, p.acc)}
-    <div class="pc-name"><b>${esc(p.name)}</b><small>${crest(p.team,16)} ${tname(p.team)} · ${Lg(`${p.age} yaş`, `age ${p.age}`)}</small></div>
+    ${avatar(p.skin, p.noTeam ? ["#3a4157", "#f4f4f4"] : teamColors(p.team), p.num, p.acc)}
+    <div class="pc-name"><b>${esc(p.name)}</b><small>${p.noTeam ? `${flagSvg(p.team, 16)} ${tname(p.team)}` : `${crest(p.team,16)} ${tname(p.team)}`} · ${Lg(`${p.age} yaş`, `age ${p.age}`)}</small></div>
     <div class="pc-attrs">${attrs.map(([k,v])=>`<div><b>${Math.floor(v)}</b><small>${k}</small></div>`).join("")}</div>
   </div>`;
 }
@@ -2658,11 +2741,13 @@ const DEFAULT_NAME = "Orkun Ege";   // v0.15: girişteki varsayılan isim (kulla
 function openCreate(mode){
   createMode = mode;
   C = mode === "edit" ? {name: S.name === "Oyuncu" || S.name === "Player" ? DEFAULT_NAME : S.name, num:S.num, skin:S.skin, style:S.style}
-                      : {name: DEFAULT_NAME, num:4, skin:SKINS[2], style:"sutor", nation:"Türkiye"};   // zar düğmesi yine rastgele isim verir
+                      : {name: DEFAULT_NAME, num:4, skin:SKINS[2], style:"sutor", nation:"Türkiye", lgNat:"Türkiye"};   // zar düğmesi yine rastgele isim verir
   $("cTitle").textContent = mode === "edit" ? Lg("OYUNCUNU DÜZENLE","EDIT PLAYER") : Lg("OYUNCUNU OLUŞTUR","CREATE YOUR PLAYER");
   $("cGo").textContent = mode === "edit" ? Lg("KAYDET","SAVE") : Lg("KARİYERE BAŞLA","START CAREER");
   $("cStyleField").style.display = mode === "edit" ? "none" : ""; $("cNatField").style.display = mode === "edit" ? "none" : "";
-  $("cNat").innerHTML = ALL_NAT.map(n => `<button data-nat="${n[0]}">${crest(n[0], 20)}${tname(n[0])}</button>`).join("");
+  const nOpts = ALL_NAT.map(n => [n[0], demOf(n[0])]).sort((a, b) => a[0] === "Türkiye" ? -1 : b[0] === "Türkiye" ? 1 : a[1].localeCompare(b[1], LANG === "en" ? "en" : "tr"));
+  $("cNat").innerHTML = nOpts.map(([k, t]) => `<option value="${k}">${t}</option>`).join("");
+  $("cLg").innerHTML = LG_NATS.map(k => `<option value="${k}">${tname(k)}</option>`).join("");
   $("cName").value = C.name;
   $("cSkin").innerHTML = SKINS.map(s=>`<button data-skin="${s}" style="--c:${s}" aria-label="Ten rengi"></button>`).join("");
   $("cStyle").innerHTML = Object.entries(STYLES).map(([k,s])=>`<button data-style="${k}"><span>${emo(s.ic, "")}</span><b>${s.nm}</b><small>${s.desc}</small></button>`).join("");
@@ -2671,13 +2756,17 @@ function openCreate(mode){
 function renderCreate(){
   const p = createMode === "edit" ? {...S, num:C.num, skin:C.skin} : newCareer(C);
   p.name = C.name.trim() || Lg("Oyuncu","Player");
+  if(createMode !== "edit"){ p.noTeam = true; p.team = C.lgNat; }   // 11 Ara 2026 (kullanıcı: "yeni kariyerde Mahalle Kartalları görünüyor"): takım seçmelerden sonra belli olur
   $("cPreview").innerHTML = playerCard(p);
   $("cNum").textContent = C.num;
   document.querySelectorAll("#cSkin button").forEach(b=>b.classList.toggle("on", b.dataset.skin === C.skin));
   document.querySelectorAll("#cStyle button").forEach(b=>b.classList.toggle("on", b.dataset.style === C.style));
-  document.querySelectorAll("#cNat button").forEach(b=>b.classList.toggle("on", b.dataset.nat === C.nation));
+  if(createMode !== "edit"){ $("cNat").value = C.nation; $("cLg").value = C.lgNat; $("cNatCr").innerHTML = flagSvg(C.nation, 24); $("cLgCr").innerHTML = flagSvg(C.lgNat, 24); }
 }
 $("cName").addEventListener("input", e=>{ C.name = e.target.value; renderCreate(); });
+$("cNat").addEventListener("change", e=>{ const was = C.nation; C.nation = e.target.value;   // lig, milliyetle aynıysa milliyeti izler (ülkenin ligi varsa)
+  if(C.lgNat === was || C.lgNat === "Türkiye") C.lgNat = LG_NATS.includes(C.nation) ? C.nation : C.lgNat; SFX.tap(); renderCreate(); });
+$("cLg").addEventListener("change", e=>{ C.lgNat = e.target.value; SFX.tap(); renderCreate(); });
 function finishCreate(){
   const name = (C.name.trim() || randomName()).slice(0, 16);
   if(createMode === "edit"){
@@ -2685,6 +2774,7 @@ function finishCreate(){
     save(); enterHub(); toast(Lg("✓ Oyuncu güncellendi","✓ Player updated"), "good"); return;
   }
   S = newCareer({...C, name}); S.evalWait = 1; S.tryWait = 1; S.tutAsked = 1; S.nation = C.nation || "Türkiye"; setNat();
+  S.lgNat = LG_NATS.includes(C.lgNat) ? C.lgNat : "Türkiye"; setLgNat(S.lgNat); delete S.lgT;
   S.team = pick(lgT(0));   // 11 Ara 2026 (kullanıcı: "her başlangıçta aynı takıma atmasın, rastgele versin")   // 10 Ara 2026: koç ilk antrenmanına göre takıma yerleştirir · 11 Ara 2026: önce zorunlu seçmeler, sonra transfer
   save(); enterHub(); setTab("vHub");
   tryIntro();
@@ -3419,7 +3509,7 @@ function doBuy(id, r){
 let DOL = null;
 function openDolap(id){
   const a = ACC.find(x => x.id === id), st = S.acc[id] || {};
-  DOL = {id, m:a.shoes && !st.on ? -1 : st.m || 0, c:st.c ?? 2, pl:accLv(id)};
+  DOL = {id, m:a.shoes && !st.on ? -1 : st.m || 0, c:st.c ?? 2, pl:accLv(id), off:!a.shoes && st.c != null && !st.on};
   showSheet(`<div id="dolap"></div>`, [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {cls:"dolap", top:`<span class="tag yellow">${Lg("DOLAP","LOCKER")}</span>`,
     onShow: box => { const el = box.querySelector("#dolap"); renderDolap(el); el.addEventListener("click", e => dolapClick(e, el)); }});
 }
@@ -3427,7 +3517,7 @@ function dolapAcc(){   // önizlemede giyilenler: kayıttakiler + seçili olan (
   const p = {}; for(const k in S.acc) p[k] = {...S.acc[k]};
   const o = S.acc[DOL.id]; p[DOL.id] = {...(p[DOL.id] || {}), on:true, m:DOL.m, c:DOL.c, lv:DOL.pl || 1};
   if(!o || o.c !== DOL.c) delete p[DOL.id].tc;   // denenen yeni renk: takım rengiyse şimdiki takımınki
-  if(DOL.m < 0) p[DOL.id].on = false;   // Sokak (varsayılan) ayakkabı   // v1.6: kilitli renk/seviye de önizlemede denenir
+  if(DOL.m < 0 || DOL.off) p[DOL.id].on = false;   // 11 Ara 2026 (kullanıcı: "çorabı çıkar deyince görselde hâlâ üstünde kalıyor"): çıkarılan aksesuar önizlemede de çıkar   // Sokak (varsayılan) ayakkabı   // v1.6: kilitli renk/seviye de önizlemede denenir
   return p;
 }
 function renderDolap(el){
@@ -3460,21 +3550,21 @@ function dolapClick(e, el){
   const b = e.target.closest("button"); if(!b || b.disabled) return;
   const a = ACC.find(x => x.id === DOL.id), st = S.acc[DOL.id];
   // 11 Ara 2026 (kullanıcı: "bandanada satın aldığım değil son baktığım kafamda kaldı"): model/renk seçmek yalnızca önizler; kayda TAK / BU RENGİ AL ile geçer
-  if(b.dataset.dm != null){ DOL.m = +b.dataset.dm; SFX.tap(); }
-  else if(b.dataset.dc != null){ DOL.c = +b.dataset.dc; const lv = st ? accLv(a.id) : 1; DOL.pl = Math.max(accNeed(DOL.c), Math.min(DOL.pl || 1, lv)); SFX.tap(); }
+  if(b.dataset.dm != null){ DOL.m = +b.dataset.dm; DOL.off = false; SFX.tap(); }
+  else if(b.dataset.dc != null){ DOL.c = +b.dataset.dc; DOL.off = false; const lv = st ? accLv(a.id) : 1; DOL.pl = Math.max(accNeed(DOL.c), Math.min(DOL.pl || 1, lv)); SFX.tap(); }
   else if(b.dataset.dact === "paint"){ const pr = paintPr(a); if(!st || S.money < pr) return; S.money -= pr;
-    Object.assign(st, {on:true, m:DOL.m, c:DOL.c, tc:ACC_COLS[DOL.c] === "team" ? teamColors(S.team)[0] : undefined}); SFX.buy(); buzz(15); renderCareer(); }
+    Object.assign(st, {on:true, m:DOL.m, c:DOL.c, tc:ACC_COLS[DOL.c] === "team" ? teamColors(S.team)[0] : undefined}); DOL.off = false; SFX.buy(); buzz(15); renderCareer(); }
   else if(b.dataset.dact === "buy"){
     const pr = a.shoes ? (SHOES[DOL.m] || {price:0}).price : a.price; if(S.money < pr || (a.shoes && SHOES[DOL.m].sig)) return;
     S.money -= pr;
     if(a.shoes){ S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; S.acc.ayakkabi.own = [...new Set([...(S.acc.ayakkabi.own || []), DOL.m])]; Object.assign(S.acc.ayakkabi, {on:true, m:DOL.m}); }
-    else { if(accNeed(DOL.c) > 1) DOL.c = 2; DOL.pl = 1; S.acc[DOL.id] = {on:true, m:DOL.m, c:DOL.c, tc:ACC_COLS[DOL.c] === "team" ? teamColors(S.team)[0] : undefined}; }
+    else { if(accNeed(DOL.c) > 1) DOL.c = 2; DOL.pl = 1; DOL.off = false; S.acc[DOL.id] = {on:true, m:DOL.m, c:DOL.c, tc:ACC_COLS[DOL.c] === "team" ? teamColors(S.team)[0] : undefined}; }
     if(a.shoes && SHOES[DOL.m].c === "team") S.acc.ayakkabi.tc = teamColors(S.team).slice();
     addNews("👟", () => Lg(`${a.nm}${a.shoes ? ` (${SHOES[DOL.m].nm})` : ""} aldın. Tarzın taraftarın gözünden kaçmayacak.`, `You bought ${a.nm}${a.shoes ? ` (${SHOES[DOL.m].nm})` : ""}. The fans will notice your style.`));
     SFX.buy(); buzz(15); renderCareer();
   }
-  else if(b.dataset.dact === "on"){ Object.assign(st, {on:true, m:DOL.m}); if(!a.shoes) DOL.c = st.c; SFX.tap(); renderCareer(); }
-  else if(b.dataset.dact === "off"){ st.on = false; if(a.shoes) DOL.m = -1; SFX.tap(); renderCareer(); }
+  else if(b.dataset.dact === "on"){ Object.assign(st, {on:true, m:DOL.m}); if(!a.shoes) DOL.c = st.c; DOL.off = false; SFX.tap(); renderCareer(); }
+  else if(b.dataset.dact === "off"){ st.on = false; if(a.shoes) DOL.m = -1; else DOL.off = true; SFX.tap(); renderCareer(); }
   else if(b.dataset.dact === "street"){ if(st) st.on = false; SFX.tap(); renderCareer(); }
   save(); renderDolap(el);
 }
@@ -3605,7 +3695,6 @@ document.addEventListener("click", e=>{
   else if(ds.num){ C.num = ((C.num - 1 + (+ds.num) + 99) % 99) + 1; SFX.tap(); renderCreate(); }
   else if(ds.skin){ C.skin = ds.skin; SFX.tap(); renderCreate(); }
   else if(ds.style){ C.style = ds.style; SFX.tap(); renderCreate(); }
-  else if(ds.nat){ C.nation = ds.nat; SFX.tap(); renderCreate(); }
   else if(ds.quest != null) claimQuest(+ds.quest, r);
   else if(ds.tl != null) tblPick(+ds.tl);
   else if(ds.act) doAct(ds.act, r, ds);
@@ -4470,7 +4559,10 @@ function releaseQuality(v){
 
 /* 11 Ara 2026 DENGE (kullanıcı: ölçüm sonrası "evet, ayarla"): ölçümde orta seviye oyuncu Amerika Ligi'nde açık şutta %82, antrenmanda neredeyse her tekrarı başarıyordu.
    drillK: antrenmanın kaçıncı tekrarı (0, 1, 2); 2. ve 3. tekrarda sapma artar, yeşil daralır. Üst liglerde MÜKEMMEL bırakışın nişan yardımı azalır (lgDiff). */
-const drillK = () => M && M.drill && !M.free && !M.tut && !M.tryout && M.drill.k !== "ft" ? Math.max(0, (M.drill.n || 1) - 1) : 0;
+/* 11 Ara 2026 (kullanıcı: "alıştırmada yeşil çok küçülüyor; 2. ligde falan o seviyeye gelsin, ilk başlarda normal olsun, azar azar artsın"):
+   tekrar zorluğu kariyerle büyür: Mahalle'nin ilk haftasında 0, Bölgesel Lig'de yarısı, 2. Lig'den itibaren tamamı. */
+const drillProg = () => !S ? 0 : clamp(((S.league || 0) + Math.min(0.9, ((S.week || 1) - 1)/SEASON_GAMES))/2, 0, 1);
+const drillK = () => M && M.drill && !M.free && !M.tut && !M.tryout && M.drill.k !== "ft" ? Math.max(0, (M.drill.n || 1) - 1)*drillProg() : 0;
 function shotError(){
   const sk = S.skills, T = SHOT_TUNE;
   let err = T.base * (1 - rangeSkill()/T.baseK);   // üçlükte temel sapma da çoğunlukla Üçlük Menzili'ne bağlı
@@ -4525,8 +4617,8 @@ function shoot(v, meter){
   else if(q.grade === "perfect"){ M.perfects++; perfectFx(M.ball.x, M.ball.y, Lg("MÜKEMMEL!","PERFECT!")); }
   else if(q.grade === "good" || q.grade === "goodHi") pop(Lg("İYİ","GOOD"), px, py, "#cde86b");
   else if(q.grade === "weak") pop(Lg("ZAYIF","WEAK"), px, py, "#ffcc4d");
+  else if(hard) pop(Lg("ÇOK SERT","TOO HARD"), px, py, "#ff5470");   // 11 Ara 2026 (kullanıcı: "aynı anda hem çok sert hem mükemmel diyor"): eskiden MÜKEMMEL'den sonra da yazıyordu
   if(q.grade === "good" || q.grade === "weak") waitGreen();
-  else pop(Lg("ÇOK SERT","TOO HARD"), px, py, "#ff5470");
   $("hint").textContent = "";
 }
 
@@ -5571,7 +5663,26 @@ function drawCrowdFlags(){   // milli maç: taraftarların bir kısmı bayrak sa
   }
 }
 const FLAGS = {"Yunanistan":["h","#0d5eaf","#f4f4f4","#0d5eaf","#f4f4f4","#0d5eaf"], "Sırbistan":["h","#c6363c","#0c4076","#f4f4f4"], "İspanya":["h","#c60b1e","#ffc400","#ffc400","#c60b1e"],
-  "Fransa":["v","#0055a4","#f4f4f4","#ef4135"], "Litvanya":["h","#fdb913","#006a44","#c1272d"], "Slovenya":["h","#f4f4f4","#005ce5","#ed1c24"], "İtalya":["v","#009246","#f4f4f4","#ce2b37"], "Almanya":["h","#17181f","#dd0000","#ffce00"]};
+  "Fransa":["v","#0055a4","#f4f4f4","#ef4135"], "Litvanya":["h","#fdb913","#006a44","#c1272d"], "Slovenya":["h","#f4f4f4","#005ce5","#ed1c24"], "İtalya":["v","#009246","#f4f4f4","#ce2b37"], "Almanya":["h","#17181f","#dd0000","#ffce00"],
+  "ABD":["h","#b22234","#f4f4f4","#b22234","#f4f4f4","#0a3161"], "Kanada":["v","#d80621","#f4f4f4","#d80621"], "Brezilya":["h","#009c3b","#ffdf00","#009c3b"], "Arjantin":["h","#74acdf","#f4f4f4","#74acdf"],
+  "Meksika":["v","#006847","#f4f4f4","#ce1126"], "Porto Riko":["h","#ed0000","#f4f4f4","#0050f0"], "Avustralya":["h","#012169","#012169","#ffcd00"], "Yeni Zelanda":["h","#17181f","#f4f4f4","#17181f"],
+  "Japonya":["h","#f4f4f4","#bc002d","#f4f4f4"], "Çin":["h","#de2910","#ffde00","#de2910"], "Güney Kore":["h","#f4f4f4","#cd2e3a","#0047a0","#f4f4f4"], "Filipinler":["h","#0038a8","#ce1126"],
+  "Hırvatistan":["h","#ff0000","#f4f4f4","#171796"], "Bosna-Hersek":["v","#002395","#fecb00","#002395"], "Karadağ":["h","#c40308","#d4af37","#c40308"], "Letonya":["h","#9e3039","#9e3039","#f4f4f4","#9e3039","#9e3039"],
+  "Estonya":["h","#0072ce","#17181f","#f4f4f4"], "Polonya":["h","#f4f4f4","#dc143c"], "Çekya":["h","#f4f4f4","#11457e","#d7141a"], "Ukrayna":["h","#0057b7","#ffd700"],
+  "Gürcistan":["h","#f4f4f4","#ff0000","#f4f4f4"], "Azerbaycan":["h","#00b5e2","#ef3340","#509e2f"], "Portekiz":["v","#006600","#ff0000","#ff0000"], "Hollanda":["h","#ae1c28","#f4f4f4","#21468b"],
+  "Belçika":["v","#17181f","#fdda24","#ef3340"], "İngiltere":["h","#f4f4f4","#ce1124","#f4f4f4"], "İrlanda":["v","#169b62","#f4f4f4","#ff883e"], "İsveç":["h","#006aa7","#fecc00","#006aa7"],
+  "Finlandiya":["h","#f4f4f4","#003580","#f4f4f4"], "Avusturya":["h","#ed2939","#f4f4f4","#ed2939"], "İsviçre":["h","#ff0000","#f4f4f4","#ff0000"], "Macaristan":["h","#cd2a3e","#f4f4f4","#436f4d"],
+  "Romanya":["v","#002b7f","#fcd116","#ce1126"], "Bulgaristan":["h","#f4f4f4","#00966e","#d62612"], "Nijerya":["v","#008751","#f4f4f4","#008751"], "Senegal":["v","#00853f","#fdef42","#e31b23"],
+  "Mısır":["h","#ce1126","#f4f4f4","#17181f"], "Fas":["h","#c1272d","#006233","#c1272d"], "Tunus":["h","#e70013","#f4f4f4","#e70013"], "İran":["h","#239f40","#f4f4f4","#da0000"],
+  "Lübnan":["h","#ed1c24","#f4f4f4","#ed1c24"], "Ürdün":["h","#17181f","#f4f4f4","#007a3d"], "Kazakistan":["h","#00afca","#fec50c","#00afca"], "Dominik Cumhuriyeti":["h","#002d62","#f4f4f4","#ce1126"]};
+// 11 Ara 2026: ülke seçiminde küçük bayrak (FLAGS şeritlerinden; Türkiye ay-yıldızlı)
+function flagSvg(nm, w = 26){
+  const h = Math.round(w*0.68), W = 30, H = 20; let b = "";
+  if(nm === "Türkiye") b = `<rect width="30" height="20" fill="#e30a17"/><circle cx="11.5" cy="10" r="5.6" fill="#fff"/><circle cx="13" cy="10" r="4.5" fill="#e30a17"/><circle cx="18.6" cy="10" r="2" fill="#fff"/>`;
+  else { const f = FLAGS[nm] || ["h", ...(TEAM_COL[nm] || ["#888", "#ccc"])], n = f.length - 1;
+    for(let i = 0; i < n; i++) b += f[0] === "h" ? `<rect y="${(H*i/n).toFixed(2)}" width="${W}" height="${(H/n + 0.3).toFixed(2)}" fill="${f[i + 1]}"/>` : `<rect x="${(W*i/n).toFixed(2)}" width="${(W/n + 0.3).toFixed(2)}" height="${H}" fill="${f[i + 1]}"/>`; }
+  return `<svg class="flag" width="${w}" height="${h}" viewBox="0 0 30 20" aria-hidden="true"><clipPath id="fg"><rect width="30" height="20" rx="3"/></clipPath><g clip-path="url(#fg)">${b}</g><rect x=".5" y=".5" width="29" height="19" rx="2.6" fill="none" stroke="rgba(255,255,255,.35)"/></svg>`;
+}
 function drawFlag(x, y, w, h, nm, ph){
   ctx.save(); ctx.translate(x, y); ctx.transform(1, Math.sin(ph)*0.14, 0, 1, 0, 0);
   if(nm === "Türkiye"){ ctx.fillStyle = "#e30a17"; ctx.fillRect(0, 0, w, h); ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(w*0.38, h/2, h*0.3, 0, Math.PI*2); ctx.fill();
@@ -6320,11 +6431,14 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
     ctx.moveTo(x-9, y-112); ctx.quadraticCurveTo(x-15, y-111 + wv*0.4, x-20, y-106 + wv); ctx.lineTo(x-18, y-104 + wv); ctx.quadraticCurveTo(x-13, y-107, x-9, y-108.5); ctx.fill();
     ctx.beginPath(); ctx.moveTo(x-9, y-110.5); ctx.quadraticCurveTo(x-14, y-106, x-17, y-100 - wv*0.6); ctx.lineTo(x-15, y-99 - wv*0.6); ctx.quadraticCurveTo(x-12, y-105, x-8.5, y-108); ctx.fill();
     ctx.beginPath(); ctx.moveTo(x-10.6, y-114); ctx.quadraticCurveTo(x, y-116.5, x+10.6, y-114); ctx.lineTo(x+10.4, y-108.6); ctx.quadraticCurveTo(x, y-111, x-10.4, y-108.6); ctx.closePath(); ctx.fill();   // bant
-    ctx.fillStyle = "rgba(0,0,0,.2)"; ctx.beginPath(); ctx.moveTo(x-10.4, y-110); ctx.quadraticCurveTo(x, y-112.4, x+10.4, y-110); ctx.lineTo(x+10.4, y-108.6); ctx.quadraticCurveTo(x, y-111, x-10.4, y-108.6); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(x-9, y-114); ctx.quadraticCurveTo(x, y-116, x+9, y-114); ctx.stroke();
-    if(bm === 1){ ctx.strokeStyle = dark; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x-10.5, y-111.6); ctx.quadraticCurveTo(x, y-114, x+10.5, y-111.6); ctx.stroke(); }   // çizgili
-    if(bm === 2){ ctx.fillStyle = dark; for(const dx of [-7, -2.5, 2.5, 7]){ ctx.beginPath(); ctx.arc(x + dx, y - 112 - (1 - Math.abs(dx)/10)*1.4, 0.85, 0, Math.PI*2); ctx.fill(); } }   // puantiyeli
-    if(bm === 0){ ctx.fillStyle = dark; ctx.globalAlpha = .8; ctx.beginPath(); ctx.arc(x + 3, y - 112.6, 1.1, 0, Math.PI*2); ctx.fill(); ctx.globalAlpha = 1; }   // logo
+    /* 11 Ara 2026 (kullanıcı: "puantiyeli ve düz bandananın tasarımı çirkin"): nokta ve logo kalktı. Bandın üst ve alt kenarı arasında şeritler:
+       Düz: kumaş gölgesi + üst parlaklık · Çizgili: ortada şerit · Kenarlı: üstte ve altta ince kontrast şerit (eski Puantiyeli). */
+    const strip = (t0, t1, col) => { const L = (a, b, t) => a + (b - a)*t; ctx.fillStyle = col; ctx.beginPath();
+      ctx.moveTo(x-10.55, L(y-114, y-108.6, t0)); ctx.quadraticCurveTo(x, L(y-116.5, y-111, t0), x+10.55, L(y-114, y-108.6, t0));
+      ctx.lineTo(x+10.45, L(y-114, y-108.6, t1)); ctx.quadraticCurveTo(x, L(y-116.5, y-111, t1), x-10.45, L(y-114, y-108.6, t1)); ctx.closePath(); ctx.fill(); };
+    strip(0.68, 1, "rgba(0,0,0,.2)"); strip(0, 0.2, "rgba(255,255,255,.24)");
+    if(bm === 1) strip(0.4, 0.6, dark);   // çizgili
+    if(bm === 2){ strip(0.04, 0.24, dark); strip(0.76, 0.96, dark); }   // kenarlı
     ctx.fillStyle = bc; ctx.beginPath(); ctx.ellipse(x - 10, y - 111, 2.6, 3.1, -0.3, 0, Math.PI*2); ctx.fill();   // arkadaki düğüm
     ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.beginPath(); ctx.ellipse(x - 10.4, y - 110.2, 1.6, 2, -0.3, 0, Math.PI*2); ctx.fill();
     glOff();
