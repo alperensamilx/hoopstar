@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Next Star Basketball · Giriş Animasyonu (taslak)</title>
+<title>Next Star Basketball · Hikâye</title>
 <style>
   html,body{margin:0;height:100%;background:#05070f;overflow:hidden;font-family:-apple-system,"SF Pro Rounded","Segoe UI",Roboto,sans-serif}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
@@ -21,12 +21,16 @@
 <button id="again">↻ TEKRAR İZLE</button>
 <button id="skip">Geç ›</button>
 <script>
-/* Hoop Star: Street to Glory · giriş hikâyesi (taslak, ~38 sn)
+/* Next Star Basketball: Street to Glory · giriş hikâyesi (~44 sn)
    1) Akşamüstü, mahalle beton sahası  2) Çocuk eski topuyla gelir  3) İlk şut çembere çarpar
-   4) Gece olur, lamba yanar, yüzlerce şut  5) Ağır çekim: file!  6) Başlık                                */
+   4) Gece olur, lamba yanar, yüzlerce şut  5) Ağır çekim: file!
+   6) 11 Ara 2026 (kullanıcı: "hikâyeyi yeni konseptimize göre güncelleyelim"): tel örgünün yanında bir gözlemci izliyordu, çocuğu seçmelere çağırır
+   7) Başlık NEXT STAR BASKETBALL. Oyunda yeni kariyer seçmelerle başlar, geçince bir kulübe transfer olunur.
+   #auto&en ile İngilizce altyazı. */
+const EN = /(^|[#&])en($|&)/.test(location.hash.slice(1)), L = (tr, en) => EN ? en : tr;
 const cv = document.getElementById("c"), g = cv.getContext("2d"), W = 540, H = 960;
 const FLOOR = 760, RIM = {x:392, y:470, w:46}, BOARD = {x:446, y:388, h:96};
-const END = 38;
+const END = 44;
 let T0 = 0, run = false, ac = null, lastBounce = -1;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a)*k;
@@ -172,6 +176,34 @@ function crowdKids(k){   // sonda kenardan koşup gelen mahalle çocukları: yer
     g.fillStyle = "#111"; g.beginPath(); g.arc(0, -96, 11, Math.PI, Math.PI*2); g.fill();
     g.restore(); g.globalAlpha = 1; });
 }
+/* gözlemci: eşofmanlı, şapkalı, elinde not defteri; sola (çocuğa) bakar. k: 0 → 1 yürüyüp gelir; note: defteri kaldırır; wave: el sallar */
+function scout(x, o = {}){
+  const y = FLOOR, wk = o.walk || 0, sw = Math.sin(wk)*10, note = o.note || 0, wave = o.wave || 0;
+  shadow(x, 30, .3); g.lineCap = "round";
+  g.strokeStyle = "#20242e"; g.lineWidth = 11;
+  g.beginPath(); g.moveTo(x - 6, y - 84); g.lineTo(x - 7 + sw, y - 6); g.stroke();
+  g.beginPath(); g.moveTo(x + 6, y - 84); g.lineTo(x + 7 - sw, y - 6); g.stroke();
+  g.fillStyle = "#f2f2f2"; g.beginPath(); g.roundRect(x - 20 + sw, y - 8, 22, 8, 3); g.fill(); g.beginPath(); g.roundRect(x - 8 - sw, y - 8, 22, 8, 3); g.fill();
+  g.fillStyle = "#273a6b"; g.beginPath(); g.roundRect(x - 20, y - 160, 40, 82, 9); g.fill();            // eşofman üstü
+  g.fillStyle = "#e9edff"; g.fillRect(x - 2, y - 158, 4, 78);                                              // fermuar şeridi
+  g.strokeStyle = "#ffd166"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 6, y - 154); g.lineTo(x, y - 136); g.lineTo(x + 6, y - 154); g.stroke();   // düdük ipi
+  g.fillStyle = "#ffd166"; g.beginPath(); g.arc(x, y - 134, 3.5, 0, 7); g.fill();
+  // arka kol: not defteri tutar (göğüs hizasına kalkar)
+  g.strokeStyle = "#273a6b"; g.lineWidth = 10;
+  const nh = {x:lerp(x - 14, x - 22, note), y:lerp(y - 92, y - 128, note)};
+  g.beginPath(); g.moveTo(x - 12, y - 150); g.quadraticCurveTo(x - 24, y - 120, nh.x, nh.y); g.stroke();
+  g.save(); g.translate(nh.x - 6, nh.y); g.rotate(lerp(.2, -.25, note)); g.fillStyle = "#8a5a2b"; g.fillRect(-14, -20, 26, 34); g.fillStyle = "#fff"; g.fillRect(-11, -15, 20, 26);
+  g.fillStyle = "#9aa3b5"; for(let i = 0; i < 4; i++) g.fillRect(-8, -11 + i*6, 14, 1.6); g.fillStyle = "#c9ccd4"; g.fillRect(-6, -22, 10, 4); g.restore();
+  // ön kol: sallar
+  const wa = Math.sin(now*9)*.35*wave, hx = x + 12 + lerp(4, 6, wave), hy = y - lerp(96, 196, wave);
+  g.strokeStyle = "#273a6b"; g.beginPath(); g.moveTo(x + 12, y - 150); g.lineTo(lerp(x + 16, hx + Math.sin(wa)*14, wave), lerp(y - 96, hy, wave)); g.stroke();
+  g.fillStyle = "#7a4a2e"; g.beginPath(); g.arc(lerp(x + 16, hx + Math.sin(wa)*14, wave), lerp(y - 92, hy - 4, wave), 5.5, 0, 7); g.fill();
+  // baş, sakal, şapka (siperlik sola)
+  g.fillStyle = "#7a4a2e"; g.fillRect(x - 4, y - 170, 9, 12); g.beginPath(); g.arc(x, y - 184, 17, 0, 7); g.fill();
+  g.fillStyle = "#3a2a22"; g.beginPath(); g.arc(x, y - 180, 15, .2, Math.PI - .2); g.fill();
+  g.fillStyle = "#111"; g.beginPath(); g.arc(x - 8, y - 188, 2, 0, 7); g.fill();
+  g.fillStyle = "#c8102e"; g.beginPath(); g.arc(x, y - 192, 17, Math.PI, Math.PI*2); g.fill(); g.fillRect(x - 32, y - 194, 22, 5);
+}
 function shadowAt(x, j){ g.fillStyle = `rgba(0,0,0,${.25 - j/100})`; g.beginPath(); g.ellipse(x, j + 2, 14, 4, 0, 0, 7); g.fill(); }
 function caption(txt, k, y = 170, size = 30){
   if(k <= 0) return;
@@ -233,43 +265,52 @@ function frame(t){
   }
   else { kx = 190; ko.arm = 0; }
 
-  crowdKids(seg(t, 30.4, 31.2) - seg(t, 34, 35));
+  crowdKids(seg(t, 30.4, 31.2) - seg(t, 36.5, 37.5));
   hoop(net);
   if(t >= 1.4) kid(kx, ko);
+  // 6) gözlemci (31 → 38): sağdan yürüyüp gelir, not defterine yazar, sonra çocuğa el sallar
+  if(t > 31 && t < 38.2){ const k = seg(t, 31, 33.4), sx = lerp(W + 50, 330, 1 - (1 - k)*(1 - k));
+    g.globalAlpha = 1 - seg(t, 37.4, 38.2); scout(sx, {walk:k < 1 ? t*7 : 0, note:seg(t, 33.4, 34) - seg(t, 35.6, 36), wave:seg(t, 35.8, 36.3)}); g.globalAlpha = 1;
+    if(t > 35.9 && t < 37.6){ g.globalAlpha = fadeIO(t, 35.9, 37.6, .3); g.fillStyle = "#fff"; g.beginPath(); g.roundRect(252, FLOOR - 296, 150, 52, 18); g.fill();
+      g.beginPath(); g.moveTo(320, FLOOR - 246); g.lineTo(334, FLOOR - 226); g.lineTo(340, FLOOR - 246); g.fill();
+      g.fillStyle = "#1a1f2e"; g.font = "900 22px system-ui"; g.textAlign = "center"; g.fillText(L("Seçmeler!", "Tryout!"), 327, FLOOR - 263); g.globalAlpha = 1; } }
   if(bx != null){ if(by > FLOOR - 40) shadow(bx, 12, .25); ball(bx, by, 13, brot); }
   // sayaç (gece kesitleri)
   if(t > 17 && t < 26.5){ const n = Math.min(500, Math.round(lerp(1, 500, seg(t, 17, 26))));
     g.globalAlpha = fadeIO(t, 17, 26.5, .4); g.fillStyle = "rgba(0,0,0,.45)"; g.beginPath(); g.roundRect(W - 168, 220, 140, 46, 23); g.fill();
-    g.fillStyle = "#ffd86b"; g.font = "900 24px system-ui"; g.textAlign = "center"; g.fillText(`🏀 ${n} şut`, W - 98, 252); g.globalAlpha = 1; }
+    g.fillStyle = "#ffd86b"; g.font = "900 24px system-ui"; g.textAlign = "center"; g.fillText(`🏀 ${n} ${L("şut", "shots")}`, W - 98, 252); g.globalAlpha = 1; }
   g.restore();
 
   // altyazılar
-  caption("Her efsane bir yerden başlar...", fadeIO(t, .6, 4.4));
-  caption("Mahallenin eski beton sahası.", fadeIO(t, 5, 9.8));
-  caption("İlk şut...", fadeIO(t, 11, 13.2));
-  caption("...olmadı.", fadeIO(t, 13.6, 16.3));
-  caption("Ama vazgeçmedi.", fadeIO(t, 17.2, 21.5));
-  caption("Her akşam, lamba yanana kadar.", fadeIO(t, 21.8, 26), 170, 26);
-  caption("Ve bir gün...", fadeIO(t, 26.6, 29.6));
+  caption(L("Her efsane bir yerden başlar...", "Every legend starts somewhere..."), fadeIO(t, .6, 4.4));
+  caption(L("Mahallenin eski beton sahası.", "The old concrete court down the block."), fadeIO(t, 5, 9.8));
+  caption(L("İlk şut...", "The first shot..."), fadeIO(t, 11, 13.2));
+  caption(L("...olmadı.", "...missed."), fadeIO(t, 13.6, 16.3));
+  caption(L("Ama vazgeçmedi.", "But he didn't quit."), fadeIO(t, 17.2, 21.5));
+  caption(L("Her akşam, lamba yanana kadar.", "Every evening, till the lights came on."), fadeIO(t, 21.8, 26), 170, 26);
+  caption(L("Ve bir gün...", "And one day..."), fadeIO(t, 26.6, 29.6));
+  caption(L("...biri onu izliyordu.", "...someone was watching."), fadeIO(t, 31.6, 34.8));
+  caption(L("Bir kulüp gözlemcisi.", "A club scout."), fadeIO(t, 35, 37.6));
 
   // flaş + başlık
-  const fl = seg(t, 32.6, 33) - seg(t, 33, 34.2);
+  const fl = seg(t, 37.6, 38) - seg(t, 38, 39.2);
   if(fl > 0){ g.fillStyle = `rgba(255,255,255,${fl})`; g.fillRect(0, 0, W, H); }
-  const tk = seg(t, 33, 34.4);
+  const tk = seg(t, 38, 39.4);
   if(tk > 0){
     g.fillStyle = `rgba(5,7,15,${.75*tk})`; g.fillRect(0, 0, W, H);
     const s = .7 + .3*ease(tk) + .02*Math.sin(t*3);
     g.save(); g.translate(W/2, 400); g.scale(s, s); g.globalAlpha = tk; g.textAlign = "center";
-    g.font = "900 92px -apple-system,system-ui"; g.lineWidth = 10; g.strokeStyle = "#7a2c00"; g.strokeText("HOOP", 0, -10); g.strokeText("STAR", 0, 80);
-    const gr = g.createLinearGradient(0, -80, 0, 90); gr.addColorStop(0, "#ffe27a"); gr.addColorStop(.5, "#ffb347"); gr.addColorStop(1, "#ff6a00");
-    g.fillStyle = gr; g.fillText("HOOP", 0, -10); g.fillText("STAR", 0, 80);
-    g.font = "800 26px -apple-system,system-ui"; g.fillStyle = "#fff"; g.fillText("STREET TO GLORY", 0, 130);
+    g.font = "900 104px -apple-system,system-ui"; g.lineWidth = 10; g.strokeStyle = "#7a2c00"; g.strokeText("NEXT", 0, -20); g.strokeText("STAR", 0, 76);
+    const gr = g.createLinearGradient(0, -100, 0, 86); gr.addColorStop(0, "#ffe27a"); gr.addColorStop(.5, "#ffb347"); gr.addColorStop(1, "#ff6a00");
+    g.fillStyle = gr; g.fillText("NEXT", 0, -20); g.fillText("STAR", 0, 76);
+    g.font = "900 34px -apple-system,system-ui"; g.fillStyle = "#fff"; g.save(); g.letterSpacing = "9px"; g.fillText("BASKETBALL", 4, 126); g.restore();
+    g.font = "italic 800 18px -apple-system,system-ui"; g.fillStyle = "#ffc83d"; g.save(); g.letterSpacing = "4px"; g.fillText("STREET TO GLORY", 2, 162); g.restore();
     g.restore();
-    caption("Kariyerin şimdi başlıyor.", seg(t, 34.6, 35.6), 640, 28);
+    caption(L("Seçmeler seni bekliyor.", "Your tryout is waiting."), seg(t, 39.6, 40.6), 640, 28);
     ball(W/2, 760 - Math.abs(Math.sin(t*3.2))*40, 22, t*4);
   }
   // sinematik siyah bantlar
-  const bar = 60*(1 - seg(t, 32.6, 33.2)); g.fillStyle = "#000"; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
+  const bar = 60*(1 - seg(t, 37.6, 38.2)); g.fillStyle = "#000"; g.fillRect(0, 0, W, bar); g.fillRect(0, H - bar, W, bar);
   // giriş kararması
   const fi = 1 - seg(t, 0, 1.2); if(fi > 0){ g.fillStyle = `rgba(0,0,0,${fi})`; g.fillRect(0, 0, W, H); }
 }
@@ -286,7 +327,8 @@ function play(){ audio(); fired.clear(); lastBounce = -1; run = true; T0 = perfo
   requestAnimationFrame(loop); }
 document.getElementById("start").onclick = play;
 document.getElementById("again").onclick = play;
-document.getElementById("skip").onclick = () => { T0 = performance.now() - 33*1000; };
+document.getElementById("skip").onclick = () => { T0 = performance.now() - 38*1000; };
+if(EN){ document.documentElement.lang = "en"; document.getElementById("start").textContent = "▶ WATCH"; document.getElementById("again").textContent = "↻ WATCH AGAIN"; document.getElementById("skip").textContent = "Skip ›"; }
 frame(+(location.hash.match(/t=([0-9.]+)/) || [0, 2.5])[1]);   // kapak karesi (#t=12 ile istenen an)
 // oyundan "Hikâyeyi izle" ile açılınca (#auto) başlatma düğmesi çıkmaz, doğrudan oynar; ses kilitliyse ilk dokunuşta açılır
 if(/auto/.test(location.hash)){ document.getElementById("start").style.display = "none"; audio(); play(); document.addEventListener("pointerdown", () => { audio(); }, {once:true}); }
