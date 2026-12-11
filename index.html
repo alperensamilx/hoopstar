@@ -3263,7 +3263,7 @@ function tryEnd(){
   const d = M.drill, hits = d.reps.reduce((a, b)=>a + b, 0), N = TRY_STEPS.length*TRY_N;
   M = null; $("hint").textContent = ""; SFX.bed(0);
   const bonus = 100 + hits*25;
-  S.tryWait = 0; S.tutAsked = 1; S.money += bonus; S.help = S.help || {}; ["shot", "three", "block"].forEach(k=>{ S.help[k] = Math.max(1, S.help[k] || 0); });
+  S.tryWait = 0; S.tutAsked = 1; S.money += bonus; S.help = S.help || {}; ["shot", "three", "drive", "alley", "block"].forEach(k=>{ S.help[k] = Math.max(1, S.help[k] || 0); });   // seçmede yapılan hareketler maçta yeniden anlatılmaz
   addNews("✍️", () => Lg(`Seçmeleri geçtin (${hits}/${N}). ${S.team} ile ilk profesyonel sözleşmeni imzaladın.`, `You passed the tryout (${hits}/${N}) and signed a first pro contract with ${tname(S.team)}.`));
   save(); enterHub(); setTab("vHub");
   SFX.levelup(); SFX.cheer(false); buzz([20, 40, 20]); confetti(110);
@@ -3867,7 +3867,10 @@ const GAP_BASE = 74, GAP_OPEN = 108;   // savunmacının şutöre uzaklığı (t
 const BALL_R = 9;
 const G = 900;
 const HAND_Y = 92;              // topun yerden yüksekliği (elde)
-const METER_PERIOD = 1.15;
+/* 11 Ara 2026 (kullanıcı: "bar biraz daha yavaş olsun, smaç şuttan daha hızlı gibi, her şey aynı hızda olsun, şuttan referans alarak"):
+   şut göstergesi %13 yavaşladı (1,15 → 1,3 sn). Smaç/savunma çubuğu eskiden ekranda ~3 kat hızlı akıyordu (320 px'i 0,5 sn'de geçiyordu);
+   şimdi 240 px ve turu 2,5 sn: işaret ekranda şut göstergesiyle yaklaşık aynı hızda (~190 px/sn) gider. cfg.dp artık bu tura çarpan. */
+const METER_PERIOD = 1.3;
 /* 11 Ara 2026 (kullanıcı: "bar ilk sezon biraz daha yavaş olsun, sezon ilerledikçe hızlansın, azar azar zorluk derecesine bir adım"):
    bırakış ve sürüş göstergeleri ilk sezonun başında ~%30 yavaş, haftalar geçtikçe azar azar hızlanır; ikinci sezonun ortasında normal hıza gelir. */
 const earlyK = () => { if(!S) return 0; const prog = ((S.season || 1) - 1)*14 + clamp(S.week || 1, 1, 14); return Math.max(0, 1 - (prog - 1)/21); };   // 1: kariyer başı, 0: 2. sezon ortası
@@ -3877,7 +3880,7 @@ const meterSlowK = () => 1 + 0.3*earlyK();
 const SNAP_K = 0.9;
 function waitGreen(){ if(earlyK() <= 0 || M.wgShown) return; M.wgShown = true; pop(Lg("YEŞİLİ BEKLE","WAIT FOR GREEN"), M.player.x, FLOOR - 190, "#ffd86b");
   toast(Lg("Biraz erken! Gösterge YEŞİLE gelince bırak", "A bit early! Release when the meter hits GREEN")); }      // bırakış göstergesi turu (sn)
-const DRIVE_PERIOD = 1.0;       // turnike çubuğu turu (sn)
+const DRIVE_PERIOD = 2.5;       // turnike çubuğu turu (sn)
 
 let scale=1, offX=0, offY=0;
 function resize(){
@@ -3924,7 +3927,6 @@ function startMatch(){
     ...(!nat && S.league === 0 ? matchWx() : {}),   // v2.0: açık hava sahasında saat ve hava (maç önizlemesinde belirlenir)
   };
   if(nat) M.moments = Math.max(M.moments, 5);
-  if(!nat && S.career.g === 0) M.moments = Math.max(M.moments, 7);   // 11 Ara 2026: ilk maçta bütün hareketler gösterilir
   M.base = M.moments; M.earn = 0; M.lost = 0; M.hot = 0; M.cold = 0;   // 10 Ara: koçun verdiği + sahada kazanılan / kaybedilen hamleler
   const scoutOn = !nat && scoutWeek();   // 10 Ara 2026: uyarı canlı ekran açıldıktan sonra çıkar (skorun altında şerit)
   if(M.star){ const st = M.star, sn = st.nm.split(" ").pop(); setTimeout(() => { if(M && M.star === st) toast(Lg(`⭐ Yıldız savunmacın <b>${sn}</b> #${st.num} · şut daha zor`, `⭐ Their star <b>${sn}</b> #${st.num} guards you · tougher shots`)); }, 2600); }   // 10 Ara 2026: tek satırlık şerit
@@ -4008,7 +4010,7 @@ function setupScene(cfg){
     M.extras.forEach(e => { e.y = FLOOR - 10; e.jump = 0; });   // 10 Ara 2026: topa en yakınsa ribaunda gider
   }
   if(M.star && !M.drill && M.defs.length && Math.random() < 0.5 + lgDiff()*0.3) M.defs[0].star = true;   // 9 Ara: yıldız rakip seni sık sık savunur
-  M.dp = (cfg.dp || DRIVE_PERIOD)*meterSlowK(); M.zk = (cfg.zk || 1)*(1 - lgDiff()*0.25);   // üst ligde sürüş/savunma bölgesi daralır   // sürüş/savunma göstergesinin turu ve bölge genişliği (çalışmada zorlaşır)
+  M.dp = DRIVE_PERIOD*(cfg.dp || 1)*meterSlowK(); M.zk = (cfg.zk || 1)*(1 - lgDiff()*0.25);   // üst ligde sürüş/savunma bölgesi daralır   // sürüş/savunma göstergesinin turu ve bölge genişliği (çalışmada zorlaşır)
   M.defRes = null; M.atk = null;   // (M.opp maçta rakip takımın adıdır: savunma çalışmasındaki hücumcu M.atk)
   if(M.type === "defend"){   // savunma: rakip topla soldan sürer, sen önünde beklersin
     M.player.x = 262; M.defs = [];   // v1.7: rakip bizim potamıza doğru gelir, yakına kadar sürer
@@ -4155,7 +4157,7 @@ function scoreRun(v){
   }
   return best;
 }
-function assistKey(){ return M.type === "block" ? "block" : M.type === "defend" ? "defend" : M.type === "passdrill" ? "pass" : M.type === "drive" ? "drive" : M.type === "double" ? "double" : M.heave ? "heave" : M.isThree ? "three" : "shot"; }
+function assistKey(){ return M.type === "block" ? "block" : M.type === "defend" ? "defend" : M.type === "passdrill" ? "pass" : M.type === "drive" ? (M.alley ? "alley" : "drive") : M.type === "double" ? "double" : M.heave ? "heave" : M.isThree ? "three" : "shot"; }
 const ASSIST_PH = ["aim", "drive", "defend", "passdrill", "block", "dreb", "loose"], ASSIST_SLOW = 0.45;
 function tipKey(){ return M.type === "block" ? "block" : M.heave ? "heave" : M.drill ? "d_" + M.drill.k : M.type === "drive" ? (M.fast ? "fast" : "drive") : M.type === "shot" ? (M.isThree ? "three" : "shot") : M.type; }
 /* 10 Ara 2026 (maç ekranı): ipucu koyu hapta: üstte ne yapacağın (kısa başlık), altta oyunun kendi cümlesi.
@@ -8112,7 +8114,7 @@ function drawDriveBar(){
   const vb = (cv.clientHeight - offY)/scale;   // ekranın alt kenarının dünya koordinatı
   // 10 Ara 2026 (kullanıcı: "smaç barı şut barına benzer olsun, renk vs, daha incelsin"): şut göstergesiyle aynı renkler ve ince yapı, yatay.
   // Solda sarı, kabul bölgesinde açık yeşil, yeşil bölge parlak (#2fd897, ışıltılı), sağda turuncu → kırmızı; beyaz ince işaret çubuğu dikine keser.
-  const x0 = 40, x1 = 360, w = x1 - x0, h = 10, y = Math.max(600, vb - 96) + 7, inG = m >= z.g0 && m <= z.g1, q = M.tip && inG;
+  const x0 = 80, x1 = 320, w = x1 - x0, h = 10, y = Math.max(600, vb - 96) + 7, inG = m >= z.g0 && m <= z.g1, q = M.tip && inG;
   const gx = x0 + w*(z.g0 + z.g1)/2;
   ctx.fillStyle = "rgba(6,10,23,.7)"; ctx.beginPath(); ctx.roundRect(x0 - 3, y - 3, w + 6, h + 6, 8); ctx.fill();
   const gr = ctx.createLinearGradient(x0, 0, x1, 0), st = u => clamp(u, 0, 1);
@@ -8245,7 +8247,7 @@ function buildScript(){
   ev.push({k:"qend", t:QLEN, q:1}, {k:"half", t:QLEN*2, q:2}, {k:"qend", t:QLEN*3, q:3}, {k:"end", t:GAME, q:4});
   if(!M.onCourt) ev.push({k:"subin", t:times[0] - rnd(20,45)});
   // v0.15: çeyrek sonunda orta sahadan son saniye atışı (ilk maçta mutlaka, sonra yarı yarıya). Oyunda olduğun bir çeyreğin sonu seçilir.
-  if(S.career.g === 0 || Math.random() < 0.45){
+  if(Math.random() < 0.45){   // 11 Ara 2026 (kullanıcı): ilk maç da normal maç gibi
     const qs = [1, 2, 3].filter(q => q*QLEN > times[0] + 20);
     if(qs.length) ev.push({k:"me", t:pick(qs)*QLEN - rnd(1.6, 2.8), heave:true});
   }
@@ -8646,9 +8648,9 @@ function triggerMoment(e){
   // 11 Ara 2026 (kullanıcı: "ilk smaç, sonra şut, sonra alley-oop mutlaka yaptırılsın"): ilk üç hücum tek seçenekli smaç → şut → alley-oop
   /* 11 Ara 2026 (kullanıcı: "her maçın başında ilk hareket smaç olmasın, sadece ilk maçta seçenek smaç, alley-oop ya da şut olsun"): ilk maçın ilk hücumunda
      üç seçenek var; sonraki iki hücum, seçilmeyen ikisini sırayla (smaç → şut → alley-oop) yaptırır. Diğer maçlar normal başlar. */
-  const FIRST_SEQ = ["first1", "next", "next", "defense", "three", "double", "defense"];
-  let fseq = !M.nat && S.career.g === 0 && !e.heave && !e.chain && M.cur <= FIRST_SEQ.length ? FIRST_SEQ[M.cur - 1] : null;
-  if(fseq === "next"){ const dn = M.fDone || []; fseq = [["dunk", "dunk1"], ["shot", "open"], ["alley", "alley1"]].find(([k]) => !dn.includes(k))?.[1] || "three"; }
+  /* 11 Ara 2026 (kullanıcı: "ilk maçtaki önce şut sonra alley-oop seçeneği gelsin olayını kaldıralım, ilk maç da normal maç gibi olsun; yalnızca ilk
+     gösterilen hareketlerde asistan nasıl yapılacağını anlatsın"): ilk maç sırası (FIRST_SEQ) ve kesin smaç kaldırıldı. Anlatım: setupScene M.assist. */
+  const fseq = null;
   const clutch = !fseq && !e.def && !e.fast && e.last && M.gt > GAME - 130 && Math.abs(diff) <= 6;
   let type = e.heave ? "heave" : e.fast ? "fast" : e.def ? "defense" : clutch ? pick(["open","three"]) : M.cur === 1 ? pick(["open","three"])
     : (r => { const f = [0.9, 0.8, 0.62][tacticLv()], d = [0.66, 0.58, 0.5][tacticLv()]; return r < .32 ? "open" : r < d ? "three" : r < f ? "double" : "fast"; })(Math.random());   // hücum taktiği: daha çok hızlı hücum
@@ -8731,8 +8733,7 @@ function chooseMoment(id){
   SFX.tap(); buzz(10);
   const o = MOPT[id];
   if(o.cfg){ M.mateNm = m.c.a; M.dc = m.c; M.passAlley = id === "pass" && moOpts(m).includes("alley");
-    if(!M.nat && S.career.g === 0){ const k = id === "dunk" ? "dunk" : id === "alley" ? "alley" : id === "shot" || id === "shot3" ? "shot" : null; if(k) (M.fDone = M.fDone || []).push(k); }
-    M.forceDunk = !M.nat && S.career.g === 0 && ["first1", "dunk1", "alley1"].includes(m.type) && (id === "dunk" || id === "alley");   // 11 Ara 2026: ilk maçın ilk smacı ve alley-oop'u kesin olur (oyuncu hareketi görsün)
+    M.forceDunk = false;   // 11 Ara 2026: ilk maçın ilk smacı ve alley-oop'u kesin olur (oyuncu hareketi görsün)
     sceneStart(o.cfg); }
   else if(id === "pass") passResolve(m);
   else if(id === "hold"){ feed(sayT("heaveHold", m.c, KO, "o_")[0], {cls:"me", ic:"⏱️"}); liveResume(1.2); }
