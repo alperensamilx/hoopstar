@@ -118,9 +118,11 @@
       c.fillStyle = (a[0] < x) === (dir > 0) ? skinD : skin; c.beginPath(); c.ellipse(hx, hy, 3.7, 3.1, Math.atan2(uy, ux), 0, Math.PI*2); c.fill();
       c.beginPath(); c.arc(hx - uy*2.6*dir - ux*.6, hy + ux*2.6*dir - uy*.6, 1.5, 0, Math.PI*2); c.fill(); });
     /* baş: kulak, yüz, saç */
+    const FACES = false;
     const hx = x, hy = y - 106;
     const mine = role === "me" || role === "pose";   // 12 Ara 2026 (kullanıcı: "bizim karakterimizin yüzü yine eskisi gibi olsun"): kendi oyuncumuzun başı eski sade hâlinde
     if(mine){ c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 10, 0, Math.PI*2); c.fill(); }
+    else if(!FACES){ c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 10, 0, Math.PI*2); c.fill(); }   // 12 Ara 2026 (kullanıcı: "maçta diğer oyuncuların da yüzleri olmasın"): sade baş, saçlar farklı kalır
     else {
     c.fillStyle = skinD; c.beginPath(); c.arc(hx - dir*9.2, hy + 1.4, 2.6, 0, Math.PI*2); c.fill();   // kulak
     c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 10, 0, Math.PI*2); c.fill();

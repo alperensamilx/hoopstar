@@ -1,0 +1,139 @@
+/* NSB · Maç içi arayüz (12 Ara 2026; kullanıcı: "bar, yazılar, animasyonlar, maç içindeki diğer detaylara geçebiliriz")
+   Köşeli retro görünüm: şut göstergesi, sürüş / top çalma çubuğu, açılır yazılar, afiş ve sürüş hız çizgileri.
+   Oyunun kurallarına dokunmaz: yalnızca çizim. Eski fonksiyonlar window.MC.old içinde durur. */
+(() => {
+  "use strict";
+  if(window.MC) return;
+  const OLD = { drawMeter: window.drawMeter, drawDriveBar: window.drawDriveBar, draw: window.draw };
+  const INK = "#141b3c", FONT = "'Barlow Condensed', sans-serif";
+  const COL = { weak: "#f5c542", good: "#bfe36a", perfect: "#2fd897", goodHi: "#ff9a3c", hard: "#ff3b4f" };
+
+  /* köşeli çerçeve: lacivert dış, beyaz iç çizgi, altta sert gölge */
+  function frame(c, x, y, w, h, glow){
+    c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x - 4, y - 1, w + 8, h + 8);
+    c.fillStyle = INK; c.fillRect(x - 5, y - 5, w + 10, h + 10);
+    c.fillStyle = glow || "#ffffff"; c.fillRect(x - 3, y - 3, w + 6, h + 6);
+    c.fillStyle = INK; c.fillRect(x - 1, y - 1, w + 2, h + 2);
+  }
+  /* blok blok dolan şerit: u 0..1 → renk; dikey (alttan üste) ya da yatay */
+  function blocks(c, x, y, w, h, n, colAt, vertical){
+    const L = vertical ? h : w, s = L/n;
+    for(let i = 0; i < n; i++){ const u = (i + .5)/n; c.fillStyle = colAt(u);
+      if(vertical) c.fillRect(x, y + h - (i + 1)*s + .6, w, s - 1.2); else c.fillRect(x + i*s + .6, y, s - 1.2, h); }
+    c.fillStyle = "rgba(255,255,255,.28)"; if(vertical) c.fillRect(x, y, 3, h); else c.fillRect(x, y, w, 3);
+    c.fillStyle = "rgba(0,0,0,.18)"; if(vertical) c.fillRect(x + w - 3, y, 3, h); else c.fillRect(x, y + h - 3, w, 3);
+  }
+  function label(c, txt, x, y, sz, fill, bg){   // köşeli etiket içinde yazı
+    c.font = `800 italic ${sz}px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle";
+    const tw = c.measureText(txt).width, w = tw + 18, h = sz + 8;
+    c.fillStyle = "rgba(0,0,0,.35)"; c.fillRect(x - w/2 + 2, y - h/2 + 3, w, h);
+    c.fillStyle = INK; c.fillRect(x - w/2 - 2, y - h/2 - 2, w + 4, h + 4);
+    c.fillStyle = bg || "#ffffff"; c.fillRect(x - w/2, y - h/2, w, h);
+    c.fillStyle = fill || INK; c.fillText(txt, x, y + 1); c.textBaseline = "alphabetic";
+  }
+
+  /* ---------- şut göstergesi ---------- */
+  window.drawMeter = function(){
+    if(typeof METER_STYLE !== "undefined" && METER_STYLE) return OLD.drawMeter();
+    const c = ctx, v = meterValue(), hw = greenWidth()/2, mid = SHOT_TUNE.gC, q = releaseQuality(v).grade;
+    c.save(); unzoom();
+    const w = 14, h = 118, x = Math.max(20, zx(M.player.x) - 46), y = zy(FLOOR) - 184, Y = u => y + h*(1 - u);
+    const g0 = mid - hw, g1 = mid + hw, o0 = Math.max(0.01, g0 - hw*1.6), o1 = Math.min(0.99, g1 + hw*0.8), perf = q === "perfect";
+    frame(c, x, y, w, h, perf ? "#7dffc6" : null);
+    blocks(c, x, y, w, h, 20, u => u < o0 ? "#e9b530" : u < g0 ? "#bfe36a" : u <= g1 ? "#bfe36a" : u < o1 ? "#ff9a3c" : "#ff3b4f", true);
+    /* yeşil bölge: tam yüksekliğinde, parlak; mükemmelde yanıp söner */
+    const gy = Y(g1), gh = Math.max(4, h*(g1 - g0));
+    c.fillStyle = perf && Math.sin(M.t*30) > 0 ? "#b4ffe0" : "#2fd897"; c.fillRect(x - 1, gy, w + 2, gh);
+    c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x - 1, gy, w + 2, 2);
+    c.fillStyle = INK; c.fillRect(x - 3, gy - 2, w + 6, 2); c.fillRect(x - 3, gy + gh, w + 6, 2);
+    /* işaret: iki yandan ok + çizgi, göstergenin o anki renginde */
+    const my = Y(v), mc = q === "hard" ? "#ff5a6a" : "#ffffff";
+    c.fillStyle = INK; c.fillRect(x - 6, my - 3, w + 12, 6); c.fillStyle = mc; c.fillRect(x - 5, my - 2, w + 10, 4);
+    [[x + w + 6, 1], [x - 6, -1]].forEach(([ax, d]) => { c.fillStyle = INK; c.beginPath(); c.moveTo(ax - d*1, my); c.lineTo(ax + d*11, my - 8); c.lineTo(ax + d*11, my + 8); c.fill();
+      c.fillStyle = COL[q] || "#fff"; c.beginPath(); c.moveTo(ax + d*2, my); c.lineTo(ax + d*9, my - 5); c.lineTo(ax + d*9, my + 5); c.fill(); });
+    c.restore();
+  };
+
+  /* ---------- sürüş / top çalma çubuğu ---------- */
+  window.drawDriveBar = function(){
+    const c = ctx, z = driveZones(), m = driveMarker(), def = M.type === "defend";
+    c.save(); unzoom();
+    const vb = (cv.clientHeight - offY)/scale;
+    const x0 = 70, x1 = 330, w = x1 - x0, h = 16, y = Math.max(596, vb - 98) + 5, inG = m >= z.g0 && m <= z.g1, q = M.tip && inG;
+    const gx = x0 + w*(z.g0 + z.g1)/2;
+    frame(c, x0, y, w, h, inG ? "#7dffc6" : null);
+    blocks(c, x0, y, w, h, 40, u => u < z.y0 ? "#e9b530" : u < z.y1 ? "#bfe36a" : u < z.y1 + 0.035 ? "#ff9a3c" : "#ff3b4f", false);
+    const gw = Math.max(4, w*(z.g1 - z.g0));
+    c.fillStyle = inG && Math.sin(M.t*30) > 0 ? "#b4ffe0" : "#2fd897"; c.fillRect(x0 + w*z.g0, y - 1, gw, h + 2);
+    c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0 + w*z.g0, y - 1, gw, 3);
+    c.fillStyle = INK; c.fillRect(x0 + w*z.g0 - 2, y - 3, 2, h + 6); c.fillRect(x0 + w*z.g0 + gw, y - 3, 2, h + 6);
+    /* işaret: üstten ve alttan ok */
+    const mx = x0 + w*m;
+    c.fillStyle = INK; c.fillRect(mx - 3, y - 6, 6, h + 12); c.fillStyle = "#ffffff"; c.fillRect(mx - 2, y - 5, 4, h + 10);
+    [[y - 6, -1], [y + h + 6, 1]].forEach(([ay, d]) => { c.fillStyle = INK; c.beginPath(); c.moveTo(mx, ay - d*1); c.lineTo(mx - 8, ay + d*11); c.lineTo(mx + 8, ay + d*11); c.fill();
+      c.fillStyle = inG ? "#2fd897" : "#ffffff"; c.beginPath(); c.moveTo(mx, ay + d*2); c.lineTo(mx - 5, ay + d*9); c.lineTo(mx + 5, ay + d*9); c.fill(); });
+    const near = M.assist && !inG && m > z.g0 - 0.16 && m < z.g0;
+    const cap = M.assist && inG ? Lg("TAM ŞİMDİ DOKUN!","TAP RIGHT NOW!") : near ? Lg("Hazırlan… yeşile giriyor","Get ready… entering green") : M.tip && inG ? Lg("ŞİMDİ DOKUN!","TAP NOW!")
+      : def ? Lg("YEŞİLDE DOKUN → TOP ÇAL","TAP ON GREEN → STEAL") : M.alley ? Lg("YEŞİLDE DOKUN → ALLEY-OOP","TAP ON GREEN → ALLEY-OOP") : Lg("YEŞİLDE DOKUN → SMAÇ","TAP ON GREEN → DUNK");
+    label(c, cap, W/2, y - 32, 17, INK, q || (M.assist && inG) ? "#7dffc6" : "#ffffff");
+    if(M.tip){ const r = 15 + Math.sin(M.t*10)*3; c.strokeStyle = inG ? "#fff" : "rgba(255,255,255,.55)"; c.lineWidth = inG ? 3 : 2; c.strokeRect(gx - r, y + h/2 - r, r*2, r*2); }
+    if(M.assist && inG && typeof bigCue === "function") bigCue(Lg("DOKUN!","TAP!"), W/2, y - 78);
+    c.restore();
+  };
+
+  /* ---------- açılır yazılar: blok harf, sert gölge, çarparak oturur ---------- */
+  function popups(list){
+    const c = ctx;
+    for(const p of list){
+      const X = M.mirror ? W - zx(p.x) : zx(p.x);
+      if(p.big){
+        const s = p.t < 0.12 ? 2.1 - p.t/0.12*1.1 : 1 + Math.sin(Math.min(1, (p.t - 0.12)/0.2)*Math.PI)*0.09;
+        c.save(); c.font = `900 italic 34px ${FONT}`; c.textAlign = "center"; c.lineJoin = "miter"; c.miterLimit = 2;
+        const tw = c.measureText(p.txt).width, fit = Math.min(1, (W - 44)/(tw*s)), hw = tw*fit*s/2 + 28;
+        c.globalAlpha = clamp((1.3 - p.t)/0.3, 0, 1); c.translate(clamp(X, hw, W - hw), zy(p.y) - Math.min(p.t, .5)*26); c.rotate(-0.05); c.scale(s*fit, s*fit);
+        /* arkada renkli şerit */
+        const bw = tw + 30; c.fillStyle = INK; c.beginPath(); c.moveTo(-bw/2 - 6, 8); c.lineTo(-bw/2 + 4, -28); c.lineTo(bw/2 + 6, -28); c.lineTo(bw/2 - 4, 8); c.closePath(); c.fill();
+        c.fillStyle = p.color; c.beginPath(); c.moveTo(-bw/2 - 2, 5); c.lineTo(-bw/2 + 6, -25); c.lineTo(bw/2 + 2, -25); c.lineTo(bw/2 - 6, 5); c.closePath(); c.fill();
+        c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(-bw/2 + 6, -25, bw - 8, 4);
+        c.fillStyle = INK; c.fillText(p.txt, 2, 2.5); c.lineWidth = 5; c.strokeStyle = INK; c.strokeText(p.txt, 0, 0);
+        c.fillStyle = "#ffffff"; c.fillText(p.txt, 0, 0);
+        /* ilk anda köşelerde kıvılcım kareleri */
+        if(p.t < 0.45){ const k = p.t/0.45; c.globalAlpha *= 1 - k; c.fillStyle = "#ffffff";
+          [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.3]].forEach(([a, b], i) => { const r = 5 - k*3; c.fillRect(a*(bw/2 + 8 + k*22) - r/2, -10 + b*(18 + k*20) - r/2 + (i % 2)*3, r, r); }); }
+        c.restore(); continue;
+      }
+      const a = clamp(1 - p.t/1.1, 0, 1), s = p.t < 0.1 ? 1.5 - p.t*5 : 1;
+      c.save(); c.globalAlpha = a; c.translate(X, zy(p.y) - p.t*40); c.scale(s, s); c.font = `900 italic 19px ${FONT}`; c.textAlign = "center"; c.lineJoin = "round";
+      c.fillStyle = INK; c.fillText(p.txt, 1.5, 2); c.lineWidth = 4; c.strokeStyle = INK; c.strokeText(p.txt, 0, 0); c.fillStyle = p.color; c.fillText(p.txt, 0, 0); c.restore();
+    }
+  }
+
+  /* ---------- sürüşte hız çizgileri ---------- */
+  let lastX = null, spd = 0;
+  function speedLines(){
+    const p = M.player; if(!p){ lastX = null; return; }
+    const dx = lastX == null ? 0 : p.x - lastX; lastX = p.x; spd += (Math.min(1, Math.abs(dx)/3.2) - spd)*0.25;
+    if(M.phase !== "drive" || spd < 0.2) return;
+    const c = ctx, d = dx >= 0 ? 1 : -1, px = M.mirror ? W - zx(p.x) : zx(p.x), py = zy(p.y - (p.jump || 0)), dd = M.mirror ? -d : d;
+    c.save(); c.fillStyle = "#ffffff";
+    for(let i = 0; i < 6; i++){ const ph = (M.t*3.2 + hrand(i + 40)) % 1, len = (18 + hrand(i + 9)*26)*spd, yy = py - 18 - i*15 - hrand(i + 3)*6;
+      c.globalAlpha = (1 - ph)*0.5*spd; c.fillRect(px - dd*(26 + ph*34) - (dd > 0 ? len : 0), yy, len, 2.5); }
+    c.restore();
+  }
+
+  window.draw = function(){
+    if(!M) return OLD.draw();
+    const ps = M.popups || []; M.popups = [];
+    try { OLD.draw(); } finally { M.popups = ps; }
+    ctx.save(); speedLines(); popups(ps); ctx.restore();
+  };
+
+  /* ---------- afiş (ekran ortasındaki büyük yazı) ---------- */
+  document.head.insertAdjacentHTML("beforeend", `<style id="mcCss">
+  #banner{font-weight:900;letter-spacing:2px;-webkit-text-stroke:3px ${INK};paint-order:stroke fill;text-shadow:4px 5px 0 ${INK},0 0 0 transparent;
+    transition:opacity .12s,transform .22s cubic-bezier(.2,1.9,.4,1);transform:scale(1.7) rotate(-3deg)}
+  #banner.show{transform:scale(1) rotate(-3deg)}
+  </style>`);
+
+  window.MC = { v: 1, old: OLD };
+})();
