@@ -131,6 +131,30 @@
   .wal b{transition:color .3s}
   .wal b.bump{color:var(--gold)}
   .wal i{font-style:normal;font-size:13px;margin-left:3px;color:var(--sky)}
+  /* 12 Ara 2026: elmas cüzdanı (dokununca Elmas Mağazası) */
+  .wal.gem{min-width:58px;margin-left:10px;cursor:pointer}
+  .wal.gem img{width:30px;height:30px;left:-19px;margin-top:-17px}
+  .topbar .wal{min-width:84px}
+  .topbar .wal.gem{min-width:58px}
+  .gs-bal{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 4px;font:800 30px/1 var(--display);color:#bff6ff}
+  .gs-bal img{width:38px;height:38px}
+  .gs-h{margin:12px 2px 6px;font:800 12px var(--ui);letter-spacing:1px;color:#9fb0ee;text-transform:uppercase;text-align:left}
+  .gs-row{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:8px 10px;margin:0 0 6px;border:0;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1);color:#fff;text-align:left;font-family:var(--ui);cursor:pointer}
+  .gs-row>img,.gs-row>.ballsvg{width:34px;height:34px;flex:none}
+  .gs-row>div{flex:1;min-width:0}
+  .gs-row b{display:block;font-size:15px;line-height:1.2}
+  .gs-row small{display:block;font-size:12px;color:#b9c3ee;line-height:1.25}
+  .gs-row em{flex:none;display:flex;align-items:center;gap:3px;font-style:normal;font-weight:800;font-size:14px;padding:6px 10px;border-radius:10px;background:#2ee59d;color:#062a1b;white-space:nowrap}
+  .gs-row em.g{background:#8ff3ff;color:#06303a}
+  .gs-row em.p{background:#ffc83d;color:#3a2800}
+  .gs-row em img{width:16px;height:16px}
+  .gs-row.off{opacity:.5;cursor:default}
+  .gs-row .gs-x{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#ff4d6a;color:#fff;font-size:10.5px;font-weight:800;vertical-align:2px}
+  .gs-note{font-size:12px;color:#b9c3ee;margin:2px 2px 0;text-align:left;line-height:1.35}
+  .gs-rest{display:block;margin:8px auto 0;border:0;background:none;color:#9fb0ee;font:700 12.5px var(--ui);text-decoration:underline;cursor:pointer}
+  .ballopt small img.cn{width:12px;height:12px}
+  .ballopt.lk.gemb{opacity:.95}
+  .ballopt.gemb.ask{box-shadow:inset 0 0 0 2px #8ff3ff;background:rgba(143,243,255,.14)}
 
   /* ---------- Alt menü ---------- */
   .nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:flex;align-items:flex-end;box-sizing:border-box;height:calc(72px + var(--sbm));padding:0 4px var(--sbm);font-family:var(--ui);
@@ -1293,6 +1317,7 @@
     <header class="topbar">
       <div class="wal" aria-label="Para"><img src="assets/em/coin.png" alt=""><b id="tMoney">0</b></div>
       <div class="wal" aria-label="Taraftar"><img src="assets/em/megaphone.png" alt=""><b id="tFans">0</b></div>
+      <div class="wal gem" data-act="gems" role="button" tabindex="0" aria-label="Elmas"><img src="assets/em/gem.png" alt=""><b id="tGems">0</b></div>
       <div class="sp"></div>
       <button class="iconbtn" data-act="settings" aria-label="Ayarlar"><img src="assets/ic/gear.png" alt=""></button>
     </header>
@@ -1611,6 +1636,7 @@ const SHOES = [
   {get nm(){ return Lg("Elmas","Diamond"); }, price:2500, c:["#8ff3ff","#ffffff"]},
   {get nm(){ return Lg("Efsane","Legend"); }, price:6000, c:["#ff3df0","#ffd86b"]},
   {get nm(){ return Lg("İmza","Signature"); }, price:0, sig:true, get c(){ return (S && S.brand && S.brand.c) || ["#15161c","#ffc83d"]; }},   // 10 Ara 2026: kendi markanın ayakkabısı (satın alınmaz, markayla gelir)
+  {get nm(){ return Lg("Kristal","Crystal"); }, price:0, gem:250, c:["#e9fbff","#ff5ad6"]},   // 12 Ara 2026: elmasla alınır (taraftar etkisi Efsane kadar, fazlası yok)
 ];
 const SIG_SHOE = 7;
 /* 11 Ara 2026 (kullanıcı: "ayakkabı seçmelerdeki kıyafetle uyumlu olsun, turuncu mavi ayakkabı turuncu çizgili, mağazada da default o ayakkabımız olsun"):
@@ -1638,7 +1664,7 @@ const ACC_COLS = ["#ffffff", "#17181f", "team", "#ffc83d", "#ff4d6a", "#2ee59d",
 const ACC_LV = [{get nm(){ return Lg("STANDART","STANDARD"); }, cols:9, fans:0.06, k:1}];   // 8 Aralık 2026 (kullanıcı: "pro ve yıldız kısımları kalksın"): tek seviye, 9 rengin hepsi açık; eski yükseltmeler load'da iade edilir
 const accNeed = c => 1;   // 8 Aralık 2026: seviye kalktı, her renk baştan açık
 const accLv = id => Math.min(ACC_LV.length, (S && S.acc && S.acc[id] && S.acc[id].lv) || 1);
-const accFans = () => ACC.reduce((t, a) => t + (accOn(a.id) ? (a.shoes ? 0.06 + Math.max(0, ((S.acc.ayakkabi.m || 0) - 2))*0.02 : ACC_LV[accLv(a.id) - 1].fans) : 0), 0);
+const accFans = () => ACC.reduce((t, a) => t + (accOn(a.id) ? (a.shoes ? 0.06 + Math.max(0, (Math.min(6, S.acc.ayakkabi.m || 0) - 2))*0.02 : ACC_LV[accLv(a.id) - 1].fans) : 0), 0);
 const accCol = (c, team) => ACC_COLS[c] === "team" ? teamColors(team || S.team)[0] : ACC_COLS[c];
 const accOn = id => !!(S && S.acc && S.acc[id] && S.acc[id].on);
 const accCount = () => ACC.filter(a => accOn(a.id)).length;
@@ -1790,6 +1816,7 @@ function newCareer(o={}){
     tips:{},   // v0.14: hangi sahne türünün tek seferlik ipucu gösterildi (bkz. tipKey)
     acc:{},    // v0.15: aksesuarlar {id: {on, c}}
     daily:null, login:{last:"", streak:0}, badges:{}, tstats:{threes:0, dunks:0, steals:0, blocks:0, swish:0, heave:0}, chem:{}, trophies:[], balls:{own:[0], on:0},   // v1.6
+    gems:0, gemLg:0,   // 12 Ara 2026: elmas (ikinci para birimi) ve elmas verilmiş en yüksek lig
     wageMult:1, lastOffer:-9, offerSeen:false, nat:{pts:0, caps:0, calls:0},   // v0.15: sözleşme maaş çarpanı; son transfer teklifinin maçı; ilk teklif görüldü mü
   };
 }
@@ -2462,7 +2489,7 @@ function renderTrain(){
     <div class="rgrid">
       <button class="pn white rcard" data-rest="1" ${daysLeft<=0?"disabled":""}><span class="r-ic">${im("sleep","")}</span><div><b>${Lg("Dinlen","Rest")}</b><small>${Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`)}</small></div></button>
       <button class="pn white rcard" data-drink="1" ${drinks<=0||S.energy>=100?"disabled":""}><span class="r-ic">${shopImg("drink")}${drinks?`<i>${drinks}</i>`:""}</span><div><b>${Lg("Enerji İçeceği","Energy Drink")}</b><small>${drinks ? Lg(`+${DRINK_E} enerji · gün harcamaz`,`+${DRINK_E} energy · no day used`) : Lg("Mağaza sekmesinden alabilirsin","Buy it in the Shop tab")}</small></div></button>
-      ${adsOn() ? `<button class="pn white rcard adrest" data-adrest="1" ${S.adRest||S.energy>=100?"disabled":""}><span class="r-ic">📺</span><div><b>${Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${S.adRest ? Lg("Bu hafta kullandın","Used this week") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · haftada 1`,`Watch a short ad: +${AD_REST_E} energy · no day used · once a week`)}</small></div></button>` : ""}
+      ${adsOn() || noAds() ? `<button class="pn white rcard adrest" data-adrest="1" ${S.adRest||S.energy>=100?"disabled":""}><span class="r-ic">${noAds() ? "😴" : "📺"}</span><div><b>${noAds() ? Lg("Bonus Dinlenme","Bonus Rest") : Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${S.adRest ? Lg("Bu hafta kullandın","Used this week") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · haftada 1`,`Watch a short ad: +${AD_REST_E} energy · no day used · once a week`)}</small></div></button>` : ""}
     </div>`;
 }
 
@@ -2524,12 +2551,12 @@ function renderShop(){
       return `<div class="pn white scard acc" data-accopen="${a.id}" role="button" tabindex="0">
         <span class="s-ic">${a.img ? shopImg(a.img) : im(a.ic, "")}${st && st.on ? `<i class="tag green sm">${Lg("TAKILI","ON")}</i>` : ""}</span>
         <b>${a.nm}</b><small>${sub2}</small>
-        <span class="btn ${owned ? "primary" : "green"} sm">${owned ? Lg("DOLABI AÇ","OPEN") : a.shoes ? Lg(`${fmt(Math.min(...SHOES.filter(x => !x.sig).map(x => x.price)))}'dan`, `from ${fmt(Math.min(...SHOES.filter(x => !x.sig).map(x => x.price)))}`) : fmt(a.price)}</span>
+        <span class="btn ${owned ? "primary" : "green"} sm">${owned ? Lg("DOLABI AÇ","OPEN") : a.shoes ? Lg(`${fmt(Math.min(...SHOES.filter(x => !x.sig && !x.gem).map(x => x.price)))}'dan`, `from ${fmt(Math.min(...SHOES.filter(x => !x.sig && !x.gem).map(x => x.price)))}`) : fmt(a.price)}</span>
       </div>`; }).join("")}
       <div class="pn white scard acc" data-act="balls" role="button" tabindex="0"><span class="s-ic">${ballSvg(ballSkin(), 52)}</span>
         <b>${Lg("Top Deseni","Ball Skin")}</b><small>${S.balls.own.length}/${BALLS.length} ${Lg("açık","unlocked")}</small><span class="btn primary sm">${Lg("SEÇ","PICK")}</span></div></div>`;
   else body = `<p class="hint">${Lg("Enerji, antrenman ve sağlık: maça hazır çık.", "Energy, training and health: be ready for game day.")}</p>${grid(SHOP_CAT.perf)}`;
-  $("vShop").innerHTML = `<section class="pn yellow bal"><div><small>${Lg("BAKİYE","BALANCE")}</small><b>${fmt(S.money)}</b></div>${im("moneybag","")}</section>${stabs(SHOP_TABS, tab)}${body}`;
+  $("vShop").innerHTML = `<section class="pn yellow bal"><div><small>${Lg("BAKİYE","BALANCE")}</small><b>${fmt(S.money)}</b></div>${im("moneybag","")}</section>${stabs(SHOP_TABS, tab)}${body}<button class="y-golux gs-go" data-act="gems">${im("gem", "")}<span>${Lg(`<b>Elmas Mağazası</b> · ${fmtG(S.gems || 0)} elmasın var`, `<b>Gem Store</b> · you have ${fmtG(S.gems || 0)} gems`)}</span><i>›</i></button>`;
   { const c = document.getElementById("lifeCv"); if(c){ drawLife(c);   // 11 Ara 2026: kedi sokakta gezindiği için sahne yavaşça (8 kare/sn) canlı; görünmüyorsa çizmez
       if(c._lt) clearInterval(c._lt); c._lt = setInterval(() => { if(!c.isConnected){ clearInterval(c._lt); return; } if(!document.hidden && c.offsetParent && (window.LIFE_CAT || catSpot() === "mah")) drawLife(c); }, 125); } }
   { const c = document.getElementById("mahCv"); if(c) mahLoop(c); }
@@ -2556,7 +2583,7 @@ function renderSpon(){
     ${S.league < BRAND_LG ? brandHtml() : ""}`;   // 12 Ara 2026 (kullanıcı: "sponsorda kendi markan açılana kadar en altta olsun")
 }
 
-function renderTop(){ countTo($("tMoney"), "money", S.money, fmtM); countTo($("tFans"), "fans", S.fans, fmtN); }
+function renderTop(){ countTo($("tMoney"), "money", S.money, fmtM); countTo($("tFans"), "fans", S.fans, fmtN); countTo($("tGems"), "gems", S.gems || 0, n => n < 10000 ? fmtG(n) : fmtN(n)); }
 function renderNav(){
   const inj = S.injured > 0, daysLeft = 3 - S.dayUsed;
   $("playLbl").textContent = inj ? Lg("GEÇ","SKIP") : Lg("MAÇ","GAME");
@@ -3095,15 +3122,17 @@ function drillCfg(k, i){
    (window.HoopAds.showRewarded) çıkar; yoksa 3. antrenman serbest, "Reklamla Dinlen" yok, örnek reklam ekranı da kaldırıldı.
    Reklam sonradan eklenirse 3. antrenmanı yeniden kilitlemek yerine ek ödül olarak vermek önerildi (oyuncudan bir şey geri alınmasın). */
 const adsOn = () => !!(window.HoopAds && window.HoopAds.showRewarded);
-const adLocked = () => adsOn() && S.dayUsed === 2 && !S.adDay;
+const adLocked = () => adsOn() && !noAds() && S.dayUsed === 2 && !S.adDay;   // 12 Ara 2026: Reklamsız paketi alan için 3. antrenman serbest
 function adTrainOffer(k){
   showModal(Lg("3. ANTRENMAN","3RD TRAINING"), "", Lg("Bu haftanın 2 ücretsiz antrenmanını yaptın. Kısa bir reklam izle, 3. antrenmanın açılsın!", "You've used this week's 2 free trainings. Watch a short ad to unlock the 3rd one!"),
     [{t:Lg("📺 REKLAM İZLE","📺 WATCH AD"), f:()=>showAd(() => { S.adDay = true; save(); renderCareer(); toast(Lg("✅ 3. antrenman açıldı!","✅ 3rd training unlocked!"), "good"); if(k) setTimeout(() => startDrill(k), 300); })},
+     {t:Lg(`💎 ${GEM_T3} ELMASLA AÇ`, `💎 UNLOCK FOR ${GEM_T3} GEMS`), cls:"royal", html:`<small>${Lg(`${fmtG(S.gems || 0)} elmasın var`, `You have ${fmtG(S.gems || 0)} gems`)}</small>`, f:()=>{ if(!gemSpend(GEM_T3)){ toast(Lg("Yeterli elmasın yok.", "Not enough gems."), "bad"); setTimeout(showGemShop, 50); return; } S.adDay = true; save(); renderCareer(); toast(Lg("✅ 3. antrenman açıldı!","✅ 3rd training unlocked!"), "good"); if(k) setTimeout(() => startDrill(k), 300); }},
      {t:Lg("Vazgeç","Cancel"), cls:"ghost"}], {icon:"📺"});
 }
 /* Reklam katmanı: mağaza sürümünde gerçek ödüllü reklam SDK'sı window.HoopAds.showRewarded(onDone, onFail) olarak bağlanır.
    Servis yoksa reklam düğmeleri hiç gösterilmez (adsOn); örnek reklam ekranı 8 Aralık 2026'da kaldırıldı. */
 function showAd(done){
+  if(noAds()){ done(); return; }   // 12 Ara 2026: Reklamsız paketi: ödül reklamsız gelir
   if(!adsOn()) return;
   try{ window.HoopAds.showRewarded(done, () => toast(Lg("Reklam yüklenemedi, sonra tekrar dene.","Ad failed to load, try again later."), "bad")); }catch(e){}
 }
@@ -3449,7 +3478,7 @@ function doRest(r){
 // v2.0: haftada bir kez reklam izleyerek dinlen (gün harcamaz). S.adRest hafta başında sıfırlanır.
 const AD_REST_E = 30;
 function adRest(r){
-  if(!adsOn() || S.adRest || S.energy >= 100) return;
+  if(!(adsOn() || noAds()) || S.adRest || S.energy >= 100) return;
   showAd(() => {
     S.adRest = true; S.energy = clamp(S.energy + AD_REST_E, 0, 100); S.morale = clamp(S.morale + 2, 0, 100);
     save(); renderCareer(); if(r) floatText(r, `+${AD_REST_E} ⚡`); SFX.rest();
@@ -3470,7 +3499,7 @@ function energyMenu(r){
   if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg(`+${DRINK_E} enerji → ${Math.min(100, Math.round(S.energy) + DRINK_E)} · gün harcamaz`, `+${DRINK_E} energy → ${Math.min(100, Math.round(S.energy) + DRINK_E)} · no day used`)}</small>`, f:()=>{ if(!full) doDrink(r); }});
   else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); SHOP_TAB = "perf"; renderShop(); }});   // 9 Ara: Yaşam sekmesi Evim ile açılır, içecek Performans'ta
   b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji → ${Math.min(100, Math.round(S.energy) + restE)} · +3 moral · 1 gün (${daysLeft} kaldı)`, `+${restE} energy → ${Math.min(100, Math.round(S.energy) + restE)} · +3 morale · 1 day (${daysLeft} left)`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
-  if(adsOn() && !S.adRest && !full) b.push({t:Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
+  if((adsOn() || noAds()) && !S.adRest && !full) b.push({t:noAds() ? Lg("😴 BONUS DİNLENME", "😴 BONUS REST") : Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
   b.push({t:Lg("KAPAT","CLOSE"), cls:"ghost"});
   // 10 Ara 2026: durum cümlesi maç öncesi uyarısıyla aynı eşikler (40 / 30); altında ne işe yarar / artırır / düşürür
   const st = full ? Lg("Enerjin tam dolu!", "You're at full energy!")
@@ -3533,6 +3562,7 @@ function renderDolap(el){
   else if(a.shoes){ const own = ownS(DOL.m), pr = SHOES[DOL.m].price;
     act = !own && SHOES[DOL.m].sig ? `<button class="btn grey" disabled>${Lg("🔒 AMERİKA LİGİ'NDE MARKANI KUR", "🔒 LAUNCH YOUR BRAND IN THE AMERICA LEAGUE")}</button>`
       : !own && shoeLock(DOL.m) ? `<button class="btn grey" disabled>${Lg(`🔒 ÖNCE ${up(SHOES[DOL.m - 1].nm)} AL`, `🔒 BUY ${up(SHOES[DOL.m - 1].nm)} FIRST`)}</button>`
+      : !own && SHOES[DOL.m].gem ? ((S.gems || 0) >= SHOES[DOL.m].gem ? `<button class="btn green" data-dact="buy">${Lg("SATIN AL","BUY")} · ${gemTx(SHOES[DOL.m].gem)}</button>` : `<button class="btn primary" data-dact="gems">${Lg("ELMAS GEREKİYOR","NEED GEMS")} · ${gemTx(SHOES[DOL.m].gem)}</button>`)
       : !own ? `<button class="btn green" data-dact="buy" ${S.money < pr ? "disabled" : ""}>${Lg("SATIN AL","BUY")} · ${fmt(pr)}</button>`
       : st.on && st.m === DOL.m ? `<button class="btn grey" data-dact="off">${Lg("ÇIKAR","TAKE OFF")}</button>` : `<button class="btn primary" data-dact="on">${Lg("GİY","WEAR")}</button>`; }
   else act = !st ? `<button class="btn green" data-dact="buy" ${S.money < a.price ? "disabled" : ""}>${Lg("SATIN AL","BUY")} · ${fmt(a.price)}</button>`
@@ -3543,7 +3573,7 @@ function renderDolap(el){
   const lv = a.shoes ? 0 : (st ? accLv(a.id) : 1), ncol = a.shoes ? 5 : ACC_LV[lv - 1].cols;
   el.innerHTML = `<h3>${a.nm}</h3><div class="m-sub">${a.shoes ? Lg("Üst modeller daha çok taraftar getirir", "Higher models bring more fans") : Lg(`Takılıyken taraftar +%${Math.round(ACC_LV[lv - 1].fans*100)}`, `Worn: fans +${Math.round(ACC_LV[lv - 1].fans*100)}%`)}</div>
     <canvas class="dol-pv" width="300" height="330"></canvas>
-    ${a.shoes ? `<div class="dol-ch"><button class="${DOL.m === -1 ? "on" : ""}" data-dm="-1"><i style="background:linear-gradient(90deg,${STREET_SHOE.c[0]} 60%,${STREET_SHOE.c[1]} 60%)"></i>${STREET_SHOE.nm}<small>${Lg("senin","owned")}</small></button>${SHOES.map((sh, i) => { const c = shoeCols(i); return `<button class="${DOL.m === i ? "on" : ""} ${shoeLock(i) ? "lk" : ""}" data-dm="${i}"><i style="background:linear-gradient(90deg,${c[0]} 60%,${c[1]} 60%)"></i>${sh.nm}<small>${owns(i) ? Lg("senin","owned") : shoeLock(i) ? "🔒" : fmt(sh.price)}</small></button>`; }).join("")}</div>`
+    ${a.shoes ? `<div class="dol-ch"><button class="${DOL.m === -1 ? "on" : ""}" data-dm="-1"><i style="background:linear-gradient(90deg,${STREET_SHOE.c[0]} 60%,${STREET_SHOE.c[1]} 60%)"></i>${STREET_SHOE.nm}<small>${Lg("senin","owned")}</small></button>${SHOES.map((sh, i) => { const c = shoeCols(i); return `<button class="${DOL.m === i ? "on" : ""} ${shoeLock(i) ? "lk" : ""}" data-dm="${i}"><i style="background:linear-gradient(90deg,${c[0]} 60%,${c[1]} 60%)"></i>${sh.nm}<small>${owns(i) ? Lg("senin","owned") : shoeLock(i) ? "🔒" : sh.gem ? gemTx(sh.gem) : fmt(sh.price)}</small></button>`; }).join("")}</div>`
       : `${a.models ? `<div class="dol-ch">${a.models.map((m, i) => `<button class="${DOL.m === i ? "on" : ""}" data-dm="${i}">${m}</button>`).join("")}</div>` : ""}
          <div class="acc-cols">${ACC_COLS.map((c, i) => `<button class="${DOL.c === i ? "on" : ""} ${i >= ncol ? "lk" : ""}" data-dc="${i}" style="--c:${accCol(i)}" aria-label="${Lg("renk","color")}"></button>`).join("")}</div>
          `}
@@ -3560,8 +3590,9 @@ function dolapClick(e, el){
   else if(b.dataset.dact === "paint"){ const pr = paintPr(a); if(!st || S.money < pr) return; S.money -= pr;
     Object.assign(st, {on:true, m:DOL.m, c:DOL.c, tc:ACC_COLS[DOL.c] === "team" ? teamColors(S.team)[0] : undefined}); DOL.off = false; SFX.buy(); buzz(15); renderCareer(); }
   else if(b.dataset.dact === "buy"){
-    const pr = a.shoes ? (SHOES[DOL.m] || {price:0}).price : a.price; if(S.money < pr || (a.shoes && SHOES[DOL.m].sig)) return;
-    S.money -= pr;
+    const gp = a.shoes && SHOES[DOL.m] && SHOES[DOL.m].gem;
+    const pr = a.shoes ? (SHOES[DOL.m] || {price:0}).price : a.price; if(gp ? !gemSpend(gp) : S.money < pr || (a.shoes && SHOES[DOL.m].sig)) return;
+    if(!gp) S.money -= pr;
     if(a.shoes){ S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; S.acc.ayakkabi.own = [...new Set([...(S.acc.ayakkabi.own || []), DOL.m])]; Object.assign(S.acc.ayakkabi, {on:true, m:DOL.m}); }
     else { if(accNeed(DOL.c) > 1) DOL.c = 2; DOL.pl = 1; DOL.off = false; S.acc[DOL.id] = {on:true, m:DOL.m, c:DOL.c, tc:ACC_COLS[DOL.c] === "team" ? teamColors(S.team)[0] : undefined}; }
     if(a.shoes && SHOES[DOL.m].c === "team") S.acc.ayakkabi.tc = teamColors(S.team).slice();
@@ -3571,6 +3602,7 @@ function dolapClick(e, el){
   else if(b.dataset.dact === "on"){ Object.assign(st, {on:true, m:DOL.m}); if(!a.shoes) DOL.c = st.c; DOL.off = false; SFX.tap(); renderCareer(); }
   else if(b.dataset.dact === "off"){ st.on = false; if(a.shoes) DOL.m = -1; else DOL.off = true; SFX.tap(); renderCareer(); }
   else if(b.dataset.dact === "street"){ if(st) st.on = false; SFX.tap(); renderCareer(); }
+  else if(b.dataset.dact === "gems"){ SFX.tap(); closeModalNow(); showGemShop(); return; }
   save(); renderDolap(el);
 }
 // Önizleme: maçtaki oyuncu çiziminin aynısı, dolabın tuvalinde (ctx geçici olarak değişir)
@@ -3744,6 +3776,7 @@ function doAct(a, r, ds = {}){
   else if(a === "toluxury"){ SFX.tap(); setTab("vShop"); SHOP_TAB = "kendine"; renderShop(); }   // 10 Ara 2026: Yaşam › Evim'den Mağaza › Lüks'e (ev ve araba)
   else if(a === "trophies"){ SFX.tap(); showTrophies(); }
   else if(a === "balls"){ SFX.tap(); showBalls(); }
+  else if(a === "gems"){ SFX.tap(); showGemShop(); }   // 12 Ara 2026: üstteki elmas cüzdanı ve Mağaza'daki satır
   else if(a === "sound") toggleSound();
   else if(a === "lang") toggleLang();
   else if(a === "speed") liveSpeed();
@@ -9480,8 +9513,8 @@ function claimQuest(i, rect){
   q.got = true; const w = questRew(); fx(w);
   floatText(rect, `+${fmt(w.money)}`, "var(--gold)"); SFX.coin(); buzz(15);
   toast(Lg(`📋 Görev tamam! +${fmt(w.money)} · +${w.fans} taraftar`, `📋 Quest done! +${fmt(w.money)} · +${w.fans} fans`), "good");
-  if(!d.bonus && d.q.every(x => x.got)){ d.bonus = true; S.items.icecek = (S.items.icecek||0) + 1; S.morale = clamp(S.morale + 5, 5, 100);
-    showModal(Lg("GÜNÜN TÜM GÖREVLERİ!","ALL DAILY QUESTS!"), "", Lg("Bonus: <b>🥤 Enerji İçeceği</b> ve <b>+5 moral</b>. Yarın yeni görevler!", "Bonus: <b>🥤 Energy Drink</b> and <b>+5 morale</b>. New quests tomorrow!"), [{t:Lg("SÜPER","AWESOME")}], {iconHtml:giftImg(86), cls:"gold", onShow:()=>{ confetti(90); SFX.levelup(); }}); }
+  if(!d.bonus && d.q.every(x => x.got)){ d.bonus = true; S.items.icecek = (S.items.icecek||0) + 1; S.morale = clamp(S.morale + 5, 5, 100); gemAdd(3);
+    showModal(Lg("GÜNÜN TÜM GÖREVLERİ!","ALL DAILY QUESTS!"), "", Lg(`Bonus: <b>🥤 Enerji İçeceği</b>, <b>+5 moral</b> ve <b>+3 elmas</b> ${im("gem", "cn")}. Yarın yeni görevler!`, `Bonus: <b>🥤 Energy Drink</b>, <b>+5 morale</b> and <b>+3 gems</b> ${im("gem", "cn")}. New quests tomorrow!`), [{t:Lg("SÜPER","AWESOME")}], {iconHtml:giftImg(86), cls:"gold", onShow:()=>{ confetti(90); SFX.levelup(); }}); }
   save(); renderCareer();
 }
 function dailyCard(){
@@ -9499,12 +9532,13 @@ function dailyCheck(){
   S.login.streak = S.login.last === y ? S.login.streak % 7 + 1 : 1; S.login.last = today();
   const k = S.login.streak, R = LOGIN_REW[k - 1], money = R.m ? r10(Math.max(100, lgWage()*R.m)) : 0, fans = R.f ? 100*(1 + S.league) : 0;
   if(money) S.money += money; if(R.d) S.items.icecek = (S.items.icecek||0) + R.d; if(R.mo) S.morale = clamp(S.morale + R.mo, 5, 100); if(fans) S.fans += fans;
+  const gems = gemAdd(k === 7 ? 15 : 2);   // 12 Ara 2026: her gün elmas, 7. gün büyük
   save();
   // 10 Ara 2026 (kullanıcı: "günlük ödül ekranını değiştirebiliriz"): üstte bugünün ödülü büyük (gerçek miktarlarla), altında 7 günlük yol:
   // geçen günler tikli, bugün parlayan halka, 7. gün büyük hediye. Her günün miktarı yazılı; seri sayısı ve yarının ödülü görünür.
   const dayMoney = R2 => R2.m ? r10(Math.max(100, lgWage()*R2.m)) : 0, dayFans = R2 => R2.f ? 100*(1 + S.league) : 0;
   const chips = [money && [im("coin", ""), `+${fmt(money)}`], R.d && [im("drink", ""), Lg(`${R.d} içecek`, `${R.d} drink${R.d > 1 ? "s" : ""}`)],
-    R.mo && [im("grin", ""), Lg(`+${R.mo} moral`, `+${R.mo} morale`)], fans && [im("megaphone", ""), Lg(`+${fans} taraftar`, `+${fans} fans`)]].filter(Boolean);
+    R.mo && [im("grin", ""), Lg(`+${R.mo} moral`, `+${R.mo} morale`)], fans && [im("megaphone", ""), Lg(`+${fans} taraftar`, `+${fans} fans`)], gems && [im("gem", ""), Lg(`+${gems} elmas`, `+${gems} gems`)]].filter(Boolean);
   const nodeIc = R2 => R2.f ? giftImg(30) : R2.m ? im("coin", "") : R2.mo ? im("grin", "") : im("drink", "");
   const nodeTx = R2 => R2.f ? Lg("BÜYÜK", "BIG") : R2.m ? fmtM(dayMoney(R2)) : R2.mo ? `+${R2.mo}` : `×${R2.d}`;
   const track = LOGIN_REW.map((x, i) => { const n = i + 1, cls = n < k ? "past" : n === k ? "now" : "next";
@@ -9585,14 +9619,16 @@ const BADGES = [
 ];
 function badgeCheck(){
   if(!S) return;
+  gemLeague();   // 12 Ara 2026
   const nw = BADGES.filter(b => !S.badges[b.id] && b.ok());
   if(!nw.length) return;
   reviewWant();
   const money = r10(Math.max(200, lgWage()*0.8))*nw.length, fans = 40*(1 + S.league)*nw.length;
   nw.forEach(b => { S.badges[b.id] = S.season; addNews(b.ic, () => Lg(`Rozet kazandın: ${b.nm()}`, `Badge earned: ${b.nm()}`)); });
+  const gems = gemAdd(10*nw.length);   // 12 Ara 2026: rozet başına 10 elmas
   S.money += money; S.fans += fans; save();
   showModal(nw.length > 1 ? Lg(`${nw.length} YENİ ROZET!`, `${nw.length} NEW BADGES!`) : Lg("YENİ ROZET!","NEW BADGE!"), "",
-    `<div class="bdg-new">${nw.map(b => `<div class="bdg on"><span>${emo(b.ic, "")}</span><b>${b.nm()}</b><small>${b.d()}</small></div>`).join("")}</div><b class="p">+${fmt(money)} · +${fans} ${Lg("taraftar","fans")}</b>`,
+    `<div class="bdg-new">${nw.map(b => `<div class="bdg on"><span>${emo(b.ic, "")}</span><b>${b.nm()}</b><small>${b.d()}</small></div>`).join("")}</div><b class="p">+${fmt(money)} · +${fans} ${Lg("taraftar","fans")} · +${gems} ${im("gem", "cn")}</b>`,
     [{t:Lg("HARİKA","GREAT")}], {icon:"🏅", cls:"gold", onShow:()=>{ confetti(80); SFX.levelup(); }});
 }
 // 10 Ara 2026: rozetler ilerlemeyle (oyunun gerçek sayaçları: S.career, S.tstats, S.login); kademe rengi 1 mavi, 2 mor, 3 altın; kazanılanlar önde
@@ -9647,17 +9683,17 @@ function bestChem(){ let b = null; for(const k in S.chem){ if(!k.startsWith(S.te
 
 // --- 6) SEZON SONU ÖDÜLLERİ ---
 const AWARDS = [
-  {id:"mvp",    ic:"👑", nm:()=>Lg("Sezonun MVP'si","Season MVP"),     ok:a => a.g >= 6 && a.avg >= 7.6, k:8},
-  {id:"champ",  ic:"🏆", nm:()=>Lg("Lig Şampiyonu","League Champion"), ok:a => a.champ, k:6},   // 11 Ara 2026: playoff finalini kazanınca
-  {id:"scorer", ic:"🔥", nm:()=>Lg("Sayı Kralı","Scoring Champ"),      ok:a => a.g >= 6 && a.ppg >= 14, k:4},
-  {id:"assist", ic:"🤝", nm:()=>Lg("Asist Lideri","Assist Leader"),    ok:a => a.g >= 6 && a.apg >= 4, k:3},
-  {id:"rookie", ic:"🌟", nm:()=>Lg("Yılın Çaylağı","Rookie of the Year"), ok:a => a.season === 1 && a.g >= 6 && a.avg >= 6.5, k:3},
+  {id:"mvp",    ic:"👑", nm:()=>Lg("Sezonun MVP'si","Season MVP"),     ok:a => a.g >= 6 && a.avg >= 7.6, k:8, gem:30},
+  {id:"champ",  ic:"🏆", nm:()=>Lg("Lig Şampiyonu","League Champion"), ok:a => a.champ, k:6, gem:25},   // 11 Ara 2026: playoff finalini kazanınca
+  {id:"scorer", ic:"🔥", nm:()=>Lg("Sayı Kralı","Scoring Champ"),      ok:a => a.g >= 6 && a.ppg >= 14, k:4, gem:10},
+  {id:"assist", ic:"🤝", nm:()=>Lg("Asist Lideri","Assist Leader"),    ok:a => a.g >= 6 && a.apg >= 4, k:3, gem:10},
+  {id:"rookie", ic:"🌟", nm:()=>Lg("Yılın Çaylağı","Rookie of the Year"), ok:a => a.season === 1 && a.g >= 6 && a.avg >= 6.5, k:3, gem:10},
 ];
 function seasonAwards(){
   const ss = S.seasonStats, a = {g:ss.g, w:ss.w, avg:ss.g ? ss.ratingSum/ss.g : 0, ppg:ss.g ? ss.pts/ss.g : 0, apg:ss.g ? ss.ast/ss.g : 0, season:S.season,
     champ:!!(S.po && S.po.s === S.season && S.po.champ === S.team && (!S.po.team || S.po.team === S.team))};
-  const got = AWARDS.filter(x => x.ok(a)).map(x => ({id:x.id, money:r10(lgWage()*x.k), fans:100*x.k*(1 + S.league)}));
-  got.forEach(x => { S.money += x.money; S.fans += x.fans; S.trophies.push({id:x.id, season:S.season, league:S.league}); });
+  const got = AWARDS.filter(x => x.ok(a)).map(x => ({id:x.id, money:r10(lgWage()*x.k), fans:100*x.k*(1 + S.league), gems:x.gem || 0}));
+  got.forEach(x => { S.money += x.money; S.fans += x.fans; gemAdd(x.gems); S.trophies.push({id:x.id, season:S.season, league:S.league}); });
   if(got.length) reviewWant();
   // 7) her biten sezon yeni bir top deseni açar; MVP altın topu, şampiyonluk elmas topu açar
   const balls = []; const unlock = i => { if(!S.balls.own.includes(i)){ S.balls.own.push(i); balls.push(i); } };
@@ -9667,7 +9703,7 @@ function seasonAwards(){
 }
 function showAwards(aw){
   if(!aw || (!aw.got.length && !aw.balls.length)) return;
-  const rows = aw.got.slice().sort((a, b) => (b.id === "mvp") - (a.id === "mvp")).map(x => { const A = AWARDS.find(y => y.id === x.id); return `<div class="aw ${x.id === "mvp" ? "y2-mvp" : ""}"><span>${emo(A.ic, "")}</span><b>${A.nm()}</b><small>+${fmt(x.money)} · +${fmtM(x.fans)} ${Lg("taraftar","fans")}</small></div>`; }).join("")   // 10 Ara 2026: MVP öne, tam rakam, toplam
+  const rows = aw.got.slice().sort((a, b) => (b.id === "mvp") - (a.id === "mvp")).map(x => { const A = AWARDS.find(y => y.id === x.id); return `<div class="aw ${x.id === "mvp" ? "y2-mvp" : ""}"><span>${emo(A.ic, "")}</span><b>${A.nm()}</b><small>+${fmt(x.money)} · +${fmtM(x.fans)} ${Lg("taraftar","fans")}${x.gems ? ` · +${x.gems} ${im("gem", "cn")}` : ""}</small></div>`; }).join("")   // 10 Ara 2026: MVP öne, tam rakam, toplam
     + (aw.got.length > 1 ? `<div class="y2-tot"><b>${Lg("TOPLAM","TOTAL")}</b><span>${im("moneybag", "")}+${fmt(aw.got.reduce((t, x) => t + x.money, 0))}</span><span>${im("megaphone", "")}+${fmtM(aw.got.reduce((t, x) => t + x.fans, 0))}</span></div>` : "");
   const bl = aw.balls.map(i => `<div class="aw">${ballSvg(BALLS[i], 30)}<b>${Lg("Yeni top deseni","New ball skin")}: ${BALLS[i].nm()}</b><small>${Lg("Dolaptan seçebilirsin","Pick it in the shop")}</small></div>`).join("");
   showModal(aw.got.length ? Lg("ÖDÜL TÖRENİ","AWARDS NIGHT") : Lg("SEZON ÖDÜLÜ","SEASON REWARD"), Lg(`Sezon ${aw.a.season}`, `Season ${aw.a.season}`),
@@ -9691,6 +9727,9 @@ const BALLS = [
   {nm:()=>Lg("Gece","Midnight"),  c:"#26203f", l:"#a98bff", glow:"#7b5cff"},
   {nm:()=>Lg("Altın","Gold"),     c:"#ffc83d", l:"#8a6212", glow:"#ffd86b", how:()=>Lg("Sezon MVP'si ol","Win season MVP")},
   {nm:()=>Lg("Elmas","Diamond"),  c:"#bff6ff", l:"#3aa6c8", glow:"#8ff3ff", how:()=>Lg("Lig şampiyonu ol","Win the league")},
+  {nm:()=>Lg("Lav","Lava"),       c:"#ff5a1f", l:"#2a0700", glow:"#ff9a3d", gem:150},   // 12 Ara 2026: elmasla alınan desenler
+  {nm:()=>Lg("Buz","Ice"),        c:"#e6f8ff", l:"#3f8fd6", alt:"#a9dcff", gem:200},
+  {nm:()=>Lg("Galaksi","Galaxy"), c:"#22114d", l:"#ff5ad6", alt:"#3a1f86", glow:"#a06bff", gem:300},
 ];
 const BALL_SEASON = [1, 2, 3, 4];
 // v1.6 top deseni simgesi: gerçek top gibi eğri dikişler, ışık ve gölge (düz artı işareti yerine 3/4 açı)
@@ -9704,12 +9743,90 @@ function ballSvg(b, sz){
 
 const ballSkin = () => BALLS[(S && S.balls && S.balls.on) || 0] || BALLS[0];
 function showBalls(){
-  const html = () => `<div class="balls">${BALLS.map((b, i) => { const own = S.balls.own.includes(i), si = BALL_SEASON.indexOf(i);
-    return `<button class="ballopt ${S.balls.on === i ? "on" : ""} ${own ? "" : "lk"}" data-ball="${i}" ${own ? "" : "disabled"}>${ballSvg(b, 40)}<b>${b.nm()}</b><small>${own ? (S.balls.on === i ? Lg("KULLANILIYOR","IN USE") : Lg("SEÇ","SELECT")) : b.how ? b.how() : Lg(`🔒 ${si + 1}. sezon sonu`, `🔒 After season ${si + 1}`)}</small></button>`; }).join("")}</div>`;
-  showSheet(`<h3>${Lg("TOP DESENLERİ","BALL SKINS")}</h3><div class="m-sub">${Lg("Her biten sezon yeni bir desen açar","Every finished season unlocks a new skin")}</div><div id="ballsel">${html()}</div>`,
+  let ask = -1;   // 12 Ara 2026: elmaslı desen iki dokunuşla alınır (ilki fiyatı onaylatır)
+  const html = () => `<div class="balls">${BALLS.map((b, i) => { const own = S.balls.own.includes(i), si = BALL_SEASON.indexOf(i), gb = !own && b.gem;
+    return `<button class="ballopt ${S.balls.on === i ? "on" : ""} ${own ? "" : "lk"} ${gb ? "gemb" : ""} ${gb && ask === i ? "ask" : ""}" data-ball="${i}" ${own || gb ? "" : "disabled"}>${ballSvg(b, 40)}<b>${b.nm()}</b><small>${own ? (S.balls.on === i ? Lg("KULLANILIYOR","IN USE") : Lg("SEÇ","SELECT")) : gb ? (ask === i ? Lg(`ONAYLA · ${gemTx(b.gem)}`, `CONFIRM · ${gemTx(b.gem)}`) : gemTx(b.gem)) : b.how ? b.how() : Lg(`🔒 ${si + 1}. sezon sonu`, `🔒 After season ${si + 1}`)}</small></button>`; }).join("")}</div>`;
+  showSheet(`<h3>${Lg("TOP DESENLERİ","BALL SKINS")}</h3><div class="m-sub">${Lg("Her biten sezon yeni bir desen açar. Lav, Buz ve Galaksi elmasla alınır.","Every finished season unlocks a new skin. Lava, Ice and Galaxy cost gems.")}</div><div id="ballsel">${html()}</div>`,
     [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {cls:"dolap", top:`<span class="tag yellow">${Lg("DOLAP","LOCKER")}</span>`,
-      onShow: box => { const el = box.querySelector("#ballsel"); el.addEventListener("click", e => { const b = e.target.closest("[data-ball]"); if(!b || b.disabled) return; S.balls.on = +b.dataset.ball; save(); SFX.tap(); el.innerHTML = html(); renderShop(); }); }});
+      onShow: box => { const el = box.querySelector("#ballsel"); el.addEventListener("click", e => { const b = e.target.closest("[data-ball]"); if(!b || b.disabled) return; const i = +b.dataset.ball, B = BALLS[i];
+        if(!S.balls.own.includes(i)){ if(!B.gem) return;
+          if((S.gems || 0) < B.gem){ toast(Lg(`Yeterli elmasın yok (${gemTx(B.gem)} gerekiyor).`, `Not enough gems (${gemTx(B.gem)} needed).`), "bad"); closeModalNow(); showGemShop(); return; }
+          if(ask !== i){ ask = i; SFX.tap(); el.innerHTML = html(); return; }
+          gemSpend(B.gem); S.balls.own.push(i); ask = -1; SFX.buy(); toast(Lg(`${B.nm()} top deseni senin!`, `${B.nm()} ball skin unlocked!`), "good"); }
+        S.balls.on = i; save(); SFX.tap(); el.innerHTML = html(); renderShop(); }); }});
 }
+
+/* 12 Ara 2026 (kullanıcı: "elmas ekleyelim, parayla alınsın, ödüllerle gelsin"): ikinci para birimi S.gems.
+   Kural: elmas beceri, maç ya da oyun parası satmaz; yalnızca süs (top deseni, Kristal ayakkabı) ve sınırlı kolaylık verir.
+   Ücretsiz kazanma: günlük giriş (+2, 7. gün +15), günün üç görevi (+3), her rozet (+10), sezon ödülleri (MVP 30, şampiyon 25, diğerleri 10),
+   her yeni lig (+20), günde bir ödüllü reklam (+3). Aktif oynayan ücretsiz oyuncu ayda yaklaşık 150-250 elmas toplar.
+   Gerçek parayla satış: iOS uygulaması window.HoopIAP sağlarsa görünür (web'de gizli):
+     HoopIAP.buy(id, onOk, onFail)   id: gems_100 / gems_550 / gems_1200 (tüketilebilir), noads (tek seferlik)
+     HoopIAP.price(id) → mağazanın yerel fiyat yazısı (yoksa varsayılan), HoopIAP.owned("noads") → bool, HoopIAP.restore(onDone) */
+const fmtG = n => String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, LANG === "en" ? "," : ".");   // elmas tam sayı yazılır (1.100)
+const gemTx = n => `${im("gem", "cn")}${fmtG(n)}`;
+const closeModalNow = () => nextModal();
+function gemAdd(n){ if(!S || !(n > 0)) return 0; S.gems = (S.gems || 0) + n; try{ renderTop(); }catch(e){} return n; }
+function gemSpend(n){ if(!S || (S.gems || 0) < n) return false; S.gems -= n; save(); try{ renderTop(); }catch(e){} return true; }
+function gemLeague(){   // her yeni lig bir kez +20 (eski kayıtlarda da ulaşılan ligler için bir kez verilir)
+  if(!S) return; const g = S.gemLg || 0; if(S.league <= g) return;
+  const n = gemAdd(20*(S.league - g)); S.gemLg = S.league;
+  addNews("💎", () => Lg(`Yeni lig ödülü: <b>+${n} elmas</b>.`, `New league reward: <b>+${n} gems</b>.`));
+}
+const iapOn = () => !!(window.HoopIAP && window.HoopIAP.buy);
+const noAds = () => !!(window.HoopIAP && window.HoopIAP.owned && window.HoopIAP.owned("noads"));
+const GEM_PACKS = [{id:"gems_100", n:100, p:"0,99 $"}, {id:"gems_550", n:550, p:"4,99 $", best:true}, {id:"gems_1200", n:1200, p:"9,99 $"}];
+const NOADS_GEMS = 300, GEM_AD = 3, GEM_E = 20, GEM_E_N = 50, GEM_T3 = 10;
+const iapPrice = (id, d) => { try{ const v = window.HoopIAP.price && window.HoopIAP.price(id); if(v) return v; }catch(e){} return d; };
+function iapBuy(id, done){
+  if(!iapOn()) return;
+  try{ window.HoopIAP.buy(id, () => { done(); save(); renderCareer(); }, () => toast(Lg("Satın alma tamamlanmadı.", "Purchase not completed."), "bad")); }catch(e){}
+}
+function showGemShop(){
+  if(!S) return;
+  const row = (k, ic, t, sub, tag, cls, off) => `<button class="gs-row ${off ? "off" : ""}" data-g="${k}">${ic}<div><b>${t}</b><small>${sub}</small></div>${tag ? `<em class="${cls || ""}">${tag}</em>` : ""}</button>`;
+  const html = () => {
+    const wk = S.gemE === S.season*100 + S.week, adToday = S.gemAd === today(), t3 = adLocked();
+    const ownBalls = BALLS.filter((b, i) => b.gem && S.balls.own.includes(i)).length, nGB = BALLS.filter(b => b.gem).length;
+    const ownShoe = !!(S.acc.ayakkabi && S.acc.ayakkabi.own && S.acc.ayakkabi.own.includes(8));
+    let h = `<h3>${Lg("ELMAS MAĞAZASI","GEM STORE")}</h3><div class="gs-bal">${im("gem", "")}<span>${fmtG(S.gems || 0)}</span></div>`;
+    h += `<div class="gs-h">${Lg("Ücretsiz elmas","Free gems")}</div>`;
+    if(adsOn() || noAds()) h += row("ad", im("tv", ""), noAds() ? Lg("Günlük bonus","Daily bonus") : Lg("Reklam izle","Watch an ad"), adToday ? Lg("Bugün aldın, yarın yine gel","Claimed today, come back tomorrow") : Lg("Günde bir kez","Once a day"), adToday ? "✓" : `+${gemTx(GEM_AD)}`, "g", adToday);
+    h += `<p class="gs-note">${Lg("Günlük giriş, günün üç görevi, rozetler, sezon ödülleri ve her yeni lig elmas getirir. 7 günlük girişin sonunda +15 elmas.","Daily logins, all three daily quests, badges, season awards and every new league give gems. Day 7 of your login streak gives +15.")}</p>`;
+    h += `<div class="gs-h">${Lg("Elmasla al","Spend gems")}</div>`;
+    h += row("balls", ballSvg(BALLS[BALLS.length - 1], 34), Lg("Özel top desenleri","Special ball skins"), Lg(`Lav, Buz, Galaksi · ${ownBalls}/${nGB} senin`, `Lava, Ice, Galaxy · ${ownBalls}/${nGB} owned`), "›", "p");
+    h += row("shoe", `<img src="assets/shop/sneaker.svg" alt="">`, Lg("Kristal ayakkabı","Crystal sneakers"), ownShoe ? Lg("Senin · dolapta giyebilirsin","Owned · wear it in your locker") : Lg("Dolapta dene, beğenirsen al","Try it in the locker first"), ownShoe ? "✓" : gemTx(SHOES[8].gem), ownShoe ? "" : "g");
+    h += row("energy", im("bolt", ""), Lg(`Enerji doldur (+${GEM_E_N})`, `Energy refill (+${GEM_E_N})`), wk ? Lg("Bu hafta kullandın","Used this week") : S.energy >= 100 ? Lg("Enerjin zaten dolu","Energy already full") : Lg("Haftada bir kez · gün harcamaz","Once a week · no day used"), gemTx(GEM_E), "g", wk || S.energy >= 100);
+    if(t3) h += row("t3", im("tv", ""), Lg("3. antrenmanı reklamsız aç","Unlock 3rd training, no ad"), Lg("Bu hafta için","For this week"), gemTx(GEM_T3), "g");
+    if(iapOn()){
+      h += `<div class="gs-h">${Lg("Elmas paketleri","Gem packs")}</div>`;
+      const first = !S.gemBuys;
+      GEM_PACKS.forEach(pk => { h += row("buy:" + pk.id, im("gem", ""), `${fmtG(pk.n)} ${Lg("elmas","gems")}${first ? `<span class="gs-x">×2</span>` : pk.best ? `<span class="gs-x">${Lg("EN İYİ","BEST")}</span>` : ""}`, first ? Lg(`İlk alımda çift: ${fmtG(pk.n*2)} elmas`, `First purchase doubled: ${fmtG(pk.n*2)} gems`) : Lg("Kalıcı, kariyerinde kalır","Kept in your career"), iapPrice(pk.id, pk.p), "p"); });
+      if(!noAds()) h += row("buy:noads", im("sparkles", ""), Lg("Reklamsız + bonus","No ads + bonus"), Lg(`Reklamlar kalkar, ödüller reklamsız gelir · +${NOADS_GEMS} elmas`, `Ads removed, rewards come without ads · +${NOADS_GEMS} gems`), iapPrice("noads", "2,99 $"), "p");
+      if(window.HoopIAP.restore) h += `<button class="gs-rest" data-g="restore">${Lg("Satın alımları geri yükle","Restore purchases")}</button>`;
+    }
+    return h;
+  };
+  showSheet(`<div id="gemshop"></div>`, [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {cls:"dolap gems", top:`<span class="tag yellow">${Lg("ELMAS","GEMS")}</span>`,
+    onShow: box => { const el = box.querySelector("#gemshop"); el.innerHTML = emoHtml(html());
+      el.addEventListener("click", e => { const b = e.target.closest("[data-g]"); if(!b || b.classList.contains("off")) return; const k = b.dataset.g;
+        const re = () => { save(); renderCareer(); showGemShopRe(el, html); };
+        if(k === "ad"){ if(S.gemAd === today()) return; showAd(() => { S.gemAd = today(); gemAdd(GEM_AD); SFX.coin(); toast(Lg(`+${GEM_AD} elmas!`, `+${GEM_AD} gems!`), "good"); re(); }); }
+        else if(k === "balls"){ SFX.tap(); closeModalNow(); showBalls(); }
+        else if(k === "shoe"){ SFX.tap(); closeModalNow(); openDolap("ayakkabi"); DOL.m = 8; DOL.off = false; const d = document.getElementById("dolap"); if(d) renderDolap(d); }
+        else if(k === "energy"){ if(S.energy >= 100 || S.gemE === S.season*100 + S.week) return;
+          if(!gemSpend(GEM_E)){ toast(Lg("Yeterli elmasın yok.", "Not enough gems."), "bad"); return; }
+          S.gemE = S.season*100 + S.week; S.energy = clamp(S.energy + GEM_E_N, 0, 100); SFX.rest && SFX.rest(); toast(Lg(`⚡ +${GEM_E_N} enerji!`, `⚡ +${GEM_E_N} energy!`), "good"); re(); }
+        else if(k === "t3"){ if(!adLocked()) return; if(!gemSpend(GEM_T3)){ toast(Lg("Yeterli elmasın yok.", "Not enough gems."), "bad"); return; }
+          S.adDay = true; SFX.buy(); toast(Lg("✅ 3. antrenman açıldı!","✅ 3rd training unlocked!"), "good"); re(); }
+        else if(k.startsWith("buy:")){ const id = k.slice(4);
+          if(id === "noads") iapBuy(id, () => { if(!S.noAdsGift){ S.noAdsGift = 1; gemAdd(NOADS_GEMS); } toast(Lg("Reklamlar kalktı, teşekkürler!", "Ads removed, thank you!"), "good"); confetti(70); showGemShopRe(el, html); });
+          else { const pk = GEM_PACKS.find(x => x.id === id); if(pk) iapBuy(id, () => { const n = pk.n*(S.gemBuys ? 1 : 2); S.gemBuys = (S.gemBuys || 0) + 1; gemAdd(n); SFX.coin(); confetti(60);
+            toast(Lg(`💎 +${fmtG(n)} elmas eklendi!`, `💎 +${fmtG(n)} gems added!`), "good"); showGemShopRe(el, html); }); } }
+        else if(k === "restore"){ try{ window.HoopIAP.restore(() => { toast(Lg("Satın alımlar geri yüklendi.", "Purchases restored."), "good"); save(); renderCareer(); showGemShopRe(el, html); }); }catch(e){} }
+      }); }});
+}
+function showGemShopRe(el, html){ if(el && el.isConnected) el.innerHTML = emoHtml(html()); }
 
 // Maç sonu: istatistikler, görevler, rozetler için sayaçlar
 function trackMatch(win, rating){
@@ -10599,16 +10716,16 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
       const id = b.dataset.dtab, s2 = S.acc[id] || {}; DOL = {id, m:id === "ayakkabi" && !s2.on ? -1 : s2.m || 0, c:s2.c ?? 2, pl:accLv(id)}; SFX.tap(); renderDolap(box); }, true); }
     box.insertAdjacentHTML("afterbegin", `<div class="y-dtabs">${ACC.map(x => `<button data-dtab="${x.id}" class="${x.id === DOL.id ? "on" : ""}">${x.img ? `<img src="assets/shop/${x.img}.svg" alt="">` : im(x.ic, "")}<small>${x.nm}</small>${on(x) ? '<i class="y-ok"></i>' : ""}</button>`).join("")}</div>`);
     const sub = $q(".m-sub", box);
-    if(a.shoes && sub) sub.textContent = Lg("Her model bir öncekini alınca açılır. Üst modeller daha çok taraftar getirir.", "Each model unlocks after the previous one. Higher models bring more fans.");
+    if(a.shoes && sub) sub.textContent = Lg("Üst modeller daha çok taraftar getirir. Kristal elmasla alınır.", "Higher models bring more fans. Crystal is bought with gems.");
     if(((st && st.on && (!a.shoes || st.m === DOL.m)) || (a.shoes && DOL.m < 0 && !(st && st.on))) && sub) sub.insertAdjacentHTML("afterend", `<div class="y-dst">✓ ${Lg("Üstünde", "Wearing")}</div>`);
     if(a.shoes){ const ch = $q(".dol-ch", box); if(ch){ ch.classList.add("y-sh");
       $$("button", ch).forEach(b => { const i = +b.dataset.dm, sm = $q("small", b);
         if(i < 0){ if(sm) sm.textContent = Lg("Senin", "Owned"); b.insertAdjacentHTML("beforeend", `<em>${Lg("Varsayılan", "Default")}</em>`); return; }
         const own = !!(st && st.own && st.own.includes(i));
-        if(sm) sm.innerHTML = own ? Lg("Senin", "Owned") : SHOES[i].sig ? Lg("🔒 Markan", "🔒 Brand") : (b.classList.contains("lk") ? "🔒 " : "") + fmt(SHOES[i].price);
-        b.insertAdjacentHTML("beforeend", `<em>+%${Math.round((0.06 + Math.max(0, i - 2)*0.02)*100)} ${Lg("taraftar", "fans")}</em>`); }); } }
+        if(sm) sm.innerHTML = own ? Lg("Senin", "Owned") : SHOES[i].sig ? Lg("🔒 Markan", "🔒 Brand") : SHOES[i].gem ? gemTx(SHOES[i].gem) : (b.classList.contains("lk") ? "🔒 " : "") + fmt(SHOES[i].price);
+        b.insertAdjacentHTML("beforeend", `<em>+%${Math.round((0.06 + Math.max(0, Math.min(6, i) - 2)*0.02)*100)} ${Lg("taraftar", "fans")}</em>`); }); } }
     const buy = $q('[data-dact="buy"]', box), pr = a.shoes ? (SHOES[DOL.m] || {price:0}).price : a.price;
-    if(buy && buy.disabled){ const p = Math.min(100, Math.round(S.money/pr*100));
+    if(buy && buy.disabled && !(a.shoes && SHOES[DOL.m] && SHOES[DOL.m].gem)){ const p = Math.min(100, Math.round(S.money/pr*100));
       $q(".dol-act", box).insertAdjacentHTML("beforebegin", `<div class="y-dneed"><div class="y-pr"><b>${Lg("Fiyat", "Price")} ${fmt(pr)}</b></div><div class="meter thin gold"><span><i style="width:${p}%"></i></span></div></div>`); }
     const off = $q('[data-dact="off"]', box); if(off) off.className = "btn y-off";
     emoSweep(box);
