@@ -74,6 +74,27 @@
   ${R}.season .goal{color:var(--ink2)} ${R}.season .goal b{color:var(--ink)}
   </style>`);
 
+
+  /* 12 Ara 2026 (kullanıcı: "kariyer sayfası çok renksiz soluk geldi" → üç örnekten "B olsun"): gece arenası. Koyu paneller, neon vurgular, spot ışıklı sahne. */
+  document.head.insertAdjacentHTML("beforeend", `<style id="krB">
+  ${R}.kr-hero,${R}.tierbar,${R}.y-st,${R}.mcard,${R}.y-tile,${R}.kr-chest,${R}.y-spon,${R}.y-card:not(.y-ft),${R}.natc,${R}.season,${R}.newsbox{border-image-source:url(assets/ui/pn-navy.png)!important;color:#fff!important}
+  ${R}small,${R}.kr-team,${R}.kr-note,${R}.goal,${R}.y-card:not(.y-ft) p,${R}.nw p{color:#aebcf2!important}
+  ${R}.ribbon>b,${R}.tb-go,${R}.goal b,${R}.natc small b,${R}.y-spon>i{color:#fff!important}
+  ${R}.kr-stage{background:radial-gradient(ellipse 70% 90% at 50% 0,rgba(45,226,230,.55),rgba(45,226,230,0) 62%),linear-gradient(180deg,#0a0f2c 0,#131a4a 66%,#3a2a66 66%,#241a44 100%);box-shadow:0 0 0 2px #2de2e6,0 0 14px rgba(45,226,230,.55)}
+  ${R}.kr-stage::before{display:none}
+  ${R}.kr-ovr{background:linear-gradient(180deg,#ffa23d,#e8641a);box-shadow:0 0 0 2px #fff,0 0 16px rgba(255,138,26,.8)}
+  ${R}.kr-name{color:#fff;text-shadow:0 0 12px rgba(45,226,230,.75)}
+  ${R}.kr-tags span{background:#0d1330;box-shadow:inset 0 0 0 1.5px #2de2e6}
+  ${R}.kr-attrs div{background:#0d1330;box-shadow:inset 0 -3px 0 var(--c)}
+  ${R}.kr-attrs div:nth-child(1){--c:#f0641e}${R}.kr-attrs div:nth-child(2){--c:#7b4be0}${R}.kr-attrs div:nth-child(3){--c:#2f86e6}${R}.kr-attrs div:nth-child(4){--c:#1f9d63}${R}.kr-attrs div:nth-child(5){--c:#e0a10c}
+  ${R}.kr-attrs b{color:var(--c);filter:brightness(1.5)} ${R}.kr-attrs i{display:none}
+  ${R}.mc-vs{background:radial-gradient(ellipse 60% 120% at 50% 0,rgba(255,138,26,.5),transparent 70%),#0a0f2c;box-shadow:0 0 0 2px #ff8a1a,0 0 14px rgba(255,138,26,.5)}
+  ${R}.y-st .y-top b{color:#2de2e6} ${R}.y-tile small{color:#ff8a1a!important} ${R}.tierbar .tb-tx b{color:#ffd15c}
+  ${R}.dl{background:#3a4680} ${R}.dl.done{background:#2de2e6} ${R}.day small{color:#aebcf2!important}
+  ${R}.season .stats5>div{background:#0d1330;box-shadow:inset 0 -3px 0 #2de2e6}
+  ${R}.y-ft small{color:#6b4a00!important}
+  </style>`);
+
   function paint(){
     const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
     const q = s => pc.querySelector(s), tx = s => (q(s) ? q(s).textContent.trim() : "");
@@ -86,7 +107,9 @@
         <b class="kr-name">${tx(".pc-name b")}</b><small class="kr-team">${team}</small></div>
       <div class="kr-attrs">${attrs}</div>`;
     pc.parentNode.insertBefore(h, pc);
-    const cv = h.querySelector("canvas"); try { if(typeof drawPreview === "function") drawPreview(cv, S.acc); } catch(e){ console.error("[kariyer] önizleme", e); }
+    const cv = h.querySelector("canvas"); { const g = cv.getContext("2d"), old = ctx, tc = teamColors(S.team);   // saydam zemine çizilir: arkadaki spot ışıklı sahne görünür
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); ctx = g;
+      try { g.setTransform(2.4, 0, 0, 2.4, 0, 0); drawPerson(62.5, 124, tc[0], S.skin, "pose", String(S.num), tc[1], S.acc); } catch(e){ console.error("[kariyer] önizleme", e); } finally { ctx = old; g.setTransform(1, 0, 0, 1, 0, 0); } }
     { const go = v.querySelector(".y-go"), pb = go && go.querySelector('.btn[data-act="play"]'), sm = pb && pb.querySelector("small");
       if(go && sm && sm.textContent.trim()){ const n = document.createElement("span"); n.className = "kr-note"; n.textContent = sm.textContent.trim(); go.appendChild(n); } }
     /* ücretsiz sandık hazırsa kısayol */

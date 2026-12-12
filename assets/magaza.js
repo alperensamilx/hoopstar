@@ -109,9 +109,10 @@
 
   const A = {
     /* ===== PERFORMANS ===== */
-    top: () => rg("a", "#4a5278,#141834", .35, .3, .8) + floor("#b6ff3c", 30)
-      + bob(c(60, 44, 27, U("a")) + ln("M60 17 V71 M33 44 H87 M41 25 Q56 44 41 63 M79 25 Q64 44 79 63", "#b6ff3c", 2.2) + c(60, 44, 27, "none", 'stroke="#b6ff3c" stroke-width="1.6"') + e(50, 32, 10, 5, "#fff", 'opacity=".2" transform="rotate(-32 50 32)"'), 3, 2.8)
-      + `<ellipse cx="60" cy="46" rx="44" ry="10" fill="none" stroke="#b6ff3c" stroke-width="1.3" opacity=".6" stroke-dasharray="4 5" transform="rotate(-14 60 46)">${an("stroke-dashoffset", "0;-18", 1.4)}</ellipse>` + tw(98, 20, 5, 0, "#eaffb0") + tw(20, 62, 4, 1.2, "#eaffb0"),
+    /* 12 Ara 2026 (kullanıcı: "antrenman topu görselini güncelleyelim, turuncu top olsun") */
+    top: () => rg("a", "#ffc48a,#f47a1c,#8a3300", .36, .3, .82) + floor("#ff8a1a", 30)
+      + bob(c(60, 44, 27, U("a")) + ln("M60 17 V71 M33 44 H87 M41 25 Q56 44 41 63 M79 25 Q64 44 79 63", "#3d1300", 2.2, 'opacity=".85"') + c(60, 44, 27, "none", 'stroke="#3d1300" stroke-width="1.6" opacity=".7"') + e(50, 31, 11, 5.5, "#fff", 'opacity=".3" transform="rotate(-32 50 31)"'), 3, 2.8)
+      + `<ellipse cx="60" cy="46" rx="44" ry="10" fill="none" stroke="#ffb066" stroke-width="1.3" opacity=".7" stroke-dasharray="4 5" transform="rotate(-14 60 46)">${an("stroke-dashoffset", "0;-18", 1.4)}</ellipse>` + tw(98, 20, 5, 0, "#ffe2bd") + tw(20, 62, 4, 1.2, "#ffe2bd"),
     kosu: () => lg("a", "#3b4470,#151a36") + lg("n", "#19e0ff,#2b6bff", 1, 0) + floor("#19e0ff", 44)
       + body("M10 62 Q10 56 18 56 H84 Q92 56 92 62 V68 Q92 74 84 74 H18 Q10 74 10 68Z", U("a"), {dark:0}) + `<path d="M16 60 H86" fill="none" stroke="url(#n)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="7 5">${an("stroke-dashoffset", "0;-24", .7)}</path>`
       + ln("M82 58 Q94 44 100 18", U("ch"), 5) + ln("M82 58 Q94 44 100 18", "#fff", 1, 'opacity=".5"') + ln("M98 30 L74 34", "#19e0ff", 3)

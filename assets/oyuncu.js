@@ -95,7 +95,7 @@
       arms0 = [[x - 8, y - 88, x - 14, y - 115 + bb], [x + 8, y - 88, x + 15, y - 112 - bb]]; }
     else if(role === "pose") arms0 = [[x - 9, y - 88, x - 14, y - 58], [x + 9, y - 88, x + 14, y - 58]];
     else {
-      const holding = role === "me" ? !M || (M && M.ball && M.ball.held && !M.stolen && !M.picked && M.phase !== "driveAnim" && M.phase !== "pass" && M.type !== "defend") : (M && M.phase === "mateWait");
+      const holding = role === "me" ? !M || !!M.pv || (M && M.ball && M.ball.held && !M.stolen && !M.picked && M.phase !== "driveAnim" && M.phase !== "pass" && M.type !== "defend") : (M && M.phase === "mateWait");
       const dunking = role === "me" && M && M.phase === "driveAnim" && air > 20;
       flick = role === "me" && M && M.phase === "flight" && M.shooter === "me" && !M.dunk && !M.heave && M.t < 1;
       /* 12 Ara 2026 (kullanıcı: "kol kırık kalmalarına göz at"): top elde değilken kollar havada asılı kalmaz.
