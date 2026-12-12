@@ -55,8 +55,17 @@
     SHOES.push({get nm(){ return L(tr, en); }, price:0, gem, c, fx, tier, get ds(){ return L(dtr, den); }}); });
   STD_DEFS.forEach(([fx, tr, en, price, c, dtr, den]) => { if(SHOES.some(s => s.fx === fx)) return;
     SHOES.push({get nm(){ return L(tr, en); }, price, c, fx, std:true, fm:3, get ds(){ return L(dtr, den); }}); });
+  /* 12 Ara 2026 (kullanıcı: "ayakkabılar hız falan gibi bonus versin"): dolapta seçili modelin maç bonusu yazar (hesap oyunun shoeBonOf işlevinde) */
+  const bonLine = tail => typeof shoeBonTx === "function" ? `<b style="color:#2de2e6">${typeof DOL !== "undefined" && DOL ? shoeBonTx(DOL.m) : ""}</b> · ${tail}` : tail;
   const isCol = s => !!(s && s.fx && !s.std);   // koleksiyon modeli (elmaslı); std: parayla alınan desenli sıradan model
-  const gemIds = () => SHOES.map((s, i) => s.gem && s.fx ? i : -1).filter(i => i >= 0);
+  /* 12 Ara 2026 (kullanıcı: "elmas koleksiyonda nadirlik sırasına göre olsun sıralama" · "sakura serisini kaldıralım"):
+     liste nadirliğe, sonra fiyata göre dizilir (kayıttaki dizinler değişmez). Kaldırılan seri (GONE) vitrinde, dolapta ve kutularda çıkmaz;
+     daha önce bir parçasını almış olan oyuncuda o seri görünmeye devam eder, aldığı kaybolmaz. */
+  const GONE = ["sakura"];
+  const goneHas = fx => { try { const a = S && S.acc; if(!a) return false; const sh = a.ayakkabi, i = SHOES.findIndex(x => x.fx === fx);
+    if(sh && sh.own && sh.own.includes(i)) return true; return ["bandana", "bileklik", "corap"].some(k => a[k] && ((a[k].sets && a[k].sets.includes(fx)) || kitOf(a[k]) === fx)); } catch(e){ return false; } };
+  const gemIds = () => SHOES.map((s, i) => s.gem && s.fx && !(GONE.includes(s.fx) && !goneHas(s.fx)) ? i : -1).filter(i => i >= 0)
+    .sort((a, b) => (SHOES[a].tier - SHOES[b].tier) || (SHOES[a].gem - SHOES[b].gem));
   // maç içi ışıltı (ana betikteki shoeSparkle): yeni modeller de koşarken ve sıçrarken kendi renginde ışıltı saçar
   if(typeof SHOE_FX === "object" && SHOE_FX) SHOES.forEach((s, i) => { if(s.fx && !s.std && !SHOE_FX[i]) SHOE_FX[i] = [s.c[0], s.c[1], "#ffffff"]; });
 
@@ -763,14 +772,16 @@
     ch.classList.toggle("ea-gem", gem); ch.classList.toggle("y-sh", !gem);
     [...ch.querySelectorAll("button")].forEach(b => { const i = +b.dataset.dm, sh = i >= 0 ? SHOES[i] : null, col = isCol(sh);   // koleksiyon: kendi çizimi olan elmaslı modeller
       if(col !== gem){ b.remove(); return; }
-      if(!col){ if(sh && sh.gem && !owns(i) && DOL.m !== i) b.remove(); else if(sh && sh.std){ const ic = b.querySelector("i"); if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url(${shoeThumb(i)})`; } } return; }   // 12 Ara 2026 (kullanıcı: "mağazadaki ayakkabılar sıradan olsun, parıldayanları çıkaralım"): elmaslı parlak modeller (Altın, Elmas, Efsane, Kristal) artık satılmaz; alan oyuncuda kalır
+      if(!col){ if(sh && sh.gem && !owns(i) && DOL.m !== i) b.remove(); else if(sh && sh.std){ const ic = b.querySelector("i"); if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url(${shoeThumb(i)})`; } }
+        else if((i < 0 || i <= 3) && window.AZ && AZ.ordShoe){ const ic = b.querySelector("i"); if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url("${i < 0 ? AZ.streetShoe() : AZ.ordShoe(i)}")`; } }   // 12 Ara 2026: Sokak ve dört temel model de yeni çizimiyle görünür (renk şeridi yerine)
+        return; }   // 12 Ara 2026 (kullanıcı: "mağazadaki ayakkabılar sıradan olsun, parıldayanları çıkaralım"): elmaslı parlak modeller (Altın, Elmas, Efsane, Kristal) artık satılmaz; alan oyuncuda kalır
       const ic = b.querySelector("i"), em = b.querySelector("em"), T = TIERS[sh.tier || 1];
       if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url(${shoeThumb(i)})`; }
       if(em) em.textContent = T.nm; else b.insertAdjacentHTML("beforeend", `<em>${T.nm}</em>`);
       b.style.setProperty("--tc", T.c); });
     const sub = el.querySelector(".m-sub");
-    if(!gem){ if(sub) sub.textContent = L("Üst modeller daha çok taraftar getirir. Özel tasarımlar Elmas Koleksiyonu'nda.", "Higher models bring more fans. Special designs are in the Gem Collection."); return; }
-    if(sub) sub.textContent = L("Özel tasarımlar: Efsane kadar taraftar getirir (+%14), beceri vermez.", "Special designs: same fans as Legend (+14%), no skill boost.");
+    if(!gem){ if(sub) sub.innerHTML = bonLine(L("Nadir modeller daha çok bonus verir.", "Rarer models give bigger bonuses.")); return; }
+    if(sub) sub.innerHTML = bonLine(L("Nadirlik arttıkça bonus artar.", "The rarer, the bigger the bonus."));
     strip(ch);
     const act = el.querySelector(".dol-act"), buy = el.querySelector('[data-dact="buy"]');
     if(act && !inGem) act.innerHTML = `<button class="btn grey" disabled>${L("BİR MODEL SEÇ", "PICK A MODEL")}</button>`;   // çıkarınca seçim boşalır: Sokak'ın düğmesi burada anlamsız

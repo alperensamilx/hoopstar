@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#060a17">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="NSB">
+<meta name="theme-color" content="#060a17"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="NSB">
 <title>Next Star Basketball</title>
 <link rel="preload" href="assets/fonts/Baloo2.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1627,12 +1626,17 @@ const SHOP = [
   {id:"kizSinema", lsc:1, ic:"🎟", em:"tickets", gift:{mo:4, cool:"week", get msg(){ return Lg("Film de akşam da çok güzeldi!", "Great movie, even better company!"); }, get done(){ return Lg("BU HAFTA GİTTİNİZ", "WENT THIS WEEK"); }}, get nm(){ return Lg("Sinemaya Götür", "Movie Night"); }, price:200, get desc(){ return Lg(`+${giftMo(this)} moral · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale · once a week${giftTail(this)}`); }},
   {id:"kizHediye", lsc:1, ic:"💐", em:"bouquet", gift:{mo:9, cool:"season", get msg(){ return Lg("Kız arkadaşın çok mutlu oldu!", "Your girlfriend loved it!"); }, get done(){ return Lg("BU SEZON ALDIN", "GIVEN THIS SEASON"); }}, get nm(){ return Lg("Sürpriz Hediye", "Surprise Gift"); }, price:1500, get desc(){ return Lg("Çiçek ve hediye · +9 moral · sezonda bir", "Flowers and a gift · +9 morale · once a season"); }},
   {id:"kizTatil", lsc:1, ic:"🏖", em:"beach", gift:{mo:14, cool:"season", get msg(){ return Lg("Deniz, güneş, ikiniz: tam dinlendin!", "Sun, sea and the two of you!"); }, get done(){ return Lg("BU SEZON GİTTİNİZ", "WENT THIS SEASON"); }}, get nm(){ return Lg("Hafta Sonu Kaçamağı", "Weekend Getaway"); }, price:6000, get desc(){ return Lg("+14 moral · sezonda bir", "+14 morale · once a season"); }},
-  {id:"kizKolye", ic:"💎", em:"gem", gift:{mo:20, get msg(){ return Lg("Gözleri parladı!", "Her eyes lit up!"); }}, get nm(){ return Lg("Pırlanta Kolye", "Diamond Necklace"); }, price:30000, get desc(){ return Lg("Hemen +20 moral, her hafta +2 moral, +150 taraftar", "+20 morale now, +2 morale every week, +150 fans"); }},
+  /* 12 Ara 2026 (kullanıcı: "pırlanta kolye alınca yerine başka bir mücevher gelsin, aldıkça yenisi gelsin"): sıra JEWELS'te; kart sıradaki mücevheri gösterir */
+  {id:"kizKolye", seq:true, ic:"💎", em:"gem", gift:{mo:20, get msg(){ return Lg("Gözleri parladı!", "Her eyes lit up!"); }}, get nm(){ const j = JEWELS[jewelIx()]; return Lg(j[0], j[1]); }, get price(){ return JEWELS[jewelIx()][2]; },
+    get desc(){ const j = JEWELS[jewelIx()], first = !((S && S.jewel) | 0); return Lg(`Hemen +20 moral, ${first ? "her hafta +2 moral, " : ""}+${j[3]} taraftar`, `+20 morale now, ${first ? "+2 morale every week, " : ""}+${j[3]} fans`); }},
   // Sosyal › Arkadaşların (takım uyumu da artar)
   {id:"dostYemek", lsc:1, ic:"🥗", em:"salad", gift:{mo:3, mates:5, cool:"week", get msg(){ return Lg("Takım bir masada: uyum arttı!", "The whole team at one table!"); }, get done(){ return Lg("BU HAFTA ISMARLADIN", "TREATED THIS WEEK"); }}, get nm(){ return Lg("Takıma Yemek Ismarla", "Team Dinner"); }, price:500, get desc(){ return Lg(`+${giftMo(this)} moral, +5 uyum · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale, +5 team chemistry · once a week${giftTail(this)}`); }},
   {id:"dostParti", lsc:1, ic:"🎉", em:"party", gift:{mo:8, mates:8, cool:"season", get msg(){ return Lg("Parti efsaneydi!", "Legendary party!"); }, get done(){ return Lg("BU SEZON YAPTIN", "THROWN THIS SEASON"); }}, get nm(){ return Lg("Parti Ver", "Throw a Party"); }, price:2500, get desc(){ return Lg("+8 moral, +8 uyum · sezonda bir", "+8 morale, +8 team chemistry · once a season"); }},
   {id:"dostForma", ic:"👕", em:"jersey", gift:{mo:6, get msg(){ return Lg("Mahalle çocukları formalarını giydi!", "The neighborhood kids love their jerseys!"); }}, get nm(){ return Lg("Mahalleye Forma Dağıt", "Jerseys for the Kids"); }, price:4000, get desc(){ return Lg("Hemen +6 moral, +200 taraftar", "+6 morale now, +200 fans"); }},
 ];
+const JEWELS = [["Pırlanta Kolye", "Diamond Necklace", 30000, 150], ["Yakut Yüzük", "Ruby Ring", 45000, 180], ["Zümrüt Bilezik", "Emerald Bracelet", 65000, 220],
+  ["Safir Küpe", "Sapphire Earrings", 90000, 270], ["İnci Gerdanlık", "Pearl Choker", 120000, 330], ["Altın Taç", "Gold Tiara", 160000, 400]];   // [ad TR, ad EN, fiyat, taraftar]
+const jewelIx = () => Math.min((S && S.jewel) | 0, JEWELS.length - 1), seqMore = it => !!(it && it.seq && ((S && S.jewel) | 0) < JEWELS.length);
 const SHOP_FANS = {motor:90, tablo:220, at:400, heli:900, motoryat:2000, ada:4000, altinAraba:300, elmasSaat:150, araba:40, sporaraba:150, suv:350, saat:250, villa:500, aileAraba:80, aileEv:300, telefon:30, kamera:120, kiyafet:100, yat:600, jet:1500, kizKolye:150, dostForma:200};
 const houseLv = () => owns("villa") ? {m:6, e:15} : owns("buyukev") ? {m:4, e:10} : owns("ev") ? {m:2, e:6} : {m:0, e:0};
 const weeklyMorale = () => (owns("suv") ? 5 : owns("sporaraba") ? 3 : owns("araba") ? 1 : 0) + houseLv().m + (owns("kulaklik") ? 1 : 0) + (owns("aileAraba") ? 1 : 0) + (owns("aileEv") ? 3 : 0) + academyMorale() + homeMorale()
@@ -1672,8 +1676,8 @@ const SIG_SHOE = 7;
 const STREET_SHOE = {get nm(){ return Lg("Sokak","Street"); }, c:["#24479a","#ff8a1a","#ff8a1a"]};
 const ACC = [
   {id:"ayakkabi", ic:"shoe", img:"sneaker", get nm(){ return Lg("Ayakkabı","Sneakers"); }, shoes:true},
-  {id:"bandana", ic:"ribbon", img:"headband", price:250, get nm(){ return Lg("Bandana","Headband"); }, get models(){ return [Lg("Düz","Plain"), Lg("Çizgili","Striped"), Lg("Kenarlı","Trimmed")]; }},
-  {id:"bileklik", ic:"gem", img:"wristband", price:150, get nm(){ return Lg("Bileklik","Wristbands"); }, get models(){ return [Lg("İnce","Thin"), Lg("Kalın","Thick"), Lg("Çizgili","Striped")]; }},
+  {id:"bandana", ic:"ribbon", img:"headband", price:250, get nm(){ return Lg("Bandana","Headband"); }},   // 12 Ara 2026 (kullanıcı: "bandana ve bileklik de tek seçenek olsun, 3 değil"): model seçimi kalktı (eski kayıttaki model üstünde kalır)
+  {id:"bileklik", ic:"gem", img:"wristband", price:150, get nm(){ return Lg("Bileklik","Wristbands"); }},
   {id:"corap", ic:"runner", img:"socks", price:200, get nm(){ return Lg("Uzun Çorap","Tall Socks"); }},
 ];
 /* 11 Ara 2026 (kullanıcı: "yeni takıma geçince aksesuar renkleri formayla değişmesin, isteyen takımına uygun alsın, sadece milli maçta aynı renk olsun"):
@@ -1701,7 +1705,15 @@ const accCount = () => ACC.filter(a => accOn(a.id)).length;
 const LG_PRICE = [1, 1.5, 2.5, 4, 6, 9];   // 12 Ara 2026 (kullanıcı: "içecek ve haftalık hediyeler lige göre artsın"): it.lsc olanlar ligle pahalanır
 const priceOf = it => it.lig ? Math.round(LEAGUES[S.league].wage*it.lig/5)*5 : it.lsc && S ? Math.round(it.price*(LG_PRICE[S.league] || 1)/10)*10 : it.price;
 const bagFull = it => !!(it.use && it.max && (S.items[it.id]||0) >= it.max);   // tek kullanımlık eşyada çanta sınırı
-const hizEff = () => S.skills.hiz + (owns("ayakkabi") ? 8 : 0);
+/* 12 Ara 2026 (kullanıcı: "ayakkabılar hız falan gibi bonus versin, enderleştikçe verdiği şeyler artsın"): giyili ayakkabı maçta Hız ve Şut'a eklenir.
+   Kademe: 0 Sokak · 1 sıradan (Klasik, Retro, Takım, Neon, desenliler) · 2 Nadir ve eski elmaslılar · 3 Epik ve İmza · 4 Mitik · 5 Eşsiz. [Hız, Şut] */
+const SHOE_BON = [[0, 0], [1, 0], [2, 0], [3, 1], [4, 2], [6, 3]];
+const shoeBonLv = m => { const s = m >= 0 && SHOES[m]; return !s ? 0 : s.fx && !s.std ? Math.min(5, (s.tier || 1) + 1) : s.sig ? 3 : s.gem ? 2 : 1; };
+const shoeBonOf = m => { const b = SHOE_BON[shoeBonLv(m)]; return {hiz:b[0], sut:b[1]}; };
+const shoeBonus = () => { const a = S && S.acc && S.acc.ayakkabi; return shoeBonOf(a && a.on ? a.m : -1); };
+const shoeBonTx = m => { const b = shoeBonOf(m); return b.hiz ? Lg(`+${b.hiz} Hız`, `+${b.hiz} Speed`) + (b.sut ? Lg(` · +${b.sut} Şut`, ` · +${b.sut} Shot`) : "") : Lg("Bonus yok", "No bonus"); };
+const shoeSk = () => { const b = shoeBonus(); return b.sut ? {...S.skills, sut:S.skills.sut + b.sut} : S.skills; };
+const hizEff = () => S.skills.hiz + (owns("ayakkabi") ? 8 : 0) + shoeBonus().hiz;
 function weeklyRecovery(){ return 15 + (owns("diyet")?10:0) + (owns("yatak")?5:0) + houseLv().e + homeEnergy() + (owns("heli")?5:0) + (owns("ada")?5:0) + (owns("evsinema")?3:0); }
 function trainMult(k){ return homeTrain() * (acLv() >= 3 ? 1.1 : 1) * (owns("hoca")?1.2:1) * (owns("top") && (k==="sut"||k==="ucluk") ? 1.1 : 1)
   * (owns("video") ? 1.1 : 1) * (owns("kosu") && k === "hiz" ? 1.1 : 1) * (owns("agirlik") && k === "savunma" ? 1.1 : 1); }   // 11 Ara 2026 (kullanıcı: "%20 çok, %10 artırsın")
@@ -2236,9 +2248,18 @@ const SFX = (()=>{
       const e = big ? [0.12, 0.22] : mid ? [0.09, 0.16] : [0.07, 0.1];
       tone(120*p, 0.12, "sine", 0.55*v*e[1], 0.5, e[0]); tone(118*p, 0.12, "sine", 0.55*v*e[1]*0.45, 0.5, e[0]*2);
     },
-    buy(){   // satın alma: yumuşak, temiz iki notalı çan (kayıt yerine sentez, cızırtısız)
-      tone(784, 0.35, "sine", 0.07); tone(1175, 0.5, "sine", 0.06, 1, 0.09); tone(1568, 0.6, "sine", 0.025, 1, 0.09);
+    /* 12 Ara 2026 (kullanıcı: "satın alma sesini de değiştirelim"): iki notalı çan yerine kasa sesi: kısa tık, ardından parlak "ça-çing" ve bozukluk şıkırtısı (sentez) */
+    buy(){
+      noise(0.035, 0.14, 2800, 1.1, "highpass"); tone(1245, 0.07, "triangle", 0.1); tone(1661, 0.09, "triangle", 0.1, 1, 0.06);
+      tone(2489, 0.5, "sine", 0.07, 1, 0.13); tone(3322, 0.55, "sine", 0.03, 1, 0.13); tone(4978, 0.3, "sine", 0.012, 1, 0.13);
+      [0.2, 0.26, 0.33].forEach((d, i) => tone(3136 + i*370, 0.06, "square", 0.012, 1, d));
     },
+    /* 12 Ara 2026 (kullanıcı: "kutu açılış sesini değiştirelim"): kutu sallanırken karton tıkırtısı, açılınca kapak sesi ve yükselen çınlama (nadirlik arttıkça daha uzun) */
+    boxShake(){ noise(0.55, 0.06, 1700, 0.6); [0, 0.15, 0.3, 0.46, 0.62].forEach((d, i) => { tone(140 + (i % 2)*26, 0.08, "triangle", 0.15, 0.6, d); tone(520 + i*40, 0.03, "square", 0.02, 1, d); }); },
+    boxOpen(r = 0){ noise(0.14, 0.2, 650, 0.8); tone(185, 0.14, "sine", 0.24, 0.5);
+      const seq = [659, 784, 988, 1319, 1568, 1976, 2637].slice(0, 3 + Math.min(4, r | 0));
+      seq.forEach((f, i) => tone(f, 0.28, "triangle", 0.085, 1, 0.09 + i*0.065));
+      const end = 0.09 + seq.length*0.065; tone(seq[seq.length - 1]*2, 0.8, "sine", 0.045, 1, end); tone(seq[seq.length - 1]*1.5, 0.8, "sine", 0.03, 1, end); },
     rim(){ if(!hit("rim", 1, rnd(0.96, 1.05))){ tone(640, 0.3, "triangle", 0.18, 0.92); tone(1290, 0.12, "square", 0.03); } },
     board(){ if(!hit("board", 1, rnd(0.95, 1.05))){ noise(0.09, 0.35, 380, 1.5); tone(150, 0.1, "sine", 0.25, 0.6); } },
     rainLoop(on){   // v2.0 yağmur sesi. 8 Aralık 2026: ElevenLabs kaydı (assets/sfx/rain.mp3, 18 sn, uçları birbirine geçirilmiş, dikişsiz döner); kayıt gelmezse süzülmüş gürültü
@@ -2377,9 +2398,9 @@ function floatText(r, txt, color){
 function playerCard(p, help){
   const o = ovrOf(p.skills), [tc, tn] = tierOf(o), st = STYLES[p.style] || STYLES.sutor;
   const attrs = [[Lg("ŞUT","SHT"),p.skills.sut],[Lg("ÜÇLÜK","3PT"),p.skills.ucluk],[Lg("PAS","PASS"),p.skills.pas],[Lg("SAV","DEF"),p.skills.savunma],[Lg("HIZ","SPD"),p.skills.hiz]];
-  return `<div class="pcard" data-tier="${tc}">
+  return `<div class="pcard" data-tier="altin">
     <div class="pc-num">${p.num}</div>
-    <div class="pc-left"${help ? ` data-act="skillhelp" role="button"` : ""}><b class="ovr">${o}</b><small>${Lg("YETENEK","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span><span class="tier"><img src="assets/shop/tier-${tc}.svg" alt="" style="width:15px;height:15px;vertical-align:-3px;margin-right:3px">${tn}</span></div></div>
+    <div class="pc-left"${help ? ` data-act="skillhelp" role="button"` : ""}><b class="ovr">${o}</b><small>${Lg("YETENEK","OVR")}</small><div class="pc-tags"><span>${emo(st.ic)} ${st.nm}</span></div></div>
     ${avatar(p.skin, p.noTeam ? ["#3a4157", "#f4f4f4"] : teamColors(p.team), p.num, p.acc)}
     <div class="pc-name"><b>${esc(p.name)}</b><small>${p.noTeam ? `${flagSvg(p.team, 16)} ${tname(p.team)}` : `${crest(p.team,16)} ${tname(p.team)}`} · ${Lg(`${p.age} yaş`, `age ${p.age}`)}</small></div>
     <div class="pc-attrs">${attrs.map(([k,v])=>`<div><b>${Math.floor(v)}</b><small>${k}</small></div>`).join("")}</div>
@@ -2443,7 +2464,7 @@ function renderHub(){
          `<b>Season goal:</b> average rating ${promoGoal()} or higher → ${top ? "stay at the top" : `a move to the <b>${LEAGUES[S.league+1].name}</b>`}.`);
   const nxL = S.league + 1 < LEAGUES.length ? S.league + 1 : null;
   const tierReq = nxL == null ? "" : canLeague(nxL) ? `<br><small>✅ ${Lg(`${LEAGUES[nxL].name} için kart seviyen hazır`, `Your card is ready for the ${LEAGUES[nxL].name}`)}</small>`
-    : `<br><small>🔒 ${Lg(`${LEAGUES[nxL].name} için <b>${TIERS[LEAGUES[nxL].tier].nm}</b> seviye gerek (${TIERS[LEAGUES[nxL].tier].min} YETENEK, şu an ${ovr()})`, `The ${LEAGUES[nxL].name} needs a <b>${TIERS[LEAGUES[nxL].tier].nm}</b> card (${TIERS[LEAGUES[nxL].tier].min} OVR, now ${ovr()})`)}</small>`;
+    : `<br><small>🔒 ${Lg(`${LEAGUES[nxL].name} için <b>${TIERS[LEAGUES[nxL].tier].min} YETENEK</b> gerek (şu an ${ovr()})`, `The ${LEAGUES[nxL].name} needs <b>${TIERS[LEAGUES[nxL].tier].min} OVR</b> (now ${ovr()})`)}</small>`;
   const pct = Math.round(100*ss.made/Math.max(1,ss.att));
   const cells = [[Lg("MAÇ","W-L"), g ? `${ss.w}-${g-ss.w}` : "–"], [Lg("SAYI","PTS"), g ? (ss.pts/g).toFixed(1) : "–"], [Lg("ASİST","AST"), g ? (ss.ast/g).toFixed(1) : "–"],
                  [Lg("İSABET","FG%"), g ? Lg(`%${pct}`, `${pct}%`) : "–"], [Lg("NOT","RTG"), g ? avg.toFixed(1) : "–"]];
@@ -2452,7 +2473,7 @@ function renderHub(){
   const extras = `<div class="hubrow"><button class="btn royal sm" data-act="badges">🏅 ${Lg("Rozet","Badges")} ${nB}/${BADGES.length}</button><button class="btn royal sm" data-act="trophies">🏆 ${Lg("Kupa","Trophies")} ${(S.trophies||[]).length}</button></div>`
     + (bc && bc.v >= 10 ? `<div class="chemline">🤝 ${Lg(`En iyi ikilin: <b>${bc.nm}</b> · uyum ${Math.round(bc.v)}`, `Best partner: <b>${bc.nm}</b> · chemistry ${Math.round(bc.v)}`)}</div>` : "");
   setTimeout(dailyCheck, 0); setTimeout(reviewCheck, 1500);
-  $("vHub").innerHTML = playerCard(S, true) + tierBar() + vitals("-h") + `
+  $("vHub").innerHTML = playerCard(S, true) + vitals("-h") + `
     <section class="pn blue mcard">
       <div class="ribbon"><span class="tag yellow">${NG ? Lg("⭐ MİLLİ MAÇ","⭐ NATIONAL TEAM") : L.name}</span><b>${NG ? Lg("Hazırlık maçı","Friendly") : wkLbl()}</b></div>
       ${NG ? `<div class="pv-sel">⭐ ${Lg(`<b>Milli takıma seçildin!</b> ${NAT} formasıyla sahaya çıkacaksın${NG.bench ? ", yedekten başlıyorsun" : ""}. Lig maçın bundan sonra.`, `<b>You made the national team!</b> You'll wear the ${NAT} jersey${NG.bench ? ", starting on the bench" : ""}. Your league game comes after.`)}</div>` : ""}
@@ -2536,7 +2557,7 @@ const SHOP_CAT = {perf:["icecek", "icecek4", "icecek4g", "super", "super4", "top
   kiz:["kizSinema", "kizYemek", "kizHediye", "kizTatil", "kizKolye"], dost:["dostYemek", "dostParti", "dostForma"],
   kendine:["kulaklik", "telefon", "kamera", "evsinema", "kiyafet", "araba", "motor", "saat", "ev", "sporaraba", "tablo", "suv", "buyukev", "at", "yat", "villa", "heli", "jet", "motoryat", "ada"], gemlux:["altinAraba", "elmasSaat"]};
 function shopCard(it){
-  const have = it.use ? (S.items[it.pack ? it.pack.id : it.id]||0) : owns(it.id), price = priceOf(it), can = it.gem ? (S.gems || 0) >= it.gem : S.money >= price, owned = !it.use && have, full = bagFull(it), used = giftUsed(it);
+  const have = it.use ? (S.items[it.pack ? it.pack.id : it.id]||0) : owns(it.id), price = priceOf(it), can = it.gem ? (S.gems || 0) >= it.gem : S.money >= price, owned = !it.use && have && !seqMore(it), full = bagFull(it), used = giftUsed(it);
   const lockBy = !owned && it.need && !owns(it.need) ? SHOP.find(x => x.id === it.need) : null;
   const up = owned && SHOP.some(x => x.need === it.id && owns(x.id));   // üstü alınmış: yükseltildi
   return `<div class="pn white scard ${lockBy ? "slocked" : ""}">
@@ -2599,7 +2620,7 @@ function renderShop(){
 function renderSpon(){
   const full = S.sponsors.length >= maxSpon();
   const slots = SPON_SLOT_TIER.map((t, i)=>{ const sp = SPONSORS.find(s=>s.id===S.sponsors[i]);
-    if(i >= maxSpon()) return `<div class="slot lk" title="${TIERS[t].nm}"><img src="assets/em/lock.png" alt=""><small>${TIERS[t].nm}</small></div>`;   // kilitli yuva: hangi seviyede açılır
+    if(i >= maxSpon()) return `<div class="slot lk" title="${TIERS[t].min}"><img src="assets/em/lock.png" alt=""><small>${TIERS[t].min} ${Lg("YETENEK", "OVR")}</small></div>`;   // kilitli yuva: hangi seviyede açılır
     return sp ? `<div class="slot full">${emo(sp.ic,"")}</div>` : `<div class="slot">${plusGlyph}</div>`; }).join("");
   $("vSpon").innerHTML = `<div class="y-subhead"><button data-tab="vHub">‹ ${Lg("Kariyer","Career")}</button><b>${Lg("Sponsorlar","Sponsors")}</b></div><section class="pn sphead"><div><small>${Lg("HAFTALIK GELİR","WEEKLY INCOME")}</small><b>${fmt(sponsorWeekly())}</b></div><div class="slots">${slots}</div></section>
     ${S.league < BRAND_LG ? "" : brandHtml()}
@@ -3057,7 +3078,7 @@ function drawKidsGame(t){
 function scenePreview(c, o){
   const g = c.getContext("2d"), oldC = ctx, oldM = M, oldCourt = S.court, street = o.v == 0;
   const pm = c._pm || (c._pm = {pv:true, t:0, tc:teamColors(S.team), oc:["#7d86ad", "#e9edff"], popups:[], defs:[], trail:[], drill:o.fans ? null : {k:"free"}, free:true, cur:0, us:0, them:0});
-  pm.t += o.dt || 1/60; pm.at = (pm.at || 0) + (o.dt || 1/60); pm.kids = !!o.kids; if(pm.venue !== o.v || pm.lv !== o.lv){ pm.crowd = null; pm.street = null; } pm.venue = o.v; pm.lv = o.lv; if(o.opp) pm.opp = o.opp;   // 10 Ara 2026: seyircili arenada orta çizgi skorbordu rakip adını ister
+  pm.t += o.dt || 1/60; pm.at = (pm.at || 0) + (o.dt || 1/60); pm.kids = !!o.kids; pm.full = !!o.full; if(pm.venue !== o.v || pm.lv !== o.lv){ pm.crowd = null; pm.street = null; } pm.venue = o.v; pm.lv = o.lv; if(o.opp) pm.opp = o.opp;   // 10 Ara 2026: seyircili arenada orta çizgi skorbordu rakip adını ister
   pm.hour = street ? o.hour : null; pm.tod = street ? o.tod : null; pm.wx = street ? o.wx : "clear";
   ctx = g; M = pm; if(o.lv != null) S.court = o.lv;
   try{
@@ -3215,7 +3236,7 @@ function showSkillHelp(){
       <b class="sk-v">${Math.floor(S.skills[k])}</b><span class="sk-g">${k === "pas" ? Lg("maçta her asist <b>+0,4</b>", "each assist in games <b>+0.4</b>") : Lg(`3/3 antrenman <b>+${fmt1(trainGain(k, 1))}</b>`, `3/3 training <b>+${fmt1(trainGain(k, 1))}</b>`)}</span></div>`).join("");
   const key = Lg(`Kusursuz (3/3) antrenmanla yaklaşık <b>${every} antrenmanda +1 Yetenek</b>. Haftada 3 antrenman ≈ <b>+${fmt1(3*g)}</b>.`,
                  `With flawless (3/3) training, about <b>+1 OVR every ${every} sessions</b>. 3 sessions a week ≈ <b>+${fmt1(3*g)}</b>.`)
-    + (nx ? Lg(`<br><b>${nx.nm}</b> (${nx.min}) için yaklaşık <b>${need} antrenman</b>.`, `<br>About <b>${need} sessions</b> to <b>${nx.nm}</b> (${nx.min}).`) : "")
+    + (nx ? Lg(`<br><b>${nx.min} Yetenek</b> için yaklaşık <b>${need} antrenman</b>.`, `<br>About <b>${need} sessions</b> to <b>${nx.min} OVR</b>.`) : "")
     + Lg(`<br>En çok <b>${SKILLS[best].nm}</b> çalışması artırır.`, `<br><b>${SKILLS[best].nm}</b> training raises it the most.`);
   const rules = [Lg("Antrenmanda ne kadar başarırsan o kadar artar; hiç olmasa da en az <b>+0,4</b>.", "The better your session, the bigger the gain; at least <b>+0.4</b>."),
     Lg("Moralin yüksekse ve filesiz atarsan daha çok gelişirsin.", "High morale and swishes boost your gains."),
@@ -3266,7 +3287,7 @@ function drillEnd(){
   showModal(DRILLS[k].nm, `${drillPts(d.score)} / ${DRILL_REPS} ${Lg("puan","points")}`,
     `<div class="drill-dots">${d.reps.map(p=>`<img class="${p === 0.5 ? "half" : ""}" src="assets/ui/${p > 0 ? "check-on" : "check-off"}.png" alt="">`).join("")}</div>
      <div class="drill-steps">${(d.plan ? d.plan.map(defStepNm) : DRILLS[k].steps).map((t, i)=>`<span class="${d.reps[i] > 0 ? "ok" : ""}">${i + 1}. ${t}</span>`).join("")}</div>
-     “${say}”<br>${lgCapped() ? `<small class="y-cap">${Lg(`⛔ ${LEAGUES[S.league].name}'nde gelişimin yavaşladı. ${TIERS[tierIdx(lgCap())].nm} seviye için üst lige çıkmalısın.`, `⛔ Your growth has slowed in the ${LEAGUES[S.league].name}. Move up a league to reach ${TIERS[tierIdx(lgCap())].nm}.`)}</small><br>` : ""}<b>${SKILLS[k].nm} +${gain.toFixed(1).replace(".", Lg(",", "."))}</b> · ${Lg("Yetenek", "OVR")} <b>+${fmt1(ovrExact(S.skills) - e0)}</b>${o1 > o0 ? ` · <b>${o0} → ${o1} ▲</b>` : ""}
+     “${say}”<br>${lgCapped() ? `<small class="y-cap">${Lg(`⛔ ${LEAGUES[S.league].name}'nde gelişimin yavaşladı. Daha çok gelişmek için üst lige çıkmalısın.`, `⛔ Your growth has slowed in the ${LEAGUES[S.league].name}. Move up a league to keep growing.`)}</small><br>` : ""}<b>${SKILLS[k].nm} +${gain.toFixed(1).replace(".", Lg(",", "."))}</b> · ${Lg("Yetenek", "OVR")} <b>+${fmt1(ovrExact(S.skills) - e0)}</b>${o1 > o0 ? ` · <b>${o0} → ${o1} ▲</b>` : ""}
      ${ovrBar(ovrExact(S.skills))}
      ${sw ? `<br><span class="tag yellow sm">${im("sparkles")}${Lg(`Filesiz ×${sw} · gelişim +%${Math.round(sw*SWISH_GAIN*100)}`, `Swish ×${sw} · +${Math.round(sw*SWISH_GAIN*100)}% gain`)}</span>` : ""}
      <div class="perks">${pk1.map(([n, v], i)=>`<span>${n}<b>${pk0[i][1]} → ${v}</b></span>`).join("")}</div>`,
@@ -3498,13 +3519,12 @@ function tierFx(T){
   let gone = false; const end = () => { if(gone) return; gone = true; d.classList.add("out"); setTimeout(() => d.remove(), 380); };
   d.addEventListener("pointerdown", end); setTimeout(() => { if(!gone) confetti(130); }, 950); setTimeout(end, 2700);
 }
-function tierUp(o, next){
-  const tn = tierOf(o)[1], T = TIERS[tierIdx(o)];
-  S.money += T.money; S.fans += T.fans; renderTop();
-  SFX.levelup(); buzz([30,40,30,40,60]); tierFx(T);
-  addNews("⭐", () => Lg(`Genel reytingin <b>${o}</b> oldu. Artık <b>${tn}</b> seviye bir oyuncusun!`, `Your overall rating is now <b>${o}</b>. You're a <b>${tn}</b> tier player!`));
-  save();
-  showModal(Lg(`${tn} SEVİYE!`, `${tn} TIER!`), Lg(`Kartın yükseldi! Ödül: <b>+${fmt(T.money)}</b> · <b>+${fmtN(T.fans)}</b> taraftar · maç kazancı kalıcı <b>+%${Math.round(T.bonus*100)}</b>`, `Your card leveled up! Reward: <b>+${fmt(T.money)}</b> · <b>+${fmtN(T.fans)}</b> fans · game pay <b>+${Math.round(T.bonus*100)}%</b> for good`), playerCard(S), [{t:Lg("HARİKA!","AWESOME!"), f:()=>{ if(next) next(); }}], {tag:Lg("YENİ SEVİYE","NEW TIER"), cls:"gold"});
+function tierUp(o, next){   // seviye töreni ve penceresi kalktı; eşik ödülü (para, taraftar) kısa bildirimle gelir
+  const T = TIERS[tierIdx(o)];
+  S.money += T.money; S.fans += T.fans; renderTop(); SFX.levelup(); buzz([30,40,30]);
+  addNews("⭐", () => Lg(`Yeteneğin <b>${o}</b> oldu. Ödül: +${fmt(T.money)}, +${fmtN(T.fans)} taraftar.`, `Your overall rating is now <b>${o}</b>. Reward: +${fmt(T.money)}, +${fmtN(T.fans)} fans.`));
+  save(); toast(Lg(`⭐ <b>${o} Yetenek!</b> +${fmt(T.money)} · +${fmtN(T.fans)} taraftar · maç kazancı +%${Math.round(T.bonus*100)}`, `⭐ <b>${o} OVR!</b> +${fmt(T.money)} · +${fmtN(T.fans)} fans · game pay +${Math.round(T.bonus*100)}%`), "good");
+  if(next) next();
 }
 const restGain = () => 35 + (owns("diyet") ? 10 : 0) + (owns("yatak") ? 10 : 0);
 function doRest(r){
@@ -3576,15 +3596,16 @@ function doBuy(id, r){
   const it = SHOP.find(x=>x.id === id);
   const price = it ? priceOf(it) : 0;
   const cool = !!(it && it.gift && it.gift.cool);
-  if(!it || (it.gem ? (S.gems || 0) < it.gem : S.money < price) || (!it.use && !cool && owns(id)) || giftUsed(it) || bagFull(it) || (it.need && !owns(it.need))) return;
-  const gmo = giftMo(it);
+  if(!it || (it.gem ? (S.gems || 0) < it.gem : S.money < price) || (!it.use && !cool && owns(id) && !seqMore(it)) || giftUsed(it) || bagFull(it) || (it.need && !owns(it.need))) return;
+  const gmo = giftMo(it), nm0 = it.nm;
   if(it.gift && it.gift.cool === "week"){ S.giftRun = S.giftRun || {}; S.giftRun[id] = {w:absW(), n:giftRun(it) + 1}; }
   if(it.gem) gemSpend(it.gem); else S.money -= price;
   if(it.use){ const P = it.pack || {id, n:1}; S.items[P.id] = (S.items[P.id]||0) + P.n; }
   else if(cool){ S.gifts = S.gifts || {}; S.gifts[id] = giftStamp(it); }
-  if(it.gift) relCare(id);
+  /* 12 Ara 2026 (kullanıcı: "aileye ev, araba birer kere alınsın"): süresiz hediyeler (ev, araba, forma, mücevher) alınınca sahiplik kaydedilir; eskiden kaydedilmediği için tekrar tekrar alınabiliyordu */
+  if(it.gift){ relCare(id); if(!cool){ S.owned[id] = true; S.fans += it.seq ? JEWELS[jewelIx()][3] : (SHOP_FANS[id] || 0); if(it.seq) S.jewel = ((S.jewel) | 0) + 1; } }
   else { S.owned[id] = true; S.fans += SHOP_FANS[id] || 0; if(!it.gift) addNews(it.ic, () => Lg(`${it.nm} satın aldın.`, `You bought ${it.nm}.`)); }
-  if(it.gift){ const g = Object.assign({}, it.gift, {mo:gmo, msg:it.gift.msg}); S.morale = clamp(S.morale + g.mo, 5, 100); if(g.mates) S.mates = clamp((S.mates || 0) + g.mates, 0, 100); addNews(it.ic, () => `${it.nm}: ${g.msg} +${g.mo} ${Lg("moral","morale")}`);
+  if(it.gift){ const g = Object.assign({}, it.gift, {mo:gmo, msg:it.gift.msg}); S.morale = clamp(S.morale + g.mo, 5, 100); if(g.mates) S.mates = clamp((S.mates || 0) + g.mates, 0, 100); addNews(it.ic, () => `${it.seq ? nm0 : it.nm}: ${g.msg} +${g.mo} ${Lg("moral","morale")}`);
     if(!cool) confetti(g.mo >= 20 ? 90 : 50); setTimeout(() => floatText(r, `+${g.mo} 🙂`), 380); }
   save(); renderCareer(); floatText(r, it.gem ? `−${it.gem} 💎` : `−${fmt(price)}`, "var(--gold)"); SFX.buy(); buzz(15); if(it.gem) confetti(60);
   toast(it.gift ? `${it.ic} <b>${it.gift.msg}</b> +${gmo} ${Lg("moral","morale")}` : `${it.ic} <b>${it.nm}</b> ${it.use ? Lg("çantana eklendi", "added to your bag") : Lg("artık senin!", "is yours!")}`, "good");
@@ -4616,7 +4637,7 @@ const greenFor = (three, rs) => three ? SHOT_TUNE.gThree + rs/SHOT_TUNE.gK3 : SH
 // her antrenmanda (~+3 beceri) ~%2,5 uzar, 90 beceride ~%82. Ortada yalnız Şut, üçlükte yalnız Üçlük belirler (yeşil bölge eskisi gibi rangeSkill ile).
 const dotFracFor = rs => clamp(0.06 + rs*0.0085, 0.2, 0.95);
 const aimSkill = () => M && M.isThree ? S.skills.ucluk : S.skills.sut;   // v1.1: en yeni oyuncuda da yay tepeyi geçip aşağı kıvrılır ("topun nereye gideceğini anlasın")                     // nişan noktaları yolun ne kadarını gösterir
-function rangeSkill(){ return rangeSkillOf(S.skills, !!(M && M.isThree)); }
+function rangeSkill(){ return rangeSkillOf(shoeSk(), !!(M && M.isThree)); }
 /* v0.15: bırakış göstergesi alttan yukarı ve geri SABİT hızla gider (önceden tepede yavaşlıyordu, yeşil en üstteydi).
    Alt sarı: zayıf (top kısa düşer). Yeşil tepeye yakın ama tepede değil (SHOT_TUNE.gC). Yeşilin üstü turuncu → kırmızı: fazla sert,
    top uzun gider, çembere ya da tahtaya çarpıp seker. Yeşilden uzaklık hem sapmayı büyütür hem gücü (pk) kaydırır. */
@@ -4632,7 +4653,7 @@ function dotFrac(){ return dotFracFor(aimSkill()) * (1 - lgDiff()*0.2); }   // �
 // Becerinin oyunda somut olarak neyi değiştirdiği: [ad, değer]. Antrenman sonunda önce → sonra gösterilir.
 function skillPerks(k, v){
   const sk = {...S.skills, [k]:v}, P = x => Lg("%" + Math.round(x*100), Math.round(x*100) + "%"), P1 = x => Lg("%" + (x*100).toFixed(1).replace(".", ","), (x*100).toFixed(1) + "%");
-  const hz = (k === "hiz" ? v : S.skills.hiz) + (owns("ayakkabi") ? 8 : 0);
+  const hz = (k === "hiz" ? v : S.skills.hiz) + (owns("ayakkabi") ? 8 : 0) + shoeBonus().hiz;
   if(k === "sut") return [[Lg("Nişan çizgisi","Aim line"), P(dotFracFor(v))], [Lg("Yeşil bölge","Green zone"), P1(greenFor(false, v))]];
   if(k === "ucluk"){ const rs = rangeSkillOf(sk, true); return [[Lg("Üçlükte nişan çizgisi","Aim line on threes"), P(dotFracFor(v))], [Lg("Üçlükte yeşil bölge","Green zone on threes"), P1(greenFor(true, rs))]]; }
   if(k === "pas") return [[Lg("Maçta pas isabeti","Pass accuracy in games"), P(clamp(0.36 + v/190 + (S.mates-50)/400, 0.3, 0.92))], [Lg("Top kaybı riski","Turnover risk"), P1(Math.max(0.015, 0.12 - v/850))]];
@@ -7602,7 +7623,8 @@ function drawFloodBeams(dark){   // ışık huzmeleri tel örgünün önünden s
   ctx.restore();
 }
 function drawScoreboard(dark){   // direk üstünde ışıklı skorbord: serbest çalışmada isabet ve seri, maçta skor
-  const x = 150, y = 194, w = 84, h = 52, px = x + w/2, d = M.drill;
+  // 12 Ara 2026 (kullanıcı: "mahalle sahasında bilbord ortada olsun"): tam saha görünümünde (Yaşam › Mahalle) skorbord orta çizginin üstünde durur; maçta yeri aynı
+  const w = 84, h = 52, x = (M.pv && M.full ? 200 + (BASE_X - 14*CM*COURT_K - 200)/STREET_BG : 192) - w/2, y = 194, px = x + w/2, d = M.drill;
   ctx.fillStyle = "#2b3040"; ctx.fillRect(px - 2.5, y + h, 5, 394 - y - h);
   ctx.fillStyle = "#10131e"; ctx.beginPath(); ctx.roundRect(x, y, w, h, 4); ctx.fill();
   ctx.strokeStyle = "#ffc62a"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -9646,7 +9668,7 @@ function albumSync(m, win){
     if(m.myBlocks) albumAdd("block1", "🧱", "İlk blok", "First block");
   }
   for(let l = 1; l <= S.league; l++) albumAdd("lg" + l, "🚀", `${LEAGUES[l].name} yolculuğu başladı`, `Reached ${LEAGUES[l].name}`);
-  const ti = tierIdx(ovr()); for(let i = 1; i <= ti; i++) albumAdd("tier" + i, "💳", `${TIERS[i].nm} karta yükseldin`, `Reached ${TIERS[i].nm} card`);
+  const ti = tierIdx(ovr()); for(let i = 1; i <= ti; i++) albumAdd("tier" + i, "⭐", `${TIERS[i].min} Yeteneğe ulaştın`, `Reached ${TIERS[i].min} OVR`);
   (S.trophies || []).forEach(t => { const A = AWARDS.find(a => a.id === t.id); if(A) albumAdd("tr" + t.id + t.season, A.ic, `Sezon ${t.season}: ${A.nm()}`, `Season ${t.season}: ${A.nm()}`); });
 }
 function showAlbum(){
@@ -9678,7 +9700,7 @@ const BADGES = [
   {id:"nat",   ic:"⭐", nm:()=>Lg("Milli Yıldız","National Hero"),       d:()=>Lg("Milli maçta oyna","Play for the national team"),   ok:()=>(S.nat.caps||0) >= 1},
   {id:"lg2",   ic:"🚀", nm:()=>Lg("Profesyonel","Pro"),                 d:()=>Lg("2. Lig'e çık","Reach the 2nd League"),             ok:()=>S.league >= 2},
   {id:"lg5",   ic:"🗽", nm:()=>Lg("Amerika Rüyası","American Dream"),   d:()=>Lg("Amerika Ligi'ne çık","Reach the America League"),  ok:()=>S.league >= 5},
-  {id:"tier4", ic:"💎", nm:()=>Lg("Elmas Kart","Diamond Card"),         d:()=>Lg("Elmas seviyeye ulaş","Reach Diamond tier"),        ok:()=>tierIdx(ovr()) >= 4},
+  {id:"tier4", ic:"💎", nm:()=>Lg("Yıldız Oyuncu","Star Player"),         d:()=>Lg(`${TIERS[4].min} Yeteneğe ulaş`,`Reach ${TIERS[4].min} OVR`),        ok:()=>tierIdx(ovr()) >= 4},
   {id:"villa", ic:"🏖️", nm:()=>Lg("Villa Sahibi","Villa Owner"),        d:()=>Lg("Havuzlu villa al","Buy the villa"),               ok:()=>owns("villa")},
   {id:"mvp",   ic:"👑", nm:()=>Lg("MVP","MVP"),                         d:()=>Lg("Sezonun MVP'si ol","Win season MVP"),              ok:()=>(S.trophies||[]).some(t => t.id === "mvp")},
   {id:"streak7",ic:"📆",nm:()=>Lg("Sadık","Loyal"),                     d:()=>Lg("7 gün art arda gel","7-day login streak"),         ok:()=>(S.login.streak||0) >= 7},
@@ -10126,7 +10148,7 @@ function relCare(id){ const R = relInit();
 function relWeek(){ const R = relInit(), w = absW();   // 11 Ara 2026 (kullanıcı): sevgilinin adı yazmaz
   if(!R.single){ const gap = w - R.gfLast;
     if(gap >= 3 && gap % 3 === 0){ R.fights++;
-      if(R.fights >= 3){ R.single = S.season; R.dumps++; S.morale = clamp(S.morale - 12, 5, 100); if(S.owned) delete S.owned.kizKolye;
+      if(R.fights >= 3){ R.single = S.season; R.dumps++; S.morale = clamp(S.morale - 12, 5, 100); if(S.owned) delete S.owned.kizKolye; S.jewel = 0;
         const again = R.dumps > 1;
         relNote("dump", again ? Lg("Yine terk edildin", "Dumped again") : Lg("Sevgilin senden ayrıldı", "Your girlfriend left you"),
           Lg(`Sevgilin "Benimle hiç ilgilenmiyorsun" deyip gitti. ${again ? "Yine aynı şey oldu. " : ""}Moralin çok düştü (−12).`, `She said "You never make time for me" and left. ${again ? "It happened again. " : ""}Your morale dropped hard (−12).`));
@@ -10250,8 +10272,8 @@ function offerPicker(offers, title, sub, note, stayTxt, onStay){
 }
 function tierNote(lg){   // üst lig ilgileniyor ama kart seviyesi yetmiyor
   const t = TIERS[LEAGUES[lg].tier];
-  return Lg(`👀 <b>${LEAGUES[lg].name}</b> kulüpleri seni izliyor ama imza için <b>${t.nm}</b> seviye (${t.min} YETENEK) olmalısın. Şu an ${ovr()} YETENEK.`,
-            `👀 <b>${LEAGUES[lg].name}</b> clubs are watching, but they need a <b>${t.nm}</b> card (${t.min} OVR) to sign you. You're at ${ovr()}.`);
+  return Lg(`👀 <b>${LEAGUES[lg].name}</b> kulüpleri seni izliyor ama imza için <b>${t.min} YETENEK</b> olmalısın. Şu an ${ovr()}.`,
+            `👀 <b>${LEAGUES[lg].name}</b> clubs are watching, but they need <b>${t.min} OVR</b> to sign you. You're at ${ovr()}.`);
 }
 /* Sezon içi teklifler (4. haftadan sonra, iyi oynuyorsan arada bir): iki seçenek gelir. Ortalaman 6,8 üstündeyse ve kart seviyen yetiyorsa biri üst ligden.
    İlk sezonun 4. haftasında bir kez mutlaka gelir. */
@@ -10910,7 +10932,7 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     const me = rowBy(Lg("Durumun", "You"));
     if(me) me.lastElementChild.innerHTML = `${Lg("Enerji", "Energy")} ${Math.round(S.energy)} · ${Lg("Moral", "Morale")} ${Math.round(S.morale)}<small class="y2-sub">${isStarter() ? Lg("İlk beştesin", "You're starting") : Lg("Yedekten başlıyorsun", "You start on the bench")}</small>`;
     if(!S.natGame && rows.length){ const ss = S.seasonStats, g = ss.g, goal = PROMO[S.league] ?? 6.5, avg = g ? ss.ratingSum/g : null, tn = tierNeed();
-      const r = el(`<div class="pv-row"><span>${Lg("Sezon hedefi", "Season goal")}</span><b>${avg == null ? Lg(`Not ortalaması ${dec(goal)}+`, `Average rating ${dec(goal)}+`) : `${Lg("Ortalaman", "Your avg")} <em class="${avg >= goal ? "y2-ok" : "y2-no"}">${dec(avg)}</em> / ${dec(goal)}`}<small class="y2-sub">${!tn ? Lg("Zirvede kalmak için", "To stay on top") : tn.ok ? Lg("Tutturursan üst lige geçersin", "Hit it to move up a league") : Lg(`${tn.nm} kart da gerek · ${tn.cur}/${tn.min} yetenek`, `Also needs a ${tn.nm} card · ${tn.cur}/${tn.min}`)}</small></b></div>`);
+      const r = el(`<div class="pv-row"><span>${Lg("Sezon hedefi", "Season goal")}</span><b>${avg == null ? Lg(`Not ortalaması ${dec(goal)}+`, `Average rating ${dec(goal)}+`) : `${Lg("Ortalaman", "Your avg")} <em class="${avg >= goal ? "y2-ok" : "y2-no"}">${dec(avg)}</em> / ${dec(goal)}`}<small class="y2-sub">${!tn ? Lg("Zirvede kalmak için", "To stay on top") : tn.ok ? Lg("Tutturursan üst lige geçersin", "Hit it to move up a league") : Lg(`${tn.min} yetenek de gerek · şu an ${tn.cur}`, `Also needs ${tn.min} OVR · now ${tn.cur}`)}</small></b></div>`);
       (me || rows[rows.length - 1]).after(r); }
   }
   function resultY(box){   // maç sonu: pas gelişimi ve sezon hedefi
@@ -10920,7 +10942,7 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     if(ast > 0 && dd) dd.insertAdjacentHTML("beforeend", `<span class="tag green sm">${Lg("Pas", "Passing")} +${dec(Math.min(1.2, ast*0.4))}</span>`);
     const ss = S.seasonStats, g = ss.g; if(!g) return;
     const avg = ss.ratingSum/g, goal = PROMO[S.league] ?? 6.5, left = Math.max(0, SEASON_GAMES - g), ok = avg >= goal, tn = tierNeed();
-    const tier = tn && !tn.ok ? `<br><span class="y2-need">${Lg(`Üst lig için ${tn.nm} kart: ${tn.min - tn.cur} yetenek daha`, `Moving up also needs a ${tn.nm} card: ${tn.min - tn.cur} more`)}</span>` : "";
+    const tier = tn && !tn.ok ? `<br><span class="y2-need">${Lg(`Üst lig için ${tn.min} yetenek gerek: ${tn.min - tn.cur} daha`, `Moving up also needs ${tn.min} OVR: ${tn.min - tn.cur} more`)}</span>` : "";
     const msg = (ok ? (tier ? Lg(`Not hedefi tamam · ${left} maç kaldı`, `Rating on track · ${left} games left`) : Lg(`Üst lig hedefindesin · ${left} maç kaldı`, `On track to move up · ${left} games left`))
                     : Lg(`Hedefe ${dec(goal - avg)} puan kaldı · ${left} maç`, `${dec(goal - avg)} below the goal · ${left} games left`)) + tier;
     const html = `<div class="y2-goal ${ok ? "ok" : ""}">${im("chart-up", "")}<div><b>${Lg("Sezon not ortalaman", "Season average")} <em>${dec(avg)}</em> <i>/ ${Lg("hedef", "goal")} ${dec(goal)}</i></b>
@@ -10933,7 +10955,7 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     const ss = S.seasonStats, g = ss.g, w = ss.w, goal = PROMO[S.league] ?? 6.5, avg = g ? ss.ratingSum/g : null, top = S.league >= LEAGUES.length - 1, tn = tierNeed();
     note.insertAdjacentHTML("afterend", `<div class="y2-tgoal"><div>${im("trophy", "")}<p><b>${Lg("Şampiyonluk", "League title")}</b><small>${(() => { const rk = myRank(), up = S.league < DOM_LG - 1;   // 11 Ara 2026: şampiyon playoff'ta belirlenir
         return Lg(`İlk 4 → playoff${up ? (lgUpN(S.league) === 1 ? " · lider takımca yükselir" : ` · ilk ${LG_UP} takımca yükselir`) : ""}<br>şu an <em>${rk || "–"}. sıra</em>`, `Top 4 → playoffs${up ? ` · top ${lgUpN(S.league)} promoted` : ""}<br>now <em>#${rk || "–"}</em>`); })()}</small></p></div>
-      <div>${im("up", "")}<p><b>${top ? Lg("Zirvede kal", "Stay on top") : Lg("Üst lige geçiş", "Move up")}</b><small>${Lg(`Not ort. ${dec(goal)}+ · şu an <em>${avg == null ? "–" : dec(avg)}</em>`, `Avg ${dec(goal)}+ · now <em>${avg == null ? "–" : dec(avg)}</em>`)}${tn ? `<br>${Lg(`${tn.nm} kart · <em>${tn.cur}/${tn.min}</em>`, `${tn.nm} card · <em>${tn.cur}/${tn.min}</em>`)}${tn.ok ? " ✓" : ""}` : ""}</small></p></div></div>`);
+      <div>${im("up", "")}<p><b>${top ? Lg("Zirvede kal", "Stay on top") : Lg("Üst lige geçiş", "Move up")}</b><small>${Lg(`Not ort. ${dec(goal)}+ · şu an <em>${avg == null ? "–" : dec(avg)}</em>`, `Avg ${dec(goal)}+ · now <em>${avg == null ? "–" : dec(avg)}</em>`)}${tn ? `<br>${Lg(`Yetenek · <em>${tn.cur}/${tn.min}</em>`, `OVR · <em>${tn.cur}/${tn.min}</em>`)}${tn.ok ? " ✓" : ""}` : ""}</small></p></div></div>`);
   }
   function albumY(box){   // albüm: rekorun rakibi ve tarihi okunur
     const g = $q(".rec-grid", box); if(!g) return;
@@ -10970,7 +10992,6 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
 <script src="assets/yasam.js"></script>
 <script src="assets/arayuz.js"></script>
 <script src="assets/kariyer.js"></script>
-<script src="assets/giris.js"></script>
 <script src="assets/gece.js"></script>
 </body>
 </html>

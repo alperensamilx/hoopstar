@@ -23,12 +23,19 @@
   const ball = (x, y, s, ex) => `<g ${ex || ""}>${c(x, y, s, U("bl"))}${ln(`M${x - s} ${y} H${x + s} M${x} ${y - s} V${y + s} M${x - s*.72} ${y - s*.7} Q${x - s*.1} ${y} ${x - s*.72} ${y + s*.7} M${x + s*.72} ${y - s*.7} Q${x + s*.1} ${y} ${x + s*.72} ${y + s*.7}`, "#7a2e00", s*.09)}${e(x - s*.35, y - s*.45, s*.34, s*.2, "#fff", `opacity=".35" transform="rotate(-35 ${x - s*.35} ${y - s*.45})"`)}</g>`;
   const BLG = rg("bl", "#ffc27a,#ff8a1f,#c9500a", .36, .3, .8);
 
+  /* 12 Ara 2026 (kullanıcı: "kariyer, antrenman, mağaza ve yaşam logolarını sen tasarla, 0'dan çiz; elması da tekrar çiz"):
+     alt menünün dört logosu ve elmas simgesi. Gece arenası renkleri (turuncu, neon mavi, lacivert), kalın koyu çerçeve, tek bakışta okunur şekil. */
+  const OUT = "#0a1038";
+  const gemNew = (dx, dy, k) => `<g transform="translate(${dx} ${dy}) scale(${k})" stroke-linejoin="round">` + p("M30 14 H66 L90 38 L48 90 L6 38Z", OUT) + p("M30.6 18 H65.4 L84.6 38 L48 84 L11.4 38Z", U("a"))
+    + p("M30.6 18 L11.4 38 H29Z", "#fff", 'opacity=".62"') + p("M30.6 18 L29 38 H48Z", "#fff", 'opacity=".14"') + p("M30.6 18 H65.4 L48 38Z", "#fff", 'opacity=".4"') + p("M65.4 18 L67 38 H84.6Z", "#06207a", 'opacity=".32"')
+    + p("M11.4 38 H29 L48 84Z", "#fff", 'opacity=".18"') + p("M29 38 H48 V84Z", "#fff", 'opacity=".45"') + p("M67 38 H84.6 L48 84Z", "#06207a", 'opacity=".36"') + p("M48 38 H67 L48 84Z", "#06207a", 'opacity=".1"')
+    + ln("M11.4 38 H84.6", "#fff", 1.6, 'opacity=".55"') + p("M22 10 l2.6 7.4 7.4 2.6 -7.4 2.6 -2.6 7.4 -2.6 -7.4 -7.4 -2.6 7.4 -2.6z", "#fff") + p("M76 56 l1.6 4.4 4.4 1.6 -4.4 1.6 -1.6 4.4 -1.6 -4.4 -4.4 -1.6 4.4 -1.6z", "#fff", 'opacity=".9"') + `</g>`;
+  const GEMG = () => lg("a", "#b6fbff,#35c9ff,#2b5cff,#6a3df0");
   /* ---------- 1) İKONLAR (96×96) ---------- */
   const I = {
     coin: () => rg("g", "#fff6c4,#ffc83d,#d98a00", .35, .3, .85) + lg("g2", "#fff3b0,#e09a10") + c(48, 52, 40, "#8a5200") + c(48, 48, 40, U("g")) + c(48, 48, 31, "none", 'stroke="#b46a00" stroke-width="2.6" opacity=".55"') + c(48, 48, 31, U("g2"), 'opacity=".5"')
       + star5(48, 49, 19, "#fff8d6") + star5(48, 49, 19, "none", 'stroke="#c47a00" stroke-width="1.6" opacity=".6"') + `<path d="M20 30 Q34 12 56 12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>` + tw(74, 22, 7, .4, "#fff"),
-    gem: () => lg("a", "#e6fdff,#62d4ff,#1f76ff") + e(48, 84, 26, 5, "#3fb6ff", `opacity=".5" ${BL1}`) + p("M12 36 L30 12 H66 L84 36 L48 86Z", U("a")) + p("M30 12 L40 36 H12Z", "#fff", 'opacity=".7"') + p("M66 12 L56 36 H84Z", "#0a4ad0", 'opacity=".25"')
-      + p("M40 36 H56 L48 86Z", "#fff", 'opacity=".35"') + p("M56 36 H84 L48 86Z", "#0a3fb8", 'opacity=".3"') + p("M30 12 H66 L56 36 H40Z", "#fff", 'opacity=".28"') + tw(28, 20, 8, 0, "#fff") + tw(72, 56, 6, 1.2, "#fff"),
+    gem: () => GEMG() + e(48, 88, 24, 4, "#3fb6ff", `opacity=".55" ${BL1}`) + gemNew(0, -2, 1),
     fans: () => lg("a", "#ffd76a,#ff8a1f") + lg("h", "#ff7a9a,#d92b5a") + p("M22 38 L62 16 Q70 12 70 22 V70 Q70 80 62 76 L22 54Z", U("a")) + r(10, 36, 16, 20, 5, U("h")) + p("M30 56 l6 22 q1 5 7 5 h3 q5 0 4 -6 l-4 -16z", "#c9500a") + e(70, 46, 6, 28, "#fff3b0") + e(70, 46, 3, 20, "#e06a00", 'opacity=".5"')
       + p("M26 40 L60 21 V30 L26 46Z", "#fff", 'opacity=".4"') + [0, 1].map(i => `<path d="M${80 + i*8} ${32 - i*6} q${8 + i*3} ${14 + i*6} 0 ${28 + i*12}" fill="none" stroke="#ffe08a" stroke-width="4" stroke-linecap="round">${an("opacity", ".2;1;.2", 1.4, i*.35)}</path>`).join(""),
     gear: () => { let d = ""; for(let i = 0; i < 8; i++){ const a = i*Math.PI/4, q = (ang, rad) => `${(48 + Math.cos(ang)*rad).toFixed(1)} ${(48 + Math.sin(ang)*rad).toFixed(1)}`; d += `${i ? "L" : "M"}${q(a - .2, 30)} L${q(a - .13, 40)} L${q(a + .13, 40)} L${q(a + .2, 30)} `; }
@@ -41,6 +48,45 @@
     life: () => lg("a", "#ffe9c4,#f0b878") + lg("rf", "#ff7a5c,#c8301c") + lg("gr", "#6fe08a,#2f9e52") + e(48, 86, 40, 7, U("gr")) + r(22, 44, 52, 40, 3, U("a")) + p("M12 48 L48 14 L84 48 L78 54 L48 26 L18 54Z", U("rf")) + r(60, 18, 9, 18, 2, "#c8301c") + r(42, 58, 14, 26, 3, "#8a4a26") + c(53, 72, 1.6, "#ffe08a")
       + r(26, 52, 12, 12, 2, "#ffe08a") + r(60, 52, 10, 12, 2, "#8fd8ff") + ln("M32 52 V64 M26 58 H38", "#c98a4b", 1.6) + c(16, 70, 12, "#3db85a") + c(10, 76, 8, "#2f9e52") + c(82, 74, 10, "#3db85a") + p("M48 38 q-5 -7 -9 -2 q-3 5 9 12 q12 -7 9 -12 q-4 -5 -9 2z", "#ff4d6a"),
   };
+  /* alt menü logoları (96×96) */
+  const NV = {
+    career: () => lg("a", "#ffd27a,#ff8a1a,#c9500a") + lg("n", "#2a3a9a,#0d1330") + e(48, 90, 26, 4, "#ff8a1a", `opacity=".5" ${BL1}`) + p("M48 4 L86 17 V46 Q86 76 48 93 Q10 76 10 46 V17Z", OUT) + p("M48 9.4 L81 20.6 V46 Q81 72.4 48 87.6 Q15 72.4 15 46 V20.6Z", U("a"))
+      + p("M48 18 L73 26.6 V46 Q73 66 48 78.4 Q23 66 23 46 V26.6Z", U("n")) + p("M48 9.4 L15 20.6 V46 Q15 62 26 73 L48 46Z", "#fff", 'opacity=".2"') + star5(48, 45, 18, "#ffd86b") + star5(48, 45, 18, "none", 'stroke="#fff" stroke-width="1.4" opacity=".6"')
+      + ln("M33 66 Q48 73 63 66", "#2de2e6", 3) + p("M20 6 l2.2 6 6 2.2 -6 2.2 -2.2 6 -2.2 -6 -6 -2.2 6 -2.2z", "#fff"),
+    train: () => lg("a", "#8ff7fa,#2de2e6,#0f8fb0") + lg("o", "#ffd27a,#ff8a1a,#c9500a") + e(48, 88, 30, 4, "#2de2e6", `opacity=".45" ${BL1}`) + `<g transform="translate(48 50) rotate(-32) scale(.8) translate(-48 -48)">` + r(18, 39, 60, 18, 6, OUT) + r(21, 43, 54, 10, 4, "#dfe6ff") + r(21, 43, 54, 3.4, 1.7, "#fff")
+      + [[10, 20, 18, 56, U("a")], [68, 20, 18, 56, U("a")], [0, 31, 13, 34, U("o")], [83, 31, 13, 34, U("o")]].map(([x, y, w, h, f]) => r(x - 2.6, y - 2.6, w + 5.2, h + 5.2, 8, OUT) + r(x, y, w, h, 5.6, f) + r(x + 2, y + 3, 4, h - 6, 2, "#fff", 'opacity=".5"')).join("") + `</g>`
+      + p("M70 4 L56 24 H65 L60 40 L78 18 H68Z", OUT) + p("M68.4 9 L60.4 21.6 H68.6 L65.4 31 L73.4 20.4 H65Z", "#ffe84a"),
+    shop: () => lg("a", "#ffd27a,#ff8a1a,#c9500a") + e(48, 90, 30, 4, "#ff8a1a", `opacity=".5" ${BL1}`) + ln("M33 36 V25 Q33 9 48 9 Q63 9 63 25 V36", OUT, 10) + ln("M33 36 V25 Q33 9 48 9 Q63 9 63 25 V36", "#dfe6ff", 4.6)
+      + p("M17 28 H79 L87 82 Q88 92 78 92 H18 Q8 92 9 82Z", OUT) + p("M21.4 32.6 H74.6 L82 82 Q82.6 87.4 77.4 87.4 H18.6 Q13.4 87.4 14 82Z", U("a")) + p("M21.4 32.6 H40 L33 87.4 H18.6 Q13.4 87.4 14 82Z", "#fff", 'opacity=".22"') + p("M20.6 38 H75.4 L76.4 45 H19.6Z", "#0d1330", 'opacity=".28"')
+      + c(33, 39, 4, OUT) + c(63, 39, 4, OUT) + star5(48, 65, 15, OUT) + star5(48, 65, 11.6, "#fff8d6") + p("M82 8 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2z", "#fff"),
+    life: () => lg("a", "#fff6e0,#ffdca8") + lg("rf", "#8ff7fa,#2de2e6,#0f8fb0") + lg("o", "#ffd27a,#ff8a1a") + e(48, 90, 36, 4.6, "#2de2e6", `opacity=".45" ${BL1}`) + r(19, 42, 58, 49, 6, OUT) + r(23.4, 46, 49.2, 41, 3, U("a"))
+      + p("M48 6 L92 46 L82 56 L48 25 L14 56 L4 46Z", OUT) + p("M48 12 L85.6 46 L81.6 50 L48 19.4 L14.4 50 L10.4 46Z", U("rf")) + r(63, 13, 12, 20, 2.6, OUT) + r(65.6, 15.6, 6.8, 15, 1, "#2de2e6")
+      + r(39, 62, 18, 27, 3, OUT) + r(41.6, 64.6, 12.8, 22.4, 1.6, U("o")) + c(51, 76, 1.6, "#fff8d6") + r(26.6, 52, 9.6, 9.6, 2, "#ffe84a") + r(59.8, 52, 9.6, 9.6, 2, "#ffe84a")
+      + p("M48 46.4 q-4.4 -6.4 -8.4 -2 q-3 4.6 8.4 11.6 q11.4 -7 8.4 -11.6 q-4 -4.4 -8.4 2z", "#ff4d6a") + p("M16 8 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2z", "#fff"),
+  };
+  const navIcon = k => url("n_" + k, "0 0 96 96", NV[k]);
+  const NTAB = {vHub:"career", vTrain:"train", vShop:"shop", vLife:"life"};   // sekmeye göre: oyun antrenman simgesini sonradan başka bir resimle değiştiriyor
+  /* 12 Ara 2026 (kullanıcı: "maç anlatımındaki efor ve taktik logolarını da sen yenilerini tasarla"): emoji yerine çizim.
+     Efor: ibreli gösterge (az: mavi, sol · normal: lacivert-mavi, orta · fazla: turuncu, sağ + şimşek). Taktik: kalkan (savunma), terazi (dengeli), ok (hücum). */
+  const thick = (d, col, w) => ln(d, OUT, w + 7) + ln(d, col, w);
+  const gauge = (lv, col) => { const L = Math.PI*34, a = [-58, 0, 58][lv];
+    return `<path d="M14 64 A34 34 0 0 1 82 64" fill="none" stroke="${OUT}" stroke-width="19" stroke-linecap="round"/><path d="M14 64 A34 34 0 0 1 82 64" fill="none" stroke="#2a3470" stroke-width="12" stroke-linecap="round"/>`
+      + `<path d="M14 64 A34 34 0 0 1 82 64" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(L*[.3, .62, 1][lv]).toFixed(1)} 400"/>`
+      + `<g transform="rotate(${a} 48 64)">${ln("M48 64 V36", OUT, 11)}${ln("M48 64 V36", "#fff", 5)}</g>` + c(48, 64, 10, OUT) + c(48, 64, 6, col) + r(26, 78, 44, 9, 4.5, OUT) + r(29, 80.4, [12, 25, 38][lv], 4.2, 2.1, col)
+      + (lv === 2 ? p("M74 4 L60 24 H69 L64 40 L82 18 H72Z", OUT) + p("M72.4 9 L64.4 21.6 H72.6 L69.4 31 L77.4 20.4 H69Z", "#ffe84a") : ""); };
+  const PL = {
+    eff0: () => gauge(0, "#3aa0ff"), eff1: () => gauge(1, "#5b8cff"), eff2: () => gauge(2, "#ff8a1a"),
+    tac0: () => lg("a", "#8ff5c8,#1fc77a,#0a7a4c") + p("M48 5 L85 18 V46 Q85 75 48 92 Q11 75 11 46 V18Z", OUT) + p("M48 10.6 L80 21.6 V46 Q80 71.6 48 86.4 Q16 71.6 16 46 V21.6Z", U("a")) + p("M48 10.6 L16 21.6 V46 Q16 62 27 73 L48 46Z", "#fff", 'opacity=".22"')
+      + thick("M32 47 L44 59 L65 35", "#fff", 8),
+    tac1: () => lg("a", "#b9c8ff,#5b8cff,#2a46c8") + thick("M48 16 V76 M30 80 H66", "#dfe6ff", 6) + thick("M18 27 H78", U("a"), 7) + c(48, 16, 8, OUT) + c(48, 16, 4.6, "#ffd86b")
+      + [22, 74].map(x => ln(`M${x} 27 L${x - 13} 52 M${x} 27 L${x + 13} 52`, "#dfe6ff", 2.4) + p(`M${x - 18} 51 H${x + 18} Q${x + 14} 70 ${x} 70 Q${x - 14} 70 ${x - 18} 51Z`, OUT) + p(`M${x - 13.6} 54.6 H${x + 13.6} Q${x + 10} 66 ${x} 66 Q${x - 10} 66 ${x - 13.6} 54.6Z`, U("a"))).join(""),
+    tac2: () => lg("a", "#ffb0a0,#ff5a4a,#c81e1e") + ln("M14 70 L26 58 M22 86 L36 72 M38 90 L46 82", "#ff8a1a", 5, 'opacity=".85"') + p("M40 14 H84 V58 L69 43 L36 76 L22 62 L55 29Z", OUT, 'stroke="' + OUT + '" stroke-width="9" stroke-linejoin="round"')
+      + p("M40 14 H84 V58 L69 43 L36 76 L22 62 L55 29Z", U("a")) + p("M40 14 H84 L78 20 H52Z", "#fff", 'opacity=".35"'),
+  };
+  const planIcon = (t, lv) => url("pl_" + t + lv, "0 0 96 96", PL[t + lv]);
+  if(typeof window.renderPlan === "function"){ const o = window.renderPlan;
+    window.renderPlan = function(){ const x = o.apply(this, arguments); try{ const el = $id("lvPlan"); if(el){ const b = el.querySelectorAll(".lv-b.pl span");
+      if(b[0]) b[0].innerHTML = `<img src="${planIcon("eff", effortLv())}" alt="" style="width:30px;height:30px">`; if(b[1]) b[1].innerHTML = `<img src="${planIcon("tac", tacticLv())}" alt="" style="width:30px;height:30px">`; } }catch(_){} return x; }; }
   const icon = k => url("i_" + k, "0 0 96 96", I[k]);
   /* mağaza sekme ikonları (120×90): yumuşak geçişli, parlamalı */
   const TB = {
@@ -50,7 +96,7 @@
     kendine: () => lg("a", "#fff8c4,#ffc83d,#e08a00") + e(60, 44, 36, 24, "#ffc83d", `opacity=".45" ${BL}`) + p("M14 66 L22 26 L42 46 L60 14 L78 46 L98 26 L106 66Z", U("a")) + r(14, 64, 92, 14, 5, U("a")) + p("M22 26 L42 46 L36 66 H14Z", "#fff", 'opacity=".3"') + c(60, 15, 6.5, "#ff4d6a") + c(22, 27, 5.5, "#7df0ff") + c(98, 27, 5.5, "#7df0ff")
       + c(60, 71, 3.6, "#ff4d6a") + c(38, 71, 3, "#7df0ff") + c(82, 71, 3, "#7df0ff") + tw(60, 40, 9, .3, "#fff"),
     family: () => lg("a", "#ff9aae,#ff3d62,#c2103a") + e(60, 48, 34, 26, "#ff3d62", `opacity=".45" ${BL}`) + p("M60 82 L22 44 Q8 20 32 12 Q50 8 60 30 Q70 8 88 12 Q112 20 98 44Z", U("a")) + `<path d="M28 34 Q27 20 42 19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>` + tw(92, 62, 7, .5, "#fff"),
-    gem: () => lg("a", "#e6fdff,#62d4ff,#1f76ff") + e(60, 48, 34, 26, "#3fb6ff", `opacity=".45" ${BL}`) + p("M20 34 L40 10 H80 L100 34 L60 84Z", U("a")) + p("M40 10 L50 34 H20Z", "#fff", 'opacity=".7"') + p("M80 10 L70 34 H100Z", "#0a4ad0", 'opacity=".25"') + p("M50 34 H70 L60 84Z", "#fff", 'opacity=".35"') + p("M70 34 H100 L60 84Z", "#0a3fb8", 'opacity=".3"') + tw(34, 18, 8, 0, "#fff") + tw(88, 58, 7, 1.1, "#fff"),
+    gem: () => GEMG() + e(60, 48, 34, 26, "#3fb6ff", `opacity=".45" ${BL}`) + gemNew(16, -2, .92),
   };
   const tab = k => url("t_" + k, "0 0 120 90", TB[k]);
 
@@ -75,15 +121,38 @@
 
   /* ---------- 3) SIRADAN AKSESUAR ÇİZİMLERİ ---------- */
   const band = (y, w, col, deco) => `<g>${r(60 - w/2, y, w, 15, 7.5, col)}${r(60 - w/2, y, w, 6, 3, "#fff", 'opacity=".28"')}${deco || ""}${r(60 - w/2, y + 11, w, 4, 2, "#000", 'opacity=".12"')}</g>`;
-  const shoeArt = (c1, c2) => lg("a", `${c1},${c1}`) + lg("s", "#ffffff,#d5dbee") + fl(c2) + `<g>${at("translate", "0 0;0 -2;0 0", 3)}${p("M22 62 V26 Q23 18 31 18 H48 L53 36 Q70 44 92 49 Q108 52 108 62Z", U("a"))}${p("M22 62 V26 Q23 18 31 18 H48 L53 36 Q70 44 92 49 Q108 52 108 62Z", "#fff", 'opacity=".12"')}${p("M40 62 Q42 40 31 18 H26 Q22 19 22 26 V62Z", "#000", 'opacity=".1"')}${p("M17 62 H109 Q113 76 103 76 H24 Q14 76 17 62Z", U("s"))}${p("M92 49 Q108 52 108 62 H86Z", c2)}${ln("M56 39 l-6 7 M66 44 l-6 7 M76 47 l-6 7", c2, 3.2)}${c(37, 34, 6, c2)}${c(37, 34, 3, "#fff")}${p("M26 44 Q52 52 86 57 V61 H26Z", c2, 'opacity=".55"')}${ln("M22 69 H108", c2, 1.6, 'opacity=".7"')}${p("M26 22 Q27 20 31 20 H46 L48 27 H26Z", "#fff", 'opacity=".3"')}</g>` + tw(100, 20, 6, .5, "#fff");
+  /* 12 Ara 2026 (kullanıcı: "varsayılan ve sıradan ayakkabıları da sen 0'dan çiz, tasarla"): tek kalıbın boyanmış hâli yerine her modelin kendi tasarımı.
+     st: sokak (bez, yüksek bilek, lastik burun) · klasik (deri, alçak, yan panel, kauçuk taban) · retro (renk bloklu yüksek bilek, bilek kayışı)
+         takim (yüksek bilek, çift şerit) · neon (örgü koşu modeli, dalgalı kalın taban). Marka işareti yok. */
+  const HI = "M24 62 V24 Q25 16 33 16 H49 L54 35 Q70 43 92 48 Q108 51 108 62Z", LO = "M24 62 V41 Q25 34 33 34 H45 L55 41 Q71 46 92 49.4 Q108 52 108 62Z";
+  const sole = (mid, out) => p("M18 61.4 H109 Q113.4 71 104 71 H24 Q14.6 71 18 61.4Z", mid) + p("M19 70.4 H108 Q110 77 102 77 H26 Q17 77 19 70.4Z", out) + p("M18 61.4 H109 Q110 63 109.6 64 H17.6 Q17.4 63 18 61.4Z", "#fff", 'opacity=".5"');
+  const laces = (col, hi) => ln(hi ? "M52 27 l-8 3 M54 33 l-8 4 M59 38 l-7 5 M66 42 l-7 5 M73 45 l-6 5" : "M56 42 l-7 4 M63 45 l-6 5 M70 47.4 l-6 5", col, 2.4);
+  const SHOE_ST = {
+    sokak: (c1, c2) => p(HI, U("a")) + p("M24 62 V24 Q25 16 33 16 H38 Q44 40 40 62Z", "#000", 'opacity=".12"') + p("M84 46.4 Q108 50.6 108 62 H80 Q79 52 84 46.4Z", "#f4f6fb") + ln("M86 52 Q96 53 104 58 M84 56.4 Q94 57 106 61", "#c9cfe2", 1.1)
+      + p("M24 24 Q25 16 33 16 H49 L50.4 21.6 H24Z", "#000", 'opacity=".25"') + c(36, 40, 7.4, "#f4f6fb") + c(36, 40, 4.4, c2) + p("M36 36.6 l1 2.2 2.4 .3 -1.8 1.6 .5 2.3 -2.1 -1.2 -2.1 1.2 .5 -2.3 -1.8 -1.6 2.4 -.3z", "#fff")
+      + laces("#f4f6fb", 1) + sole("#f4f6fb", "#1d2029") + ln("M20 66.6 H109", c2, 2) + ln("M26 58 Q56 60 82 59", "#fff", 1, 'opacity=".35" stroke-dasharray="2 2.4"'),
+    klasik: (c1, c2) => p(LO, U("a")) + p("M32 62 Q50 44.6 82 48 L88 54.6 Q58 52 46 62Z", c2) + p("M24 62 V41 Q25 34 33 34 H36 Q40 50 37 62Z", c2, 'opacity=".85"') + p("M24 41 Q25 34 33 34 H45 L47.6 36 H24.6Z", "#1d2029", 'opacity=".35"')
+      + [[92, 54], [96.4, 55.6], [100.6, 57.4], [94, 58], [98.4, 59.8]].map(([x, y]) => c(x, y, .9, "#9aa3b8")).join("") + laces("#9aa3b8", 0) + p("M45 34 L55 41 L51 44 L42 37Z", "#fff", 'opacity=".5"')
+      + sole("#fbfbf6", "#c8905a") + ln("M22 67 H108", "#d8dbe6", 1.2),
+    retro: (c1, c2) => p(HI, U("a")) + p("M82 46 Q108 50.4 108 62 H76 Q76 52 82 46Z", c2) + p("M24 62 V44 Q36 46 38 62Z", c2) + p("M24 24 Q25 16 33 16 H49 L51 23 H24Z", c2) + p("M24 30 H51.6 L53 35.4 H24Z", "#f4f6fb", 'opacity=".9"') + c(47.6, 32.6, 1.6, c2)
+      + p("M44 62 Q52 49 72 49 L78 55 Q60 55 54 62Z", "#f4f6fb", 'opacity=".92"') + laces("#f4f6fb", 1) + sole("#f1e6cf", "#1d2029") + ln("M20 66.6 H109", c2, 1.6),
+    takim: (c1, c2) => p(HI, U("a")) + p("M24 24 Q25 16 33 16 H49 L51 23 H24Z", c2) + p("M24 62 V46 Q34 48 36 62Z", c2) + p("M88 47.6 Q108 51 108 62 H86Q85 53 88 47.6Z", c2, 'opacity=".9"')
+      + ln("M42 61 L58 43 M51 61 L67 46", c2, 4.2) + ln("M42 61 L58 43 M51 61 L67 46", "#fff", 1, 'opacity=".45"') + laces("#fff", 1) + sole("#f4f6fb", c2) + c(33, 34, 3.4, "#fff", 'opacity=".85"'),
+    neon: (c1, c2) => p(LO, U("a")) + `<g opacity=".28">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(k => ln(`M${30 + k*7} 62 l8 -22`, "#000", .8)).join("")}</g>` + p("M24 62 V41 Q25 34 33 34 H37 Q40 50 38 62Z", c2, 'opacity=".9"')
+      + ln("M24 36 Q18 30 22 26", c2, 2.6) + p("M40 62 Q56 47 84 49.6 L90 55.4 Q62 54 52 62Z", "#fff", 'opacity=".35"') + laces("#1d2029", 0)
+      + p("M16 60 Q30 56 44 61 Q58 66 72 61 Q88 56 110 60 Q114.6 77 102 77 H25 Q12.6 77 16 60Z", c2) + p("M16 60 Q30 56 44 61 Q58 66 72 61 Q88 56 110 60 Q110.6 62.6 110 64 Q88 60 72 65 Q58 70 44 65 Q30 60 16.4 64Z", "#fff", 'opacity=".55"'),
+  };
+  const shoeArt = (c1, c2, st) => lg("a", `${c1},${c1}`) + fl(c2) + `<g>${at("translate", "0 0;0 -2;0 0", 3)}${(SHOE_ST[st] || SHOE_ST.klasik)(c1, c2)}${p("M26 22 Q27 20 31 20 H46 L48 27 H26Z", "#fff", st === "klasik" || st === "neon" ? 'opacity="0"' : 'opacity=".22"')}</g>` + tw(100, 20, 6, .5, "#fff");
+  const SHOE_OF = ["klasik", "retro", "takim", "neon"];
   const OR = {
-    ayakkabi: () => shoeArt("#f4f6fb", "#9aa3b8"),
+    ayakkabi: () => shoeArt("#f4f6fb", "#9aa3b8", "klasik"),
     bandana: () => fl("#9fb0ff") + band(12, 84, "#ffffff") + band(34, 84, "#ff4d6a", r(18, 40, 84, 3, 1.5, "#fff")) + band(56, 84, "#2b6bff", r(18, 56, 84, 2.6, 1.3, "#ffc83d") + r(18, 68.4, 84, 2.6, 1.3, "#ffc83d")),
     bileklik: () => fl("#9fb0ff") + [[24, "#ffffff", 20, ""], [60, "#ff4d6a", 30, ""], [96, "#2ee59d", 30, 1]].map(([x, col, h, st]) => `<g>${r(x - 13, 46 - h/2, 26, h, 6, col)}${r(x - 13, 46 - h/2, 9, h, 4.5, "#fff", 'opacity=".3"')}${st ? r(x - 13, 43, 26, 6, 0, "#fff") : ""}${r(x + 6, 46 - h/2, 7, h, 3.5, "#000", 'opacity=".12"')}${e(x, 46 - h/2, 13, 3, "#000", 'opacity=".18"')}</g>`).join(""),
     corap: () => fl("#9fb0ff") + [[34, 0], [70, .4]].map(([x, b]) => `<g>${at("rotate", `-3 ${x + 10} 10;3 ${x + 10} 10;-3 ${x + 10} 10`, 3, b)}${p(`M${x} 8 h20 v44 q0 4 6 6 l10 4 q6 3 4 8 q-2 4 -8 4 h-24 q-8 0 -8 -8z`, "#ffffff")}${r(x, 8, 20, 6, 2, "#dfe6ff")}${r(x, 20, 20, 4, 0, "#ff4d6a")}${r(x, 27, 20, 4, 0, "#2b6bff")}${p(`M${x + 14} 66 q10 0 16 4 q-2 4 -8 4 h-10z`, "#dfe6ff")}${p(`M${x} 8 h6 v60 q-6 -2 -6 -8z`, "#000", 'opacity=".08"')}</g>`).join(""),
   };
   const ord = k => url("o_" + k, "0 0 120 90", OR[k]);
-  const ordShoe = m => { if(SHOES[m].fx && window.EA && EA.shoeThumb) return EA.shoeThumb(m); const cc = SHOES[m].c === "team" ? teamColors(S.team) : SHOES[m].c; return url("os_" + m + cc.join(""), "0 0 120 90", () => shoeArt(cc[0], cc[1])); };
+  const ordShoe = m => { if(SHOES[m].fx && window.EA && EA.shoeThumb) return EA.shoeThumb(m); const cc = SHOES[m].c === "team" ? teamColors(S.team) : SHOES[m].c; return url("os2_" + m + cc.join(""), "0 0 120 90", () => shoeArt(cc[0], cc[1], SHOE_OF[m] || "klasik")); };
+  const streetShoe = () => url("os2_street", "0 0 120 90", () => shoeArt(STREET_SHOE.c[0], STREET_SHOE.c[1], "sokak"));
 
   /* ---------- 4) KUTU ÇİZİMİ ---------- */
   /* 12 Ara 2026 (kullanıcı: "sandık bize uygun değil sanki" → ayakkabı kutusu önerisi → "Evet, çiz"): sandık yerine ayakkabı kutusu.
@@ -264,13 +333,44 @@
   #azChest .cz-sub{margin:5px 0 0;font-size:13px;font-weight:600;color:#c6d0fa;text-align:center;min-height:17px}
   .cz-stage{position:relative;width:min(78vw,300px);aspect-ratio:4/3;margin:8px 0}
   .cz-stage>img{position:absolute;inset:0;width:100%;height:100%}
-  .cz-stage.shake>img{animation:czShake .9s ease-in-out}
-  @keyframes czShake{0%,100%{transform:rotate(0)}10%{transform:rotate(-5deg) scale(1.03)}25%{transform:rotate(5deg) scale(1.05)}40%{transform:rotate(-7deg) scale(1.07)}55%{transform:rotate(7deg) scale(1.09)}70%{transform:rotate(-8deg) scale(1.12)}85%{transform:rotate(8deg) scale(1.16)}}
+  /* 12 Ara 2026 (kullanıcı: "kutu açılış animasyonlarını güzelleştirelim, tatmin edici olsun"): üç evre.
+     sars (1 sn): kutu hızlanarak sallanır, altında nadirlik renginde ışık büyür, kapak aralığından ışık sızar
+     patla (0,65 sn): beyaz parlama, kapak açılır, ışık huzmesi yükselir, parçacıklar saçılır, ışık topu yukarı çıkar
+     sonuç: kart aşağıdan fırlar, üstünden parıltı geçer, nadirlik yıldızları tek tek yanar, çevrede kıvılcımlar */
+  .cz-stage.shake{animation:czShake 1s cubic-bezier(.5,0,.8,.6)}
+  @keyframes czShake{0%{transform:none}8%{transform:rotate(-3deg)}16%{transform:rotate(3deg)}24%{transform:rotate(-4deg) translateY(-3px)}32%{transform:rotate(4deg) scale(1.03)}40%{transform:rotate(-6deg) translateY(-6px) scale(1.05)}48%{transform:rotate(6deg) scale(1.06)}
+    56%{transform:rotate(-8deg) translateY(-9px) scale(1.08)}64%{transform:rotate(8deg) scale(1.1)}72%{transform:rotate(-10deg) translateY(-12px) scale(1.12)}80%{transform:rotate(10deg) scale(1.14)}88%{transform:rotate(-11deg) translateY(-14px) scale(1.17)}94%{transform:rotate(9deg) scale(1.2)}100%{transform:scale(1.24,.8) translateY(8px)}}
+  .cz-stage.shake::before,.cz-stage.burst::before{content:"";position:absolute;inset:6% -8% -14%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 80%,#fff),transparent);animation:czGlow 1s ease-in both}
+  .cz-stage.burst::before{animation:none;opacity:.9;transform:scale(1.5)}
+  @keyframes czGlow{from{opacity:0;transform:scale(.4)}60%{opacity:.5}to{opacity:.95;transform:scale(1.3)}}
+  .cz-stage.shake::after{content:"";position:absolute;left:17%;right:15%;top:52.4%;height:4px;border-radius:3px;background:#fff;box-shadow:0 0 16px 6px var(--rc),0 0 4px 1px #fff;animation:czSeam 1s ease-in both;z-index:2}
+  @keyframes czSeam{0%,35%{opacity:0;transform:scaleX(.15)}70%{opacity:.8;transform:scaleX(.8)}100%{opacity:1;transform:scaleX(1)}}
+  .cz-stage.burst>img{animation:czPunch .65s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes czPunch{0%{transform:scale(1.24,.8) translateY(8px)}28%{transform:scale(.9,1.3) translateY(-16px)}58%{transform:scale(1.08,.94)}100%{transform:none}}
+  .cz-flash{position:fixed;inset:0;z-index:5;background:radial-gradient(closest-side,#fff,color-mix(in srgb,var(--rc) 70%,#fff));pointer-events:none;animation:czFlash .6s ease-out both}
+  @keyframes czFlash{from{opacity:.95}to{opacity:0}}
+  .cz-beam{position:absolute;left:50%;bottom:44%;width:62%;height:130vh;margin-left:-31%;transform-origin:50% 100%;pointer-events:none;background:linear-gradient(0deg,color-mix(in srgb,var(--rc) 80%,#fff),color-mix(in srgb,var(--rc) 55%,transparent) 30%,transparent 88%);clip-path:polygon(32% 100%,68% 100%,100% 0,0 0);animation:czBeam .65s ease-out both}
+  @keyframes czBeam{0%{opacity:0;transform:scaleX(.15)}30%{opacity:1;transform:scaleX(1)}100%{opacity:.7;transform:scaleX(1.2)}}
+  .cz-orb{position:absolute;left:50%;top:40%;width:70px;height:70px;margin:-35px;border-radius:50%;z-index:3;background:radial-gradient(closest-side,#fff 30%,var(--rc) 62%,transparent);animation:czRise .65s cubic-bezier(.25,.9,.4,1) both}
+  @keyframes czRise{from{transform:translateY(46px) scale(.25);opacity:0}35%{opacity:1}to{transform:translateY(-96px) scale(1.7);opacity:1}}
+  .cz-p{position:absolute;left:50%;top:46%;width:9px;height:9px;margin:-4px;border-radius:2px;z-index:3;pointer-events:none;background:var(--pc,var(--rc));animation:czFly var(--pt,.7s) cubic-bezier(.15,.7,.3,1) both}
+  @keyframes czFly{from{transform:translate(0,0) scale(1.5) rotate(0);opacity:1}70%{opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(300deg);opacity:0}}
+  .cz-tw{position:absolute;z-index:0;width:14px;height:14px;pointer-events:none;background:var(--rc);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);animation:czTw 1.8s ease-in-out infinite}
+  @keyframes czTw{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
+  .cz-stars{position:relative;z-index:1;display:flex;gap:5px;justify-content:center;height:26px;margin:6px 0 2px}
+  .cz-stars i{width:24px;height:24px;background:var(--rc);clip-path:polygon(50% 2%,62% 36%,98% 37%,69% 59%,80% 94%,50% 73%,20% 94%,31% 59%,2% 37%,38% 36%);filter:drop-shadow(0 0 6px var(--rc));animation:czStar .45s cubic-bezier(.2,1.8,.4,1) both}
+  @keyframes czStar{from{transform:scale(0) rotate(-140deg);opacity:0}}
+  .cz-item::after{content:"";position:absolute;inset:0;border-radius:20px;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%);background-size:260% 100%;animation:czShine 1.1s .35s ease-out both}
+  @keyframes czShine{from{background-position:130% 0}to{background-position:-60% 0}}
+  .cz-item .im img,.cz-item .im>*{animation:czBob 2.6s ease-in-out .6s infinite}
+  @keyframes czBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  #azChest.quake{animation:czQuake .5s linear}
+  @keyframes czQuake{0%,100%{transform:none}15%{transform:translate(-7px,4px)}30%{transform:translate(7px,-5px)}45%{transform:translate(-6px,-3px)}60%{transform:translate(5px,4px)}80%{transform:translate(-3px,2px)}}
   .cz-rays{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax;pointer-events:none;border-radius:50%;opacity:0;background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--rc) 55%,transparent) 0 9deg,transparent 9deg 22deg);-webkit-mask:radial-gradient(closest-side,#000 8%,transparent 62%);mask:radial-gradient(closest-side,#000 8%,transparent 62%)}
   .cz-rays.on{opacity:1;animation:czSpin 14s linear infinite,czIn .5s ease-out}
   @keyframes czSpin{to{transform:rotate(360deg)}}
-  .cz-item{position:relative;z-index:1;width:min(74vw,270px);padding:10px 12px 12px;border-radius:20px;text-align:center;background:linear-gradient(180deg,#1c2468,#0e1340);box-shadow:inset 0 0 0 2.5px var(--rc),0 0 34px color-mix(in srgb,var(--rc) 60%,transparent),0 6px 0 #05071c;animation:czPop .5s cubic-bezier(.2,1.5,.4,1)}
-  @keyframes czPop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+  .cz-item{position:relative;z-index:1;width:min(74vw,270px);padding:10px 12px 12px;border-radius:20px;text-align:center;background:linear-gradient(180deg,#1c2468,#0e1340);box-shadow:inset 0 0 0 2.5px var(--rc),0 0 34px color-mix(in srgb,var(--rc) 60%,transparent),0 6px 0 #05071c;animation:czPop .6s cubic-bezier(.2,1.5,.4,1) both;overflow:hidden}
+  @keyframes czPop{from{transform:translateY(120px) scale(.2) rotate(-10deg);opacity:0}}
   .cz-item .im{height:118px;display:grid;place-items:center;border-radius:14px;background:radial-gradient(closest-side,color-mix(in srgb,var(--rc) 45%,transparent),transparent)}
   .cz-item .im img{max-width:100%;max-height:118px;object-fit:contain}
   .cz-item .rr{display:inline-block;margin-top:-10px;position:relative;padding:3px 14px 2px;border-radius:10px;background:var(--rc);color:#10143f;font-weight:800;font-size:12px;letter-spacing:1.4px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
@@ -295,6 +395,8 @@
   function skin(){
     const cr = $id("career"); if(!cr) return; cr.classList.toggle("az", !RETRO); cr.classList.toggle("az-rt", RETRO);
     cr.querySelectorAll(RETRO ? ".topbar img" : ".topbar img, .nav img").forEach(i => { const s = i.getAttribute("src") || ""; const m = SWAP.find(([f]) => s.endsWith(f)); if(m) i.src = icon(m[1]); });
+    cr.querySelectorAll(".nav>button[data-tab] .nv-ic img").forEach(i => { const k = NTAB[i.closest("button").dataset.tab]; if(k){ const u = navIcon(k); if(i.getAttribute("src") !== u) i.src = u; } });
+    if(!$id("azGemCss")){ const st = document.createElement("style"); st.id = "azGemCss"; st.textContent = `img[src$="assets/em/gem.png"]{content:url("${icon("gem")}")} #career .nav .nv-ic img{width:36px;height:36px;filter:none} #career .nav>button:not(.on) .nv-ic img{opacity:.8} #career .nav>button.on .nv-ic img{width:38px;height:38px}`; document.head.appendChild(st); }
     document.querySelectorAll("#vShop .stabs .stab").forEach(b => { const i = b.querySelector("img"); if(i && TB[b.dataset.stab]){ const u = tab(b.dataset.stab); if(i.src !== u) i.src = u; i.classList.add("mz-tab"); } });
   }
 
@@ -380,14 +482,20 @@
     const el = document.createElement("div"); el.id = "azChest"; if(RETRO) el.className = "rt"; el.style.setProperty("--c", C0.col); document.body.appendChild(el);
     const odds = () => `<div class="cz-odds">${RAR.map((R, i) => `<div style="--rc:${R.c}" class="${C0.odds[i] ? "" : "z"}">${R.nm}<b>%${String(C0.odds[i]).replace(".", T(",", "."))}</b></div>`).join("")}</div>`;
     const draw = () => {
+      if(st === "burst"){ const R = RAR[res.r] || RAR[0], n = 26 + res.r*8, cols = [R.c, "#fff", C0.col, "#ffd86b"];
+        el.innerHTML = `<h2>${C0.nm}</h2><p class="cz-sub">…</p><div class="cz-beam"></div><div class="cz-stage burst"><img src="${chest(kind, 1)}" alt=""><span class="cz-orb"></span>${Array.from({length:n}, (_, i) => { const a = -Math.PI*(.08 + .84*Math.random()), d = 90 + Math.random()*190;
+          return `<span class="cz-p" style="--dx:${Math.round(Math.cos(a)*d)}px;--dy:${Math.round(Math.sin(a)*d + 40)}px;--pc:${cols[i % 4]};--pt:${(.5 + Math.random()*.4).toFixed(2)}s;${i % 3 ? "" : "border-radius:50%;"}"></span>`; }).join("")}</div><div class="cz-flash"></div><div style="height:150px"></div>`;
+        return; }
       if(st === "ask" || st === "shake"){ const can = canOpen(kind);
         el.innerHTML = `<h2>${C0.nm}</h2><p class="cz-sub">${st === "shake" ? "…" : T("İçinden ne çıkabilir?", "What can it drop?")}</p><div class="cz-stage ${st === "shake" ? "shake" : ""}"><img src="${chest(kind, 0)}" alt=""></div>${odds()}
-          <p class="cz-note">${T("Sahip olduğun parça tekrar çıkmaz. O kademede her şey sendeyse elmas iadesi gelir. Kutudan yalnızca süs çıkar, güç çıkmaz.", "You never get a piece you already own. If you own everything in a tier, you get gems back. Chests hold cosmetics only, no power.")}</p>
+          <p class="cz-note">${T("Sahip olduğun parça tekrar çıkmaz. O kademede her şey sendeyse elmas iadesi gelir. Ayakkabılar nadirliğine göre Hız ve Şut bonusu verir.", "You never get a piece you already own. If you own everything in a tier, you get gems back. Shoes give Speed and Shot bonuses by rarity.")}</p>
           <div class="cz-btns"><button class="cz-go ${C0.free ? "" : "g"}" data-czo="open" ${st === "shake" || (C0.free && !can) ? "disabled" : ""}>${C0.free ? (can ? T("ÜCRETSİZ AÇ", "OPEN FREE") : T("HAFTAYA YENİSİ GELİR", "NEW ONE NEXT WEEK")) : can ? `${T("AÇ", "OPEN")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button><button class="cz-x" data-czo="x">${T("KAPAT", "CLOSE")}</button></div>`; }
       else { const R = RAR[res.r] || RAR[0], sub = res.t === "piece" ? T("Elmas Koleksiyonu parçası · üstüne takıldı", "Gem Collection piece · now equipped") : res.t === "dup" ? `${T("Bu kademede her şey sende", "You own this whole tier")} → +${gemTx(res.gems)}`
           : res.t === "ord" ? T("Sıradan aksesuar · üstüne takıldı", "Common accessory · now equipped") : res.t === "drink" ? T("Antrenman sekmesinde kullan", "Use it in the Training tab") : T("Kasana eklendi", "Added to your wallet");
         el.style.setProperty("--rc", R.c);
         el.innerHTML = `<div class="cz-rays on"></div><h2 style="position:relative">${res.r >= 3 ? T("EFSANE!", "LEGENDARY!") : res.r >= 1 ? T("HARİKA!", "GREAT!") : T("KUTU AÇILDI", "BOX OPENED")}</h2><p class="cz-sub" style="position:relative">${C0.nm}</p>
+          ${Array.from({length:10}, (_, i) => `<span class="cz-tw" style="left:${8 + (i*37 % 84)}%;top:${14 + (i*53 % 62)}%;animation-delay:${(i*.23).toFixed(2)}s;${i % 3 ? "" : "background:#fff;"}"></span>`).join("")}
+          <div class="cz-stars">${Array.from({length:res.r + 1}, (_, i) => `<i style="animation-delay:${(.45 + i*.13).toFixed(2)}s"></i>`).join("")}</div>
           <div class="cz-item"><div class="im">${res.html || `<img src="${res.img}" alt="">`}</div><span class="rr">${R.nm}</span><b>${res.nm}</b><small>${sub}</small></div>
           <div class="cz-btns" style="margin-top:16px;position:relative">${C0.free ? "" : `<button class="cz-go g" data-czo="again">${canOpen(kind) ? `${T("BİR DAHA AÇ", "OPEN ANOTHER")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button>`}<button class="cz-x" data-czo="x">${T("TAMAM", "DONE")}</button></div>`; }
       if(typeof emoSweep === "function") emoSweep(el);
@@ -396,8 +504,10 @@
       if(!canOpen(kind)){ if(!C0.free){ el.remove(); if(typeof showGemShop === "function") showGemShop(); } return; }
       if(C0.free){ S.chest = S.chest || {}; S.chest.free = wkKey(); } else if(!gemSpend(C0.gem)) return;
       res = roll(kind); grant(res);   // ödül hemen kayda geçer; animasyon yarıda kapansa da kaybolmaz
-      st = "shake"; draw(); try{ SFX.tap(); if(typeof buzz === "function") buzz(20); }catch(_){}
-      setTimeout(() => { if(!el.isConnected) return; st = "res"; draw(); try{ SFX.buy(); if(res.r >= 1) confetti(res.r >= 3 ? 160 : 90); if(typeof buzz === "function") buzz(30); }catch(_){} }, 950);
+      el.style.setProperty("--rc", (RAR[res.r] || RAR[0]).c); el.classList.remove("quake");
+      st = "shake"; draw(); try{ (SFX.boxShake || SFX.tap)(); if(typeof buzz === "function") buzz(20); }catch(_){}
+      setTimeout(() => { if(!el.isConnected) return; st = "burst"; draw(); try{ if(SFX.boxOpen) SFX.boxOpen(res.r); else SFX.buy(); if(typeof buzz === "function") buzz(res.r >= 2 ? 60 : 30); }catch(_){} if(res.r >= 2) el.classList.add("quake");
+        setTimeout(() => { if(!el.isConnected) return; st = "res"; draw(); try{ if(res.r >= 1) confetti(res.r >= 3 ? 160 : 90); }catch(_){} }, 650); }, 1000);
     };
     el.addEventListener("click", ev => { const b = ev.target.closest("[data-czo]"); if(!b) return; const k = b.dataset.czo;
       if(k === "x"){ el.remove(); if(typeof renderShop === "function") renderShop(); } else if(k === "open" && st === "ask") go(); else if(k === "again" && st === "res"){ st = "ask"; go(); } });
@@ -485,5 +595,5 @@
   wrap("renderDolap", dolapTag);
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-cz]"); if(!b) return; try{ SFX.tap(); }catch(_){} openChest(b.dataset.cz); });
   skin();
-  window.AZ = {skin, paintTrain, paintAcc, openChest, roll, CH, RAR, icon, tab, tr, ord, chest, freeReady, RETRO};
+  window.AZ = {skin, paintTrain, paintAcc, openChest, roll, CH, RAR, icon, tab, tr, ord, ordShoe, streetShoe, chest, freeReady, navIcon, planIcon, RETRO};
 })();

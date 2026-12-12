@@ -17,5 +17,66 @@
   ${P}.shop-mo .vh b{color:${N}!important}
   ${P}.y-more{color:${N}!important}
   </style>`);
+
+  /* 12 Ara 2026 (kullanıcı: "ayarlar sekmesini de güncelleyelim"): Ayarlar penceresi gece tasarımında.
+     Üstte oyuncu kartı; Ses, Titreşim ve Dil büyük dokunma kutuları; her satırda çizilmiş neon simge. Satırların yaptığı iş oyunun kendi kodunda, değişmedi. */
+  const SI = {
+    snd: `<path d="M7 19H15L26 10V38L15 29H7Z" fill="currentColor"/><path d="M32 18Q37 24 32 30M36 12Q46 24 36 36"/>`,
+    sndOff: `<path d="M7 19H15L26 10V38L15 29H7Z" fill="currentColor"/><path d="M32 18L42 30M42 18L32 30"/>`,
+    test: `<path d="M18 34V12L36 8V30"/><circle cx="13.5" cy="34" r="4.5" fill="currentColor"/><circle cx="31.5" cy="30" r="4.5" fill="currentColor"/>`,
+    vib: `<rect x="16" y="6" width="16" height="36" rx="4"/><path d="M8 17V31M40 17V31M23 36H25"/>`,
+    lang: `<circle cx="24" cy="24" r="16"/><path d="M8 24H40M24 8Q13 24 24 40M24 8Q35 24 24 40"/>`,
+    edit: `<path d="M10 38L12 29L31 10L38 17L19 36ZM27 14L34 21"/>`,
+    tut: `<path d="M4 20L24 11L44 20L24 29ZM12 25V33Q24 41 36 33V25M44 20V31"/>`,
+    story: `<rect x="7" y="11" width="34" height="26" rx="4"/><path d="M20 18L31 24L20 30Z" fill="currentColor"/>`,
+    new: `<path d="M24 9V39M9 24H39"/>`, home: `<path d="M8 23L24 9L40 23M13 21V39H35V21M21 39V29H27V39"/>`,
+    gc: `<path d="M16 9H32V20Q32 30 24 30Q16 30 16 20ZM16 13H9Q9 23 17 24M32 13H39Q39 23 31 24M24 30V36M16 39H32"/>`,
+    icloud: `<path d="M14 35Q6 35 6 27Q6 20 14 20Q16 11 25 11Q34 11 36 20Q43 21 43 28Q43 35 35 35Z"/>`,
+    credits: `<path d="M24 6L29.4 18.2L42.6 19.5L32.6 28.3L35.5 41.2L24 34.5L12.5 41.2L15.4 28.3L5.4 19.5L18.6 18.2Z"/>`,
+    del: `<path d="M10 14H38M19 14V9H29V14M13 14L15 40H33L35 14M20 21V33M28 21V33"/>`,
+  };
+  const sico = k => `<svg class="gs-i" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${SI[k] || SI.credits}</svg>`;
+  document.head.insertAdjacentHTML("beforeend", `<style id="gcSet">
+  .box.y-setbox{background:linear-gradient(180deg,#141c52,#0a0f2e)!important;border:0!important;border-image:none!important;border-radius:22px!important;box-shadow:inset 0 0 0 2px ${N},0 0 28px rgba(45,226,230,.35),0 16px 40px rgba(0,0,0,.6)!important;color:#fff}
+  .box.y-setbox h3{font-family:var(--display);font-style:italic;font-size:26px;letter-spacing:1.5px;color:#fff;text-shadow:0 0 14px rgba(45,226,230,.7)}
+  .y-setbox .gs-head{display:flex;align-items:center;gap:11px;margin:2px 0 10px;padding:9px 11px;border-radius:14px;background:linear-gradient(100deg,rgba(255,138,26,.28),rgba(45,226,230,.12));box-shadow:inset 0 0 0 1.5px rgba(255,138,26,.7)}
+  .y-setbox .gs-head .gs-av{flex:none;width:52px;height:52px;border-radius:12px;overflow:hidden;background:${D};box-shadow:inset 0 0 0 2px ${N}}
+  .y-setbox .gs-head .gs-av svg{width:100%;height:100%;display:block}
+  .y-setbox .gs-head b{display:block;font:800 italic 20px/1 var(--display);letter-spacing:.6px}
+  .y-setbox .gs-head small{display:block;margin-top:3px;font-weight:700;font-size:12px;color:#aebcf2}
+  .y-setbox .gs-head em{margin-left:auto;font:800 italic 22px/1 var(--display);color:${O}}
+  .y-setbox .y-set h6{color:${N};font-size:12.5px;letter-spacing:1.6px;margin:13px 4px 6px}
+  .y-setbox .y-grp{background:${D};border-radius:14px;box-shadow:inset 0 0 0 1.5px #2a3470}
+  .y-setbox .y-row{min-height:50px;padding:6px 11px;gap:11px}
+  .y-setbox .y-row+.y-row{box-shadow:inset 0 1.5px 0 #1e2760}
+  .y-setbox .y-row:active{background:rgba(45,226,230,.1)}
+  .y-setbox .gs-i{flex:none;width:34px;height:34px;padding:6px;box-sizing:border-box;border-radius:10px;color:${N};background:rgba(45,226,230,.12);box-shadow:inset 0 0 0 1.5px rgba(45,226,230,.55)}
+  .y-setbox .y-row b small{color:#aebcf2}
+  .y-setbox .y-row>em{color:${O}}
+  .y-setbox .y-row>i{color:${N};opacity:.9;font-size:20px}
+  .y-setbox .y-sw{background:#1e2760;box-shadow:inset 0 0 0 1.5px #3a4696}
+  .y-setbox .y-sw.on{background:${O};box-shadow:0 0 10px rgba(255,138,26,.7)}
+  .y-setbox .y-grp.gs-q{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:7px;background:none;box-shadow:none;overflow:visible}
+  .y-setbox .gs-q .y-row{flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;padding:9px 6px;border-radius:14px;background:${D};box-shadow:inset 0 0 0 1.5px #2a3470;text-align:center}
+  .y-setbox .gs-q .y-row.gs-on{box-shadow:inset 0 0 0 2px ${O},0 0 12px rgba(255,138,26,.35)}
+  .y-setbox .gs-q .y-row.gs-on .gs-i{color:${O};background:rgba(255,138,26,.14);box-shadow:inset 0 0 0 1.5px rgba(255,138,26,.7)}
+  .y-setbox .gs-q .y-row b{flex:none;font-size:13.5px}
+  .y-setbox .gs-q .y-row>i{display:none}
+  .y-setbox .gs-q .y-row .gs-i{width:40px;height:40px}
+  .y-setbox .gs-q .y-row[data-set="test"]{order:9;grid-column:1/-1;flex-direction:row;min-height:50px;justify-content:flex-start;text-align:left;padding:6px 11px;gap:11px}
+  .y-setbox .gs-q .y-row[data-set="test"] b{flex:1}.y-setbox .gs-q .y-row[data-set="test"]>i{display:block}.y-setbox .gs-q .y-row[data-set="test"] .gs-i{width:34px;height:34px}
+  .y-setbox .y-row.dng .gs-i{color:#ff6a84;background:rgba(255,90,120,.12);box-shadow:inset 0 0 0 1.5px rgba(255,90,120,.6)}
+  .y-setbox .y-grp.y-del{box-shadow:inset 0 0 0 1.5px rgba(255,90,120,.55)}
+  .y-setbox .y-ver{color:#aebcf2;letter-spacing:.4px}
+  </style>`);
+  if(typeof window.openSettings === "function"){ const o = window.openSettings;
+    window.openSettings = function(){ const x = o.apply(this, arguments); try{
+      const box = document.querySelector(".box.y-setbox"), set = box && box.querySelector(".y-set"); if(!set) return x;
+      set.querySelectorAll(".y-row").forEach(b => { const k = b.dataset.set, im = b.querySelector("img"), on = !!b.querySelector(".y-sw.on");
+        if(im) im.outerHTML = sico(k === "snd" && !on ? "sndOff" : k); if(b.querySelector(".y-sw")) b.classList.toggle("gs-on", on); });
+      const g = set.querySelector(".y-grp"); if(g) g.classList.add("gs-q");
+      if(typeof S !== "undefined" && S && S.name){ const av = document.querySelector("#vHub svg.avatar"), tm = typeof S.team === "string" ? S.team : "";
+        set.insertAdjacentHTML("afterbegin", `<div class="gs-head">${av ? `<span class="gs-av">${av.outerHTML}</span>` : ""}<div><b>${String(S.name).replace(/[<>&]/g, "")}</b><small>${[tm, typeof S.season === "number" ? Lg("Sezon " + S.season, "Season " + S.season) : ""].filter(Boolean).join(" · ")}</small></div><em>#${S.num != null ? S.num : ""}</em></div>`); }
+    }catch(err){ console.error("[gece ayarlar]", err); } return x; }; }
   window.GC = { v: 1 };
 })();

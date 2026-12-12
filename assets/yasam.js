@@ -15,7 +15,7 @@
   if(!window.MZ || !MZ.kit || typeof renderShop !== "function" || typeof HOME_UP === "undefined") return;
   const K = MZ.kit, {lg, rg, U, p, c, e, r, ln, an, at, tw, floor, bob, pulse, body, wheel, win, waves, star5, BL, BL1} = K;
   const T = (tr, en) => Lg(tr, en);
-  let SEG = "hayat"; const PREV = {};
+  let SEG = "ev", VT = "esya"; const PREV = {};   // 12 Ara 2026 (kullanıcı): ilk sırada Evim, ikinci Hayatım
 
   /* ---------- geliştirme çizimleri (120×90) ---------- */
   const picket = (x, y, h) => p(`M${x} ${y + 4} L${x + 3.5} ${y} L${x + 7} ${y + 4} V${y + h} H${x}Z`, "#fff");
@@ -356,6 +356,25 @@
   .yz-steps .mz-stp.sel{box-shadow:inset 0 0 0 2.5px #fff,0 0 10px rgba(255,255,255,.35)}
   .yz-lad .mz-stage{height:150px}
   .yz-go{width:100%;margin-top:10px}
+  .yv{padding:11px 11px 12px;border-radius:18px;background:linear-gradient(180deg,#141c52,#0a0f2e);box-shadow:inset 0 0 0 2px #2de2e6,0 0 18px rgba(45,226,230,.25),0 5px 0 #05071c;color:#fff;font-family:var(--ui)}
+  .yv-top{display:flex;align-items:baseline;justify-content:space-between}
+  .yv-top h3{margin:0;font:800 italic 24px/1 var(--display);letter-spacing:1.4px;text-shadow:0 0 12px rgba(45,226,230,.6)}
+  .yv-top span{font:800 italic 17px/1 var(--display);color:#ff8a1a}
+  .yv-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0 9px}
+  .yv-tabs button{padding:7px 2px 6px;border:0;border-radius:11px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #2a3470;color:#aebcf2;font:800 italic 15px/1 var(--display);letter-spacing:.6px;cursor:pointer}
+  .yv-tabs button small{display:block;margin-top:3px;font:700 10.5px/1 var(--ui);font-style:normal;opacity:.85}
+  .yv-tabs button.on{background:#ff8a1a;box-shadow:0 0 12px rgba(255,138,26,.5);color:#fff}
+  .yv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .yv-grid i{position:relative;display:block;border-radius:11px;overflow:hidden;background:radial-gradient(120% 95% at 50% 0,#31409a 0,#171d49 55%,#0a0e28 100%);box-shadow:inset 0 0 0 1.5px rgba(45,226,230,.55);font-style:normal}
+  .yv-grid i>img:first-child,.yv-grid i .mz-art{display:block;width:100%;aspect-ratio:4/3}
+  .yv-grid .yv-em{display:grid;place-items:center;width:100%;aspect-ratio:4/3}.yv-grid .yv-em img{width:54%;height:auto}
+  .yv-grid i b{display:block;padding:2px 3px 4px;font:700 9.5px/1.1 var(--ui);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+  .yv-grid i.off{box-shadow:inset 0 0 0 1.5px #232b63;background:#0b1030}
+  .yv-grid i.off>:not(.yv-lk){filter:brightness(0) invert(.22);opacity:.75}
+  .yv-grid i.off b{filter:none!important;opacity:.6!important;color:#8f9bd6}
+  .yv-grid .yv-lk{position:absolute;right:3px;top:3px;width:15px;height:15px;opacity:.85}
+  .yv-none{margin:8px 0 0;text-align:center;font-weight:600;font-size:12px;color:#aebcf2}
+  .yv-go{width:100%;margin-top:10px;padding:9px;border:0;border-radius:12px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #ff8a1a;color:#ff8a1a;font:800 italic 16px/1 var(--display);letter-spacing:.8px;cursor:pointer}
   .yz-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
   .yz-shelf i{border-radius:11px;overflow:hidden;background:radial-gradient(120% 95% at 50% 0,#6a5220 0,#171d49 55%,#0a0e28 100%);box-shadow:inset 0 0 0 2px rgba(170,195,255,.2)}
   .yz-shelf img{display:block;width:100%;aspect-ratio:4/3}
@@ -437,14 +456,30 @@
     return sec(T(`VİTRİNİM · ${mine.length}/${all.length}`, `MY SHOWCASE · ${mine.length}/${all.length}`)) + (mine.length ? `<div class="yz-shelf">${mine.map(id => `<i title="${(SHOP.find(x => x.id === id) || {}).nm || ""}">${img(id)}</i>`).join("")}</div>` : hint(T("Lüks'ten aldıkların burada sergilenir.", "What you buy in Luxury is displayed here.")))
       + `<button class="yz-tile" data-act="toluxury"><i>${img("sporaraba")}</i><span><b>${T("Yeni ev, araba, koleksiyon", "New homes, cars, collections")}</b><small>${T("Mağaza › Lüks", "Shop › Luxury")}</small></span><u>›</u></button>`;
   }
+  /* 12 Ara 2026 (kullanıcı: "hayatım sekmesinde en üstte vitrinim olsun, ev ile hayatım aynı şey çıkıyor; vitrinde eşyalar, araçlar, mülklerim sekmeleri olsun"):
+     Hayatım'ın başındaki ev sahnesi kalktı (o artık yalnızca Evim'de); yerine üç sekmeli vitrin geldi. Sahip olunanlar renkli, olmayanlar kilitli gölge. */
+  const VTS = [["esya", () => T("Eşyalar", "Items"), ["kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat", "elmasSaat", "tablo", "z_okyanus", "z_lav", "z_galaksi", "z_saray", "s_forma", "s_top", "s_kupa", "s_yuzuk"]],
+    ["arac", () => T("Araçlar", "Vehicles"), ["scooter", "motor", "araba", "sporaraba", "suv", "hiper", "altinAraba", "jetski", "yat", "motoryat", "heli", "jet", "g_kum", "g_yildirim", "g_buzul", "g_gece"]],
+    ["mulk", () => T("Mülklerim", "Property"), ["ev", "buyukev", "villa", "studyo", "salon", "at", "ada"]]];
+  function vitrin(){
+    const have = id => SHOP.some(x => x.id === id), cur = VTS.find(x => x[0] === VT) || VTS[0], ids = cur[2].filter(have), mine = ids.filter(owns);
+    const all = VTS.reduce((a, x) => a.concat(x[2].filter(have)), []), tot = all.filter(owns).length;
+    const cell = id => { const it = SHOP.find(x => x.id === id), on = owns(id), pic = MZ.A && MZ.A[id] ? img(id) : `<span class="yv-em">${it.img ? shopImg(it.img) : it.em ? im(it.em, "") : emo(it.ic, "")}</span>`;
+      return `<i class="${on ? "on" : "off"}">${pic}<b>${it.nm}</b>${on ? "" : `<img class="yv-lk" src="assets/em/lock.png" alt="">`}</i>`; };
+    return `<section class="yv"><div class="yv-top"><h3>${T("VİTRİNİM", "MY SHOWCASE")}</h3><span>${tot}/${all.length}</span></div>
+      <div class="yv-tabs">${VTS.map(([k, t, l]) => { const a = l.filter(have); return `<button class="${k === VT ? "on" : ""}" data-ysvt="${k}">${t()}<small>${a.filter(owns).length}/${a.length}</small></button>`; }).join("")}</div>
+      <div class="yv-grid">${ids.filter(owns).concat(ids.filter(id => !owns(id))).map(cell).join("")}</div>
+      ${mine.length ? "" : `<p class="yv-none">${T("Bu rafta henüz bir şeyin yok.", "Nothing on this shelf yet.")}</p>`}
+      <button class="yv-go" data-act="toluxury">${T("Mağaza › Lüks'e git", "Go to Shop › Luxury")} ›</button></section>`;
+  }
   function hayat(){
-    return hero() + seg() + week() + rel() + goals()
+    return vitrin() + seg() + week() + rel() + goals()
       + `<button class="yz-tile" data-act="album"><i>${img("y_album")}</i><span><b>${T("Kariyer albümü", "Career album")}</b><small>${T(`${(S.album || []).length} anı`, `${(S.album || []).length} memories`)}</small></span><u>›</u></button>`;
   }
   function evim(){
     const open = owns("ev");
     return hero() + seg() + (open ? "" : `<button class="yz-tile" data-act="toluxury"><i>${img("ev")}</i><span><b>${T("Önce kendi evini al", "Buy your own house first")}</b><small>${T("Mağaza › Lüks › Varlıklar", "Shop › Luxury › Assets")}</small></span><u>›</u></button>`)
-      + ladder("home", T("EVİNİ GELİŞTİR", "UPGRADE YOUR HOME"), HOME_UP, homeLv(), open, "homeup", T("Kendi evini alınca açılır.", "Opens once you own a house."), T("Masraf", "Upkeep")) + shelf();
+      + ladder("home", T("EVİNİ GELİŞTİR", "UPGRADE YOUR HOME"), HOME_UP, homeLv(), open, "homeup", T("Kendi evini alınca açılır.", "Opens once you own a house."), T("Masraf", "Upkeep"));
   }
   function mahalle(){
     const mus = flatMode() === "museum";
@@ -455,7 +490,7 @@
       + sec(owns("ev") ? (mus ? T("MAHALLENİN MÜZESİ", "THE BLOCK'S MUSEUM") : T("ESKİ SOKAĞIN", "YOUR OLD STREET")) : T("SOKAĞIN", "YOUR STREET"))
       + `<section class="pn white yz-old"><img src="${streetUrl()}" alt=""><small>${owns("ev") ? (mus ? T("Eski daireni mahalleli müze yaptı.", "The neighbours turned your old flat into a museum.") : T("Eski dairende artık başkası oturuyor.", "Someone else lives in your old flat now.")) : T("Her şeyin başladığı yer.", "Where it all began.")}</small></section>`;
   }
-  const seg = () => `<div class="mz-seg">${[["hayat", T("Hayatım", "My Life")], ["ev", T("Evim", "Home")], ["mah", T("Mahalle", "The Block")]].map(([k, t]) => `<button class="${SEG === k ? "on" : ""}" data-ysseg="${k}">${t}</button>`).join("")}</div>`;
+  const seg = () => `<div class="mz-seg">${[["ev", T("Evim", "Home")], ["hayat", T("Hayatım", "My Life")], ["mah", T("Mahalle", "The Block")]].map(([k, t]) => `<button class="${SEG === k ? "on" : ""}" data-ysseg="${k}">${t}</button>`).join("")}</div>`;
 
   /* ---------- boyama ---------- */
   function paint(){
@@ -466,8 +501,9 @@
   const orig = window.renderShop;
   window.renderShop = function(){ const x = orig.apply(this, arguments); try{ paint(); }catch(err){ console.error("[yasam]", err); } return x; };
   document.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-ysseg], [data-ysstep], [data-ysgoal], [data-ys]"); if(!b) return; const tap = () => { try{ SFX.tap(); }catch(_){} };
-    if(b.dataset.ysseg){ if(SEG !== b.dataset.ysseg){ tap(); SEG = b.dataset.ysseg; renderShop(); } }
+    const b = ev.target.closest("[data-ysseg], [data-ysstep], [data-ysgoal], [data-ys], [data-ysvt]"); if(!b) return; const tap = () => { try{ SFX.tap(); }catch(_){} };
+    if(b.dataset.ysvt){ if(VT !== b.dataset.ysvt){ tap(); VT = b.dataset.ysvt; renderShop(); } }
+    else if(b.dataset.ysseg){ if(SEG !== b.dataset.ysseg){ tap(); SEG = b.dataset.ysseg; renderShop(); } }
     else if(b.dataset.ysstep){ const [k, i] = b.dataset.ysstep.split(":"); tap(); PREV[k] = +i; renderShop(); }
     else if(b.dataset.ys === "social"){ tap(); setTab("vShop"); SHOP_TAB = "family"; renderShop(); }
     else if(b.dataset.ysgoal){ const g = GOALS.find(x => x.id === b.dataset.ysgoal); S.lifeGoals = S.lifeGoals || {};

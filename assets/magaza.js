@@ -107,6 +107,38 @@
   const DEFS = `<filter id="b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter><filter id="b1" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="1.4"/></filter>`
     + lg("ch", "#ffffff,#b9c3e6,#6a7399") + lg("gl", "#e6f8ff,#7cc6ff,#2b6fd6") + lg("w", "#3fb4ff,#1257c4");
 
+  const gemCut = (d, lines) => body(d, U("a"), {dark:0, so:.6, dur:2.6}) + ln(lines, "#fff", 1, 'opacity=".7"');
+  const JW = [
+    () => lg("a", "#eaffff,#7df0ff,#2b8fe0") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#7df0ff", 30) + ln("M18 6 Q60 70 102 6", U("g"), 2.6, 'stroke-dasharray=".1 4.6"') + ln("M18 6 Q60 70 102 6", "#fff", .8, 'opacity=".4"')
+      + bob(c(60, 41, 3.4, U("g")) + body("M60 78 L38 56 Q30 43 43 40 Q54 39 60 49 Q66 39 77 40 Q90 43 82 56Z", U("a"), {dark:0, so:.6, dur:2.6}) + ln("M38 56 H82 M43 40 L52 56 L60 78 L68 56 L77 40 M52 56 L60 49 L68 56", "#fff", 1, 'opacity=".75"') + p("M43 40 L52 56 H38Q31 44 43 40Z", "#fff", 'opacity=".35"'), 1.6, 3)
+      + c(60, 60, 20, "#7df0ff", `opacity=".3" ${BL}`) + tw(92, 44, 7, 0, "#eaffff") + tw(30, 34, 5, .8, "#eaffff") + tw(76, 74, 4, 1.6),
+    /* yakut yüzük */
+    () => lg("a", "#ffd9df,#ff3b5c,#8f0a28") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#ff6b86", 30)
+      + bob(`<ellipse cx="60" cy="56" rx="21" ry="20" fill="none" stroke="url(#g)" stroke-width="7.5"/><ellipse cx="60" cy="56" rx="21" ry="20" fill="none" stroke="#fff" stroke-width="1.4" opacity=".45" stroke-dasharray="30 200" transform="rotate(-150 60 56)"/>`
+        + p("M48 37 L52 30 H68 L72 37 L66 42 H54Z", U("g")) + gemCut("M45 27 L52 16 H68 L75 27 L60 41Z", "M45 27 H75 M52 16 L56 27 L60 41 L64 27 L68 16 M56 27 L60 20 L64 27"), 1.6, 3)
+      + c(60, 26, 22, "#ff6b86", `opacity=".22" ${BL}`) + tw(92, 18, 6, 0, "#ffe1e6") + tw(26, 40, 5, 1.1, "#ffe1e6"),
+    /* zümrüt bilezik */
+    () => lg("a", "#d8ffe9,#1fc77a,#0a6b3e") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#2ee59d", 38)
+      + bob(`<ellipse cx="60" cy="44" rx="36" ry="17" fill="none" stroke="#a8740a" stroke-width="7" opacity=".55"/><path d="M24 44 A36 17 0 0 0 96 44" fill="none" stroke="url(#g)" stroke-width="9" stroke-linecap="round"/>`
+        + [[31, 53, -28], [44, 59, -12], [60, 61, 0], [76, 59, 12], [89, 53, 28]].map(([x, y, a]) => `<g transform="rotate(${a} ${x} ${y})">${r(x - 5.4, y - 5, 10.8, 10, 2, U("a"))}${r(x - 3, y - 2.8, 6, 5.6, 1, "#fff", 'opacity=".28"')}${ln(`M${x - 5.4} ${y - 5} l2.4 2.2 M${x + 5.4} ${y - 5} l-2.4 2.2 M${x - 5.4} ${y + 5} l2.4 -2.2 M${x + 5.4} ${y + 5} l-2.4 -2.2`, "#fff", .7, 'opacity=".7"')}</g>`).join(""), 1.6, 3)
+      + tw(98, 20, 6, .2, "#d8ffe9") + tw(20, 24, 5, 1.2, "#d8ffe9") + tw(60, 30, 4, 2, "#fff3b0"),
+    /* safir küpe */
+    () => lg("a", "#dcebff,#2b6bff,#0a2a8a") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#5aa8ff", 34)
+      + [[40, 0], [80, .5]].map(([x, b]) => `<g>${at("rotate", `-5 ${x} 8;5 ${x} 8;-5 ${x} 8`, 3, b)}${ln(`M${x} 8 Q${x + 7} 8 ${x + 7} 15 Q${x + 7} 22 ${x} 22`, U("g"), 2.4)}${c(x, 27, 4.4, U("g"))}${c(x, 27, 2, U("a"))}`
+        + gemCut(`M${x} 34 Q${x - 15} 56 ${x} 70 Q${x + 15} 56 ${x} 34Z`, `M${x} 34 L${x - 6} 54 L${x} 70 L${x + 6} 54Z M${x - 11} 54 H${x + 11}`) + `</g>`).join("")
+      + tw(60, 18, 6, .3, "#dcebff") + tw(100, 60, 5, 1.3, "#dcebff") + tw(18, 56, 4, 2, "#dcebff"),
+    /* inci gerdanlık */
+    () => rg("a", "#ffffff,#fdeef2,#d8c2cc", .35, .3, .8) + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#ffd9e6", 34)
+      + bob(Array.from({length: 15}, (_, k) => { const t = .04 + k*.92/14, x = (1 - t)*(1 - t)*16 + 2*(1 - t)*t*60 + t*t*104, y = (1 - t)*(1 - t)*8 + 2*(1 - t)*t*84 + t*t*8, big = k === 7;
+          return c(x, y + (big ? 3 : 0), big ? 8 : 5.2, U("a")) + c(x - (big ? 2.6 : 1.7), y - (big ? -0.4 : 1.7) - (big ? 0 : 0), big ? 2.2 : 1.4, "#fff", 'opacity=".9"') + (big ? c(x, y - 6.6, 2.6, U("g")) : ""); }).join(""), 1.6, 3)
+      + tw(60, 20, 6, .2, "#fff") + tw(96, 44, 5, 1.2, "#fff") + tw(22, 44, 4, 2, "#fff"),
+    /* altın taç */
+    () => lg("a", "#fff3b0,#ffc83d,#b8740a") + lg("rb", "#ffd0d8,#ff3b5c") + lg("sf", "#dcebff,#2b6bff") + floor("#ffc83d", 40)
+      + bob(body("M20 66 L26 32 L41 52 L60 18 L79 52 L94 32 L100 66Z", U("a"), {dy:58, dk:.14}) + r(19, 62, 82, 10, 3, U("a")) + r(19, 62, 82, 3, 1.5, "#fff", 'opacity=".35"') + r(19, 69, 82, 3, 1.5, "#000", 'opacity=".16"')
+        + c(60, 18, 5, U("rb")) + c(26, 32, 4, U("sf")) + c(94, 32, 4, U("sf")) + c(60, 49, 5.4, U("rb")) + c(58.4, 47.4, 1.6, "#fff", 'opacity=".8"') + c(40, 67, 2.6, U("sf")) + c(80, 67, 2.6, U("sf")) + c(60, 67, 2.6, "#fff"), 1.6, 3)
+      + tw(100, 16, 7, 0, "#fff3b0") + tw(18, 20, 5, 1, "#fff3b0") + tw(60, 6, 4, 1.8, "#fff"),
+  ];
+
   const A = {
     /* ===== PERFORMANS ===== */
     /* 12 Ara 2026 (kullanıcı: "antrenman topu görselini güncelleyelim, turuncu top olsun") */
@@ -153,8 +185,12 @@
     suv: () => lg("a", "#d9c7a0,#9c8558,#5a4a2a") + car({glow:"#ffd76a", body:"M12 66 V40 Q12 35 17 35 L22 20 Q23 17 27 17 H78 Q82 17 83 20 L90 37 L104 39 Q110 40 110 46 V66Z", in:r(12, 50, 100, 3, 0, "#2a2210", 'opacity=".5"'),
       win:"M27 22 H42 V35 H23Z M46 22 H61 V35 H46Z M65 22 H78 L84 35 H65Z", w:[34, 88, 65, 12], lt:[109, 46], tl:[11, 42], rim:"#ff7a1a", back:r(5, 36, 8, 22, 3.4, "#11142a") + r(28, 12, 48, 4, 2, "#1c2147"),
       over:[36, 46, 56, 66].map((x, i) => pulse(x, 12, 2.6, "#fff6c0", 1.6, i*.2) + c(x, 12, 1.5, "#fff")).join("") + r(100, 58, 12, 5, 2, "#1c2147")}),
-    hiper: () => lg("a", "#e0a8ff,#8a35f0,#3a0d8a") + car({glow:"#b46bff", body:"M6 66 L8 59 Q26 54 38 46 Q54 34 74 36 Q90 38 99 50 Q112 52 115 59 V66Z", in:p("M56 56 L80 53 L78 62 H56Z", "#14062e", 'opacity=".8"') + ln("M12 61 H50 M84 61 H112", "#7df0ff", 1.4),
-      win:"M46 45 Q58 38 73 39 Q81 41 85 48 L50 50Z", hl:"M40 46 Q56 36 76 38", w:[30, 92, 66, 10.5], lt:[113, 58], tl:[7, 59], rim:"#7df0ff", back:p("M2 38 H20 V41.5 H16 V54 H11 V41.5 H2Z", "#1c2147")}) + tw(20, 28, 5, .3, "#e9c8ff") + tw(100, 30, 4, 1.5, "#e9c8ff"),
+    /* 12 Ara 2026 (kullanıcı: "hiper arabayı değişelim"): mor kama yerine alev turuncusu, alçak ve uzun gövde, büyük arka kanat, yan hava girişi */
+    hiper: () => lg("a", "#ffe58a,#ff7a1a,#b3220a") + car({glow:"#ff9a3c", body:"M3 66 L4 60 Q7 55 22 53 Q40 51 52 43 Q63 35 79 37 Q93 39 101 49 Q114 51 116.5 58 L117 66Z",
+      in:p("M58 52 L86 50 L80 64 H56Z", "#1a0a06", 'opacity=".85"') + p("M4 60 Q7 55 22 53 Q40 51 52 43 L54 47 Q40 55 22 57 Q10 58 4 62Z", "#fff", 'opacity=".22"') + ln("M10 62.5 H52 M86 62.5 H114", "#1a0a06", 2.2) + ln("M62 55 H80 M61 58.4 H78", "#ff9a3c", 1),
+      win:"M55 45 Q64 38.6 78 39.6 Q87 41.4 92 48.4 L59 50.4Z", hl:"M44 46.6 Q58 36.4 79 38.4", w:[29, 93, 66, 11], lt:[114.6, 57.6], tl:[5, 59.6], rim:"#ffd23d",
+      back:p("M2 36 H25 L27 40.6 H21.6 L24 54 H18 L15.6 40.6 H2Z", "#1a0a06") + r(2, 36, 23, 1.8, 0, "#ff9a3c"),
+      over:ln("M100 62.4 Q108 62 116 63.4", "#1a0a06", 2) + ln("M68 50.4 V63", "#7a1a06", .9, 'opacity=".7"') + p("M96 50 L104 51 L101 54Z", "#fff6c0")}) + tw(20, 24, 5, .3, "#ffe58a") + tw(100, 28, 4, 1.5, "#ffe58a"),
 
     /* ===== LÜKS: EV ===== */
     ev: () => lg("a", "#c9824a,#7a4420") + lg("rf", "#ff8a5c,#c8402a") + floor("#ffc83d", 46) + p("M96 78 V52 L102 38 L108 52 V78Z", "#1f6b4a") + p("M94 78 V60 L102 44 L110 60 V78Z", "#2a8f62", 'opacity=".8"')
@@ -252,9 +288,8 @@
       + [54, 58, 62].map((y, i) => `<rect x="${44 + i*3}" y="${y}" width="${32 - i*6}" height="1.6" rx=".8" fill="#fff3b0" opacity=".8">${an("opacity", ".3;.9;.3", 2, i*.3)}</rect>`).join("") + body("M4 78 Q30 58 60 66 Q90 58 116 78Z", U("sd"), {dark:0})
       + ln("M22 70 Q20 44 28 26", "#5a3214", 3) + `<g>${at("rotate", "-3 28 26;3 28 26;-3 28 26", 4)}${p("M28 26 Q16 18 8 26 Q18 23 28 26 Q22 10 12 12 Q25 14 28 26 Q32 10 44 14 Q35 16 28 26 Q40 20 46 30 Q38 25 28 26Z", "#1f6b4a")}</g>`
       + ln("M98 72 Q100 48 92 30", "#5a3214", 3) + `<g>${at("rotate", "3 92 30;-3 92 30;3 92 30", 4.4)}${p("M92 30 Q104 22 112 30 Q102 27 92 30 Q98 14 108 16 Q95 18 92 30 Q88 14 76 18 Q85 20 92 30 Q80 24 74 34 Q82 29 92 30Z", "#1f6b4a")}</g>` + ln("M28 52 Q60 66 92 54", "#fff", 1.6) + p("M44 58 Q60 68 78 59 L76 63 Q60 71 46 62Z", "#ff4d6a"),
-    kizKolye: () => lg("a", "#eaffff,#7df0ff,#2b8fe0") + lg("g", "#fff3b0,#ffc83d,#c98a12") + floor("#7df0ff", 30) + ln("M18 6 Q60 70 102 6", U("g"), 2.6, 'stroke-dasharray=".1 4.6"') + ln("M18 6 Q60 70 102 6", "#fff", .8, 'opacity=".4"')
-      + bob(c(60, 41, 3.4, U("g")) + body("M60 78 L38 56 Q30 43 43 40 Q54 39 60 49 Q66 39 77 40 Q90 43 82 56Z", U("a"), {dark:0, so:.6, dur:2.6}) + ln("M38 56 H82 M43 40 L52 56 L60 78 L68 56 L77 40 M52 56 L60 49 L68 56", "#fff", 1, 'opacity=".75"') + p("M43 40 L52 56 H38Q31 44 43 40Z", "#fff", 'opacity=".35"'), 1.6, 3)
-      + c(60, 60, 20, "#7df0ff", `opacity=".3" ${BL}`) + tw(92, 44, 7, 0, "#eaffff") + tw(30, 34, 5, .8, "#eaffff") + tw(76, 74, 4, 1.6),
+    /* 12 Ara 2026 (kullanıcı: "pırlanta kolye alınca yerine başka bir mücevher gelsin"): altı mücevher, sıradaki çizilir */
+    kizKolye: () => JW[typeof jewelIx === "function" ? jewelIx() : 0](),
     anneCicek: () => lg("a", "#ffe9d0,#f0b88a") + lg("pk", "#ffb3d1,#ff5c9a") + floor("#ff6fa0", 34) + ln("M52 44 L57 62 M68 44 L63 62 M60 40 V62", "#3db85a", 2.2) + p("M34 46 Q26 38 34 28 Q44 34 44 46Z", "#3db85a") + p("M86 46 Q94 38 86 28 Q76 34 76 46Z", "#3db85a")
       + [[44, 32, U("pk"), 0], [76, 32, U("pk"), .5], [60, 22, "#ffd76a", 1], [52, 40, "#fff", 1.5], [68, 40, "#c9a8ff", 2]].map(([x, y, f, b]) => `<g>${at("rotate", `-4 ${x} ${y + 30};4 ${x} ${y + 30};-4 ${x} ${y + 30}`, 3.4, b)}${[0, 72, 144, 216, 288].map(a => `<ellipse cx="${x}" cy="${y - 6}" rx="4.6" ry="6.4" fill="${f}" transform="rotate(${a} ${x} ${y})"/>`).join("")}${c(x, y, 3.6, "#ff9a1a")}${c(x - 1, y - 1, 1.2, "#fff3b0")}</g>`).join("")
       + body("M34 48 H86 L68 82 H52Z", U("a"), {dy:74, dk:.12}) + ln("M60 48 V82 M34 48 L52 82 M86 48 L68 82", "#c98a5a", .8, 'opacity=".5"') + bowR(60, 62, "#ff3b5c") + tw(98, 20, 5, .2, "#ffd0e4") + tw(22, 20, 4, 1.4, "#fff3b0"),
@@ -322,7 +357,8 @@
       + `<text x="60" y="56" font-family="Arial" font-weight="900" font-size="18" fill="#2b6bff" text-anchor="middle">23</text>` + ln("M46 62 q3 -4 6 -1 t6 -1 t6 -2 t8 1", "#12183a", 1.2) + r(48, 73.4, 24, 3.4, 1, "#7a4d00") + tw(96, 20, 6, .2, "#fff3b0") + tw(26, 60, 4, 1.3),
   };
   const ARTC = {};
-  const artUrl = id => ARTC[id] || (SID = 0, ARTC[id] = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><defs>${DEFS}</defs>${A[id]()}</svg>`));
+  const artKey = id => id === "kizKolye" && typeof jewelIx === "function" ? id + jewelIx() : id;
+  const artUrl = (id, k) => (k = artKey(id), ARTC[k]) || (SID = 0, ARTC[k] = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90"><defs>${DEFS}</defs>${A[id]()}</svg>`));
   const artImg = (id, cls) => `<img class="mz-art ${cls || ""}" src="${artUrl(id)}" alt="" draggable="false">`;
   /* sekme simgeleri: kalın konturlu, küçük boyda okunur */
   const TK = `stroke="#1b2550" stroke-width="5" stroke-linejoin="round"`;
@@ -473,7 +509,7 @@
   const art = id => A[id] ? artImg(id) : null;
   function state(it){
     const have = it.use ? (S.items[it.pack ? it.pack.id : it.id] || 0) : owns(it.id), price = priceOf(it);
-    const can = it.gem ? (S.gems || 0) >= it.gem : S.money >= price, owned = !it.use && have;
+    const can = it.gem ? (S.gems || 0) >= it.gem : S.money >= price, owned = !it.use && have && !(typeof seqMore === "function" && seqMore(it));
     const lockBy = !owned && it.need && !owns(it.need) ? item(it.need) : null;
     return {have, price, can, owned, lockBy, up:owned && SHOP.some(x => x.need === it.id && owns(x.id)), full:bagFull(it), used:giftUsed(it)};
   }

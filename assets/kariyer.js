@@ -95,21 +95,43 @@
   ${R}.y-ft small{color:#6b4a00!important}
   </style>`);
 
+
+  /* 12 Ara 2026 (kullanıcı: "kariyer sayfasında da o fotoğraf olsun ve yukarıdaki profil kartını geliştirelim"): boydan çizim yerine eski yüzlü portre;
+     kart: seviye renginde çerçeveli portre ve seviye rozeti, büyük yetenek kutusu, renkli yetenek çubukları, seviye ilerlemesi kartın içinde. */
+  document.head.insertAdjacentHTML("beforeend", `<style id="krP">
+  ${R}.kr-hero{grid-template-columns:118px 1fr;gap:0 12px;padding:2px 1px 1px}
+  ${R}.kr-stage{height:136px;background:radial-gradient(ellipse 80% 70% at 50% 8%,color-mix(in srgb,var(--tc) 75%,#fff 0%),transparent 68%),linear-gradient(180deg,#0a0f2c,#161d52);box-shadow:0 0 0 2px var(--tc),0 0 16px color-mix(in srgb,var(--tc) 70%,transparent)}
+  ${R}.kr-stage::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 14px);pointer-events:none}
+  ${R}.kr-stage .avatar{position:absolute;left:50%;bottom:-6px;width:128px;height:auto;transform:translateX(-50%);filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+  ${R}.kr-no{left:5px;top:4px;font-size:22px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);z-index:2}
+  ${R}.kr-tb{position:absolute;right:3px;top:3px;width:30px;height:30px;z-index:2;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+  ${R}.kr-ovr{width:70px;padding:5px 0 6px} ${R}.kr-ovr b{font-size:46px}
+  ${R}.kr-name{font-size:27px;padding-top:6px}
+  ${R}.kr-sub{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  ${R}.kr-sub span{font:800 11.5px/1 var(--ui);padding:4px 7px 3px;background:#0d1330;color:#cfd9ff!important;box-shadow:inset 0 0 0 1.5px #3a4680;white-space:nowrap}
+  ${R}.kr-sub span b{color:#ffd15c}
+  ${R}.kr-attrs{margin-top:11px}
+  ${R}.kr-attrs div{box-shadow:inset 0 0 0 1.5px #2a3470;padding:5px 5px 6px}
+  ${R}.kr-attrs i{display:block;height:5px;margin-top:5px;background:#232c63} ${R}.kr-attrs i::after{background:var(--c);filter:brightness(1.35)}
+  ${R}.kr-hero .tierbar{grid-column:1/-1;border:0!important;border-image:none!important;background:#0d1330!important;box-shadow:inset 0 0 0 1.5px #2a3470!important;margin:7px 0 0!important;padding:6px 9px!important;border-radius:0!important;width:100%;box-sizing:border-box}
+  ${R}.kr-hero .tierbar img{width:26px;height:26px}
+  </style>`);
+
   function paint(){
     const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
     const q = s => pc.querySelector(s), tx = s => (q(s) ? q(s).textContent.trim() : "");
     const tier = pc.dataset.tier || "bronz", tags = q(".pc-tags") ? q(".pc-tags").innerHTML : "", team = q(".pc-name small") ? q(".pc-name small").innerHTML : "";
     const attrs = [...pc.querySelectorAll(".pc-attrs div")].map(d => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;
       return `<div><small>${l}</small><b>${n}</b><i style="--v:${Math.max(3, Math.min(100, parseFloat(n) || 0))}%"></i></div>`; }).join("");
-    const h = document.createElement("section"); h.className = "kr-hero"; h.style.setProperty("--tc", TIER[tier] || TIER.bronz);
-    h.innerHTML = `<div class="kr-stage"><canvas width="300" height="330"></canvas><i class="kr-no">#${tx(".pc-num")}</i></div>
+    const h = document.createElement("section"); h.className = "kr-hero"; h.style.setProperty("--tc", "#2de2e6");   // 12 Ara 2026: seviye (bronz, gümüş…) kalktı, çerçeve hep neon
+    const av = q("svg.avatar"), lg = (typeof LEAGUES !== "undefined" && S && LEAGUES[S.league]) ? LEAGUES[S.league].name : "";
+    h.innerHTML = `<div class="kr-stage">${av ? av.outerHTML : ""}<i class="kr-no">#${tx(".pc-num")}</i></div>
       <div class="kr-id"><div class="kr-top"><div class="kr-ovr" data-act="skillhelp" role="button"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><div class="kr-tags">${tags}</div></div>
-        <b class="kr-name">${tx(".pc-name b")}</b><small class="kr-team">${team}</small></div>
+        <b class="kr-name">${tx(".pc-name b")}</b><small class="kr-team">${team}</small>
+        <div class="kr-sub">${lg ? `<span>${lg}</span>` : ""}${S ? `<span>${T("Sezon", "Season")} <b>${S.season}</b> · ${T("Hafta", "Week")} <b>${S.week}</b></span>` : ""}</div></div>
       <div class="kr-attrs">${attrs}</div>`;
     pc.parentNode.insertBefore(h, pc);
-    const cv = h.querySelector("canvas"); { const g = cv.getContext("2d"), old = ctx, tc = teamColors(S.team);   // saydam zemine çizilir: arkadaki spot ışıklı sahne görünür
-      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); ctx = g;
-      try { g.setTransform(2.4, 0, 0, 2.4, 0, 0); drawPerson(62.5, 124, tc[0], S.skin, "pose", String(S.num), tc[1], S.acc); } catch(e){ console.error("[kariyer] önizleme", e); } finally { ctx = old; g.setTransform(1, 0, 0, 1, 0, 0); } }
+    { const tb = v.querySelector(".tierbar"); if(tb) h.appendChild(tb); }   // seviye ilerlemesi kartın içine taşınır (dokununca seviye listesi yine açılır)
     { const go = v.querySelector(".y-go"), pb = go && go.querySelector('.btn[data-act="play"]'), sm = pb && pb.querySelector("small");
       if(go && sm && sm.textContent.trim()){ const n = document.createElement("span"); n.className = "kr-note"; n.textContent = sm.textContent.trim(); go.appendChild(n); } }
     /* ücretsiz sandık hazırsa kısayol */

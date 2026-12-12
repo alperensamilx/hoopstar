@@ -39,7 +39,7 @@
       : ra > 0.05 ? [[x - 5, y - 48, x - 6 + sw*12*ra, y - 4 - Math.max(0, sw)*7*ra], [x + 5, y - 48, x + 6 - sw*12*ra, y - 4 - Math.max(0, -sw)*7*ra]]
       : [[x - 5, y - 48, x - 8 + tuck, y - 4], [x + 5, y - 48, x + 8 - tuck, y - 4 + tuck/2]];
     /* bacaklar: kalça → diz → ayak */
-    const knees = legs0.map(l => joint(l[0], l[1], l[2], l[3], 22.4, -dir));
+    const knees = legs0.map(l => joint(l[0], l[1], l[2], l[3], 22.12, -dir));
     const legs = legs0.map((l, i) => [2*knees[i][0] - l[2], 2*knees[i][1] - l[3], l[2], l[3]]);   // sanal parça: 0,5 = diz, 1 = ayak (çorap ve ayakkabı buna göre)
     legs.hip = [x, y];   // koleksiyon bandanası gövde konumunu buradan alır
     legs0.forEach((l, i) => { const k = knees[i], col = i === (dir > 0 ? 0 : 1) ? skinD : skin;   // arkadaki bacak bir ton koyu
@@ -68,21 +68,22 @@
       c.strokeStyle = trim; c.lineWidth = .8; c.beginPath(); c.moveTo(x - dir*9.2, y - 55.4); c.lineTo(x - dir*10 + (dir > 0 ? ox0 : ox1), y - 40.2); c.stroke(); c.lineCap = "round"; }
     c.fillStyle = "rgba(0,0,0,.12)"; c.beginPath(); c.moveTo(x + dir*4, y - 56); c.lineTo(x + dir*12.4, y - 56); c.lineTo(x + dir*12.6, y - 40); c.lineTo(x + dir*7, y - 40); c.closePath(); c.fill();   // kumaş gölgesi (ön yan)
     /* boyun */
-    c.fillStyle = skinD; c.fillRect(x - 3.6, y - 99, 7.2, 7);
+    /* 12 Ara 2026 (kullanıcı: "oyuncular genel olarak kambur duruyor"): omuzlar daha düz ve geniş, boyun görünür, dizler ve kollar daha dik */
+    c.fillStyle = skinD; c.fillRect(x - 3.9, y - 99, 7.8, 9);
     /* forma: omuzdan bele hafif daralan gövde, oyuk yaka */
-    const body = () => { c.beginPath(); c.moveTo(x - 11.4, y - 54); c.lineTo(x - 12.2, y - 84); c.quadraticCurveTo(x - 12.4, y - 93.4, x - 8.2, y - 94.4); c.lineTo(x - 5.6, y - 94.4); c.quadraticCurveTo(x, y - 88.6, x + 5.6, y - 94.4); c.lineTo(x + 8.2, y - 94.4);
-      c.quadraticCurveTo(x + 12.4, y - 93.4, x + 12.2, y - 84); c.lineTo(x + 11.4, y - 54); c.closePath(); };
+    const body = () => { c.beginPath(); c.moveTo(x - 11.4, y - 54); c.lineTo(x - 13, y - 87); c.quadraticCurveTo(x - 13.3, y - 92, x - 9.8, y - 92.4); c.lineTo(x - 5.6, y - 92.4); c.quadraticCurveTo(x, y - 86.8, x + 5.6, y - 92.4); c.lineTo(x + 9.8, y - 92.4);
+      c.quadraticCurveTo(x + 13.3, y - 92, x + 13, y - 87); c.lineTo(x + 11.4, y - 54); c.closePath(); };
     c.fillStyle = jersey; body(); c.fill();
     const jLv = typeof jersey === "string" && num !== "" ? jerseyLv() : 0;
     if(jLv > 0) jerseyDetail(x, y, jersey, shorts, jLv);
     c.save(); body(); c.clip();
     if(jLv < 2 && HEX.test(sh)){ c.fillStyle = sh; c.fillRect(x - dir*12.4 - 1.6, y - 86, 3.2, 34); c.fillStyle = trim; c.fillRect(x - dir*10.2 - .4, y - 86, .8, 34); }   // yan şerit (arka yan)
     const g = c.createLinearGradient(x - 12*dir, 0, x + 12*dir, 0); g.addColorStop(0, "rgba(0,0,0,.14)"); g.addColorStop(.38, "rgba(255,255,255,.1)"); g.addColorStop(.62, "rgba(255,255,255,0)"); g.addColorStop(1, "rgba(0,0,0,.2)");
-    c.fillStyle = g; c.fillRect(x - 13, y - 96, 26, 44);   // kumaş gölgesi
+    c.fillStyle = g; c.fillRect(x - 14, y - 96, 28, 44);   // kumaş gölgesi
     c.strokeStyle = "rgba(0,0,0,.13)"; c.lineWidth = 1; c.beginPath(); c.moveTo(x - 9, y - 60); c.quadraticCurveTo(x - 3, y - 57.4, x + 4, y - 60.4); c.moveTo(x - 2, y - 63.4); c.quadraticCurveTo(x + 4, y - 61.4, x + 10, y - 63.6); c.stroke();   // bel kıvrımları
     c.restore();
-    if(jLv < 1){ c.strokeStyle = trim; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - 5.8, y - 94.2); c.quadraticCurveTo(x, y - 88.2, x + 5.8, y - 94.2); c.stroke();   // yaka biyesi
-      c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 8.4, y - 94); c.quadraticCurveTo(x - 12.2, y - 92.6, x - 12, y - 85); c.moveTo(x + 8.4, y - 94); c.quadraticCurveTo(x + 12.2, y - 92.6, x + 12, y - 85); c.stroke(); }   // kol ağzı biyesi
+    if(jLv < 1){ c.strokeStyle = trim; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - 5.8, y - 92.2); c.quadraticCurveTo(x, y - 86.4, x + 5.8, y - 92.2); c.stroke();   // yaka biyesi
+      c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 9.6, y - 92.1); c.quadraticCurveTo(x - 13, y - 91.6, x - 12.8, y - 86); c.moveTo(x + 9.6, y - 92.1); c.quadraticCurveTo(x + 13, y - 91.6, x + 12.8, y - 86); c.stroke(); }   // kol ağzı biyesi
     c.fillStyle = "rgba(0,0,0,.2)"; c.fillRect(x - 11.4, y - 55.4, 22.8, 1.4);   // etek ucu
     c.font = "800 14px 'Barlow Condensed', sans-serif"; c.textAlign = "center";
     const lightJ = jHex && lum(jersey) > 175;
@@ -90,9 +91,12 @@
     c.fillStyle = lightJ ? (HEX.test(shorts || "") && lum(shorts) < 120 ? shorts : "#17181f") : "#fff"; c.fillText(num, x, y - 69);
     /* kollar: omuz → dirsek → el */
     let arms0 = pose ? poseArms(pose, x, y) : null, flick = false;
+    /* 12 Ara 2026 (kullanıcı: "savunma yaparken kollar hâlâ bükük, kırık gibi duruyor"): savunmada kollar tam açılır, dirsekten kırılmaz.
+       Duruş: iki kol yana açık ve düz; boşta bekleyen savunmacı: kollar V biçiminde yukarıda ve düz. */
+    if(pose && pose.k === "guard"){ const bb = Math.sin(T*3)*2; arms0 = [[x - 8, y - 88, x - 38.5, y - 77 + bb], [x + 8, y - 88, x + 38.5, y - 79 - bb]]; }
     if(arms0){}
-    else if(role === "def"){ const bb = Math.sin(T*2.2 + (hs % 9))*1.6;   // savunma: eller başın iki yanında açık, hafifçe oynar (el başın arkasında kaybolmaz)
-      arms0 = [[x - 8, y - 88, x - 14, y - 115 + bb], [x + 8, y - 88, x + 15, y - 112 - bb]]; }
+    else if(role === "def"){ const bb = Math.sin(T*2.2 + (hs % 9))*1.6;
+      arms0 = [[x - 8, y - 88, x - 25, y - 117 + bb], [x + 8, y - 88, x + 26, y - 116 - bb]]; }
     else if(role === "pose") arms0 = [[x - 9, y - 88, x - 14, y - 58], [x + 9, y - 88, x + 14, y - 58]];
     else {
       const holding = role === "me" ? !M || !!M.pv || (M && M.ball && M.ball.held && !M.stolen && !M.picked && M.phase !== "driveAnim" && M.phase !== "pass" && M.type !== "defend") : (M && M.phase === "mateWait");
@@ -101,7 +105,7 @@
       /* 12 Ara 2026 (kullanıcı: "kol kırık kalmalarına göz at"): top elde değilken kollar havada asılı kalmaz.
          Boşta: kollar yanda, koşarken sallanır. Şuttan sonra: bilek takibi kısa sürer, sonra kol yumuşakça iner. */
       const now = performance.now(), sv = sw*ra;
-      const rest = [[x + 8, y - 88, x + 11 - sv*10, y - 59 - Math.abs(sv)*3], [x - 8, y - 88, x - 11 + sv*10, y - 59 - Math.abs(sv)*3]];
+      const rest = [[x + 8, y - 88, x + 12.5 - sv*10, y - 59 - Math.abs(sv)*3], [x - 8, y - 88, x - 12.5 + sv*10, y - 59 - Math.abs(sv)*3]];
       const up = [[x + 8, y - 88, x + 17, y - 126], [x - 8, y - 88, x + 11, y - 119]];
       if(flick) FL.t = now;
       const q0 = role === "me" ? Math.min(1, Math.max(0, (now - FL.t)/420)) : 1, q = q0*q0*(3 - 2*q0);
@@ -116,8 +120,9 @@
       return d < 14.5 && d > 0.01 && k > 0 ? [a[0], a[1], a[2] + dx/d*(14.5 - d)*k, a[3] + dy/d*(14.5 - d)*k] : a; });
     /* dirsek: el omuza yakınken kol kısalmış görünür (dirsek en çok 8 piksel açılır, göğsün içine ya da dışarı sivri kıvrılmaz);
        kıvrılma yönü dışa ve aşağıya doğrudur, yön değişirken kol düzleşerek geçer (kare arası sıçrama olmaz) */
-    const elbows = arms0.map(a => { const dx = a[2] - a[0], dy = a[3] - a[1], D = Math.hypot(dx, dy) || 0.01, l = Math.max(15.5, D/2*1.035), side = a[0] < x ? -1 : 1;
-      const h = Math.min(8, Math.sqrt(Math.max(0, l*l - D*D/4))), nx = -dy/D, ny = dx/D, k = Math.max(-1, Math.min(1, (nx*side*.55 + ny)/.3));
+    arms0 = arms0.map(a => [a[0] + (a[0] < x ? -2.6 : 2.6), a[1] - 1, a[2], a[3]]);   // omuz eklemi gövdenin kenarında (göğsün içinden çıkmaz)
+    const elbows = arms0.map(a => { const dx = a[2] - a[0], dy = a[3] - a[1], D = Math.hypot(dx, dy) || 0.01, l = Math.max(15, D/2*1.006), side = a[0] < x ? -1 : 1;
+      const h = Math.min(6.5, Math.sqrt(Math.max(0, l*l - D*D/4))), nx = -dy/D, ny = dx/D, k = Math.max(-1, Math.min(1, (nx*side*.55 + ny)/.3));
       return [(a[0] + a[2])/2 + nx*h*k, (a[1] + a[3])/2 + ny*h*k]; });
     const arms = arms0.map((a, i) => { const e = elbows[i]; return [a[2] - (a[2] - e[0])/0.55, a[3] - (a[3] - e[1])/0.55, a[2], a[3]]; });   // sanal parça: 0,45 = dirsek, 1 = el (bileklik buna göre)
     arms0.forEach((a, i) => { const e = elbows[i], back = (a[0] < x) === (dir > 0);
@@ -184,6 +189,44 @@
       if(ph < 0.8){ const q = ph/0.8; c.fillStyle = `rgba(236,242,255,${0.45*(1 - q)})`;
         for(let i = 0; i < 3; i++){ c.beginPath(); c.arc(x + 12 + q*16 + i*4, y - 103 - q*5 - i*1.5, 1.8 + q*4 + i*0.8, 0, Math.PI*2); c.fill(); } } }
     c.restore();
+  };
+  /* 12 Ara 2026 (kullanıcı: "varsayılan ve sıradan ayakkabıları da sen 0'dan çiz, tasarla"): Sokak (m = -1) ile Klasik, Retro, Takım, Neon (m = 0..3)
+     maçta kendi tasarımıyla çizilir. Elmaslı ve desenli modeller oyunun eski çizimini kullanmaya devam eder. Ölçü ve ayak yeri aynıdır. */
+  const OLD_SHOES = window.drawShoes;
+  if(typeof OLD_SHOES === "function") window.drawShoes = function(legs, m, air, role, cols){
+    if(m > 3 || (m >= 0 && SHOES[m] && (SHOES[m].fx || SHOES[m].gem || SHOES[m].sig))) return OLD_SHOES.apply(this, arguments);
+    const c = ctx, [c1, c2, c3] = cols || shoeCols(m), st = m < 0 ? (c3 ? "sokak" : "sade") : ["klasik", "retro", "takim", "neon"][m];
+    const dScene = !!(M && (M.type === "defend" || M.type === "block")), left = role === "def" ? !dScene : role === "me" && dScene;
+    const hi = st === "sokak" || st === "retro" || st === "takim", top = hi ? -12.4 : -9;
+    legs.forEach((l, li) => { const fx = l[2], fy = l[3] + 1;
+      c.save(); if(left){ c.translate(fx, 0); c.scale(-1, 1); c.translate(-fx, 0); }
+      if(role === "me" && M && M.fire && typeof shoeFlame === "function") shoeFlame(fx, fy, li);
+      if(role === "me" && M && M.ball && typeof shoeSparkle === "function") shoeSparkle(fx, fy, m, air);
+      if(air > 18 && role !== "pose" && m >= 1){ const g = c.createLinearGradient(0, fy, 0, fy + Math.min(70, air*0.45)); g.addColorStop(0, st === "neon" ? c1 : c2); g.addColorStop(1, "rgba(0,0,0,0)");
+        c.save(); c.globalAlpha = st === "neon" ? 0.55 : 0.32; c.fillStyle = g; c.fillRect(fx - 5, fy, 14, Math.min(70, air*0.45)); c.restore(); }
+      const upper = () => { c.beginPath(); c.moveTo(fx - 6.6, fy + top); c.lineTo(fx + 2.2, fy + top); c.quadraticCurveTo(fx + 4, fy - 4.6, fx + 12.6, fy - 2.6); c.quadraticCurveTo(fx + 17.6, fy - 1.2, fx + 16.6, fy + 1.6); c.lineTo(fx - 7.2, fy + 1.6); c.closePath(); };
+      c.save(); if(st === "neon"){ c.shadowColor = c1; c.shadowBlur = 9; } c.fillStyle = c1; upper(); c.fill(); c.restore();
+      c.save(); upper(); c.clip();
+      const toe = col => { c.fillStyle = col; c.beginPath(); c.moveTo(fx + 8.6, fy - 4); c.quadraticCurveTo(fx + 14, fy - 3, fx + 18, fy + 2); c.lineTo(fx + 7.4, fy + 2); c.closePath(); c.fill(); };
+      const heel = col => { c.fillStyle = col; c.beginPath(); c.moveTo(fx - 8, fy - 5); c.quadraticCurveTo(fx - 3.4, fy - 4, fx - 2.6, fy + 2); c.lineTo(fx - 8, fy + 2); c.closePath(); c.fill(); };
+      const collar = (col, h) => { c.fillStyle = col; c.fillRect(fx - 7, fy + top, 10, h || 2.6); };
+      if(st === "sokak"){ toe("#f4f6fb"); collar("rgba(0,0,0,.28)"); c.fillStyle = "#f4f6fb"; c.beginPath(); c.arc(fx - 2.2, fy - 5.4, 2.5, 0, Math.PI*2); c.fill(); c.fillStyle = c2; c.beginPath(); c.arc(fx - 2.2, fy - 5.4, 1.3, 0, Math.PI*2); c.fill(); }
+      else if(st === "sade"){ collar("rgba(0,0,0,.22)", 2); c.strokeStyle = c2; c.lineWidth = 2; c.beginPath(); c.moveTo(fx - 4, fy - 0.4); c.quadraticCurveTo(fx + 3, fy - 2, fx + 9, fy - 5.4); c.stroke(); }
+      else if(st === "klasik"){ heel(c2); collar("rgba(0,0,0,.3)", 1.8); c.fillStyle = c2; c.beginPath(); c.moveTo(fx - 3, fy + 2); c.quadraticCurveTo(fx + 3, fy - 4.6, fx + 11, fy - 3); c.lineTo(fx + 12.6, fy - 1); c.quadraticCurveTo(fx + 5, fy - 1.6, fx + 1.6, fy + 2); c.closePath(); c.fill(); }
+      else if(st === "retro"){ toe(c2); heel(c2); collar(c2, 3); c.fillStyle = "#f4f6fb"; c.fillRect(fx - 7, fy + top + 4, 10.4, 1.8); c.beginPath(); c.moveTo(fx - 1, fy + 2); c.quadraticCurveTo(fx + 2.6, fy - 3, fx + 8, fy - 2.6); c.lineTo(fx + 9, fy - .6); c.quadraticCurveTo(fx + 4, fy - .6, fx + 2.6, fy + 2); c.closePath(); c.fill(); }
+      else if(st === "takim"){ toe(c2); heel(c2); collar(c2, 3); c.strokeStyle = c2; c.lineWidth = 1.7; c.beginPath(); c.moveTo(fx - 1.6, fy + 1.4); c.lineTo(fx + 3.4, fy - 4.6); c.moveTo(fx + 1.6, fy + 1.4); c.lineTo(fx + 6.4, fy - 3.6); c.stroke(); }
+      else { heel(c2); c.strokeStyle = "rgba(0,0,0,.2)"; c.lineWidth = .6; for(let k = 0; k < 7; k++){ c.beginPath(); c.moveTo(fx - 5 + k*3.2, fy + 2); c.lineTo(fx - 2.6 + k*3.2, fy - 7); c.stroke(); } }
+      c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(fx - 4.6, fy + top + .6, 4.4, 1); c.restore();
+      /* taban */
+      if(st === "neon"){ c.fillStyle = c2; c.beginPath(); c.moveTo(fx - 8.4, fy + .6); c.quadraticCurveTo(fx - 2, fy - .8, fx + 4, fy + 1); c.quadraticCurveTo(fx + 10, fy + 2.4, fx + 17.2, fy + .6); c.lineTo(fx + 17.4, fy + 5.6); c.lineTo(fx - 8, fy + 5.6); c.closePath(); c.fill();
+        c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(fx - 7.4, fy + 1.6, 23.6, 1); }
+      else { c.fillStyle = st === "retro" ? "#f1e6cf" : st === "klasik" ? "#fbfbf6" : "#f4f6fb"; c.beginPath(); c.roundRect(fx - 8, fy + 1, 25.2, 3.3, 1.6); c.fill();
+        c.fillStyle = st === "klasik" ? "#c8905a" : st === "takim" ? c2 : "rgba(20,22,30,.88)"; c.fillRect(fx - 7.4, fy + 3.9, 24, 1.6);
+        if(st === "sokak" || st === "retro"){ c.fillStyle = c2; c.fillRect(fx - 7.6, fy + 2.2, 24.4, .9); } }
+      /* bağcık */
+      c.strokeStyle = st === "neon" ? "rgba(20,22,30,.8)" : st === "klasik" ? "rgba(120,130,155,.9)" : "rgba(255,255,255,.85)"; c.lineWidth = 0.9;
+      for(let q = 0; q < 3; q++){ c.beginPath(); c.moveTo(fx + 1.6 + q*2.3, fy - 7.4 + q*1.5); c.lineTo(fx + 4.3 + q*2.3, fy - 6.3 + q*1.5); c.stroke(); }
+      c.restore(); });
   };
   window.OY = {v:1, old:OLD};
 })();

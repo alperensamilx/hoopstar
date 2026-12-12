@@ -33,24 +33,31 @@
   }
 
   /* ---------- şut göstergesi ---------- */
+  /* 12 Ara 2026 (kullanıcı: "bar çok hoşuma gitmedi onu değişelim" → "şut barı"): köşeli dikey blok çubuk yerine oyuncunun yanında kavisli gösterge.
+     Kural aynı: işaret alttan üste gidip gelir, yeşilde bırakılır; bölgeler ve genişlikleri oyunun kendi değerleridir. */
   window.drawMeter = function(){
     if(typeof METER_STYLE !== "undefined" && METER_STYLE) return OLD.drawMeter();
     const c = ctx, v = meterValue(), hw = greenWidth()/2, mid = SHOT_TUNE.gC, q = releaseQuality(v).grade;
     c.save(); unzoom();
-    const w = 14, h = 118, x = Math.max(20, zx(M.player.x) - 46), y = zy(FLOOR) - 184, Y = u => y + h*(1 - u);
+    const R = 60, cx = zx(M.player.x) + 6, cy = zy(FLOOR) - 84, left = cx >= R + 16, SP = 1.9;   // solda yer yoksa (oyuncu ekranın kenarında) gösterge oyuncunun sağına geçer
+    const A = u => { const k = Math.max(0, Math.min(1, u)); return left ? Math.PI - 0.95 + SP*k : 0.95 - SP*k; };
     const g0 = mid - hw, g1 = mid + hw, o0 = Math.max(0.01, g0 - hw*1.6), o1 = Math.min(0.99, g1 + hw*0.8), perf = q === "perfect";
-    frame(c, x, y, w, h, perf ? "#7dffc6" : null);
-    blocks(c, x, y, w, h, 20, u => u < o0 ? "#e9b530" : u < g0 ? "#bfe36a" : u <= g1 ? "#bfe36a" : u < o1 ? "#ff9a3c" : "#ff3b4f", true);
-    /* yeşil bölge: tam yüksekliğinde, parlak; mükemmelde yanıp söner */
-    const gy = Y(g1), gh = Math.max(4, h*(g1 - g0));
-    c.fillStyle = perf && Math.sin(M.t*30) > 0 ? "#b4ffe0" : "#2fd897"; c.fillRect(x - 1, gy, w + 2, gh);
-    c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x - 1, gy, w + 2, 2);
-    c.fillStyle = INK; c.fillRect(x - 3, gy - 2, w + 6, 2); c.fillRect(x - 3, gy + gh, w + 6, 2);
-    /* işaret: iki yandan ok + çizgi, göstergenin o anki renginde */
-    const my = Y(v), mc = q === "hard" ? "#ff5a6a" : "#ffffff";
-    c.fillStyle = INK; c.fillRect(x - 6, my - 3, w + 12, 6); c.fillStyle = mc; c.fillRect(x - 5, my - 2, w + 10, 4);
-    [[x + w + 6, 1], [x - 6, -1]].forEach(([ax, d]) => { c.fillStyle = INK; c.beginPath(); c.moveTo(ax - d*1, my); c.lineTo(ax + d*11, my - 8); c.lineTo(ax + d*11, my + 8); c.fill();
-      c.fillStyle = COL[q] || "#fff"; c.beginPath(); c.moveTo(ax + d*2, my); c.lineTo(ax + d*9, my - 5); c.lineTo(ax + d*9, my + 5); c.fill(); });
+    const seg = (u0, u1, col, w, cap) => { if(u1 <= u0) return; c.strokeStyle = col; c.lineWidth = w; c.lineCap = cap || "butt"; c.beginPath(); c.arc(cx, cy, R, A(u0), A(u1), !left); c.stroke(); };
+    c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 6; c.shadowOffsetY = 2;
+    seg(0, 1, "#0b1030", 17, "round"); c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    seg(0, 1, "rgba(255,255,255,.16)", 19, "round"); seg(0, 1, "#0b1030", 15, "round");
+    seg(0, o0, "#f5c542", 9, "round"); seg(o1, 1, "#ff3b4f", 9, "round");   // uçlar yuvarlak
+    seg(o0*0.5, o0, "#f5c542", 9); seg(o0, g0, "#bfe36a", 9); seg(g1, o1, "#ff9a3c", 9); seg(o1, o1 + (1 - o1)*0.5, "#ff3b4f", 9);
+    /* yeşil bölge: daha kalın ve ışıklı; mükemmelde yanıp söner */
+    c.shadowColor = "#2fd897"; c.shadowBlur = perf ? 16 : 8;
+    seg(g0, g1, perf && Math.sin(M.t*30) > 0 ? "#c9ffe9" : "#2fd897", 13); c.shadowColor = "transparent"; c.shadowBlur = 0;
+    c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; c.lineCap = "butt"; c.beginPath(); c.arc(cx, cy, R + 4.4, A(0.02), A(0.98), !left); c.stroke();   // üst parlama
+    /* işaret: yay üstünde kayan top */
+    const a = A(v), mx = cx + Math.cos(a)*R, my = cy + Math.sin(a)*R, mc = q === "hard" ? "#ff5a6a" : perf ? "#7dffc6" : "#ffffff";
+    c.fillStyle = "#0b1030"; c.beginPath(); c.arc(mx, my, 10.5, 0, Math.PI*2); c.fill();
+    c.fillStyle = mc; c.beginPath(); c.arc(mx, my, 8, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#0b1030"; c.beginPath(); c.arc(mx, my, 3, 0, Math.PI*2); c.fill();
+    if(perf){ c.strokeStyle = "rgba(125,255,198,.7)"; c.lineWidth = 2.5; c.beginPath(); c.arc(mx, my, 13 + Math.sin(M.t*24)*2, 0, Math.PI*2); c.stroke(); }
     c.restore();
   };
 
