@@ -62,29 +62,38 @@
   };
 
   /* ---------- sürüş / top çalma çubuğu ---------- */
+  /* 12 Ara 2026 (kullanıcı: "şut barı smaç atarken de aynı yay şeklinde olsun, oyuncunun önünde olsun"): yatay alt çubuk yerine
+     oyuncunun önünde (gittiği yönde) duran kavisli gösterge. Bölgeler ve işaret oyunun kendi değerleri; yalnızca çizim değişti. */
   window.drawDriveBar = function(){
     const c = ctx, z = driveZones(), m = driveMarker(), def = M.type === "defend";
     c.save(); unzoom();
-    const vb = (cv.clientHeight - offY)/scale;
-    const x0 = 70, x1 = 330, w = x1 - x0, h = 16, y = Math.max(596, vb - 98) + 5, inG = m >= z.g0 && m <= z.g1, q = M.tip && inG;
-    const gx = x0 + w*(z.g0 + z.g1)/2;
-    frame(c, x0, y, w, h, inG ? "#7dffc6" : null);
-    blocks(c, x0, y, w, h, 40, u => u < z.y0 ? "#e9b530" : u < z.y1 ? "#bfe36a" : u < z.y1 + 0.035 ? "#ff9a3c" : "#ff3b4f", false);
-    const gw = Math.max(4, w*(z.g1 - z.g0));
-    c.fillStyle = inG && Math.sin(M.t*30) > 0 ? "#b4ffe0" : "#2fd897"; c.fillRect(x0 + w*z.g0, y - 1, gw, h + 2);
-    c.fillStyle = "rgba(255,255,255,.5)"; c.fillRect(x0 + w*z.g0, y - 1, gw, 3);
-    c.fillStyle = INK; c.fillRect(x0 + w*z.g0 - 2, y - 3, 2, h + 6); c.fillRect(x0 + w*z.g0 + gw, y - 3, 2, h + 6);
-    /* işaret: üstten ve alttan ok */
-    const mx = x0 + w*m;
-    c.fillStyle = INK; c.fillRect(mx - 3, y - 6, 6, h + 12); c.fillStyle = "#ffffff"; c.fillRect(mx - 2, y - 5, 4, h + 10);
-    [[y - 6, -1], [y + h + 6, 1]].forEach(([ay, d]) => { c.fillStyle = INK; c.beginPath(); c.moveTo(mx, ay - d*1); c.lineTo(mx - 8, ay + d*11); c.lineTo(mx + 8, ay + d*11); c.fill();
-      c.fillStyle = inG ? "#2fd897" : "#ffffff"; c.beginPath(); c.moveTo(mx, ay + d*2); c.lineTo(mx - 5, ay + d*9); c.lineTo(mx + 5, ay + d*9); c.fill(); });
+    const vb = (cv.clientHeight - offY)/scale, y = Math.max(596, vb - 98) + 5, inG = m >= z.g0 && m <= z.g1, q = M.tip && inG;
+    const pl = M.player || { x: 200, y: FLOOR }, px = M.mirror ? W - zx(pl.x) : zx(pl.x), fwd = (M.mirror ? -1 : 1)*(def ? -1 : 1);
+    const R = 62, SP = 1.9;
+    const OFF = 34; let right = fwd > 0; if(right && px + OFF + R + 14 > W) right = false; else if(!right && px - OFF - R - 14 < 0) right = true;   // kenarda yer yoksa öbür yana geçer
+    const cx = px + (right ? OFF : -OFF), cy = Math.min(zy(pl.y), zy(FLOOR)) - 84;
+    const A = u => { const k = Math.max(0, Math.min(1, u)); return right ? 0.95 - SP*k : Math.PI - 0.95 + SP*k; };
+    const seg = (u0, u1, col, w, cap) => { if(u1 <= u0) return; c.strokeStyle = col; c.lineWidth = w; c.lineCap = cap || "butt"; c.beginPath(); c.arc(cx, cy, R, A(u0), A(u1), right); c.stroke(); };
+    const o1 = Math.min(0.99, z.y1 + 0.035);
+    c.shadowColor = "rgba(0,0,0,.45)"; c.shadowBlur = 6; c.shadowOffsetY = 2;
+    seg(0, 1, "#0b1030", 17, "round"); c.shadowColor = "transparent"; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    seg(0, 1, inG ? "rgba(125,255,198,.55)" : "rgba(255,255,255,.16)", 19, "round"); seg(0, 1, "#0b1030", 15, "round");
+    seg(0, z.y0, "#f5c542", 9, "round"); seg(o1, 1, "#ff3b4f", 9, "round");
+    seg(z.y0*0.5, z.y0, "#f5c542", 9); seg(z.y0, z.y1, "#bfe36a", 9); seg(z.y1, o1, "#ff9a3c", 9); seg(o1, o1 + (1 - o1)*0.5, "#ff3b4f", 9);
+    c.shadowColor = "#2fd897"; c.shadowBlur = inG ? 16 : 8;
+    seg(z.g0, z.g1, inG && Math.sin(M.t*30) > 0 ? "#c9ffe9" : "#2fd897", 13); c.shadowColor = "transparent"; c.shadowBlur = 0;
+    c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 2; c.lineCap = "butt"; c.beginPath(); c.arc(cx, cy, R + 4.4, A(0.02), A(0.98), right); c.stroke();
+    if(M.tip){ const ga = A((z.g0 + z.g1)/2), rr = 15 + Math.sin(M.t*10)*3; c.strokeStyle = inG ? "#fff" : "rgba(255,255,255,.55)"; c.lineWidth = inG ? 3 : 2; c.beginPath(); c.arc(cx + Math.cos(ga)*R, cy + Math.sin(ga)*R, rr, 0, Math.PI*2); c.stroke(); }
+    const a = A(m), mx = cx + Math.cos(a)*R, my = cy + Math.sin(a)*R;
+    c.fillStyle = "#0b1030"; c.beginPath(); c.arc(mx, my, 10.5, 0, Math.PI*2); c.fill();
+    c.fillStyle = inG ? "#7dffc6" : "#ffffff"; c.beginPath(); c.arc(mx, my, 8, 0, Math.PI*2); c.fill();
+    c.fillStyle = "#0b1030"; c.beginPath(); c.arc(mx, my, 3, 0, Math.PI*2); c.fill();
+    if(inG){ c.strokeStyle = "rgba(125,255,198,.7)"; c.lineWidth = 2.5; c.beginPath(); c.arc(mx, my, 13 + Math.sin(M.t*24)*2, 0, Math.PI*2); c.stroke(); }
     const near = M.assist && !inG && m > z.g0 - 0.16 && m < z.g0;
     const cap = M.assist && inG ? Lg("TAM ŞİMDİ DOKUN!","TAP RIGHT NOW!") : near ? Lg("Hazırlan… yeşile giriyor","Get ready… entering green") : M.tip && inG ? Lg("ŞİMDİ DOKUN!","TAP NOW!")
       : def ? Lg("YEŞİLDE DOKUN → TOP ÇAL","TAP ON GREEN → STEAL") : M.alley ? Lg("YEŞİLDE DOKUN → ALLEY-OOP","TAP ON GREEN → ALLEY-OOP") : Lg("YEŞİLDE DOKUN → SMAÇ","TAP ON GREEN → DUNK");
-    label(c, cap, W/2, y - 32, 17, INK, q || (M.assist && inG) ? "#7dffc6" : "#ffffff");
-    if(M.tip){ const r = 15 + Math.sin(M.t*10)*3; c.strokeStyle = inG ? "#fff" : "rgba(255,255,255,.55)"; c.lineWidth = inG ? 3 : 2; c.strokeRect(gx - r, y + h/2 - r, r*2, r*2); }
-    if(M.assist && inG && typeof bigCue === "function") bigCue(Lg("DOKUN!","TAP!"), W/2, y - 78);
+    label(c, cap, W/2, y - 10, 17, INK, q || (M.assist && inG) ? "#7dffc6" : "#ffffff");
+    if(M.assist && inG && typeof bigCue === "function") bigCue(Lg("DOKUN!","TAP!"), W/2, y - 56);
     c.restore();
   };
 

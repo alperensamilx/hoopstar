@@ -131,14 +131,14 @@
      Akşamüstü bir mahalle: bakkal, tuğla apartman (ışığı yanan balkonlu daire oyuncunun), berber, duvar potası ve sokak hayatı.
      Üç hali vardır (flatMode): home = içinde sen yaşıyorsun · moved = başkası oturuyor · museum = mahalleli daireyi müze yaptı. */
   function streetUrl(){
-    const mode = flatMode(), key = "st|" + mode + "|" + LANG; if(SC[key]) return SC[key];
+    const mode = flatMode(), key = "st2|" + mode + "|" + LANG; if(SC[key]) return SC[key];
     const F = 'font-family="Arial,Helvetica,sans-serif" font-weight="900"';
     const tx = (x, y, t, sz, fill, ex) => `<text x="${x}" y="${y}" ${F} font-size="${sz}" fill="${fill}" text-anchor="middle" ${ex || ""}>${t}</text>`;
-    const glow = (x, y, rad, col, dur, beg, f) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" filter="url(#${f || "g1"})">${an("opacity", ".3;.75;.3", dur || 3, beg)}</circle>`;
+    const glow = (x, y, rad, col, dur, beg, f) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" filter="url(#${f || "g1"})">${an("opacity", ".12;.34;.12", dur || 3, beg)}</circle>`;
     const CREAM = "#f1e3cf", SILL = "#d9c4a4";
     /* pencere: lit (perdeli, ışıklı) · dark · tv · plant · cat ; o.fb çiçeklik, o.sh panjur rengi, o.cur perde rengi, o.bars demir */
     const wnd = (x, y, w, h, kind, o) => { o = o || {}; const lit = kind !== "dark" && kind !== "tv"; let q = "";
-      if(lit) q += `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="2" fill="#ffc83d" filter="url(#g1)">${an("opacity", ".25;.6;.25", 3 + (x % 5)*.4, (x % 7)*.3)}</rect>`;
+      if(lit) q += `<rect x="${x - 3}" y="${y - 3}" width="${w + 6}" height="${h + 6}" rx="2" fill="#ffc83d" filter="url(#g1)">${an("opacity", ".1;.28;.1", 3 + (x % 5)*.4, (x % 7)*.3)}</rect>`;
       if(o.sh) q += [x - 6, x + w + 1.5].map(sx => r(sx, y - 1, 4.5, h + 2, .5, o.sh) + ln(`M${sx + .8} ${y + 3} h2.9 M${sx + .8} ${y + 7} h2.9 M${sx + .8} ${y + 11} h2.9 M${sx + .8} ${y + 15} h2.9`, "#000", .5, 'opacity=".3"')).join("");
       q += r(x - 1.5, y - 1.5, w + 3, h + 3, 1, CREAM) + r(x, y, w, h, .5, kind === "dark" ? "#252b62" : kind === "tv" ? "#2a3a7a" : "#ffd98a");
       if(kind === "dark") q += p(`M${x} ${y + h} L${x + w*.7} ${y} H${x + w} L${x + w*.3} ${y + h}Z`, "#fff", 'opacity=".1"');
@@ -167,7 +167,7 @@
       + `<pattern id="rft" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 Q3 2 6 5" stroke="#6a2412" stroke-width=".6" opacity=".6" fill="none"/></pattern>`
       + `<clipPath id="bpole"><rect x="295" y="158" width="5.6" height="18" rx="2.6"/></clipPath>`;
     /* gökyüzü */
-    s += r(0, 0, 360, 236, 0, U("sky")) + c(316, 150, 60, "#ffd08a", 'opacity=".55" filter="url(#g0)"') + c(316, 152, 17, "#fff0c0");
+    s += r(0, 0, 360, 236, 0, U("sky")) + c(316, 150, 60, "#ffd08a", 'opacity=".3" filter="url(#g0)"') + c(316, 152, 17, "#fff0c0");
     s += [[18, 16, 0], [52, 34, .8], [96, 12, 1.5], [128, 30, .3], [170, 8, 1.1], [226, 22, 1.9], [262, 10, .6], [300, 30, 1.4], [340, 14, 2.2], [76, 56, 1.7], [286, 54, 2.6]].map(([x, y, b]) => tw(x, y, 2.6, b, "#fff")).join("");
     s += `<g opacity=".4">${at("translate", "0 0;46 0;0 0", 46)}${e(60, 44, 30, 5.4, "#ffc0d0")}${e(82, 40, 20, 5.4, "#ffc0d0")}${e(250, 62, 26, 4.6, "#ffc0d0")}${e(268, 58, 15, 4.4, "#ffc0d0")}</g>`;
     s += `<g>${at("translate", "-60 0;420 -26", 30)}${ln("M0 70 q3 -3 6 0 q3 -3 6 0 M16 62 q3 -3 6 0 q3 -3 6 0 M30 72 q3 -3 6 0 q3 -3 6 0 M-14 78 q3 -3 6 0 q3 -3 6 0", "#1a1d4a", 1)}</g>`;
@@ -183,11 +183,11 @@
     s += r(13, 78, 9, 14, 1, "#7a4a36") + r(11.6, 76, 11.8, 3, 1, "#4a2a20") + [0, 1.3, 2.6].map(b => `<circle cx="17.5" cy="72" r="3.4" fill="#d6d2f0" opacity="0">${an("opacity", "0;.45;0", 4, b)}${an("cy", "72;52", 4, b)}${an("cx", "17.5;24", 4, b)}</circle>`).join("");
     s += ln("M72 91 V84", "#1a1d3a", 1.4) + e(70, 82, 7.4, 4.6, "#dfe4f8", 'transform="rotate(-28 70 82)"') + e(70, 82, 5, 2.8, "#aab3d8", 'transform="rotate(-28 70 82)"') + ln("M70 82 L75.6 78", "#1a1d3a", 1) + c(75.8, 77.8, 1.1, "#ff4d6a");
     s += wnd(16, 104, 14, 18, "lit", {cur:"#e86a5a", fb:1}) + wnd(43, 104, 14, 18, "dark", {sh:"#2f6b58"}) + wnd(70, 104, 14, 18, "tv");
-    s += r(7, 128, 82, 13, 2, "#17493a") + r(8.4, 129.4, 79.2, 10.2, 1.4, "none", 'stroke="#ffe08a" stroke-width=".7" opacity=".8"') + tx(48, 138.2, "BAKKAL", 9, "#ffe08a", 'letter-spacing="1.6"');
+    s += r(7, 128, 82, 13, 2, "#17493a") + r(8.4, 129.4, 79.2, 10.2, 1.4, "none", 'stroke="#ffe08a" stroke-width=".7" opacity=".8"') + tx(48, 138.2, T("BÜFE", "KIOSK"), 9, "#ffe08a", 'letter-spacing="1.6"');
     s += [24, 72].map((x, i) => ln(`M${x} 128 q0 -6 5 -6`, "#1a1d3a", 1) + p(`M${x + 3} 122.6 h5 l1.6 2.6 h-8.2z`, "#1a1d3a") + glow(x + 5.6, 127, 5, "#ffe08a", 3, i)).join("");
     s += p("M6 141 H90 L95 153 H1Z", "#d43a3a") + [0, 1, 2, 3, 4, 5, 6].map(i => { const a = 6 + i*12 + 6, b = a + 6, a2 = 1 + i*13.43 + 6.7, b2 = a2 + 6.7; return p(`M${a} 141 H${b} L${b2} 153 H${a2}Z`, "#fff"); }).join("")
       + Array.from({length:14}, (_, i) => c(4.4 + i*6.72, 153, 3.36, i % 2 ? "#fff" : "#d43a3a")).join("") + r(1, 152.4, 94, 1, 0, "#000", 'opacity=".18"') + p("M6 141 H90 L91 143.4 H5Z", "#000", 'opacity=".14"');
-    s += `<rect x="6" y="154" width="54" height="30" fill="#ffd76a" filter="url(#g1)">${an("opacity", ".3;.5;.3", 4)}</rect>` + r(9, 157, 48, 26, 1, "#17493a") + r(11, 159, 44, 22, .6, "#ffe9a6")
+    s += `<rect x="6" y="154" width="54" height="30" fill="#ffd76a" filter="url(#g1)">${an("opacity", ".14;.26;.14", 4)}</rect>` + r(9, 157, 48, 26, 1, "#17493a") + r(11, 159, 44, 22, .6, "#ffe9a6")
       + ln("M11 166.4 H55 M11 173.8 H55", "#b98a48", 1) + [[13, "#e03131"], [17.6, "#ffb020"], [22.2, "#2b8fe0"], [26.8, "#3db85a"], [31.4, "#e03131"], [36, "#ff7ab0"], [40.6, "#ffb020"], [45.2, "#7b5cff"], [49.8, "#3db85a"]].map(([x, f], i) => r(x, 161 + (i % 2)*.6, 3.2, 5.2 - (i % 2)*.6, .6, f)).join("")
       + [[13, "#ffb020"], [18.4, "#fff"], [23.8, "#e03131"], [29.2, "#2b8fe0"], [34.6, "#fff"], [40, "#3db85a"], [45.4, "#ffb020"], [50.2, "#e03131"]].map(([x, f]) => r(x, 168, 3.8, 5.6, 1, f) + r(x + .7, 169.6, 2.4, 1.4, 0, "#000", 'opacity=".25"')).join("")
       + [14, 21, 28, 35, 42, 49].map((x, i) => c(x + 1.6, 177.6, 2.2, ["#ff9a1a", "#e03131", "#ffd76a", "#5fd36e", "#ff9a1a", "#e03131"][i])).join("") + p("M11 181 L24 159 H31 L18 181Z", "#fff", 'opacity=".22"') + ln("M33 159 V181", "#17493a", 1.2);
@@ -220,7 +220,7 @@
       + [189, 196, 201, 208, 213, 217, 221, 226].map(x => r(x - .5, 91, 1, 2.4, .3, "#c98a4b")).join("") + balcony(184, 106, 46) + r(186, 100.6, 5, 5.4, .8, "#b0562e") + c(188.5, 99, 3, "#3db85a") + c(187, 97.4, 1.2, "#ff6fa0") + c(190, 97.8, 1.2, "#ffd76a");
     /* 2. kat: solda pencereler, sağda OYUNCUNUN DAİRESİ */
     s += wnd(116, 116, 16, 20, "lit", {cur:"#7be08a"}) + wnd(142, 116, 16, 20, "dark", {fb:1});
-    s += `<rect x="180" y="106" width="54" height="36" rx="6" fill="${mode === "moved" ? "#ffc83d" : "#ffd76a"}" filter="url(#g1)">${an("opacity", mode === "moved" ? ".2;.4;.2" : ".45;.9;.45", 2.6)}</rect>` + r(184.5, 110.5, 45, 27, 1, CREAM) + r(186, 112, 42, 24, .5, mode === "moved" ? "#ffd98a" : "#ffe9a6");
+    s += `<rect x="180" y="106" width="54" height="36" rx="6" fill="${mode === "moved" ? "#ffc83d" : "#ffd76a"}" filter="url(#g1)">${an("opacity", mode === "moved" ? ".12;.24;.12" : ".22;.48;.22", 2.6)}</rect>` + r(184.5, 110.5, 45, 27, 1, CREAM) + r(186, 112, 42, 24, .5, mode === "moved" ? "#ffd98a" : "#ffe9a6");
     if(mode === "home"){
       s += r(188, 114, 9, 11, .6, "#12183a") + c(192.5, 118.6, 2.6, "#ff8a1f") + ln("M190 118.6 h5 M192.5 116 v5.2", "#7a2e00", .4) + r(189.4, 122.4, 6.2, 1, 0, "#ffc83d") + r(215, 114.6, 11, 1.2, 0, "#8a5a2b") + r(216, 110.8, 2.4, 3.8, .4, "#e03131") + r(219, 111.6, 2, 3, .4, "#2b8fe0") + c(223.6, 112.8, 1.8, "#ffc83d")
         + p("M199.4 136 q0 -7.6 5.6 -7.6 q5.6 0 5.6 7.6z", "#2b6bff") + tx(205, 135, "7", 4.6, "#fff") + c(205, 124.6, 3.6, "#e9b88a") + p("M201.3 124.2 a3.7 3.7 0 0 1 7.4 0 q-3.7 -1.6 -7.4 0z", "#2a1a10") + ln("M209.6 131 L213.4 121.6", "#e9b88a", 1.5)
@@ -252,8 +252,8 @@
     s += wnd(249, 84, 14, 18, "lit", {cur:"#7b5cff"}) + wnd(277, 84, 14, 18, "dark", {fb:1, sh:"#8a4a2a"});
     s += r(250.5, 110.5, 14, 23.6, 1, CREAM) + r(252, 112, 11, 20.6, .5, "#ffd98a") + p("M252 112 h4.6 q-1.4 11 -4.6 20.6z", "#ff9ac2", 'opacity=".9"') + ln("M257.5 112 V132.6", CREAM, .8) + glow(257, 122, 8, "#ffc83d", 3.2, 1.6) + wnd(277, 113, 14, 18, "plant", {cur:"#5aa8ff"}) + balcony(246, 133, 48)
       + r(268, 127.4, 5, 5.6, .8, "#b0562e") + c(270.5, 125.4, 3, "#3db85a") + c(269.4, 123.4, 1.2, "#ff4d6a") + c(272, 124, 1.2, "#ff4d6a");
-    s += r(243, 141.4, 54, 11.6, 2, "#12183a") + r(244.2, 142.6, 51.6, 9.2, 1.4, "none", 'stroke="#7df0ff" stroke-width=".7" opacity=".8"') + `<g>${an("opacity", "1;1;1;.5;1", 4)}${tx(270, 150.4, T("BERBER", "BARBER"), 7.6, "#eaffff", 'letter-spacing="1.2"')}</g>` + glow(270, 147, 14, "#7df0ff", 4, 0, "g1").replace('".3;.75;.3"', '".1;.25;.1"');
-    s += `<rect x="243" y="153" width="38" height="32" fill="#ffe9c0" filter="url(#g1)">${an("opacity", ".25;.42;.25", 3.6)}</rect>` + r(245, 156, 31, 26, 1, "#12183a") + r(246.6, 157.6, 27.8, 22.8, .6, "#fff0d0") + r(249, 159.6, 9, 12, 1, "#cfeeff") + r(249, 159.6, 9, 12, 1, "none", 'stroke="#b98a48" stroke-width=".8"')
+    s += r(243, 141.4, 54, 11.6, 2, "#12183a") + r(244.2, 142.6, 51.6, 9.2, 1.4, "none", 'stroke="#7df0ff" stroke-width=".7" opacity=".8"') + `<g>${an("opacity", "1;1;1;.5;1", 4)}${tx(270, 150.4, T("BERBER", "BARBER"), 7.6, "#eaffff", 'letter-spacing="1.2"')}</g>` + glow(270, 147, 14, "#7df0ff", 4, 0, "g1").replace('".12;.34;.12"', '".1;.25;.1"');
+    s += `<rect x="243" y="153" width="38" height="32" fill="#ffe9c0" filter="url(#g1)">${an("opacity", ".12;.22;.12", 3.6)}</rect>` + r(245, 156, 31, 26, 1, "#12183a") + r(246.6, 157.6, 27.8, 22.8, .6, "#fff0d0") + r(249, 159.6, 9, 12, 1, "#cfeeff") + r(249, 159.6, 9, 12, 1, "none", 'stroke="#b98a48" stroke-width=".8"')
       + r(261, 168, 8.4, 4.4, 1.4, "#c8402a") + r(266.4, 161.6, 3.2, 8, 1.2, "#c8402a") + r(264.2, 172.4, 2, 5, 0, "#8f9bc8") + r(260.6, 177, 9.2, 1.8, .8, "#8f9bc8") + ln("M259.6 166.6 h4", "#8f9bc8", 1.2) + p("M246.6 180.4 L258 157.6 H263 L251.6 180.4Z", "#fff", 'opacity=".2"');
     s += r(279.6, 155, 13.4, 33, 1, "#2b4a8a") + r(281.4, 157, 9.8, 15, .6, "#fff0d0") + p("M281.4 172 L287 157 H289.4 L283.8 172Z", "#fff", 'opacity=".28"') + r(281.4, 174.4, 9.8, 11.6, .6, "#223c72") + c(290, 175, .9, "#ffe08a") + r(278, 187.6, 17, 2, .6, "#c9b494");
     s += r(294.2, 154.6, 7.2, 3.6, 1.2, "#c9cde6") + r(294.2, 175.8, 7.2, 3.6, 1.2, "#c9cde6") + r(295, 158, 5.6, 18, 2.6, "#fff") + `<g clip-path="url(#bpole)"><g>${at("translate", "0 0;0 -9", .9)}${[0, 1, 2, 3, 4, 5].map(i => p(`M294 ${160 + i*4.5} l8 -4 v2.2 l-8 4z`, i % 2 ? "#2b6bff" : "#e03131")).join("")}</g></g>` + r(295, 158, 2, 18, 1, "#fff", 'opacity=".35"') + c(297.8, 153.4, 1.9, "#fff3b0") + glow(297.8, 153.4, 4.6, "#fff3b0", 2);
@@ -267,17 +267,17 @@
     /* ışık zinciri */
     { const P0 = [236, 126], P1 = [292, 150], P2 = [351, 104]; let d = ""; const cols = ["#ffd76a", "#ff6fa0", "#7df0ff", "#7be08a", "#ffb04a"];
       for(let i = 1; i <= 11; i++){ const t = i/12, x = (1 - t)*(1 - t)*P0[0] + 2*(1 - t)*t*P1[0] + t*t*P2[0], y = (1 - t)*(1 - t)*P0[1] + 2*(1 - t)*t*P1[1] + t*t*P2[1], cl = cols[i % 5];
-        d += `<circle cx="${x.toFixed(1)}" cy="${(y + 2.2).toFixed(1)}" r="4.4" fill="${cl}" filter="url(#g1)">${an("opacity", ".2;.8;.2", 1.8 + (i % 3)*.5, i*.23)}</circle>` + c(x.toFixed(1), (y + 2.2).toFixed(1), 1.5, cl) + c((x - .4).toFixed(1), (y + 1.8).toFixed(1), .5, "#fff"); }
+        d += `<circle cx="${x.toFixed(1)}" cy="${(y + 2.2).toFixed(1)}" r="3.2" fill="${cl}" filter="url(#g1)">${an("opacity", ".08;.36;.08", 1.8 + (i % 3)*.5, i*.23)}</circle>` + c(x.toFixed(1), (y + 2.2).toFixed(1), 1.5, cl) + c((x - .4).toFixed(1), (y + 1.8).toFixed(1), .5, "#fff"); }
       s += ln("M236 126 Q292 150 351 104", "#1a1d3a", .7) + d; }
 
     /* ===== KALDIRIM, YOL ===== */
     s += r(0, 188, 360, 19, 0, U("pvm")) + r(0, 188, 360, 19, 0, "url(#tile)") + r(0, 188, 360, 1.6, 0, "#000", 'opacity=".25"') + r(0, 206.4, 360, 3.2, 0, "#8a8fb8") + r(0, 209.6, 360, 26.4, 0, U("rd"));
-    s += e(34, 196, 30, 6, "#ffd76a", 'opacity=".28" filter="url(#g1)"') + e(74, 196, 12, 5, "#ffd76a", 'opacity=".22" filter="url(#g1)"') + e(172, 197, 16, 5, "#ffd76a", 'opacity=".22" filter="url(#g1)"') + e(264, 196, 26, 6, "#ffe9c0", 'opacity=".24" filter="url(#g1)"');
+    s += e(34, 196, 30, 6, "#ffd76a", 'opacity=".14" filter="url(#g1)"') + e(74, 196, 12, 5, "#ffd76a", 'opacity=".1" filter="url(#g1)"') + e(172, 197, 16, 5, "#ffd76a", 'opacity=".1" filter="url(#g1)"') + e(264, 196, 26, 6, "#ffe9c0", 'opacity=".12" filter="url(#g1)"');
     s += [0, 1, 2, 3, 4, 5].map(i => p(`M${14 + i*10} 211 h6 l-2 23 h-6.4z`, "#cfd3ee", 'opacity=".42"')).join("") + [96, 142, 188, 234, 280, 326].map(x => r(x, 221.4, 22, 2, 1, "#ffd76a", 'opacity=".6"')).join("")
       + e(150, 228, 9.6, 3, "#0e1024") + e(150, 227.6, 9.6, 3, "none", 'stroke="#3a3f6a" stroke-width=".8"') + ln("M144 227.6 h12 M150 225.2 v4.8", "#3a3f6a", .6)
       + e(266, 226, 19, 3.6, "#343a78") + `<ellipse cx="262" cy="226" rx="7" ry="1.4" fill="#ffe9c0" opacity=".5">${an("opacity", ".25;.6;.25", 3)}${an("rx", "7;8.6;7", 3)}</ellipse>` + e(274, 226.6, 4, .8, "#7df0ff", 'opacity=".35"');
     /* sokak lambası */
-    s += `<path d="M100 104 L74 206 H126Z" fill="url(#cone)" opacity=".2">${an("opacity", ".14;.26;.14", 4)}</path>` + r(98.9, 104, 2.4, 86, 1, "#15183a") + r(96.6, 184, 7, 5, 1, "#15183a") + r(97.6, 150, 5, 2, .6, "#2a2f5a") + p("M96 104 h8 l1.8 -8 h-11.6z", "#fff3b0") + p("M93.4 96 h13.2 l-2 -3.4 h-9.2z", "#15183a") + r(99, 90, 2, 3, .5, "#15183a")
+    s += `<path d="M100 104 L74 206 H126Z" fill="url(#cone)" opacity=".12">${an("opacity", ".08;.15;.08", 4)}</path>` + r(98.9, 104, 2.4, 86, 1, "#15183a") + r(96.6, 184, 7, 5, 1, "#15183a") + r(97.6, 150, 5, 2, .6, "#2a2f5a") + p("M96 104 h8 l1.8 -8 h-11.6z", "#fff3b0") + p("M93.4 96 h13.2 l-2 -3.4 h-9.2z", "#15183a") + r(99, 90, 2, 3, .5, "#15183a")
       + glow(100, 100, 11, "#ffd76a", 3, 0) + [[-7, -6, 0], [8, -3, .7], [3, -12, 1.3]].map(([dx, dy, b]) => `<circle cx="${100 + dx}" cy="${100 + dy}" r=".7" fill="#fff6c0">${at("translate", "0 0;3 -2;-2 2;0 0", 1.6, b)}</circle>`).join("");
     /* bank ve uyuyan kedi */
     s += r(116, 188.4, 31, 2.4, .8, "#9a6a3a") + r(116, 180.6, 31, 2, .8, "#9a6a3a") + r(116, 184.2, 31, 2, .8, "#8a5a2b") + ln("M119 180.6 V196 M144 180.6 V196", "#1a1d3a", 1.4) + ln("M117 190.8 V196 M146 190.8 V196", "#1a1d3a", 1.2)
@@ -361,7 +361,7 @@
   .yv-top h3{margin:0;font:800 italic 24px/1 var(--display);letter-spacing:1.4px;text-shadow:0 0 12px rgba(45,226,230,.6)}
   .yv-top span{font:800 italic 17px/1 var(--display);color:#ff8a1a}
   .yv-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:9px 0 9px}
-  .yv-tabs button{padding:7px 2px 6px;border:0;border-radius:11px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #2a3470;color:#aebcf2;font:800 italic 15px/1 var(--display);letter-spacing:.6px;cursor:pointer}
+  .yv-tabs button{padding:7px 0 6px;border:0;border-radius:11px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #2a3470;color:#aebcf2;font:800 italic 14px/1 var(--display);letter-spacing:.2px;white-space:nowrap;cursor:pointer}
   .yv-tabs button small{display:block;margin-top:3px;font:700 10.5px/1 var(--ui);font-style:normal;opacity:.85}
   .yv-tabs button.on{background:#ff8a1a;box-shadow:0 0 12px rgba(255,138,26,.5);color:#fff}
   .yv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -370,9 +370,9 @@
   .yv-grid .yv-em{display:grid;place-items:center;width:100%;aspect-ratio:4/3}.yv-grid .yv-em img{width:54%;height:auto}
   .yv-grid i b{display:block;padding:2px 3px 4px;font:700 9.5px/1.1 var(--ui);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
   .yv-grid i.off{box-shadow:inset 0 0 0 1.5px #232b63;background:#0b1030}
-  .yv-grid i.off>:not(.yv-lk){filter:brightness(0) invert(.22);opacity:.75}
+  .yv-grid i.off>:not(.yv-lk){filter:grayscale(.85) brightness(.5)}
   .yv-grid i.off b{filter:none!important;opacity:.6!important;color:#8f9bd6}
-  .yv-grid .yv-lk{position:absolute;right:3px;top:3px;width:15px;height:15px;opacity:.85}
+  .yv-grid .yv-lk{position:absolute;left:50%;top:38%;width:30px;height:30px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
   .yv-none{margin:8px 0 0;text-align:center;font-weight:600;font-size:12px;color:#aebcf2}
   .yv-go{width:100%;margin-top:10px;padding:9px;border:0;border-radius:12px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #ff8a1a;color:#ff8a1a;font:800 italic 16px/1 var(--display);letter-spacing:.8px;cursor:pointer}
   .yz-shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
@@ -458,9 +458,9 @@
   }
   /* 12 Ara 2026 (kullanıcı: "hayatım sekmesinde en üstte vitrinim olsun, ev ile hayatım aynı şey çıkıyor; vitrinde eşyalar, araçlar, mülklerim sekmeleri olsun"):
      Hayatım'ın başındaki ev sahnesi kalktı (o artık yalnızca Evim'de); yerine üç sekmeli vitrin geldi. Sahip olunanlar renkli, olmayanlar kilitli gölge. */
-  const VTS = [["esya", () => T("Eşyalar", "Items"), ["kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat", "elmasSaat", "tablo", "z_okyanus", "z_lav", "z_galaksi", "z_saray", "s_forma", "s_top", "s_kupa", "s_yuzuk"]],
-    ["arac", () => T("Araçlar", "Vehicles"), ["scooter", "motor", "araba", "sporaraba", "suv", "hiper", "altinAraba", "jetski", "yat", "motoryat", "heli", "jet", "g_kum", "g_yildirim", "g_buzul", "g_gece"]],
-    ["mulk", () => T("Mülklerim", "Property"), ["ev", "buyukev", "villa", "studyo", "salon", "at", "ada"]]];
+  const VTS = [["esya", () => T("Eşyalarım", "My Items"), ["kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat", "elmasSaat", "tablo", "z_okyanus", "z_lav", "z_galaksi", "z_saray", "s_forma", "s_top", "s_kupa", "s_yuzuk"]],
+    ["arac", () => T("Araçlarım", "My Vehicles"), ["scooter", "motor", "araba", "sporaraba", "suv", "hiper", "altinAraba", "jetski", "yat", "motoryat", "heli", "jet", "g_kum", "g_yildirim", "g_buzul", "g_gece"]],
+    ["mulk", () => T("Mülklerim", "My Property"), ["ev", "buyukev", "villa", "studyo", "salon", "at", "ada"]]];
   function vitrin(){
     const have = id => SHOP.some(x => x.id === id), cur = VTS.find(x => x[0] === VT) || VTS[0], ids = cur[2].filter(have), mine = ids.filter(owns);
     const all = VTS.reduce((a, x) => a.concat(x[2].filter(have)), []), tot = all.filter(owns).length;
@@ -473,18 +473,18 @@
       <button class="yv-go" data-act="toluxury">${T("Mağaza › Lüks'e git", "Go to Shop › Luxury")} ›</button></section>`;
   }
   function hayat(){
-    return vitrin() + seg() + week() + rel() + goals()
+    return seg() + vitrin() + week() + rel() + goals()
       + `<button class="yz-tile" data-act="album"><i>${img("y_album")}</i><span><b>${T("Kariyer albümü", "Career album")}</b><small>${T(`${(S.album || []).length} anı`, `${(S.album || []).length} memories`)}</small></span><u>›</u></button>`;
   }
   function evim(){
     const open = owns("ev");
-    return hero() + seg() + (open ? "" : `<button class="yz-tile" data-act="toluxury"><i>${img("ev")}</i><span><b>${T("Önce kendi evini al", "Buy your own house first")}</b><small>${T("Mağaza › Lüks › Varlıklar", "Shop › Luxury › Assets")}</small></span><u>›</u></button>`)
+    return seg() + hero() + (open ? "" : `<button class="yz-tile" data-act="toluxury"><i>${img("ev")}</i><span><b>${T("Önce kendi evini al", "Buy your own house first")}</b><small>${T("Mağaza › Lüks › Varlıklar", "Shop › Luxury › Assets")}</small></span><u>›</u></button>`)
       + ladder("home", T("EVİNİ GELİŞTİR", "UPGRADE YOUR HOME"), HOME_UP, homeLv(), open, "homeup", T("Kendi evini alınca açılır.", "Opens once you own a house."), T("Masraf", "Upkeep"));
   }
   function mahalle(){
     const mus = flatMode() === "museum";
-    return `<section class="yz-hero" data-act="courtsee" role="button"><canvas id="mahCv" width="720" height="400"></canvas><span class="yz-live">${T("CANLI", "LIVE")}</span>
-      <div class="yz-cap"><div><b>${T("Mahalle sahası", "Street court")}</b><small>${T("Dokun, sahaya çık", "Tap to play")}</small></div><span>${T(`Tadilat ${courtLv()}/${COURT_UP.length}`, `Upgrades ${courtLv()}/${COURT_UP.length}`)}</span></div></section>` + seg()
+    return seg() + `<section class="yz-hero" data-act="courtsee" role="button"><canvas id="mahCv" width="720" height="400"></canvas><span class="yz-live">${T("CANLI", "LIVE")}</span>
+      <div class="yz-cap"><div><b>${T("Mahalle sahası", "Street court")}</b><small>${T("Dokun, sahaya çık", "Tap to play")}</small></div><span>${T(`Tadilat ${courtLv()}/${COURT_UP.length}`, `Upgrades ${courtLv()}/${COURT_UP.length}`)}</span></div></section>`
       + ladder("court", T("SAHA TADİLATI", "COURT RENOVATION"), COURT_UP, courtLv(), true, "courtup", "", "", true)
       + ladder("acad", T("MAHALLE AKADEMİSİ", "STREET ACADEMY"), ACAD_UP, acLv(), courtLv() >= COURT_UP.length, "acup", T("Saha tamamen yenilenince açılır.", "Opens once the court is fully renovated."), T("İşletme", "Running"))
       + sec(owns("ev") ? (mus ? T("MAHALLENİN MÜZESİ", "THE BLOCK'S MUSEUM") : T("ESKİ SOKAĞIN", "YOUR OLD STREET")) : T("SOKAĞIN", "YOUR STREET"))

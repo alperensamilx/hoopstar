@@ -78,5 +78,48 @@
       if(typeof S !== "undefined" && S && S.name){ const av = document.querySelector("#vHub svg.avatar"), tm = typeof S.team === "string" ? S.team : "";
         set.insertAdjacentHTML("afterbegin", `<div class="gs-head">${av ? `<span class="gs-av">${av.outerHTML}</span>` : ""}<div><b>${String(S.name).replace(/[<>&]/g, "")}</b><small>${[tm, typeof S.season === "number" ? Lg("Sezon " + S.season, "Season " + S.season) : ""].filter(Boolean).join(" · ")}</small></div><em>#${S.num != null ? S.num : ""}</em></div>`); }
     }catch(err){ console.error("[gece ayarlar]", err); } return x; }; }
+  /* 12 Ara 2026 (kullanıcı: "maç başlama ekranını da güncelleyelim"): maç öncesi pencere gece arenası tasarımında.
+     İki takım spot ışığı altında karşı karşıya (bizim taraf turkuaz, rakip turuncu), ortada eğik VS rozeti; bilgi satırları çizilmiş simgeli koyu kutular;
+     başlat düğmesi turuncu ve hafifçe nabız atar. İçerik ve düğmelerin işi oyunun kendi kodunda, değişmedi. */
+  const PI = {
+    str: `<path d="M24 6L29.6 18L42 19.6L32.8 28.4L35.2 41L24 34.8L12.8 41L15.2 28.4L6 19.6L18.4 18Z"/>`,
+    form: `<path d="M6 40H42M11 40V27M21 40V16M31 40V22M41 40V9"/>`,
+    court: `<rect x="5" y="10" width="38" height="28" rx="3"/><path d="M24 10V38M5 18H12V30H5M43 18H36V30H43"/><circle cx="24" cy="24" r="5"/>`,
+    wx: `<path d="M30 8A17 17 0 1 0 40 32A14 14 0 0 1 30 8Z"/>`,
+    me: `<path d="M27 4L11 27H22L19 44L37 20H25Z"/>`,
+    goal: `<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2" fill="currentColor"/>`,
+  };
+  const pico = k => `<svg class="gp-i" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PI[k]}</svg>`;
+  document.head.insertAdjacentHTML("beforeend", `<style id="gcPre">
+  .box.preview .pv-top b{color:#aebcf2;font-style:italic;letter-spacing:1px}
+  .box.preview .pv-vs{position:relative;overflow:hidden;align-items:center;padding:16px 4px 13px;margin:2px 0 10px;border-radius:6px;
+    background:radial-gradient(60% 95% at 18% 0,rgba(45,226,230,.42),rgba(45,226,230,0) 70%),radial-gradient(60% 95% at 82% 0,rgba(255,138,26,.42),rgba(255,138,26,0) 70%),linear-gradient(180deg,#0a0f2c 0,#141b52 62%,#2a2466 62%,#191642 100%);
+    box-shadow:inset 0 0 0 2px #2de2e6,0 0 16px rgba(45,226,230,.35)}
+  .box.preview .pv-vs::before{content:"";position:absolute;left:0;right:0;top:62%;height:2px;background:rgba(255,255,255,.22)}
+  .box.preview .pv-vs::after{content:"";position:absolute;left:50%;top:62%;width:74px;height:26px;margin:-13px 0 0 -37px;border-radius:50%;border:2px solid rgba(255,255,255,.2)}
+  .box.preview .pv-vs .tm{position:relative;z-index:1;gap:2px;animation:gpIn .45s cubic-bezier(.2,1.4,.4,1) both}
+  .box.preview .pv-vs .tm:last-child{animation-name:gpInR}
+  @keyframes gpIn{from{transform:translateX(-46px);opacity:0}} @keyframes gpInR{from{transform:translateX(46px);opacity:0}}
+  .box.preview .pv-vs .tm>svg,.box.preview .pv-vs .tm>img{filter:drop-shadow(0 0 10px rgba(45,226,230,.75)) drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+  .box.preview .pv-vs .tm:last-child>svg,.box.preview .pv-vs .tm:last-child>img{filter:drop-shadow(0 0 10px rgba(255,138,26,.8)) drop-shadow(0 4px 0 rgba(0,0,0,.35))}
+  .box.preview .pv-vs .tm b{font:800 italic 19px/1.05 var(--display);letter-spacing:.6px;margin-top:8px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .box.preview .pv-vs .tm small{display:inline-block;margin-top:4px;padding:3px 8px 2px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #2de2e6;color:#fff;font-size:11px}
+  .box.preview .pv-vs .tm:last-child small{box-shadow:inset 0 0 0 1.5px #ff8a1a}
+  .box.preview .pv-vs .tm small:empty{display:none}
+  .box.preview .pv-vs .vs{position:relative;z-index:2;flex:none;padding:5px 11px 3px;font:800 italic 30px/1 var(--display);color:#fff;background:linear-gradient(180deg,#ffa23d,#e8641a);transform:skewX(-10deg);
+    box-shadow:0 0 0 2px #fff,0 0 18px rgba(255,138,26,.9),0 4px 0 rgba(0,0,0,.35);text-shadow:0 2px 0 rgba(120,40,0,.6);animation:gpVs .5s .2s cubic-bezier(.2,1.9,.4,1) both}
+  @keyframes gpVs{from{transform:skewX(-10deg) scale(2.6);opacity:0}}
+  .box.preview .pv-row{margin-top:5px;padding:8px 10px;border-top:0;border-radius:4px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #2a3470}
+  .box.preview .pv-row>span{display:flex;align-items:center;gap:8px;color:#aebcf2}
+  .box.preview .gp-i{flex:none;width:22px;height:22px;padding:4px;box-sizing:content-box;color:#2de2e6;background:rgba(45,226,230,.1);box-shadow:inset 0 0 0 1.5px rgba(45,226,230,.55);border-radius:4px}
+  .box.preview .pv-warn{border-radius:4px;background:rgba(255,138,26,.14);box-shadow:inset 0 0 0 1.5px rgba(255,138,26,.6)}
+  .box.preview .pv-sel{border-radius:4px}
+  #modal .box.preview .btn.green{border-image-source:url(assets/ui/btn-orange.png);background-color:#f07b1d;text-shadow:0 2px 0 rgba(150,56,0,.6);animation:gpGo 1.5s ease-in-out infinite}
+  @keyframes gpGo{0%,100%{filter:drop-shadow(0 0 0 rgba(255,138,26,0))}50%{filter:drop-shadow(0 0 12px rgba(255,138,26,.9))}}
+  </style>`);
+  const paintPre = () => { const pv = document.querySelector("#modal .box.preview .pv"); if(!pv || pv.dataset.gp) return; pv.dataset.gp = 1;
+    const ks = ["str", "form", "court", "wx", "me", "goal"], rows = [...pv.querySelectorAll(".pv-row")], nat = rows.length && !pv.querySelector(".pv-form");
+    rows.forEach((r, i) => { const k = (nat ? ["str", "court", "wx", "me", "goal"] : ks)[i], sp = r.firstElementChild; if(k && sp && sp.tagName === "SPAN" && !sp.querySelector(".gp-i")) sp.insertAdjacentHTML("afterbegin", pico(k)); }); };
+  if(typeof window.nextModal === "function"){ const o = window.nextModal; window.nextModal = function(){ const x = o.apply(this, arguments); try{ paintPre(); setTimeout(paintPre, 60); }catch(_){} return x; }; }
   window.GC = { v: 1 };
 })();

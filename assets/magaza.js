@@ -28,7 +28,7 @@
     if(typeof SHOP_CAT === "object" && SHOP_CAT.perf && !SHOP_CAT.perf.includes("super10")) SHOP_CAT.perf.splice(SHOP_CAT.perf.indexOf("super4") + 1, 0, "super10");
   }
   const GONE = ["at", "altinAraba", "elmasSaat"];
-  const PERF = [[() => T("ANTRENMAN", "TRAINING"), ["top", "kosu", "agirlik", "video", "hoca"]], [() => T("TOPARLANMA VE SAĞLIK", "RECOVERY & HEALTH"), ["yatak", "diyet", "buz", "fizyo"]]];
+  const PERF = [[() => T("ANTRENMAN", "TRAINING"), ["top", "sutmak", "kosu", "agirlik", "video", "hoca"]], [() => T("TOPARLANMA VE SAĞLIK", "RECOVERY & HEALTH"), ["yatak", "diyet", "buz", "fizyo"]]];
   const LADS = [[() => T("GARAJ", "GARAGE"), ["araba", "sporaraba", "suv", "hiper"]], [() => T("EV", "HOME"), ["ev", "buyukev", "villa"]], [() => T("TEKNE", "BOATS"), ["yat", "motoryat"]]];
   const TOYS = ["motor", "jetski", "tablo", "studyo", "salon", "heli", "jet", "ada"];
   const DAILY = ["scooter", "kulaklik", "telefon", "kamera", "evsinema", "oyunodasi", "kiyafet", "saat"];
@@ -145,6 +145,11 @@
     top: () => rg("a", "#ffc48a,#f47a1c,#8a3300", .36, .3, .82) + floor("#ff8a1a", 30)
       + bob(c(60, 44, 27, U("a")) + ln("M60 17 V71 M33 44 H87 M41 25 Q56 44 41 63 M79 25 Q64 44 79 63", "#3d1300", 2.2, 'opacity=".85"') + c(60, 44, 27, "none", 'stroke="#3d1300" stroke-width="1.6" opacity=".7"') + e(50, 31, 11, 5.5, "#fff", 'opacity=".3" transform="rotate(-32 50 31)"'), 3, 2.8)
       + `<ellipse cx="60" cy="46" rx="44" ry="10" fill="none" stroke="#ffb066" stroke-width="1.3" opacity=".7" stroke-dasharray="4 5" transform="rotate(-14 60 46)">${an("stroke-dashoffset", "0;-18", 1.4)}</ellipse>` + tw(98, 20, 5, 0, "#ffe2bd") + tw(20, 62, 4, 1.2, "#ffe2bd"),
+    /* 12 Ara 2026 (kullanıcı: "mağazadaki antrenmana 1 madde daha ekle, 6 tane olsun"): Şut Makinesi (top toplayan fileli makine) */
+    sutmak: () => lg("a", "#ffc27a,#f0641e,#8a2a00") + lg("m", "#4a5278,#171b38") + floor("#ff8a1a", 44) + body("M32 48 H88 V70 Q88 78 80 78 H40 Q32 78 32 70Z", U("m"), {dark:0})
+      + r(40, 55, 40, 9, 3, "#0b0e20") + `<rect x="42.4" y="57.2" width="24" height="4.6" rx="2.3" fill="#2ee59d">${an("width", "6;35;6", 2.4)}</rect>` + c(60, 70, 3, "#ff8a1a")
+      + p("M16 20 H104 L88 48 H32Z", U("a"), 'opacity=".92"') + ln("M26 20 L40 48 M43 20 L50 48 M60 20 V48 M77 20 L70 48 M94 20 L80 48 M21 29 H99 M26.6 38.6 H93.4", "#fff", 1, 'opacity=".65"') + r(13, 16, 94, 6, 3, "#fff") + r(13, 16, 94, 2.2, 1.1, "#fff", 'opacity=".6"')
+      + `<g>${at("translate", "0 44;0 -8;0 44", 1.8)}${c(60, 6, 8, "#ff8a1f")}${ln("M52 6 H68 M60 -2 V14", "#7a2e00", 1)}</g>` + c(42, 80, 4, "#0b0e20") + c(78, 80, 4, "#0b0e20") + tw(104, 60, 5, .3, "#ffe2bd") + tw(16, 56, 4, 1.2, "#ffe2bd"),
     kosu: () => lg("a", "#3b4470,#151a36") + lg("n", "#19e0ff,#2b6bff", 1, 0) + floor("#19e0ff", 44)
       + body("M10 62 Q10 56 18 56 H84 Q92 56 92 62 V68 Q92 74 84 74 H18 Q10 74 10 68Z", U("a"), {dark:0}) + `<path d="M16 60 H86" fill="none" stroke="url(#n)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="7 5">${an("stroke-dashoffset", "0;-24", .7)}</path>`
       + ln("M82 58 Q94 44 100 18", U("ch"), 5) + ln("M82 58 Q94 44 100 18", "#fff", 1, 'opacity=".5"') + ln("M98 30 L74 34", "#19e0ff", 3)
@@ -429,6 +434,17 @@
   .mz-db>em{position:absolute;right:-5px;top:-7px;z-index:2;padding:0 5px;border-radius:7px;background:#ff4d6a;color:#fff;font:800 10px/1.5 var(--ui);font-style:normal;box-shadow:0 2px 0 rgba(0,0,0,.25);transform:rotate(4deg)}
   .mz-db .mz-need>i{background:rgba(255,255,255,.14)}
   .mz-db .mz-ok{color:#7df0bd;padding:6px 0}
+  /* 12 Ara 2026 (kullanıcı: "içecekler biraz daha büyük gözüksün, dikey insin aşağı"): iki içecek yan yana değil alt alta; kutu iki kat büyük, seçenekler yanında tek sırada */
+  .mz-drs{grid-template-columns:1fr;gap:9px}
+  #career #vShop .mz-dr{position:relative;padding:10px 9px 10px 106px;min-height:120px;justify-content:center}
+  .mz-dh{min-height:0;margin-bottom:3px}
+  .mz-can{position:absolute;left:9px;top:50%;width:88px;height:101px;margin-top:-51px}
+  .mz-can canvas{width:88px;height:101px}
+  .mz-can>i{left:-3px;top:-2px;padding:0 7px;font-size:14px}
+  .mz-dh b{font-size:16px} .mz-dh p{font-size:12px}
+  .mz-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .mz-db .btn{flex-direction:column;justify-content:center;gap:1px;border-width:7px 6px 11px;border-image-width:8px 10px 11px;padding:1px 0;font-size:13px;line-height:1.1}
+  .mz-db .btn>span{font-size:10px}
 
   /* Aksesuar: üstündekiler */
   .mz-style{display:flex;align-items:stretch;gap:12px;margin-top:6px;padding:10px;border-radius:20px;font-family:var(--ui);

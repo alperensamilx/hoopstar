@@ -25,7 +25,7 @@
   #create.gz .gz-hero{${W};color:${INK};font-family:var(--ui);display:grid;grid-template-columns:104px 1fr;gap:0 12px;padding:1px 0 0}
   #create.gz .gz-stage{position:relative;height:118px;background:linear-gradient(180deg,#f7a35c 0,#e8746a 34%,#7a4b86 62%,#4b4a55 62%,#3a3a44);box-shadow:0 0 0 2px ${INK};overflow:hidden}
   #create.gz .gz-stage::before{content:"";position:absolute;left:0;right:0;top:38%;height:24%;background:repeating-linear-gradient(90deg,rgba(40,24,70,.55) 0 9px,rgba(40,24,70,.3) 9px 13px,rgba(40,24,70,.62) 13px 24px,transparent 24px 27px)}
-  #create.gz .gz-stage canvas{position:absolute;left:50%;bottom:-3px;height:128px;width:auto;transform:translateX(-50%)}
+  #create.gz .gz-stage .avatar{position:absolute;left:50%;bottom:0;height:112px;width:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 0 rgba(0,0,0,.3))}
   #create.gz .gz-no{position:absolute;left:4px;top:3px;font:800 italic 19px/1 var(--display);color:rgba(255,255,255,.75);text-shadow:0 2px 0 rgba(0,0,0,.3)}
   #create.gz .gz-id{min-width:0;display:flex;flex-direction:column}
   #create.gz .gz-top{display:flex;align-items:flex-start;gap:8px}
@@ -115,11 +115,8 @@
   }
   function startTitle(){ const t = $i("title"); if(!t) return; t.classList.add("gz"); const old = t.querySelector(".gz-scene"); if(old && old._pm) old._pm = null;   // kariyer değiştiyse forma renkleri yenilensin
     sampled = false; draw(1/60); if(!raf) raf = requestAnimationFrame(loop); }
-  const rT = window.renderTitle;
-  window.renderTitle = function(){ const r = rT.apply(this, arguments); try { startTitle(); } catch(e){ console.error("[giris]", e); } return r; };
-  const sh = window.show;
-  if(typeof sh === "function") window.show = function(id){ const r = sh.apply(this, arguments); if(id === "title"){ try { startTitle(); } catch(e){ console.error("[giris]", e); } } return r; };
-  window.addEventListener("resize", () => { if(document.querySelector("#title.on.gz")) draw(1/60); });
+  /* 12 Ara 2026 (kullanıcı: "giriş ekranı eskisi gibi olsun" → sonra "kariyer oluştur ekranı hâlâ eskisi gibi"):
+     giriş ekranına dokunulmaz (startTitle bağlanmıyor); yalnızca kayıt ekranı yeni tasarımla, eski yüz (avatar) ile boyanır. */
 
   /* ---------- kayıt: oyuncu paneli ve beyaz form ---------- */
   function wrapForm(){
@@ -137,19 +134,15 @@
     const attrs = [...pc.querySelectorAll(".pc-attrs div")].map(d => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;
       return `<div><small>${l}</small><b>${n}</b><i style="--v:${Math.max(3, Math.min(100, parseFloat(n) || 0))}%"></i></div>`; }).join("");
     const h = document.createElement("section"); h.className = "gz-hero"; h.style.setProperty("--tc", TIER[tier] || TIER.bronz);
-    h.innerHTML = `<div class="gz-stage"><canvas width="300" height="330"></canvas><i class="gz-no">#${C.num}</i></div>
+    const edit = createMode === "edit" && S, col = edit ? teamColors(S.team) : ["#3a4157", "#f4f4f4"];
+    h.innerHTML = `<div class="gz-stage">${avatar(C.skin, col, C.num, edit ? S.acc : null)}<i class="gz-no">#${C.num}</i></div>
       <div class="gz-id"><div class="gz-top"><div class="gz-ovr"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><div class="gz-tags">${tags}</div></div>
         <b class="gz-name">${tx(".pc-name b")}</b><small class="gz-team">${team}</small></div>
       <div class="gz-attrs">${attrs}</div>`;
     pv.appendChild(h);
-    const cv = h.querySelector("canvas"), g = cv.getContext("2d"), old = ctx, edit = createMode === "edit" && S;
-    const col = edit ? teamColors(S.team) : ["#ff7a1a", "#1b2550"];
-    ctx = g; try { g.setTransform(2.4, 0, 0, 2.4, 0, 0); drawPerson(62.5, 124, col[0], C.skin, "pose", String(C.num), col[1], edit ? S.acc : null); }
-    catch(e){ console.error("[giris] önizleme", e); } finally { ctx = old; g.setTransform(1, 0, 0, 1, 0, 0); }
   }
   const rC = window.renderCreate;
   if(typeof rC === "function") window.renderCreate = function(){ const r = rC.apply(this, arguments); try { paintCreate(); } catch(e){ console.error("[giris] kayıt", e); } return r; };
 
   window.GZ = { v: 1, startTitle, paintCreate };
-  try { if(document.querySelector("#title.on")) startTitle(); } catch(e){ console.error("[giris]", e); }
 })();
