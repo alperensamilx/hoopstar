@@ -21,6 +21,12 @@
 
   const T = (tr, en) => Lg(tr, en);
   const item = id => SHOP.find(x => x.id === id);
+  /* 12 Ara 2026 (kullanıcı: "iki içeceğin sırası eşit olsun, mor olana bir seçenek daha"): Süper İçecek'e 10'lu paket; iki sütunda üçer seçenek. */
+  if(!item("super10") && item("super4")){
+    SHOP.splice(SHOP.indexOf(item("super4")) + 1, 0, {id:"super10", ic:"⚡", img:"superpack", use:true, pack:{id:"super", n:10}, gem:45, price:0,
+      get nm(){ return Lg("10'lu Süper Paket", "Super 10-Pack"); }, get desc(){ return Lg("10 süper içecek · tanesi 4,5 elmas", "10 super drinks · 4.5 gems apiece"); }});
+    if(typeof SHOP_CAT === "object" && SHOP_CAT.perf && !SHOP_CAT.perf.includes("super10")) SHOP_CAT.perf.splice(SHOP_CAT.perf.indexOf("super4") + 1, 0, "super10");
+  }
   const GONE = ["at", "altinAraba", "elmasSaat"];
   const PERF = [[() => T("ANTRENMAN", "TRAINING"), ["top", "kosu", "agirlik", "video", "hoca"]], [() => T("TOPARLANMA VE SAĞLIK", "RECOVERY & HEALTH"), ["yatak", "diyet", "buz", "fizyo"]]];
   const LADS = [[() => T("GARAJ", "GARAGE"), ["araba", "sporaraba", "suv", "hiper"]], [() => T("EV", "HOME"), ["ev", "buyukev", "villa"]], [() => T("TEKNE", "BOATS"), ["yat", "motoryat"]]];
@@ -539,15 +545,15 @@
     g.fillStyle = "rgba(255,255,255,.5)"; [[68, 96, 2.2], [134, 128, 2], [66, 172, 1.8], [128, 74, 1.6], [136, 184, 2.3], [72, 132, 1.5]].forEach(([dx, dy, r]) => { g.beginPath(); g.ellipse(dx, dy, r, r*1.35, 0, 0, Math.PI*2); g.fill(); });
   }
   function cooler(){
-    const e1 = item("icecek"), e4 = item("icecek4"), e4g = item("icecek4g"), s1 = item("super"), s4 = item("super4"); if(!e1 || !s1) return "";
+    const e1 = item("icecek"), e4 = item("icecek4"), e4g = item("icecek4g"), s1 = item("super"), s4 = item("super4"), s10 = item("super10"); if(!e1 || !s1) return "";
     const nE = S.items.icecek || 0, nS = S.items.super || 0, lab = t => `<span>${t}</span>`;
-    const one = T("1 ADET", "SINGLE"), four = T("4'LÜ", "4-PACK");
-    const off = e4 ? Math.round((1 - priceOf(e4)/(4*priceOf(e1)))*100) : 0, offS = s4 ? Math.round((1 - s4.gem/(4*s1.gem))*100) : 0;
+    const one = T("1 ADET", "SINGLE"), four = T("4'LÜ", "4-PACK"), ten = T("10'LU", "10-PACK");
+    const off = e4 ? Math.round((1 - priceOf(e4)/(4*priceOf(e1)))*100) : 0, offS = s4 ? Math.round((1 - s4.gem/(4*s1.gem))*100) : 0, offT = s10 ? Math.round((1 - s10.gem/(10*s1.gem))*100) : 0;
     const b = (it, t, tag) => it ? `<div class="mz-db">${tag > 0 ? `<em>−%${tag}</em>` : ""}${act(it, state(it), lab(t))}</div>` : "";
     const col = (k, nm, eff, n, btns) => `<div class="mz-dr ${k}"><div class="mz-dh"><div class="mz-can"><canvas data-can="${k}" width="200" height="230"></canvas>${n ? `<i>×${n}</i>` : ""}</div><div><b>${nm}</b><p>${eff}</p></div></div>${btns}</div>`;
     return `<section class="mz-cool"><header><b>${T("İÇECEK DOLABI", "DRINK FRIDGE")}</b><span>${T(`Çantanda <b>${nE}</b> enerji · <b>${nS}</b> süper`, `Bag: <b>${nE}</b> energy · <b>${nS}</b> super`)}</span></header>
       <div class="mz-drs">${col("ene", T("Enerji İçeceği", "Energy Drink"), T(`+${DRINK_E} enerji · gün harcamaz`, `+${DRINK_E} energy · no day used`), nE, b(e1, one) + b(e4, four, off) + b(e4g, four))}
-      ${col("sup", T("Süper İçecek", "Super Drink"), T("Enerji tam dolar · +5 moral", "Full energy · +5 morale"), nS, b(s1, one) + b(s4, four, offS))}</div></section>`;
+      ${col("sup", T("Süper İçecek", "Super Drink"), T("Enerji tam dolar · +5 moral", "Full energy · +5 morale"), nS, b(s1, one) + b(s4, four, offS) + b(s10, ten, offT))}</div></section>`;
   }
 
   /* ---------- sekmeler ---------- */

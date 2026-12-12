@@ -536,7 +536,7 @@
         const sg = segs.filter(q => q.length === 4), w = this.lineWidth; if(!sg.length) return; done = true; sg.forEach(q => kitWrist(this, kw, q, w, t)); };
       unhook = () => { delete c.beginPath; delete c.moveTo; delete c.lineTo; delete c.stroke; }; }
     try{ drawPerson0.apply(this, arguments); } finally { CUR = prev; if(unhook) unhook(); }
-    if(kb && LEGS){ const bx = LEGS[0][0] + 5, by = LEGS[0][1] + 48; c.save();
+    if(kb && LEGS){ const bx = LEGS.hip ? LEGS.hip[0] : LEGS[0][0] + 5, by = LEGS.hip ? LEGS.hip[1] : LEGS[0][1] + 48; c.save();
       if(pose && pose.rot){ const px = x + 20, py = y - 124; c.translate(px, py); c.rotate(pose.rot); c.translate(-px, -py); }
       if(pose && pose.sx != null){ c.translate(x, 0); c.scale(Math.sign(pose.sx || 1)*Math.max(0.12, Math.abs(pose.sx)), 1); c.translate(-x, 0); }
       kitBandana(c, kb, bx, by, t); c.restore(); }

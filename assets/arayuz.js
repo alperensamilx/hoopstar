@@ -188,9 +188,6 @@
 
   #career.az-rt .wal img,#career.az-rt .wal.gem img{width:34px;height:34px;left:-20px;margin-top:-19px}
   #career.az-rt .iconbtn img{width:22px;height:22px}
-  #career.az-rt .nav .nv-ic img{width:34px;height:34px;filter:saturate(.85) brightness(.95)}
-  #career.az-rt .nav>button.on .nv-ic img{width:36px;height:36px}
-  #career.az-rt .orb img{width:48px;height:48px}
   #career.az-rt #vShop .stab img.mz-tab{width:40px;height:30px}
   .at.rt .at-hero{border-radius:0;background:none;box-shadow:none;padding:2px 4px 4px}
   .at.rt .at-day{border-radius:5px} .at.rt .at-day.done{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 #06603a}
@@ -212,7 +209,19 @@
   #career.az-rt .mz-stage,#career.az-rt .yz-sc,#career.az-rt .yz-old img,#career.az-rt .mz-style canvas{border-radius:7px!important}
   #career.az-rt .mz-style{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 2px}
   #career.az-rt .mz-ea{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-royal.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 4px}
-  #career.az-rt .mz-cool{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-blue.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 0 2px}
+  #career.az-rt .tcard img.at-th{right:-7px;top:-8px;width:56px;height:41px;object-fit:cover;border-radius:5px;outline:2px solid #1b2550;filter:none;background:linear-gradient(180deg,#1c2a66,#0f1740);box-shadow:0 3px 0 rgba(27,37,80,.28)}
+  #career.az-rt .rcard .r-ic img.at-th{width:36px;height:36px;margin-top:2px;object-fit:cover;border-radius:5px;outline:2px solid rgba(255,255,255,.28);background:#0f1740}
+  #career.az-rt .free-card .fc-ic img.at-th{width:58px;height:42px;object-fit:cover;border-radius:5px;outline:2px solid rgba(27,37,80,.85);background:linear-gradient(180deg,#1c2a66,#0f1740)}
+  #career.az-rt #vShop .stab{border-radius:0;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:8px 6px 12px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/8px 8px 12px stretch;padding:0 0 1px;color:#c3ccf5}
+  #career.az-rt #vShop .stab.on{border-image-source:url(assets/ui/pn-white.png);color:var(--ink);box-shadow:none}
+  #career.az-rt .mz-cool header>b{color:var(--ink);text-shadow:none} #career.az-rt .mz-cool header>span{color:var(--ink2)} #career.az-rt .mz-cool header>span b{color:var(--ink)}
+  #career.az-rt .mz-dr{border-radius:6px!important;background:#e3ecff;box-shadow:inset 0 0 0 2px rgba(27,37,80,.22)}
+  #career.az-rt .mz-dr.sup{background:#efe2ff;box-shadow:inset 0 0 0 2px rgba(110,50,190,.32)}
+  #career.az-rt .mz-dh{min-height:68px;align-items:flex-start}
+  #career.az-rt .mz-dh b{color:var(--ink)} #career.az-rt .mz-dh p,#career.az-rt .mz-dr.sup .mz-dh p{color:var(--ink2)}
+  #career.az-rt .mz-can>i{background:#1b2550;color:#fff}
+  #career.az-rt .mz-db .mz-need>i{background:rgba(27,37,80,.16)} #career.az-rt .mz-db .mz-ok{color:#0c8a55}
+  #career.az-rt .mz-cool{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-white.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 0 2px}
   #career.az-rt .mz-cool::before{display:none}
   #career.az-rt .mz-col{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 0 2px}
   #career.az-rt .yz-hero{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/12px 12px 17px stretch;overflow:visible}
@@ -274,13 +283,22 @@
   const SWAP = [["em/coin.png", "coin"], ["em/gem.png", "gem"], ["em/megaphone.png", "fans"], ["ic/gear.png", "gear"], ["em/stadium.png", "career"], ["em/store.png", "shop"], ["em/house-garden.png", "life"], ["em/ball.png", "ball"]];
   function skin(){
     const cr = $id("career"); if(!cr) return; cr.classList.toggle("az", !RETRO); cr.classList.toggle("az-rt", RETRO);
-    cr.querySelectorAll(".topbar img, .nav img").forEach(i => { const s = i.getAttribute("src") || ""; const m = SWAP.find(([f]) => s.endsWith(f)); if(m) i.src = icon(m[1]); });
+    cr.querySelectorAll(RETRO ? ".topbar img" : ".topbar img, .nav img").forEach(i => { const s = i.getAttribute("src") || ""; const m = SWAP.find(([f]) => s.endsWith(f)); if(m) i.src = icon(m[1]); });
     document.querySelectorAll("#vShop .stabs .stab").forEach(b => { const i = b.querySelector("img"); if(i && TB[b.dataset.stab]){ const u = tab(b.dataset.stab); if(i.src !== u) i.src = u; i.classList.add("mz-tab"); } });
   }
 
   /* ---------- 7) ANTRENMAN ---------- */
   const SKC = {sut:"#ff7a1a", ucluk:"#e0a000", savunma:"#2b8fe0", hiz:"#12b86a"};
+  /* 12 Ara 2026 (kullanıcı: "antrenman sekmesi de köşeli beyaz retro haline dönsün"): köşeli görünümde oyunun kendi Antrenman düzeni kalır;
+     yalnızca kartlardaki simgelerin yerine yeni çizimler gelir. */
+  function paintTrainRt(){
+    const v = $id("vTrain"); if(!v) return;
+    v.querySelectorAll(".tcard[data-train]").forEach(b => { const i = b.querySelector("img.t-ic"), k = b.dataset.train; if(i && TR[k] && !i.classList.contains("at-th")){ i.src = tr(k); i.classList.add("at-th"); } });
+    const re = v.querySelector(".rcard[data-rest] .r-ic img"); if(re && !re.classList.contains("at-th")){ re.src = tr("rest"); re.classList.add("at-th"); }
+    const fc = v.querySelector(".free-card .fc-ic"); if(fc && !fc.querySelector(".at-th")) fc.innerHTML = `<img class="at-th" src="${tr("free")}" alt="">`;
+  }
   function paintTrain(){
+    if(RETRO) return paintTrainRt();
     const v = $id("vTrain"); if(!v || !S || v.querySelector(".at")) return;
     const q = s => v.querySelector(s), why = (q(".thead .th-row small") || {}).innerHTML || "", bonus = q(".thead .bonus"), fc = q(".free-card");
     const sk = [...v.querySelectorAll("[data-train]")].map(b => ({k:b.dataset.train, dis:b.disabled}));
