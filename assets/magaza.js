@@ -77,7 +77,8 @@
   const an = (attr, vals, dur, beg) => `<animate attributeName="${attr}" values="${vals}" dur="${dur}s" begin="${beg || 0}s" repeatCount="indefinite"/>`;
   const at = (type, vals, dur, beg) => `<animateTransform attributeName="transform" type="${type}" values="${vals}" dur="${dur}s" begin="${beg || 0}s" repeatCount="indefinite"/>`;
   const tw = (x, y, s, beg, col) => `<path d="M${x} ${y - s} Q${x} ${y} ${x + s} ${y} Q${x} ${y} ${x} ${y + s} Q${x} ${y} ${x - s} ${y} Q${x} ${y} ${x} ${y - s}Z" fill="${col || "#fff"}" opacity="0">${an("opacity", "0;1;0", 2.6, beg)}</path>`;
-  const floor = (col, rx) => e(60, 80, rx || 42, 7, col, `opacity=".42" ${BL}`) + e(60, 79.5, (rx || 42)*.78, 2.4, "#000", 'opacity=".5"');
+  let FLAT = false;   // sahne içine yerleştirilen çizimlerde (Yaşam) zemin ışığı çizilmez, yalnızca gölge
+  const floor = (col, rx) => (FLAT ? "" : e(60, 80, rx || 42, 7, col, `opacity=".42" ${BL}`)) + e(60, 79.5, (rx || 42)*.78, 2.4, "#000", `opacity="${FLAT ? .28 : .5}"`);
   const bob = (inner, dy, dur) => `<g>${at("translate", `0 0;0 ${-(dy || 2)};0 0`, dur || 3)}${inner}</g>`;
   const pulse = (x, y, rad, col, dur, beg) => `<circle cx="${x}" cy="${y}" r="${rad}" fill="${col}" ${BL1}>${an("opacity", ".35;1;.35", dur || 1.8, beg)}</circle>`;
   let SID = 0;
@@ -649,5 +650,9 @@
       try{ const d = document.createElement("div"); d.innerHTML = h; const r = d.querySelector('[data-g="lux"]'); if(r){ r.remove(); h = d.innerHTML; } }catch(e){}
       return h; }; }
 
-  window.MZ = {paint, canArt, GONE, A, artUrl, tabUrl, T_ART, NEW, COLS, seg:k => { SEG = k; }};
+  /* Yaşam sekmesi (yasam.js) aynı çizim dilini kullanır: kit = çizim yardımcıları; sprite = bir çizimi başka bir SVG'nin içine yerleştirir (kimlikler ön ekle ayrılır). */
+  const sprite = (id, pre, x, y, w) => { FLAT = true; SID = 0; let f; try{ f = `<defs>${DEFS}</defs>${A[id]()}`; }finally{ FLAT = false; }
+    return `<svg x="${x}" y="${y}" width="${w}" height="${w*.75}" viewBox="0 0 120 90">${f.replace(/id="(\w+)"/g, `id="${pre}$1"`).replace(/url\(#(\w+)\)/g, `url(#${pre}$1)`)}</svg>`; };
+  const kit = {lg, rg, U, p, c, e, r, ln, an, at, tw, floor, bob, pulse, body, wheel, win, waves, star5, bowR, BL, BL1, DEFS, sprite, artImg, ok, add:(id, fn) => { A[id] = fn; }};
+  window.MZ = {paint, canArt, GONE, A, artUrl, tabUrl, T_ART, NEW, COLS, kit, seg:k => { SEG = k; }};
 })();
