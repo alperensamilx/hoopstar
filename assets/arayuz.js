@@ -85,19 +85,30 @@
   const ord = k => url("o_" + k, "0 0 120 90", OR[k]);
   const ordShoe = m => { if(SHOES[m].fx && window.EA && EA.shoeThumb) return EA.shoeThumb(m); const cc = SHOES[m].c === "team" ? teamColors(S.team) : SHOES[m].c; return url("os_" + m + cc.join(""), "0 0 120 90", () => shoeArt(cc[0], cc[1])); };
 
-  /* ---------- 4) SANDIK ÇİZİMİ ---------- */
+  /* ---------- 4) KUTU ÇİZİMİ ---------- */
+  /* 12 Ara 2026 (kullanıcı: "sandık bize uygun değil sanki" → ayakkabı kutusu önerisi → "Evet, çiz"): sandık yerine ayakkabı kutusu.
+     Yalnızca çizim ve isim değişti; oranlar, fiyatlar ve haftalık ücretsiz hak aynı. Kod içindeki adlar (chest, CH, cz-) aynı kaldı. */
   const CH = {
-    sokak: {get nm(){ return T("Sokak Sandığı", "Street Chest"); }, odds:[80, 17, 3, 0, 0], free:1, col:"#c98a4b", pal:["#d9a066,#a8642e,#7a421a", "#5a2e10", "#c9cde6"]},
-    yildiz: {get nm(){ return T("Yıldız Sandığı", "Star Chest"); }, odds:[50, 33, 12, 4.5, .5], gem:150, col:"#58b8ff", pal:["#7fd0ff,#2b7fe0,#173f9a", "#0d2a70", "#ffe08a"]},
-    efsane: {get nm(){ return T("Efsane Sandığı", "Legend Chest"); }, odds:[0, 45, 37, 15, 3], gem:450, col:"#ffc83d", pal:["#fff3b0,#ffc83d,#b8740a", "#6a3c00", "#ff5a8a"]},
+    sokak: {get nm(){ return T("Sokak Kutusu", "Street Box"); }, odds:[80, 17, 3, 0, 0], free:1, col:"#c98a4b", pal:["#d6a66c,#b27c42,#8c5c2c", "#4e2c10", "#ecdcae", "#e6bc86,#c48e50"]},
+    yildiz: {get nm(){ return T("Yıldız Kutusu", "Star Box"); }, odds:[50, 33, 12, 4.5, .5], gem:150, col:"#58b8ff", pal:["#62b6ff,#2b7fe0,#1b4fb0", "#0d2a70", "#ffd95a", "#96d6ff,#3f93ea"]},
+    efsane: {get nm(){ return T("Efsane Kutusu", "Legend Box"); }, odds:[0, 45, 37, 15, 3], gem:450, col:"#ffc83d", pal:["#414868,#1f2238,#0c0e1c", "#000", "#ffc83d", "#565e8a,#272a44"]},
   };
-  const chestSvg = (k, open) => { const [g, dk, mt] = CH[k].pal, col = CH[k].col;
-    const lid = `<g>${p("M22 44 Q22 18 60 18 Q98 18 98 44Z", U("a"))}${p("M22 44 Q22 18 60 18 V44Z", "#fff", 'opacity=".16"')}${r(20, 40, 80, 7, 2, mt)}${r(38, 19, 7, 25, 0, mt, 'opacity=".9"')}${r(75, 19, 7, 25, 0, mt, 'opacity=".9"')}${k !== "sokak" ? star5(60, 31, 8, k === "efsane" ? "#fff" : "#ffe08a") : ""}</g>`;
-    return lg("a", g) + e(60, 82, 42, 6, col, `opacity=".5" ${BL}`) + e(60, 82, 34, 2.6, "#000", 'opacity=".45"')
-      + (open ? `<g>${[-50, -25, 0, 25, 50].map((a, i) => `<path d="M60 46 L${60 + Math.sin(a*Math.PI/180)*70 - 7} ${46 - Math.cos(a*Math.PI/180)*70} L${60 + Math.sin(a*Math.PI/180)*70 + 7} ${46 - Math.cos(a*Math.PI/180)*70}Z" fill="#fff6c0" opacity=".5">${an("opacity", ".2;.7;.2", 1.4, i*.2)}</path>`).join("")}</g>` + e(60, 46, 36, 10, "#fff6c0", BL1) : "")
-      + r(22, 44, 76, 36, 4, U("a")) + r(22, 44, 76, 36, 4, dk, 'opacity=".12"') + r(22, 44, 76, 9, 0, "#000", 'opacity=".18"') + r(38, 44, 7, 36, 0, mt, 'opacity=".9"') + r(75, 44, 7, 36, 0, mt, 'opacity=".9"') + r(20, 72, 80, 8, 3, dk, 'opacity=".5"')
-      + (open ? `<g transform="translate(0 -22) rotate(-14 22 44)">${lid}</g>` : lid) + r(53, open ? 46 : 38, 14, 16, 3, mt) + c(60, open ? 53 : 45, 2.6, dk) + r(59, open ? 54 : 46, 2, 5, 1, dk)
-      + tw(16, 22, 6, 0, "#fff") + tw(104, 30, 5, .9, "#fff") + (k === "efsane" ? tw(60, 8, 7, .4, "#fff") + tw(30, 66, 4, 1.4, "#fff") : ""); };
+  const chestSvg = (k, open) => { const [g, dk, mt, lidG] = CH[k].pal, col = CH[k].col;
+    const label = r(75, 58, 17, 12, 1.5, "#fff", 'opacity=".9"') + ln("M78 61 V67 M80.4 61 V67 M83 61 V67 M85.2 61 V67 M88.6 61 V67", "#1b2550", 1.1) + ln("M78 68.4 H89", "#1b2550", .8, 'opacity=".5"');
+    const lidDeco = k === "sokak" ? r(53, 35, 14, 14, 0, mt, 'opacity=".92"') + ln("M53 39 H67 M53 44 H67", "#b79a5c", .7, 'opacity=".6"')
+      : k === "yildiz" ? r(19, 40.5, 82, 3.2, 0, mt)
+      : r(19, 35, 82, 2.6, 1, mt) + r(19, 46.4, 82, 2.6, 1, mt);
+    const lid = `<g>${r(19, 35, 82, 14, 2.5, U("l"))}${lidDeco}${r(19, 35, 82, 4, 2, "#fff", 'opacity=".22"')}${r(19, 45.5, 82, 3.5, 1.5, "#000", 'opacity=".16"')}</g>`;
+    const bodyDeco = k === "sokak" ? r(53, 48, 14, 31, 0, mt, 'opacity=".92"') + ln("M53 56 H67 M53 64 H67 M53 72 H67", "#b79a5c", .7, 'opacity=".6"')
+        + c(37, 64, 7.5, "none", `stroke="${dk}" stroke-width="1.5" opacity=".55"`) + ln("M37 56.5 V71.5 M29.5 64 H44.5 M32 58.5 Q36 64 32 69.5 M42 58.5 Q38 64 42 69.5", dk, 1.1, 'opacity=".55"') + label
+      : k === "yildiz" ? star5(47, 63, 10, mt) + r(23, 74, 74, 3, 0, mt) + label
+      : c(60, 62, 10.5, "none", `stroke="${mt}" stroke-width="1.5"`) + star5(60, 62, 7, mt) + r(23, 74.5, 74, 2.4, 0, mt) + ln("M30 62 H44 M76 62 H90", mt, 1.2, 'opacity=".7"');
+    return lg("a", g) + lg("l", lidG) + e(60, 82, 42, 6, col, `opacity=".5" ${BL}`) + e(60, 82, 35, 2.6, "#000", 'opacity=".45"')
+      + (open ? `<g>${[-50, -25, 0, 25, 50].map((a, i) => `<path d="M60 48 L${60 + Math.sin(a*Math.PI/180)*46 - 7} ${48 - Math.cos(a*Math.PI/180)*46} L${60 + Math.sin(a*Math.PI/180)*46 + 7} ${48 - Math.cos(a*Math.PI/180)*46}Z" fill="#fff6c0" opacity=".5">${an("opacity", ".2;.7;.2", 1.4, i*.2)}</path>`).join("")}</g>` + e(60, 46, 38, 11, "#fff6c0", BL1)
+          + p("M26 50 L31 38 L38 46 L45 33 L53 44 L60 31 L68 44 L76 34 L82 46 L89 38 L94 50Z", "#fff") + p("M45 33 L53 44 L49 50 H41Z M76 34 L82 46 L80 50 H70Z M31 38 L38 46 L36 50 H29Z", "#d5dcf5") : "")
+      + r(23, 48, 74, 31, 2, U("a")) + bodyDeco + r(85, 48, 12, 31, 2, dk, 'opacity=".16"') + r(23, 48, 74, open ? 3 : 5, 0, "#000", 'opacity=".24"') + r(23, 75.5, 74, 3.5, 1.5, "#000", 'opacity=".2"')
+      + (open ? `<g transform="translate(-5 -10) rotate(-12 19 49)">${lid}</g>` : lid)
+      + tw(13, 24, 6, 0, "#fff") + tw(107, 28, 5, .9, "#fff") + (k === "efsane" ? tw(60, 14, 7, .4, "#fff") + tw(30, 70, 4, 1.4, "#fff") : ""); };
   const chest = (k, open) => url("c_" + k + (open ? "1" : "0"), "0 0 120 90", () => chestSvg(k, open));
 
   /* ---------- 5) STİL ---------- */
@@ -354,13 +365,13 @@
     else if(x.o.o === "shoe"){ const a = S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; a.own = [...new Set([...(a.own || []), x.o.m])]; Object.assign(a, {on:true, m:x.o.m}); if(SHOES[x.o.m].c === "team") a.tc = teamColors(S.team).slice(); }
     else S.acc[x.o.o] = Object.assign({}, S.acc[x.o.o], {on:true, m:0, c:2, tc:teamColors(S.team)[0]});
     S.chest = S.chest || {}; S.chest.n = (S.chest.n || 0) + 1;
-    if(x.r >= 2) addNews("🎁", () => Lg(`Sandıktan <b>${x.nm}</b> çıktı!`, `You pulled <b>${x.nm}</b> from a chest!`));
+    if(x.r >= 2) addNews("🎁", () => Lg(`Kutudan <b>${x.nm}</b> çıktı!`, `You pulled <b>${x.nm}</b> from a box!`));
     save(); renderCareer();
   }
   const priceTx = k => CH[k].free ? (freeReady() ? T("ÜCRETSİZ", "FREE") : T("Haftaya", "Next week")) : gemTx(CH[k].gem);
   const canOpen = k => CH[k].free ? freeReady() : (S.gems || 0) >= CH[k].gem;
   function panel(){
-    return `<section class="cz-panel ${RETRO ? "pn rt" : ""}"><h3>${T("SANDIKLAR", "CHESTS")}</h3><p>${T("İçinden aksesuar çıkar: sıradandan eşsize. Sokak Sandığı her hafta ücretsiz.", "Accessories inside, from common to ultra. The Street Chest is free every week.")}</p>
+    return `<section class="cz-panel ${RETRO ? "pn rt" : ""}"><h3>${T("KUTULAR", "BOXES")}</h3><p>${T("İçinden aksesuar çıkar: sıradandan eşsize. Sokak Kutusu her hafta ücretsiz.", "Accessories inside, from common to ultra. The Street Chest is free every week.")}</p>
       <div class="cz-row">${Object.keys(CH).map(k => `<button class="cz-c ${CH[k].free ? (freeReady() ? "free" : "wait") : ""}" data-cz="${k}" style="--c:${CH[k].col}"><img src="${chest(k, 0)}" alt=""><b>${CH[k].nm}</b><span>${priceTx(k)}</span></button>`).join("")}</div></section>`;
   }
   function openChest(kind){
@@ -371,12 +382,12 @@
     const draw = () => {
       if(st === "ask" || st === "shake"){ const can = canOpen(kind);
         el.innerHTML = `<h2>${C0.nm}</h2><p class="cz-sub">${st === "shake" ? "…" : T("İçinden ne çıkabilir?", "What can it drop?")}</p><div class="cz-stage ${st === "shake" ? "shake" : ""}"><img src="${chest(kind, 0)}" alt=""></div>${odds()}
-          <p class="cz-note">${T("Sahip olduğun parça tekrar çıkmaz. O kademede her şey sendeyse elmas iadesi gelir. Sandıktan yalnızca süs çıkar, güç çıkmaz.", "You never get a piece you already own. If you own everything in a tier, you get gems back. Chests hold cosmetics only, no power.")}</p>
+          <p class="cz-note">${T("Sahip olduğun parça tekrar çıkmaz. O kademede her şey sendeyse elmas iadesi gelir. Kutudan yalnızca süs çıkar, güç çıkmaz.", "You never get a piece you already own. If you own everything in a tier, you get gems back. Chests hold cosmetics only, no power.")}</p>
           <div class="cz-btns"><button class="cz-go ${C0.free ? "" : "g"}" data-czo="open" ${st === "shake" || (C0.free && !can) ? "disabled" : ""}>${C0.free ? (can ? T("ÜCRETSİZ AÇ", "OPEN FREE") : T("HAFTAYA YENİSİ GELİR", "NEW ONE NEXT WEEK")) : can ? `${T("AÇ", "OPEN")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button><button class="cz-x" data-czo="x">${T("KAPAT", "CLOSE")}</button></div>`; }
       else { const R = RAR[res.r] || RAR[0], sub = res.t === "piece" ? T("Elmas Koleksiyonu parçası · üstüne takıldı", "Gem Collection piece · now equipped") : res.t === "dup" ? `${T("Bu kademede her şey sende", "You own this whole tier")} → +${gemTx(res.gems)}`
           : res.t === "ord" ? T("Sıradan aksesuar · üstüne takıldı", "Common accessory · now equipped") : res.t === "drink" ? T("Antrenman sekmesinde kullan", "Use it in the Training tab") : T("Kasana eklendi", "Added to your wallet");
         el.style.setProperty("--rc", R.c);
-        el.innerHTML = `<div class="cz-rays on"></div><h2 style="position:relative">${res.r >= 3 ? T("EFSANE!", "LEGENDARY!") : res.r >= 1 ? T("HARİKA!", "GREAT!") : T("SANDIK AÇILDI", "CHEST OPENED")}</h2><p class="cz-sub" style="position:relative">${C0.nm}</p>
+        el.innerHTML = `<div class="cz-rays on"></div><h2 style="position:relative">${res.r >= 3 ? T("EFSANE!", "LEGENDARY!") : res.r >= 1 ? T("HARİKA!", "GREAT!") : T("KUTU AÇILDI", "BOX OPENED")}</h2><p class="cz-sub" style="position:relative">${C0.nm}</p>
           <div class="cz-item"><div class="im">${res.html || `<img src="${res.img}" alt="">`}</div><span class="rr">${R.nm}</span><b>${res.nm}</b><small>${sub}</small></div>
           <div class="cz-btns" style="margin-top:16px;position:relative">${C0.free ? "" : `<button class="cz-go g" data-czo="again">${canOpen(kind) ? `${T("BİR DAHA AÇ", "OPEN ANOTHER")} · ${gemTx(C0.gem)}` : `${T("ELMAS AL", "GET GEMS")} · ${gemTx(C0.gem)}`}</button>`}<button class="cz-x" data-czo="x">${T("TAMAM", "DONE")}</button></div>`; }
       if(typeof emoSweep === "function") emoSweep(el);

@@ -115,7 +115,7 @@
     /* ücretsiz sandık hazırsa kısayol */
     try { const k = Object.keys(AZ.CH).find(x => AZ.CH[x].free), tiles = v.querySelector(".y-tiles");
       if(k && tiles && AZ.freeReady()){ const b = document.createElement("button"); b.className = "kr-chest";
-        b.innerHTML = `<img src="${AZ.chest(k, 0)}" alt=""><div><b>${AZ.CH[k].nm}</b><small>${T("Bu haftaki ücretsiz sandığın hazır", "Your free chest this week is ready")}</small></div><em>${T("AÇ", "OPEN")}</em>`;
+        b.innerHTML = `<img src="${AZ.chest(k, 0)}" alt=""><div><b>${AZ.CH[k].nm}</b><small>${T("Bu haftaki ücretsiz kutun hazır", "Your free box this week is ready")}</small></div><em>${T("AÇ", "OPEN")}</em>`;
         b.addEventListener("click", () => AZ.openChest(k)); tiles.parentNode.insertBefore(b, tiles.nextSibling); } } catch(e){ console.error("[kariyer] sandık", e); }
   }
   const f = window.renderHub;
