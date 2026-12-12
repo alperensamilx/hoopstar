@@ -7,7 +7,9 @@
      2) Bu modelleri kendi çizimiyle çizer: saha, dolap önizlemesi ve vitrin aynı çizimi kullanır (gemShoe).
      3) Dolapta ayakkabıları iki gruba ayırır (Mağaza / Elmas Koleksiyonu); koleksiyon modeli iki dokunuşla alınır.
      4) Elmas Mağazası'na "Elmas Koleksiyonu" satırı ekler; satır koleksiyon vitrinini açar (showGemShoes).
-   Kural değişmedi: elmas yalnızca süs satar. Bu modeller hız ya da beceri vermez; taraftar etkisi Efsane ile aynıdır
+     5) Her ayakkabının aynı temada bandanası, bilekliği ve çorabı vardır (bölüm 2b): dokuz takım. Parçalar tek tek ya da
+        "Takımı tamamla" ile (kalanlar %15 indirimli) alınır; dolapta bu üç sekmede de Mağaza / Elmas Koleksiyonu grubu bulunur.
+   Kural değişmedi: elmas yalnızca süs satar. Takım parçaları sade aksesuarla aynı taraftarı getirir (+%6). Bu modeller hız ya da beceri vermez; taraftar etkisi Efsane ile aynıdır
    (accFans'taki Math.min(6, m) bunu kendiliğinden sağlar).
    Oyun olmadan da yüklenebilir (onizleme.html): o zaman yalnızca çizim fonksiyonları kurulur. */
 (function(){
@@ -296,7 +298,154 @@
     if(!THUMBS[m]){ const cv = document.createElement("canvas"); cv.width = 180; cv.height = 120; shoeArt(cv, m, {t:0.62}); THUMBS[m] = cv.toDataURL("image/png"); }
     return THUMBS[m];
   }
-  window.EA = {TIERS, FX, gemIds, gemShoe, shoeArt, shoeThumb};
+  /* ---------- 2b) TAKIM PARÇALARI: bandana, bileklik, çorap (12 Aralık 2026; kullanıcı: "aynısını bileklik, çorap ve bandanaya da yap, takım olsun") ----------
+     Her ayakkabının aynı temada üç parçası daha vardır. Kayıtta renk alanı "ea:<tema>" olur (S.acc.bandana.c = "ea:buz");
+     ACC_COLS'a aynı adla bir taban rengi eklenir, böylece ana çizim parçayı o renkte çizer, bu dosya üstüne dokuyu ve armayı işler.
+     Alınan temalar S.acc[parça].sets dizisinde durur. */
+  const PIECES = ["bandana", "bileklik", "corap"];
+  const PPRICE = [null, [150, 100, 120], [220, 150, 180], [350, 250, 300], [600, 400, 500]];   // kademeye göre: bandana, bileklik, çorap
+  // b: taban rengi (ana çizim bu renkle boyar; bileklik bu renkten tanınır, bu yüzden hiçbir yerde kullanılmayan tonlar), a: şerit, g: kumaş geçişi, tr: kenar
+  const KIT = {
+    buz: {b:"#a8e1fe", a:"#ffffff", g:["#f2fcff", "#a8e1fe", "#4aa8f0"], tr:"#2f7fd0", ds:["Kırağı deseni, kar tanesi arması", "Frost veins, snowflake crest"]},
+    lav: {b:"#1b0e0c", a:"#ff8a1e", g:["#3a241e", "#1b0e0c", "#0e0605"], tr:"#ff8a1e", ds:["Obsidyen kumaş, kor çatlakları, alev arması", "Obsidian cloth, ember cracks, flame crest"]},
+    yakut: {b:"#e1123b", a:"#ffd86a", g:["#ff7d98", "#e1123b", "#8a0020"], tr:"#ffd86a", ds:["Kesme yakut yüzeyler, altın kenar", "Cut-ruby facets, gold trim"]},
+    galaksi: {b:"#36219b", a:"#ff5ad5", g:["#0b0a33", "#36219b", "#9a3bd6"], tr:"#8ff3ff", ds:["Bulutsu kumaş, göz kırpan yıldızlar", "Nebula cloth, twinkling stars"]},
+    prizma: {b:"#b779fe", a:"#fffffe", g:["#8ff3ff", "#b779fe", "#ff7ad9"], tr:"#ffffff", ds:["Işıkla renk değiştiren hologram kumaş", "Hologram cloth that shifts with the light"]},
+    ejder: {b:"#10895a", a:"#ffd86c", g:["#25cf7e", "#10895a", "#064a31"], tr:"#ffd86c", ds:["Zümrüt pullar, altın kenar, ejder gözü", "Emerald scales, gold trim, dragon eye"]},
+    kanat: {b:"#f6f0e0", a:"#ffc83e", g:["#ffffff", "#f6f0e0", "#e2d4b0"], tr:"#e0a92e", ds:["Krem kumaş, altın biye, tüy arması", "Cream cloth, gold piping, feather crest"]},
+    kraliyet: {b:"#5b199b", a:"#ffd86d", g:["#8f3ade", "#5b199b", "#370a63"], tr:"#ffd86d", fur:1, ds:["Mor kadife, kürk kenar, taç arması", "Purple velvet, fur trim, crown crest"]},
+    karaelmas: {b:"#17171e", a:"#bff6fe", g:["#30303f", "#17171e", "#08080c"], tr:"#8ff3ff", ds:["Kesme siyah kumaş, pırlanta dizisi", "Faceted black cloth, a row of diamonds"]},
+  };
+  if(typeof ACC_COLS === "object" && ACC_COLS) Object.keys(KIT).forEach(fx => { ACC_COLS["ea:" + fx] = KIT[fx].b; });   // dizi uzunluğu değişmez: renk seçicide görünmez
+  const kitOf = st => st && typeof st.c === "string" && st.c.indexOf("ea:") === 0 && KIT[st.c.slice(3)] ? st.c.slice(3) : null;
+  const rnd = i => { const v = Math.sin(i*12.9898 + 4.1)*43758.5453; return v - Math.floor(v); };
+  const hueG = (c, x0, y0, x1, y1, t) => { const g = c.createLinearGradient(x0, y0, x1, y1); for(let i = 0; i < 6; i++) g.addColorStop(i/5, `hsl(${Math.round(t*70 + i*52) % 360},92%,${i % 2 ? 66 : 58}%)`); return g; };
+  const shine = (c, w, h, t, a, sp) => { const sx = -h - 3 + ((t*(sp || 0.45)) % 2)*(w + h + 6); poly(c, [[sx, h], [sx + 1.7, h], [sx + 1.7 + h*0.6, 0], [sx + h*0.6, 0]], `rgba(255,255,255,${a})`); };
+  function facets(c, w, h, a, edge, big){   // kesme taş yüzeyleri: uzun kenar boyunca kareler, her biri dört üçgen
+    const hz = w >= h, s = Math.min(w, h), n = Math.max(1, Math.round(Math.max(w, h)/s)), d = Math.max(w, h)/n;
+    for(let i = 0; i < n; i++){ const P = hz ? [[i*d, 0], [i*d + d, 0], [i*d + d, h], [i*d, h]] : [[0, i*d], [w, i*d], [w, i*d + d], [0, i*d + d]];
+      const m = [(P[0][0] + P[2][0])/2 + (rnd(i) - 0.5)*s*0.34, (P[0][1] + P[2][1])/2 + (rnd(i + 9) - 0.5)*s*0.34];
+      for(let k = 0; k < 4; k++) poly(c, [P[k], P[(k + 1) % 4], m], `rgba(${(k + i) % 2 ? "255,255,255" : "0,0,0"},${a*(0.45 + rnd(i*4 + k))})`);
+      c.strokeStyle = edge; c.lineWidth = big ? 0.16 : 0.28; c.beginPath(); for(let k = 0; k < 4; k++){ c.moveTo(P[k][0], P[k][1]); c.lineTo(m[0], m[1]); } c.moveTo(P[1][0], P[1][1]); c.lineTo(P[2][0], P[2][1]); c.stroke(); } }
+  // kumaş dokuları: (0,0)-(w,h) dikdörtgenine çizilir; birim sahadaki pikseldir
+  const KP = {
+    buz(c, w, h, t, big){ const n = Math.ceil(w*h/15); c.strokeStyle = "rgba(255,255,255,.9)"; c.lineWidth = big ? 0.2 : 0.34; c.beginPath();
+      for(let i = 0; i < n; i++){ const x = (i + 0.5)/n*w + (rnd(i) - 0.5)*1.4, y = 1 + rnd(i + 31)*(h - 2), r = 0.9 + rnd(i + 7)*0.7;
+        for(let k = 0; k < 3; k++){ const a = k*Math.PI/3 + rnd(i)*1.2; c.moveTo(x - Math.cos(a)*r, y - Math.sin(a)*r); c.lineTo(x + Math.cos(a)*r, y + Math.sin(a)*r); } }
+      c.stroke(); if(big) for(let i = 0; i < n; i += 2) spark(c, (i + 0.5)/n*w, 1 + rnd(i + 60)*(h - 2), 0.5 + 0.5*TW(t, i), "#ffffff"); },
+    lav(c, w, h, t){ const hz = w >= h, n = Math.max(2, Math.ceil(Math.max(w, h)/5.5)), P = [];
+      c.fillStyle = hz ? grad(c, 0, h*0.35, 0, h, ["rgba(255,80,20,0)", "rgba(255,80,20,.5)"]) : grad(c, 0, 0, w, 0, ["rgba(255,80,20,.4)", "rgba(255,80,20,0)"]); c.fillRect(0, 0, w, h);
+      for(let i = 0; i < n; i++){ const u = (i + 0.3 + rnd(i)*0.5)/n*Math.max(w, h), s = Math.min(w, h), j = k => (rnd(i*5 + k) - 0.5)*2.4;
+        P.push(hz ? [[u + j(0), 0], [u + j(1), s*0.38], [u + j(2), s*0.7], [u + j(3), s]] : [[0, u + j(0)], [s*0.38, u + j(1)], [s*0.7, u + j(2)], [s, u + j(3)]]);
+        if(i % 2) P.push(hz ? [[u + j(1), s*0.38], [u + j(1) + 2.6, s*0.5]] : [[s*0.38, u + j(1)], [s*0.5, u + j(1) + 2.6]]); }
+      c.globalAlpha = 0.68 + 0.32*Math.sin(t*3); P.forEach(p => line(c, p, "#ff4a12", 0.95)); c.globalAlpha = 1; P.forEach(p => line(c, p, "#ffd23d", 0.36)); },
+    yakut(c, w, h, t, big){ facets(c, w, h, 0.2, "rgba(255,205,215,.7)", big); shine(c, w, h, t, 0.3); },
+    galaksi(c, w, h, t, big){ const r = Math.min(w, h); halo(c, w*0.28, h*0.42, r*0.95, "rgba(90,225,255,.6)", "rgba(90,225,255,0)"); halo(c, w*0.74, h*0.6, r*0.9, "rgba(255,150,235,.6)", "rgba(255,150,235,0)");
+      const n = Math.ceil(w*h/8); for(let i = 0; i < n; i++){ const x = rnd(i)*w, y = rnd(i + 40)*h, a = 0.4 + 0.6*Math.abs(Math.sin(t*1.7 + i*1.9));
+        if(big && i % 5 === 0) spark(c, x, y, 0.7*a + 0.2, "#ffffff"); else dot(c, x, y, (i % 3 ? 0.26 : 0.4)*(big ? 0.8 : 1.1), `rgba(255,255,255,${a})`); } },
+    prizma(c, w, h, t, big){ if(big){ c.strokeStyle = "rgba(255,255,255,.17)"; c.lineWidth = 0.14; c.beginPath(); for(let x = -h; x < w; x += 0.9){ c.moveTo(x, h); c.lineTo(x + h*0.6, 0); } c.stroke(); }
+      shine(c, w, h, t, 0.5, 0.5); shine(c, w, h, t + 0.5, 0.3, 0.5); },
+    ejder(c, w, h, t, big){ c.lineWidth = big ? 0.22 : 0.36;
+      for(let r = 0; r*2.05 < h + 2; r++) for(let x = (r % 2)*1.3 - 1; x < w + 1.4; x += 2.6){ const y = r*2.05 - 0.6;
+        c.strokeStyle = "rgba(2,40,24,.62)"; c.beginPath(); c.arc(x, y, 1.3, 0.2, Math.PI - 0.2); c.stroke();
+        if(big){ c.strokeStyle = "rgba(190,255,205,.3)"; c.beginPath(); c.arc(x, y + 0.4, 1.3, 0.6, Math.PI - 0.6); c.stroke(); } } },
+    kanat(c, w, h, t, big){ const hz = w >= h; c.strokeStyle = "#e0a92e"; c.lineWidth = big ? 0.42 : 0.62; c.beginPath();
+      if(hz){ c.moveTo(0, h*0.66); c.bezierCurveTo(w*0.3, h*0.3, w*0.7, h*0.7, w, h*0.36); } else { c.moveTo(w*0.66, 0); c.bezierCurveTo(w*0.3, h*0.3, w*0.7, h*0.7, w*0.36, h); } c.stroke();
+      c.strokeStyle = "rgba(200,145,30,.55)"; c.lineWidth = big ? 0.18 : 0.26; const n = Math.ceil(Math.max(w, h)/4.2);
+      for(let i = 0; i < n; i++){ const u = (i + 0.5)/n*Math.max(w, h), v = Math.min(w, h)*(i % 2 ? 0.26 : 0.76); c.beginPath(); c.arc(hz ? u : v, (hz ? v : u) + 1.5, 1.5, -2.3, -0.8); c.stroke(); }
+      shine(c, w, h, t, 0.35, 0.3); },
+    kraliyet(c, w, h, t, big){ c.strokeStyle = "rgba(255,216,107,.4)"; c.lineWidth = big ? 0.18 : 0.28; c.beginPath();
+      for(let x = -h; x < w + h; x += 2.4){ c.moveTo(x, h); c.lineTo(x + h*0.72, 0); c.moveTo(x, 0); c.lineTo(x + h*0.72, h); } c.stroke(); },
+    karaelmas(c, w, h, t, big){ facets(c, w, h, 0.11, "rgba(190,240,255,.4)", big); shine(c, w, h, t, 0.2, 0.4);
+      const hz = w >= h, n = Math.max(1, Math.floor(Math.max(w, h)/2.7)); for(let i = 0; i < n; i++){ const u = (i + 0.5)/n*Math.max(w, h), x = hz ? u : w*0.5, y = hz ? h*0.5 : u;
+        dot(c, x, y, big ? 0.34 : 0.42, "#eafcff"); spark(c, x, y, 1.9*TW(t*1.15, i*1.7), i % 3 ? "#ffffff" : `hsl(${(i*70 + Math.round(t*40)) % 360},100%,86%)`); } },
+  };
+  // kumaş: geçerli kırpma bölgesine tema rengini ve dokusunu doldurur
+  function cloth(c, fx, x, y, w, h, t, big){ const K = KIT[fx];
+    c.fillStyle = fx === "prizma" ? hueG(c, x, y, x + w, y + h, t) : grad(c, 0, y, 0, y + h, K.g); c.fillRect(x, y, w, h);
+    c.save(); c.translate(x, y); c.lineCap = "round"; c.lineJoin = "round"; KP[fx](c, w, h, t, big); c.restore(); }
+  function trim(c, fx, x, y, w, h, big){ const K = KIT[fx];   // kenar şeridi; Kraliyet'te kakım kürkü
+    if(!K.fur){ c.fillStyle = K.tr; c.fillRect(x, y, w, h); c.fillStyle = "rgba(255,255,255,.3)"; c.fillRect(x, y, w, Math.min(h, 0.3)); return; }
+    c.fillStyle = "#fbf6ea"; c.fillRect(x, y, w, h); const hz = w >= h, n = Math.max(2, Math.round(Math.max(w, h)/(big ? 2.2 : 2.6)));
+    for(let i = 0; i < n; i++){ const u = (i + 0.5)/n; c.fillStyle = "#1c1024"; c.beginPath(); c.ellipse(hz ? x + u*w : x + w*(i % 2 ? 0.35 : 0.65), hz ? y + h*(i % 2 ? 0.35 : 0.65) : y + u*h, big ? 0.16 : 0.22, big ? 0.38 : 0.45, hz ? 0.3 : 1.87, 0, Math.PI*2); c.fill(); } }
+  function kitEmb(c, fx, x, y, s, t, big){ const F = FX[fx]; if(!F || !F.emb) return; c.save(); c.translate(x - 4.5*s, y + 2.1*s); c.scale(s, s); c.lineCap = "round"; c.lineJoin = "round"; F.emb(c, t, big); c.restore(); }
+
+  /* Sahadaki parçalar: ana çizimin (drawPerson) üstüne işlenir. */
+  function kitSock(c, fx, l, t, li){   // l = [x0, y0, x1, y1] bacak; çorap bacağın 0,56-0,99 arası
+    const ax = l[0] + (l[2] - l[0])*0.56, ay = l[1] + (l[3] - l[1])*0.56, bx = l[0] + (l[2] - l[0])*0.99, by = l[1] + (l[3] - l[1])*0.99, len = Math.hypot(bx - ax, by - ay), ang = Math.atan2(by - ay, bx - ax);
+    c.save(); c.translate(ax, ay); c.rotate(ang); c.beginPath(); c.roundRect(-1.3, -3.9, len + 1.3, 7.8, [1.7, 0, 0, 1.7]); c.clip();
+    cloth(c, fx, -1.3, -3.9, len + 1.3, 7.8, t + li*0.4, false); trim(c, fx, -1.3, -3.9, 2.9, 7.8, false);
+    c.fillStyle = "rgba(0,0,0,.2)"; c.fillRect(1.6, -3.9, 0.45, 7.8);
+    c.fillStyle = "rgba(0,0,0,.17)"; c.fillRect(-1.3, 2.3, len + 1.3, 1.6); c.fillStyle = "rgba(255,255,255,.2)"; c.fillRect(-1.3, -3.7, len + 1.3, 1);   // bacağın yuvarlaklığı
+    c.restore();
+    c.save(); c.translate(ax + (bx - ax)*0.52, ay + (by - ay)*0.52); kitEmb(c, fx, 0, 0, 0.58, t, false); c.restore(); }
+  function kitWrist(c, fx, s, w, t){   // s = [x0, y0, x1, y1] bilekliğin kol üstündeki parçası
+    const L = Math.hypot(s[2] - s[0], s[3] - s[1]) + 4.6, K = KIT[fx];
+    c.save(); c.translate((s[0] + s[2])/2, (s[1] + s[3])/2); c.rotate(Math.atan2(s[3] - s[1], s[2] - s[0])); c.beginPath(); c.roundRect(-L/2, -w/2, L, w, 2.2); c.clip();
+    cloth(c, fx, -L/2, -w/2, L, w, t, false); trim(c, fx, -L/2, -w/2, 1.25, w, false); trim(c, fx, L/2 - 1.25, -w/2, 1.25, w, false);
+    if(!K.fur){ dot(c, 0, 0, 1.15, K.a); dot(c, -0.3, -0.3, 0.42, "rgba(255,255,255,.85)"); }
+    c.fillStyle = "rgba(0,0,0,.2)"; c.fillRect(-L/2, w/2 - 1.6, L, 1.6); c.fillStyle = "rgba(255,255,255,.22)"; c.fillRect(-L/2, -w/2 + 0.3, L, 1.1);
+    c.restore(); }
+  function kitBandana(c, fx, x, y, t){   // x, y: oyuncunun (koşu sarsıntısı eklenmiş) konumu; bant ana çizimdekiyle aynı eğri
+    const K = KIT[fx];
+    c.save(); c.beginPath(); c.moveTo(x - 10.6, y - 114); c.quadraticCurveTo(x, y - 116.5, x + 10.6, y - 114); c.lineTo(x + 10.4, y - 108.6); c.quadraticCurveTo(x, y - 111, x - 10.4, y - 108.6); c.closePath(); c.clip();
+    cloth(c, fx, x - 10.7, y - 116.6, 21.4, 8.1, t, false);
+    c.lineWidth = K.fur ? 1.1 : 0.75; c.strokeStyle = K.fur ? "#fbf6ea" : K.tr;
+    c.beginPath(); c.moveTo(x - 10.6, y - 113.7); c.quadraticCurveTo(x, y - 116.2, x + 10.6, y - 113.7); c.moveTo(x - 10.4, y - 108.9); c.quadraticCurveTo(x, y - 111.3, x + 10.4, y - 108.9); c.stroke();
+    c.fillStyle = "rgba(0,0,0,.16)"; c.fillRect(x - 10.7, y - 110.4, 21.4, 2);
+    c.restore();
+    kitEmb(c, fx, x + 2.4, y - 112.5, 0.6, t, false); spark(c, x + 8.4, y - 114.2, 1.9*TW(t, 1.3), "#ffffff"); }
+
+  /* Vitrin çizimleri: parçanın büyük hâli. Birim sahadaki pikseldir; artPiece ölçekler. */
+  function bigSock(c, fx, t){
+    c.save(); c.beginPath(); c.moveTo(-3.6, -13); c.lineTo(3.6, -13); c.lineTo(3.6, 3); c.quadraticCurveTo(4, 5.6, 8.4, 6); c.quadraticCurveTo(12.6, 6.6, 12.4, 9.4); c.quadraticCurveTo(12.1, 11.7, 8, 11.7);
+    c.lineTo(-0.8, 11.7); c.quadraticCurveTo(-4.4, 11.5, -3.9, 7.4); c.closePath(); c.clip();
+    cloth(c, fx, -4.6, -13.2, 17.4, 25.2, t, true);
+    c.fillStyle = grad(c, -3.6, 0, 3.6, 0, ["rgba(255,255,255,.2)", "rgba(255,255,255,0)", "rgba(0,0,0,0)", "rgba(0,0,0,.28)"]); c.fillRect(-3.6, -13, 7.2, 17.5);
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(-2.6, 10.2, 3.2, 3, 0, 0, Math.PI*2); c.fill(); c.beginPath(); c.ellipse(11.2, 9.4, 2.6, 2.7, 0, 0, Math.PI*2); c.fill();   // topuk ve burun yaması
+    c.fillStyle = "rgba(0,0,0,.14)"; c.fillRect(-4.6, 10, 17.4, 2);
+    trim(c, fx, -3.6, -13, 7.2, 3.3, true); c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = 0.16; c.beginPath(); for(let x = -3; x < 3.6; x += 0.75){ c.moveTo(x, -12.8); c.lineTo(x, -9.9); } c.stroke();
+    c.fillStyle = "rgba(0,0,0,.22)"; c.fillRect(-3.6, -9.7, 7.2, 0.35);
+    c.restore(); kitEmb(c, fx, 0, -3.4, 1.02, t, true); }
+  function bigWrist(c, fx, t){
+    const K = KIT[fx];
+    c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0.3, 5.4, 5.6, 0.9, 0, 0, Math.PI*2); c.fill();
+    c.save(); c.beginPath(); c.roundRect(-5.2, -4.6, 10.4, 9.2, 1.9); c.clip();
+    cloth(c, fx, -5.2, -4.6, 10.4, 9.2, t, true); trim(c, fx, -5.2, -4.6, 10.4, 1.25, true); trim(c, fx, -5.2, 3.35, 10.4, 1.25, true);
+    c.fillStyle = grad(c, -5.2, 0, 5.2, 0, ["rgba(255,255,255,.24)", "rgba(255,255,255,0)", "rgba(0,0,0,0)", "rgba(0,0,0,.3)"]); c.fillRect(-5.2, -4.6, 10.4, 9.2);
+    c.restore(); kitEmb(c, fx, 0, 0.05, 0.98, t, true);
+    if(!K.fur) [-1, 1].forEach(s => spark(c, s*3.9, -2.4*s, 1.3*TW(t, 2 + s), "#ffffff")); }
+  function bigBandana(c, fx, t){
+    const K = KIT[fx], wv = Math.sin(t*2.2)*0.9, fill = () => fx === "prizma" ? hueG(c, -24, 0, -10, 14, t) : grad(c, 0, -1, 0, 14, K.g), edge = () => { c.strokeStyle = K.fur ? "#fbf6ea" : K.tr; c.lineWidth = 0.34; c.stroke(); };
+    c.beginPath(); c.moveTo(-12.6, -0.6); c.bezierCurveTo(-17, -0.5 + wv*0.3, -20, 3 + wv, -23.6, 8.4 + wv); c.lineTo(-20.6, 10.5 + wv); c.bezierCurveTo(-18, 5.6 + wv*0.6, -15.5, 3.5, -12.2, 3.7); c.closePath(); c.fillStyle = fill(); c.fill(); edge();   // rüzgârda iki uç
+    c.beginPath(); c.moveTo(-12.4, 1.2); c.bezierCurveTo(-15.6, 4, -17.1, 8 - wv*0.5, -18.7, 13.7 - wv); c.lineTo(-15.4, 14.3 - wv); c.bezierCurveTo(-14.4, 9.6, -13, 6, -10.6, 4.3); c.closePath(); c.fillStyle = fill(); c.fill(); edge();
+    c.fillStyle = "rgba(0,0,0,.18)"; c.beginPath(); c.moveTo(-12.4, 1.2); c.bezierCurveTo(-14.4, 3, -15.6, 5.4, -16.4, 8); c.lineTo(-14.6, 8.6); c.bezierCurveTo(-13.8, 6.4, -12.6, 5, -10.6, 4.3); c.closePath(); c.fill();
+    c.save(); c.beginPath(); c.moveTo(-13.2, -0.9); c.quadraticCurveTo(0, -4.6, 13.2, -0.9); c.lineTo(12.8, 4.7); c.quadraticCurveTo(0, 1.2, -12.8, 4.7); c.closePath(); c.clip();
+    cloth(c, fx, -13.3, -4.7, 26.6, 9.5, t, true);
+    c.fillStyle = grad(c, 0, -4, 0, 5, ["rgba(255,255,255,.22)", "rgba(255,255,255,0)", "rgba(0,0,0,.24)"]); c.fillRect(-13.3, -4.7, 26.6, 9.5);
+    c.lineWidth = K.fur ? 1.5 : 0.9; c.strokeStyle = K.fur ? "#fbf6ea" : K.tr;
+    c.beginPath(); c.moveTo(-13.2, -0.5); c.quadraticCurveTo(0, -4.2, 13.2, -0.5); c.moveTo(-12.8, 4.3); c.quadraticCurveTo(0, 0.8, 12.8, 4.3); c.stroke();
+    if(K.fur) for(let i = 0; i < 11; i++){ const u = (i + 0.5)/11, x = -12.6 + u*25.2, q = 4*u*(1 - u); [[-0.6 - 3.6*q, 0.3], [4.2 - 3.4*q, 1.87]].forEach(([y, r], k) => { if((i + k) % 2) return; c.fillStyle = "#1c1024"; c.beginPath(); c.ellipse(x, y, 0.15, 0.36, r, 0, Math.PI*2); c.fill(); }); }
+    c.restore();
+    c.beginPath(); c.ellipse(-12.9, 1.7, 2.3, 3, -0.3, 0, Math.PI*2); c.fillStyle = fx === "prizma" ? hueG(c, -15, -1, -10, 5, t) : K.g[1]; c.fill(); edge();   // düğüm
+    c.fillStyle = "rgba(0,0,0,.2)"; c.beginPath(); c.ellipse(-13.3, 2.5, 1.4, 1.9, -0.3, 0, Math.PI*2); c.fill();
+    kitEmb(c, fx, 0, -0.35, 1.08, t, true); spark(c, 8.6, -2.6, 1.7*TW(t, 0.6), "#ffffff"); spark(c, -6.4, 2.2, 1.4*TW(t, 2.9), "#ffffff"); }
+  // parçanın çizim kutusu: [sol, üst, sağ, alt]
+  const PBOX = {bandana:[-24.5, -6, 14.5, 15.5], bileklik:[-13.8, -6.6, 13.8, 7], corap:[-12.5, -14.6, 20.5, 13.6]};
+  function artPiece(cv, piece, fx, o){
+    o = o || {}; const g = cv.getContext("2d"), w = cv.width, h = cv.height, B = PBOX[piece], t = o.t == null ? performance.now()/1000 : o.t;
+    const k = Math.min(w/(B[2] - B[0] + 3), h/(B[3] - B[1] + 2.5))*(o.zoom || 1), cx = w/2 - (B[0] + B[2])/2*k, cy = h/2 - (B[1] + B[3])/2*k;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.save(); g.translate(cx, cy); g.scale(k, k); g.lineCap = "round"; g.lineJoin = "round";
+    if(piece === "bandana"){ g.fillStyle = "rgba(0,0,0,.26)"; g.beginPath(); g.ellipse(-3, 15.2, 15, 0.9, 0, 0, Math.PI*2); g.fill(); bigBandana(g, fx, t); }
+    else if(piece === "bileklik"){ [[-7.3, 0.4, -0.1], [7.3, -0.3, 0.1]].forEach(([x, y, r], i) => { g.save(); g.translate(x, y); g.rotate(r); bigWrist(g, fx, t + i*0.7); g.restore(); }); }
+    else { g.fillStyle = "rgba(0,0,0,.28)"; g.beginPath(); g.ellipse(4, 13, 14.5, 1, 0, 0, Math.PI*2); g.fill();
+      [[8, -1.3], [-7.6, 0.9]].forEach(([x, y], i) => { g.save(); g.translate(x, y); bigSock(g, fx, t + i*0.7); g.restore(); }); }
+    g.restore(); g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function pieceThumb(piece, fx){ const key = piece + ":" + fx;
+    if(!THUMBS[key]){ const cv = document.createElement("canvas"); cv.width = 180; cv.height = 120; artPiece(cv, piece, fx, {t:0.62}); THUMBS[key] = cv.toDataURL("image/png"); }
+    return THUMBS[key]; }
+  window.EA = {TIERS, FX, KIT, PIECES, gemIds, gemShoe, shoeArt, shoeThumb, artPiece, pieceThumb, kitSock, kitWrist, kitBandana};
   if(typeof drawShoes !== "function" || typeof renderDolap !== "function") return;   // oyun yok (önizleme sayfası): yalnızca çizim
 
   /* ---------- 3) OYUNA BAĞLANMA ---------- */
@@ -323,6 +472,15 @@
   #eashoes .ea-hc{display:block;width:100%;aspect-ratio:560/330}
   #eashoes .ea-tier{position:absolute;left:9px;bottom:8px;padding:3px 9px;border-radius:8px;background:var(--tc);color:#10142c;font:800 11.5px/1.2 var(--ui,inherit);letter-spacing:.8px}
   #eashoes .ea-own{position:absolute;right:9px;bottom:8px;padding:3px 9px;border-radius:8px;background:rgba(47,211,138,.2);color:#5ff0ad;font:800 11.5px/1.2 var(--ui,inherit)}
+  #eashoes .ea-own.n{background:rgba(255,255,255,.14);color:#fff}
+  #eashoes .ea-parts{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:0 0 8px}
+  #eashoes .ea-parts button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:6px 1px 5px;border-radius:10px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.12);color:#cfd6ff}
+  #eashoes .ea-parts button.on{background:rgba(255,200,61,.16);box-shadow:inset 0 0 0 2px #ffc83d;color:#fff}
+  #eashoes .ea-parts b{font:800 11.5px/1.1 var(--ui,inherit);white-space:nowrap}
+  #eashoes .ea-parts small{display:flex;align-items:center;gap:2px;font:700 11px/1.1 var(--ui,inherit);color:#b9c3ee}
+  #eashoes .ea-parts small.o{color:#5ff0ad}
+  #eashoes .ea-parts img.cn{width:11px;height:11px}
+  #eashoes .ea-act.one{grid-template-columns:1fr}
   #eashoes .ea-nm{margin:0 0 7px;text-align:center}
   #eashoes .ea-nm b{display:block;font:800 22px/1.1 var(--display,var(--ui,inherit));letter-spacing:.4px;color:#fff}
   #eashoes .ea-nm small{display:block;margin-top:2px;font:600 12.5px/1.25 var(--ui,inherit);color:#b9c3ee}
@@ -345,7 +503,9 @@
 
   /* Saha ve önizleme: çizimi olan modelde drawShoes yerine gemShoe. Çevirme (savunma), alev ve ışıltı ana çizimle aynı sırada. */
   const drawShoes0 = window.drawShoes;
+  let CUR = null, LEGS = null;   // drawPerson sarmalayıcısı çizdiği oyuncunun takım parçalarını buraya yazar
   window.drawShoes = function(legs, m, air, role, cols){
+    if(CUR){ LEGS = legs; if(CUR.ks) legs.forEach((l, li) => kitSock(ctx, CUR.ks, l, CUR.t, li)); }
     const sh = SHOES[m]; if(!sh || !sh.fx || !FX[sh.fx]) return drawShoes0.apply(this, arguments);
     const dScene = !!(M && (M.type === "defend" || M.type === "block")), left = role === "def" ? !dScene : role === "me" && dScene;
     const t = role === "pose" || !M ? performance.now()/1000 : (M.at || M.t || 0);
@@ -358,33 +518,114 @@
   };
 
   /* Elmaslı modeli satın al: öder, dolaba ekler, giydirir. */
-  function buyGemShoe(m){
-    const sh = SHOES[m]; if(!sh || !sh.gem || owns(m) || !gemSpend(sh.gem)) return false;
-    const a = S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; a.own = [...new Set([...(a.own || []), m])]; Object.assign(a, {on:true, m});
-    addNews("👟", () => Lg(`Elmas Koleksiyonu'ndan ${sh.nm} ayakkabısını aldın. Tarzın taraftarın gözünden kaçmayacak.`, `You bought the ${sh.nm} sneakers from the Gem Collection. The fans will notice your style.`));
-    save(); renderCareer(); SFX.buy(); if(typeof buzz === "function") buzz(15); confetti(90);
-    toast(L(`👟 <b>${sh.nm}</b> artık senin!`, `👟 <b>${sh.nm}</b> is yours!`), "good");
-    return true;
+  /* Takım parçaları sahada: drawPerson önce ana çizimi yapar (parça taban renginde çıkar), bu sarmalayıcı üstüne dokuyu işler.
+     Çorap: drawShoes'a gelen bacaklardan (ayakkabıdan önce). Bandana: ana çizim bitince, aynı bacaklardan bulunan gövde konumuna.
+     Bileklik: kolların yeri yalnızca ana çizimin içinde bilindiğinden, o çizim sürerken taban rengiyle atılan fırça yakalanır. */
+  const drawPerson0 = window.drawPerson;
+  window.drawPerson = function(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
+    const nat = !!(M && M.nat && !M.drill && acc && S && acc === S.acc), kk = id => !nat && acc && acc[id] && acc[id].on ? kitOf(acc[id]) : null;
+    const kb = kk("bandana"), kw = kk("bileklik"), ks = kk("corap");
+    if(!kb && !kw && !ks) return drawPerson0.apply(this, arguments);
+    const c = ctx, t = role === "pose" || !M ? performance.now()/1000 : (M.at || M.t || 0), prev = CUR; let unhook = null;
+    CUR = {ks, t}; LEGS = null;
+    if(kw){ const P = Object.getPrototypeOf(c), col = KIT[kw].b; let segs = [], done = false;
+      c.beginPath = function(){ segs = []; return P.beginPath.call(this); };
+      c.moveTo = function(a, b){ segs.push([a, b]); return P.moveTo.call(this, a, b); };
+      c.lineTo = function(a, b){ const q = segs[segs.length - 1]; if(q && q.length === 2) q.push(a, b); return P.lineTo.call(this, a, b); };
+      c.stroke = function(){ P.stroke.apply(this, arguments); if(done || this.strokeStyle !== col || Math.abs(this.lineWidth - 7.4) > 0.05) return;
+        const sg = segs.filter(q => q.length === 4), w = this.lineWidth; if(!sg.length) return; done = true; sg.forEach(q => kitWrist(this, kw, q, w, t)); };
+      unhook = () => { delete c.beginPath; delete c.moveTo; delete c.lineTo; delete c.stroke; }; }
+    try{ drawPerson0.apply(this, arguments); } finally { CUR = prev; if(unhook) unhook(); }
+    if(kb && LEGS){ const bx = LEGS[0][0] + 5, by = LEGS[0][1] + 48; c.save();
+      if(pose && pose.rot){ const px = x + 20, py = y - 124; c.translate(px, py); c.rotate(pose.rot); c.translate(-px, -py); }
+      if(pose && pose.sx != null){ c.translate(x, 0); c.scale(Math.sign(pose.sx || 1)*Math.max(0.12, Math.abs(pose.sx)), 1); c.translate(-x, 0); }
+      kitBandana(c, kb, bx, by, t); c.restore(); }
+  };
+
+  /* Takım: bir tema = ayakkabı + bandana + bileklik + çorap. Parçalar tek tek alınır; kalanların hepsi birden alınırsa %15 indirim. */
+  const ALLP = ["ayakkabi"].concat(PIECES);
+  const PNM = {ayakkabi:() => L("Ayakkabı", "Sneakers"), bandana:() => L("Bandana", "Headband"), bileklik:() => L("Bileklik", "Wristbands"), corap:() => L("Çorap", "Socks")};
+  const idxOf = fx => SHOES.findIndex(s => s.fx === fx), fxNm = fx => SHOES[idxOf(fx)].nm, fxTier = fx => SHOES[idxOf(fx)].tier || 1;
+  const kitFx = () => gemIds().map(i => SHOES[i].fx).filter(fx => KIT[fx]);
+  const pOwns = (p, fx) => p === "ayakkabi" ? owns(idxOf(fx)) : !!(S.acc[p] && S.acc[p].sets && S.acc[p].sets.includes(fx));
+  const pWorn = (p, fx) => p === "ayakkabi" ? worn(idxOf(fx)) : !!(S.acc[p] && S.acc[p].on && kitOf(S.acc[p]) === fx);
+  const pPrice = (p, fx) => p === "ayakkabi" ? SHOES[idxOf(fx)].gem : PPRICE[fxTier(fx)][PIECES.indexOf(p)];
+  const pThumb = (p, fx) => p === "ayakkabi" ? shoeThumb(idxOf(fx)) : pieceThumb(p, fx);
+  const pName = (p, fx) => p === "ayakkabi" ? fxNm(fx) : `${fxNm(fx)} ${PNM[p]()}`;
+  function pWear(p, fx){
+    if(p === "ayakkabi"){ Object.assign(st(), {on:true, m:idxOf(fx)}); return; }
+    const a = S.acc[p]; if(!kitOf(a) && a.c != null) a.pc = {c:a.c, m:a.m || 0, tc:a.tc};   // önceki sade renk saklanır: geri dönmek ücretsiz
+    Object.assign(a, {on:true, c:"ea:" + fx, m:0, tc:KIT[fx].a}); }
+  function pGrant(p, fx){
+    if(p === "ayakkabi"){ const m = idxOf(fx), a = S.acc.ayakkabi = S.acc.ayakkabi || {own:[]}; a.own = [...new Set([...(a.own || []), m])]; }
+    else { const a = S.acc[p] = S.acc[p] || {}; a.sets = [...new Set([...(a.sets || []), fx])]; }
+    pWear(p, fx); }
+  const bought = (ic, msg) => { save(); renderCareer(); SFX.buy(); if(typeof buzz === "function") buzz(15); confetti(90); toast(`${ic} ${msg}`, "good"); };
+  function pBuy(p, fx){
+    if(pOwns(p, fx) || !gemSpend(pPrice(p, fx))) return false;
+    pGrant(p, fx); const nm = pName(p, fx), shoe = p === "ayakkabi";
+    addNews("👟", () => shoe ? Lg(`Elmas Koleksiyonu'ndan ${nm} ayakkabısını aldın. Tarzın taraftarın gözünden kaçmayacak.`, `You bought the ${nm} sneakers from the Gem Collection. The fans will notice your style.`)
+      : Lg(`Elmas Koleksiyonu'ndan ${nm} aldın.${setLeft(fx).length ? "" : ` ${fxNm(fx)} takımı tamamlandı!`}`, `You bought the ${nm} from the Gem Collection.${setLeft(fx).length ? "" : ` The ${fxNm(fx)} set is complete!`}`));
+    bought("👟", L(`<b>${nm}</b> artık senin!`, `<b>${nm}</b> is yours!`)); return true; }
+  const buyGemShoe = m => pBuy("ayakkabi", SHOES[m].fx);
+  const setLeft = fx => ALLP.filter(p => !pOwns(p, fx));
+  const setPrice = fx => { const l = setLeft(fx), sum = l.reduce((a, p) => a + pPrice(p, fx), 0); return {n:l.length, sum, pr:l.length >= 2 ? Math.round(sum*0.85/10)*10 : sum}; };
+  function buySet(fx){
+    const l = setLeft(fx), {pr} = setPrice(fx); if(!l.length || !gemSpend(pr)) return false;
+    l.forEach(p => pGrant(p, fx)); ALLP.forEach(p => pWear(p, fx));
+    addNews("👑", () => Lg(`${fxNm(fx)} takımını tamamladın: ayakkabı, bandana, bileklik ve çorap aynı tasarımda.`, `You completed the ${fxNm(fx)} set: sneakers, headband, wristbands and socks in one design.`));
+    bought("👑", L(`<b>${fxNm(fx)} takımı</b> tamam!`, `<b>${fxNm(fx)} set</b> complete!`)); return true; }
+  function setArt(cv, fx){   // vitrin: oyuncu takımın tamamını giymiş
+    const g = cv.getContext("2d"), old = ctx, [tc, tc2] = teamColors(S.team), k = cv.height/131, acc = {ayakkabi:{on:true, m:idxOf(fx)}};
+    PIECES.forEach(p => { acc[p] = {on:true, c:"ea:" + fx, m:0, tc:KIT[fx].a}; });
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+    ctx = g; try{ g.setTransform(k, 0, 0, k, 0, 0); drawPerson(cv.width/k/2, 126, tc, S.skin, "pose", String(S.num), tc2, acc, 126); } finally { ctx = old; g.setTransform(1, 0, 0, 1, 0, 0); }
   }
 
-  /* Dolap: ayakkabı sekmesinde iki grup. Mağaza: oyun parasıyla alınanlar (eski ızgara). Elmas Koleksiyonu: kaydırılan şerit, küçük resimli çipler. */
+  /* Dolap. Ayakkabı sekmesi iki grup: Mağaza (eski ızgara) ve Elmas Koleksiyonu (kaydırılan şerit, küçük resimli çipler).
+     Bandana, bileklik ve çorap sekmelerinde de aynı iki grup vardır: Mağaza'da model ve renk, koleksiyonda dokuz temanın o parçası. */
   let raf = 0;
-  function animPv(el){   // önizlemede elmaslı model varsa canlı çizilir (kıvılcım, kanat, yörünge)
+  function animPv(el){   // önizlemede koleksiyon parçası varsa canlı çizilir (kıvılcım, kanat, yörünge)
     cancelAnimationFrame(raf);
     const step = () => { const cv = el.querySelector(".dol-pv"); if(!cv || !cv.isConnected || !DOL) return; const a = dolapAcc(), s = a.ayakkabi;
-      if(!(s && s.on && SHOES[s.m] && SHOES[s.m].fx)) return; drawPreview(cv, a); raf = requestAnimationFrame(step); };
+      if(!(s && s.on && SHOES[s.m] && SHOES[s.m].fx) && !PIECES.some(p => a[p] && a[p].on && kitOf(a[p]))) return; drawPreview(cv, a); raf = requestAnimationFrame(step); };
     raf = requestAnimationFrame(step);
   }
-  function dolapEA(el){
-    animPv(el);
-    el.classList.remove("ea-std");
-    if(!DOL || DOL.id !== "ayakkabi") return;
+  const grpHtml = gem => emoH(`<div class="ea-grp"><button data-eag="std" class="${gem ? "" : "on"}">${L("MAĞAZA", "STORE")}</button><button data-eag="gem" class="${gem ? "on" : ""}">${im("gem", "")}${L("ELMAS KOLEKSİYONU", "GEM COLLECTION")}</button></div>`);
+  function strip(ch){   // şerit: seçili çip ortaya gelir, kaydırma yeri korunur
+    const on = ch.querySelector("button.on"); if(DOL.sx != null) ch.scrollLeft = DOL.sx;
+    if(on){ const to = Math.max(0, on.offsetLeft - ch.offsetLeft - (ch.clientWidth - on.offsetWidth)/2); if(DOL.sx == null) ch.scrollLeft = to; else ch.scrollTo({left:to, behavior:"smooth"}); }
+    ch.addEventListener("scroll", () => { DOL.sx = ch.scrollLeft; }, {passive:true}); DOL.sx = ch.scrollLeft; }
+  const balHtml = (pr, ask) => emoH(`<div class="ea-bal">${L("Elmasın", "Your gems")}: ${gemTx(S.gems || 0)}${ask ? ` → ${gemTx((S.gems || 0) - pr)}` : ""}</div>`);
+  const vitHtml = () => `<button class="ea-vit" data-eav="1">${L("VİTRİNDE YAKINDAN GÖR ›", "SEE IT UP CLOSE ›")}</button>`;
+  function dolapKit(el){   // bandana, bileklik, çorap
+    const id = DOL.id, a = S.acc[id], cols = el.querySelector(".acc-cols"), ch0 = el.querySelector(".dol-ch"), act = el.querySelector(".dol-act"); if(!cols || !act) return;
+    let fx = kitOf({c:DOL.c});
+    if(!DOL.g || (fx && DOL.g !== "gem")) DOL.g = fx ? "gem" : "std";
+    const gem = DOL.g === "gem";
+    (ch0 || cols).insertAdjacentHTML("beforebegin", grpHtml(gem));
+    if(!gem){   // koleksiyon parçası takılıyken eski sade rengine dönmek ücretsiz
+      if(a && kitOf(a) && a.pc && DOL.c === a.pc.c) act.innerHTML = `<button class="btn primary" data-eaact="back">${L("TAK", "WEAR")}</button>`;
+      return; }
+    if(!fx){ fx = kitFx()[0]; DOL.c = "ea:" + fx; }
+    if(ch0) ch0.style.display = "none"; cols.style.display = "none";
+    const own = pOwns(id, fx), on = pWorn(id, fx) && !DOL.off, pr = pPrice(id, fx), ask = DOL.ask === fx;
+    cols.insertAdjacentHTML("afterend", emoH(`<div class="dol-ch ea-gem">${kitFx().map(f => { const T = TIERS[fxTier(f)];
+      return `<button class="${f === fx ? "on" : ""}" data-eak="${f}" style="--tc:${T.c}"><i class="ea-th" style="background-image:url(${pThumb(id, f)})"></i>${fxNm(f)}<small>${pOwns(id, f) ? L("Senin", "Owned") : gemTx(pPrice(id, f))}</small><em>${T.nm}</em></button>`; }).join("")}</div>${vitHtml()}${own ? "" : balHtml(pr, ask)}`));
+    strip(el.querySelector(".dol-ch.ea-gem"));
+    const dst = el.querySelector(".y-dst"); if(dst && !on) dst.remove();   // "Üstünde" yalnızca seçili tema takılıyken
+    const sub = el.querySelector(".m-sub"); if(sub) sub.textContent = L("Takım parçaları: sade olanla aynı taraftarı getirir (+%6), beceri vermez.", "Set pieces: same fans as the plain one (+6%), no skill boost.");
+    act.innerHTML = emoH(own ? (on ? `<button class="btn y-off" data-dact="off">${L("ÇIKAR", "TAKE OFF")}</button>` : `<button class="btn primary" data-eaact="wear">${L("TAK", "WEAR")}</button>`)
+      : (S.gems || 0) >= pr ? `<button class="btn green ${ask ? "ea-ask" : ""}" data-eaact="buy">${ask ? L("ONAYLA", "CONFIRM") : L("SATIN AL", "BUY")} · ${gemTx(pr)}</button>`
+      : `<button class="btn primary" data-eaact="gems">${L("ELMAS GEREKİYOR", "NEED GEMS")} · ${gemTx(pr)}</button>`);
+  }
+  function dolapShoes(el){
     const ch = el.querySelector(".dol-ch"); if(!ch) return;
     const cur = SHOES[DOL.m], inGem = !!(cur && cur.fx);
     if(!DOL.g || (DOL.m >= 0 && inGem !== (DOL.g === "gem"))) DOL.g = inGem ? "gem" : "std";   // seçili model öbür gruptaysa grup onu izler; Sokak (-1) iki grupta da durur
     const gem = DOL.g === "gem";
     el.classList.toggle("ea-std", !gem);
-    ch.insertAdjacentHTML("beforebegin", emoH(`<div class="ea-grp"><button data-eag="std" class="${gem ? "" : "on"}">${L("MAĞAZA", "STORE")}</button><button data-eag="gem" class="${gem ? "on" : ""}">${im("gem", "")}${L("ELMAS KOLEKSİYONU", "GEM COLLECTION")}</button></div>`));
+    ch.insertAdjacentHTML("beforebegin", grpHtml(gem));
     ch.classList.toggle("ea-gem", gem); ch.classList.toggle("y-sh", !gem);
     [...ch.querySelectorAll("button")].forEach(b => { const i = +b.dataset.dm, sh = i >= 0 ? SHOES[i] : null, col = !!(sh && sh.fx);   // koleksiyon: kendi çizimi olan modeller
       if(col !== gem){ b.remove(); return; }
@@ -393,58 +634,90 @@
       if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url(${shoeThumb(i)})`; }
       if(em) em.textContent = T.nm; else b.insertAdjacentHTML("beforeend", `<em>${T.nm}</em>`);
       b.style.setProperty("--tc", T.c); });
+    if(!gem) return;
     const sub = el.querySelector(".m-sub");
-    if(sub && gem) sub.textContent = L("Özel tasarımlar: Efsane kadar taraftar getirir (+%14), beceri vermez.", "Special designs: same fans as Legend (+14%), no skill boost.");
-    if(gem){
-      const on = ch.querySelector("button.on"); if(DOL.sx != null) ch.scrollLeft = DOL.sx;   // şerit: seçili çip ortaya gelir, kaydırma yeri korunur
-      if(on){ const to = Math.max(0, on.offsetLeft - ch.offsetLeft - (ch.clientWidth - on.offsetWidth)/2); if(DOL.sx == null) ch.scrollLeft = to; else ch.scrollTo({left:to, behavior:"smooth"}); }
-      ch.addEventListener("scroll", () => { DOL.sx = ch.scrollLeft; }, {passive:true}); DOL.sx = ch.scrollLeft;
-      const act = el.querySelector(".dol-act"), buy = el.querySelector('[data-dact="buy"]');
-      if(act && !inGem) act.innerHTML = `<button class="btn grey" disabled>${L("BİR MODEL SEÇ", "PICK A MODEL")}</button>`;   // çıkarınca seçim boşalır: Sokak'ın düğmesi burada anlamsız
-      if(act && cur && cur.fx && !owns(DOL.m)){
-        if(buy && DOL.ask === DOL.m){ buy.classList.add("ea-ask"); buy.innerHTML = emoH(`${L("ONAYLA", "CONFIRM")} · ${gemTx(cur.gem)}`); }
-        act.insertAdjacentHTML("beforebegin", emoH(`<div class="ea-bal">${L("Elmasın", "Your gems")}: ${gemTx(S.gems || 0)}${buy && DOL.ask === DOL.m ? ` → ${gemTx((S.gems || 0) - cur.gem)}` : ""}</div>`)); }
-      ch.insertAdjacentHTML("afterend", `<button class="ea-vit" data-eav="1">${L("VİTRİNDE YAKINDAN GÖR ›", "SEE IT UP CLOSE ›")}</button>`);
-    }
-    if(!el.dataset.ea){ el.dataset.ea = 1; el.addEventListener("click", e => {   // yakalama aşaması: grup, vitrin ve iki dokunuşla satın alma
-      if(!DOL || DOL.id !== "ayakkabi") return;
-      const gb = e.target.closest("[data-eag]"), vb = e.target.closest("[data-eav]"), bb = e.target.closest('[data-dact="buy"]'), sh = SHOES[DOL.m];
-      if(gb){ e.stopPropagation(); const g = gb.dataset.eag, a = st(), ids = gemIds(), w = a && a.on ? a.m : -1;   // grup değişince seçim de o gruba geçer: giyili olan, yoksa ilk alınmamış
-        if(g !== DOL.g){ DOL.g = g; DOL.m = g === "gem" ? (ids.includes(w) ? w : ids.find(i => !owns(i)) ?? ids[0]) : (ids.includes(w) ? -1 : w); DOL.off = false; }
-        DOL.ask = -1; DOL.sx = null; SFX.tap(); renderDolap(el); }
-      else if(vb){ e.stopPropagation(); SFX.tap(); closeModalNow(); showGemShoes(DOL.m); }
-      else if(bb && sh && sh.fx){ e.stopPropagation();
-        if(DOL.ask !== DOL.m){ DOL.ask = DOL.m; SFX.tap(); } else { DOL.ask = -1; if(!buyGemShoe(DOL.m)) noGems(); }
+    if(sub) sub.textContent = L("Özel tasarımlar: Efsane kadar taraftar getirir (+%14), beceri vermez.", "Special designs: same fans as Legend (+14%), no skill boost.");
+    strip(ch);
+    const act = el.querySelector(".dol-act"), buy = el.querySelector('[data-dact="buy"]');
+    if(act && !inGem) act.innerHTML = `<button class="btn grey" disabled>${L("BİR MODEL SEÇ", "PICK A MODEL")}</button>`;   // çıkarınca seçim boşalır: Sokak'ın düğmesi burada anlamsız
+    if(act && cur && cur.fx && !owns(DOL.m)){
+      if(buy && DOL.ask === DOL.m){ buy.classList.add("ea-ask"); buy.innerHTML = emoH(`${L("ONAYLA", "CONFIRM")} · ${gemTx(cur.gem)}`); }
+      act.insertAdjacentHTML("beforebegin", balHtml(cur.gem, buy && DOL.ask === DOL.m)); }
+    ch.insertAdjacentHTML("afterend", vitHtml());
+  }
+  function dolapEA(el){
+    animPv(el);
+    el.classList.remove("ea-std");
+    if(!DOL) return;
+    if(DOL.id === "ayakkabi") dolapShoes(el); else if(PIECES.includes(DOL.id)) dolapKit(el);
+    if(el.dataset.ea) return;
+    el.dataset.ea = 1; el.addEventListener("click", e => {   // yakalama aşaması: grup, vitrin ve iki dokunuşla satın alma
+      if(!DOL) return;
+      const q = s => e.target.closest(s), gb = q("[data-eag]"), vb = q("[data-eav]"), stop = () => { e.stopPropagation(); };
+      if(DOL.id === "ayakkabi"){ const bb = q('[data-dact="buy"]'), sh = SHOES[DOL.m];
+        if(gb){ stop(); const g = gb.dataset.eag, a = st(), ids = gemIds(), w = a && a.on ? a.m : -1;   // grup değişince seçim de o gruba geçer: giyili olan, yoksa ilk alınmamış
+          if(g !== DOL.g){ DOL.g = g; DOL.m = g === "gem" ? (ids.includes(w) ? w : ids.find(i => !owns(i)) ?? ids[0]) : (ids.includes(w) ? -1 : w); DOL.off = false; }
+          DOL.ask = -1; DOL.sx = null; SFX.tap(); renderDolap(el); }
+        else if(vb){ stop(); SFX.tap(); closeModalNow(); showGemShoes(DOL.m); }
+        else if(bb && sh && sh.fx){ stop();
+          if(DOL.ask !== DOL.m){ DOL.ask = DOL.m; SFX.tap(); } else { DOL.ask = -1; if(!buyGemShoe(DOL.m)) noGems(); }
+          renderDolap(el); }
+        else if(q("[data-dm]")) DOL.ask = -1;
+        return; }
+      if(!PIECES.includes(DOL.id)) return;
+      const id = DOL.id, a = S.acc[id], kb = q("[data-eak]"), ab = q("[data-eaact]"), fx = kitOf({c:DOL.c});
+      if(gb){ stop(); const g = gb.dataset.eag;
+        if(g !== DOL.g){ DOL.g = g; DOL.off = false;
+          if(g === "gem"){ const w = a && a.on ? kitOf(a) : null; DOL.c = "ea:" + (w || kitFx().find(f => !pOwns(id, f)) || kitFx()[0]); DOL.m = 0; }
+          else { const b = a && !kitOf(a) ? a : (a && a.pc) || {}; DOL.c = b.c ?? 2; DOL.m = b.m || 0; } }
+        DOL.ask = null; DOL.sx = null; SFX.tap(); renderDolap(el); }
+      else if(vb){ stop(); SFX.tap(); closeModalNow(); showGemShoes(idxOf(fx), id); }
+      else if(kb){ stop(); DOL.c = "ea:" + kb.dataset.eak; DOL.m = 0; DOL.off = false; DOL.ask = null; SFX.tap(); renderDolap(el); }
+      else if(ab){ stop(); const k = ab.dataset.eaact;
+        if(k === "buy"){ if(DOL.ask !== fx){ DOL.ask = fx; SFX.tap(); } else { DOL.ask = null; if(!pBuy(id, fx)) noGems(); } }
+        else if(k === "wear"){ pWear(id, fx); DOL.off = false; save(); renderCareer(); SFX.tap(); }
+        else if(k === "back"){ Object.assign(a, {on:true, c:a.pc.c, m:DOL.m, tc:a.pc.tc}); DOL.off = false; save(); renderCareer(); SFX.tap(); }
+        else if(k === "gems"){ SFX.tap(); closeModalNow(); showGemShop(); return; }
         renderDolap(el); }
-      else if(e.target.closest("[data-dm]")) DOL.ask = -1;
-    }, true); }
+    }, true);
   }
   const renderDolap0 = window.renderDolap;
-  window.renderDolap = function(el){ const r = renderDolap0.apply(this, arguments); try{ dolapEA(el); }catch(e){ console.error("elmas ayakkabı: dolap", e); } return r; };
+  window.renderDolap = function(el){ const r = renderDolap0.apply(this, arguments); try{ dolapEA(el); }catch(e){ console.error("elmas koleksiyonu: dolap", e); } return r; };
 
-  /* Vitrin: seçili model büyük ve canlı, altında koleksiyonun tamamı. Buradan alınır, giyilir ya da dolapta denenir. */
-  function showGemShoes(first){
+  /* Vitrin: dokuz tema. Üstte seçili temanın seçili parçası büyük ve canlı; altında parça seçimi (Takım, Ayakkabı, Bandana, Bileklik, Çorap).
+     Buradan alınır, takılır ya da dolapta denenir. "Takım" görünümünde oyuncu dört parçayı birden giyer; eksikler tek dokunuşla tamamlanır. */
+  function showGemShoes(first, part0){
     if(!S) return;
-    const ids = gemIds(); let sel = ids.includes(first) ? first : st() && st().on && ids.includes(st().m) ? st().m : ids[0], ask = -1, raf2 = 0;
-    const html = () => { const sh = SHOES[sel], T = TIERS[sh.tier || 1], o = owns(sel), w = worn(sel), can = (S.gems || 0) >= sh.gem;
-      return `<div class="ea-hero" style="--tc:${T.c}"><canvas class="ea-hc" width="560" height="330"></canvas><span class="ea-tier">${T.nm}</span>${o ? `<span class="ea-own">✓ ${L("Senin", "Owned")}</span>` : ""}</div>
-        <div class="ea-nm"><b>${sh.nm}</b><small>${sh.ds}</small></div>
-        <div class="ea-act">${w ? `<button class="btn grey" disabled>✓ ${L("GİYİLİ", "WEARING")}</button>` : o ? `<button class="btn primary" data-ea="wear">${L("GİY", "WEAR")}</button>`
-          : can ? `<button class="btn green ${ask === sel ? "ea-ask" : ""}" data-ea="buy">${ask === sel ? L("ONAYLA", "CONFIRM") : L("SATIN AL", "BUY")} · ${gemTx(sh.gem)}</button>`
-          : `<button class="btn primary" data-ea="gems">${L("ELMAS AL", "GET GEMS")} · ${gemTx(sh.gem)}</button>`}<button class="btn ghost" data-ea="try">${L("DOLAPTA DENE", "TRY IT ON")}</button></div>
-        <div class="ea-grid">${ids.map(i => { const s = SHOES[i]; return `<button class="${i === sel ? "on" : ""}" data-eas="${i}" style="--tc:${TIERS[s.tier || 1].c}"><img src="${shoeThumb(i)}" alt=""><b>${s.nm}</b><small class="${owns(i) ? "o" : ""}">${worn(i) ? L("Giyili", "Wearing") : owns(i) ? L("Senin", "Owned") : gemTx(s.gem)}</small></button>`; }).join("")}</div>`; };
-    showSheet(`<h3>${L("ELMAS KOLEKSİYONU", "GEM COLLECTION")}</h3><div class="m-sub">${L("Özel tasarım ayakkabılar · elmasın", "Special-design sneakers · your gems")}: <span id="eabal"></span></div><div id="eashoes"></div>`,
+    const ids = gemIds(); let sel = ids.includes(first) ? first : st() && st().on && ids.includes(st().m) ? st().m : ids[0], part = ALLP.includes(part0) || part0 === "set" ? part0 : "ayakkabi", ask = "", raf2 = 0;
+    const html = () => { const sh = SHOES[sel], fx = sh.fx, T = TIERS[sh.tier || 1], set = part === "set", sp = setPrice(fx), cnt = 4 - sp.n;
+      const o = set ? !sp.n : pOwns(part, fx), w = set ? ALLP.every(p => pWorn(p, fx)) : pWorn(part, fx), pr = set ? sp.pr : pPrice(part, fx), can = (S.gems || 0) >= pr, key = part + ":" + fx;
+      const btn = w ? `<button class="btn grey" disabled>✓ ${set ? L("TAKIM ÜSTÜNDE", "SET IS ON") : L("GİYİLİ", "WEARING")}</button>`
+        : o ? `<button class="btn primary" data-ea="wear">${set ? L("TAKIMI GİY", "WEAR THE SET") : part === "ayakkabi" ? L("GİY", "WEAR") : L("TAK", "WEAR")}</button>`
+        : can ? `<button class="btn green ${ask === key ? "ea-ask" : ""}" data-ea="buy">${ask === key ? L("ONAYLA", "CONFIRM") : set ? L("TAKIMI TAMAMLA", "COMPLETE THE SET") : L("SATIN AL", "BUY")} · ${gemTx(pr)}</button>`
+        : `<button class="btn primary" data-ea="gems">${L("ELMAS AL", "GET GEMS")} · ${gemTx(pr)}</button>`;
+      const ds = set ? (sp.n ? (sp.n >= 2 ? L(`Kalan ${sp.n} parça birlikte: ${fmtG(sp.sum)} yerine ${fmtG(sp.pr)} elmas (%15 indirim)`, `The ${sp.n} missing pieces together: ${fmtG(sp.pr)} gems instead of ${fmtG(sp.sum)} (15% off)`) : L("Son parça kaldı", "One piece to go")) : L("Takım tamam: dört parça da senin", "Set complete: all four pieces are yours"))
+        : part === "ayakkabi" ? sh.ds : L(KIT[fx].ds[0], KIT[fx].ds[1]);
+      return `<div class="ea-hero" style="--tc:${T.c}"><canvas class="ea-hc" width="560" height="330"></canvas><span class="ea-tier">${T.nm}</span>${o ? `<span class="ea-own">✓ ${set ? L("Takım tamam", "Set complete") : L("Senin", "Owned")}</span>` : set ? `<span class="ea-own n">${cnt}/4</span>` : ""}</div>
+        <div class="ea-parts">${["set"].concat(ALLP).map(p => `<button class="${p === part ? "on" : ""}" data-eap="${p}"><b>${p === "set" ? L("Takım", "Set") : PNM[p]()}</b><small class="${p === "set" ? (sp.n ? "" : "o") : pOwns(p, fx) ? "o" : ""}">${p === "set" ? `${cnt}/4` : pOwns(p, fx) ? "✓" : gemTx(pPrice(p, fx))}</small></button>`).join("")}</div>
+        <div class="ea-nm"><b>${set ? L(`${sh.nm} Takımı`, `${sh.nm} Set`) : pName(part, fx)}</b><small>${ds}</small></div>
+        <div class="ea-act ${set ? "one" : ""}">${btn}${set ? "" : `<button class="btn ghost" data-ea="try">${L("DOLAPTA DENE", "TRY IT ON")}</button>`}</div>
+        <div class="ea-grid">${ids.map(i => { const s = SHOES[i], n = 4 - setLeft(s.fx).length; return `<button class="${i === sel ? "on" : ""}" data-eas="${i}" style="--tc:${TIERS[s.tier || 1].c}"><img src="${shoeThumb(i)}" alt=""><b>${s.nm}</b><small class="${n === 4 ? "o" : ""}">${n ? `${n}/4 ${L("parça", "pieces")}` : gemTx(s.gem)}</small></button>`; }).join("")}</div>`; };
+    showSheet(`<h3>${L("ELMAS KOLEKSİYONU", "GEM COLLECTION")}</h3><div class="m-sub">${L("Dokuz takım: ayakkabı, bandana, bileklik, çorap · elmasın", "Nine sets: sneakers, headband, wristbands, socks · your gems")}: <span id="eabal"></span></div><div id="eashoes"></div>`,
       [{t:L("KAPAT", "CLOSE"), cls:"ghost"}], {cls:"dolap ea", top:`<span class="tag yellow">${L("VİTRİN", "SHOWCASE")}</span>`, onShow: box => {
         const el = box.querySelector("#eashoes"), bal = box.querySelector("#eabal");
         const draw = () => { el.innerHTML = emoH(html()); bal.innerHTML = emoH(gemTx(S.gems || 0)); cancelAnimationFrame(raf2);
-          const cv = el.querySelector(".ea-hc"), step = () => { if(!cv.isConnected) return; shoeArt(cv, sel); raf2 = requestAnimationFrame(step); }; step(); };
+          const cv = el.querySelector(".ea-hc"), fx = SHOES[sel].fx, step = () => { if(!cv.isConnected) return;
+            if(part === "ayakkabi") shoeArt(cv, sel); else if(part === "set") setArt(cv, fx); else artPiece(cv, part, fx, {zoom:0.86});
+            raf2 = requestAnimationFrame(step); }; step(); };
         draw();
-        el.addEventListener("click", e => { const b = e.target.closest("button"); if(!b || b.disabled) return;
-          if(b.dataset.eas != null){ sel = +b.dataset.eas; ask = -1; SFX.tap(); draw(); el.scrollIntoView({block:"start"}); return; }
-          const k = b.dataset.ea;
-          if(k === "buy"){ if(ask !== sel){ ask = sel; SFX.tap(); } else { ask = -1; if(!buyGemShoe(sel)) noGems(); } draw(); }
-          else if(k === "wear"){ Object.assign(st(), {on:true, m:sel}); save(); renderCareer(); SFX.tap(); draw(); }
-          else if(k === "try"){ SFX.tap(); closeModalNow(); openDolap("ayakkabi"); DOL.m = sel; DOL.g = "gem"; DOL.off = false; const d = document.getElementById("dolap"); if(d) renderDolap(d); }
+        el.addEventListener("click", e => { const b = e.target.closest("button"); if(!b || b.disabled) return; const fx = SHOES[sel].fx;
+          if(b.dataset.eas != null){ sel = +b.dataset.eas; ask = ""; SFX.tap(); draw(); el.scrollIntoView({block:"start"}); return; }
+          if(b.dataset.eap){ part = b.dataset.eap; ask = ""; SFX.tap(); draw(); return; }
+          const k = b.dataset.ea, key = part + ":" + fx;
+          if(k === "buy"){ if(ask !== key){ ask = key; SFX.tap(); } else { ask = ""; if(!(part === "set" ? buySet(fx) : pBuy(part, fx))) noGems(); } draw(); }
+          else if(k === "wear"){ (part === "set" ? ALLP : [part]).forEach(p => pWear(p, fx)); save(); renderCareer(); SFX.tap(); draw(); }
+          else if(k === "try"){ SFX.tap(); closeModalNow(); openDolap(part); DOL.g = "gem"; DOL.off = false; if(part === "ayakkabi") DOL.m = sel; else { DOL.c = "ea:" + fx; DOL.m = 0; }
+            const d = document.getElementById("dolap"); if(d) renderDolap(d); }
           else if(k === "gems"){ SFX.tap(); closeModalNow(); showGemShop(); } }); }});
   }
   window.showGemShoes = showGemShoes;
@@ -453,7 +726,8 @@
      Asıl yol gemShopHtml / gemShopClick'i sarmaktır (pencere ve Mağaza'daki Elmas sekmesi aynı içeriği kullanır).
      Bu fonksiyonlar yoksa satır, pencere her açıldığında DOM'a eklenir. Hiçbiri tutmazsa koleksiyona yine dolaptan ulaşılır. */
   const rowHtml = () => { const ids = gemIds(), n = ids.filter(owns).length, ic = `<img class="ea-gsi" src="${shoeThumb(ids[ids.length - 1])}" alt="">`,
-    t = L("Elmas Koleksiyonu", "Gem Collection"), sub = L(`${ids.length} özel tasarım ayakkabı · ${n}/${ids.length} senin`, `${ids.length} special-design sneakers · ${n}/${ids.length} owned`);
+    all = ids.length*4, got = ids.reduce((a, i) => a + 4 - setLeft(SHOES[i].fx).length, 0),
+    t = L("Elmas Koleksiyonu", "Gem Collection"), sub = L(`${ids.length} takım: ayakkabı, bandana, bileklik, çorap · ${got}/${all} senin`, `${ids.length} sets: sneakers, headband, wristbands, socks · ${got}/${all} owned`);
     return `<button class="gs-row" data-g="ea-shoes">${ic}<div><b>${t}</b><small>${sub}</small></div><em class="p">›</em></button>`; };
   const SHOE_ROW = /<button class="gs-row[^"]*" data-g="shoe">[\s\S]*?<\/button>/;
   if(typeof gemShopHtml === "function" && typeof gemShopClick === "function"){
