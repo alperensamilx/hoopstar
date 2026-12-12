@@ -629,13 +629,13 @@
     ch.classList.toggle("ea-gem", gem); ch.classList.toggle("y-sh", !gem);
     [...ch.querySelectorAll("button")].forEach(b => { const i = +b.dataset.dm, sh = i >= 0 ? SHOES[i] : null, col = !!(sh && sh.fx);   // koleksiyon: kendi çizimi olan modeller
       if(col !== gem){ b.remove(); return; }
-      if(!col) return;
+      if(!col){ if(sh && sh.gem && !owns(i) && DOL.m !== i) b.remove(); return; }   // 12 Ara 2026 (kullanıcı: "mağazadaki ayakkabılar sıradan olsun, parıldayanları çıkaralım"): elmaslı parlak modeller (Altın, Elmas, Efsane, Kristal) artık satılmaz; alan oyuncuda kalır
       const ic = b.querySelector("i"), em = b.querySelector("em"), T = TIERS[sh.tier || 1];
       if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url(${shoeThumb(i)})`; }
       if(em) em.textContent = T.nm; else b.insertAdjacentHTML("beforeend", `<em>${T.nm}</em>`);
       b.style.setProperty("--tc", T.c); });
-    if(!gem) return;
     const sub = el.querySelector(".m-sub");
+    if(!gem){ if(sub) sub.textContent = L("Üst modeller daha çok taraftar getirir. Özel tasarımlar Elmas Koleksiyonu'nda.", "Higher models bring more fans. Special designs are in the Gem Collection."); return; }
     if(sub) sub.textContent = L("Özel tasarımlar: Efsane kadar taraftar getirir (+%14), beceri vermez.", "Special designs: same fans as Legend (+14%), no skill boost.");
     strip(ch);
     const act = el.querySelector(".dol-act"), buy = el.querySelector('[data-dact="buy"]');
@@ -722,7 +722,7 @@
   }
   window.showGemShoes = showGemShoes;
 
-  /* Elmas Mağazası: "Parlak ayakkabılar" satırının altına "Elmas Koleksiyonu" satırı eklenir; dokununca vitrin açılır.
+  /* Elmas Mağazası: "Parlak ayakkabılar" satırının yerine "Elmas Koleksiyonu" satırı geçer (parlak modeller artık satılmıyor); dokununca vitrin açılır.
      Asıl yol gemShopHtml / gemShopClick'i sarmaktır (pencere ve Mağaza'daki Elmas sekmesi aynı içeriği kullanır).
      Bu fonksiyonlar yoksa satır, pencere her açıldığında DOM'a eklenir. Hiçbiri tutmazsa koleksiyona yine dolaptan ulaşılır. */
   const rowHtml = () => { const ids = gemIds(), n = ids.filter(owns).length, ic = `<img class="ea-gsi" src="${shoeThumb(ids[ids.length - 1])}" alt="">`,
@@ -732,13 +732,13 @@
   const SHOE_ROW = /<button class="gs-row[^"]*" data-g="shoe">[\s\S]*?<\/button>/;
   if(typeof gemShopHtml === "function" && typeof gemShopClick === "function"){
     const html0 = window.gemShopHtml, click0 = window.gemShopClick;
-    window.gemShopHtml = function(){ const h = html0.apply(this, arguments); try{ return SHOE_ROW.test(h) ? h.replace(SHOE_ROW, m => m + rowHtml()) : h; }catch(e){ console.error("elmas ayakkabı: mağaza", e); return h; } };
+    window.gemShopHtml = function(){ const h = html0.apply(this, arguments); try{ return SHOE_ROW.test(h) ? h.replace(SHOE_ROW, () => rowHtml()) : h; }catch(e){ console.error("elmas ayakkabı: mağaza", e); return h; } };
     window.gemShopClick = function(e, re, inSheet){ const b = e.target.closest("[data-g]");
       if(b && b.dataset.g === "ea-shoes"){ SFX.tap(); if(inSheet) closeModalNow(); showGemShoes(); return; }
       return click0.apply(this, arguments); };
   } else {
     const addRow = () => { document.querySelectorAll('[data-g="shoe"]').forEach(r => { if(r.nextElementSibling && r.nextElementSibling.dataset.g === "ea-shoes") return;
-      r.insertAdjacentHTML("afterend", emoH(rowHtml())); r.nextElementSibling.addEventListener("click", e => { e.stopPropagation(); SFX.tap(); if(e.currentTarget.closest("#modal")) closeModalNow(); showGemShoes(); }); }); };
+      r.style.display = "none"; r.insertAdjacentHTML("afterend", emoH(rowHtml())); r.nextElementSibling.addEventListener("click", e => { e.stopPropagation(); SFX.tap(); if(e.currentTarget.closest("#modal")) closeModalNow(); showGemShoes(); }); }); };
     ["nextModal", "showGemShopRe", "renderShop"].forEach(name => { const f = window[name]; if(typeof f !== "function") return;
       window[name] = function(){ const r = f.apply(this, arguments); try{ addRow(); }catch(e){ console.error("elmas ayakkabı: mağaza", e); } return r; }; });
   }
