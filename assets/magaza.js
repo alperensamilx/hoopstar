@@ -550,7 +550,7 @@
     const one = T("1 ADET", "SINGLE"), four = T("4'LÜ", "4-PACK"), ten = T("10'LU", "10-PACK");
     const off = e4 ? Math.round((1 - priceOf(e4)/(4*priceOf(e1)))*100) : 0, offS = s4 ? Math.round((1 - s4.gem/(4*s1.gem))*100) : 0, offT = s10 ? Math.round((1 - s10.gem/(10*s1.gem))*100) : 0;
     const b = (it, t, tag) => it ? `<div class="mz-db">${tag > 0 ? `<em>−%${tag}</em>` : ""}${act(it, state(it), lab(t))}</div>` : "";
-    const col = (k, nm, eff, n, btns) => `<div class="mz-dr ${k}"><div class="mz-dh"><div class="mz-can"><canvas data-can="${k}" width="200" height="230"></canvas>${n ? `<i>×${n}</i>` : ""}</div><div><b>${nm}</b><p>${eff}</p></div></div>${btns}</div>`;
+    const col = (k, nm, eff, n, btns) => `<div class="mz-dr ${k}"><div class="mz-dh"><div class="mz-can"><canvas data-can="${k}" width="200" height="230"></canvas>${n ? `<i>×${n}</i>` : ""}</div><div><b>${nm}</b><p>${eff}</p></div></div><div class="mz-opts">${btns}</div></div>`;
     return `<section class="mz-cool"><header><b>${T("İÇECEK DOLABI", "DRINK FRIDGE")}</b><span>${T(`Çantanda <b>${nE}</b> enerji · <b>${nS}</b> süper`, `Bag: <b>${nE}</b> energy · <b>${nS}</b> super`)}</span></header>
       <div class="mz-drs">${col("ene", T("Enerji İçeceği", "Energy Drink"), T(`+${DRINK_E} enerji · gün harcamaz`, `+${DRINK_E} energy · no day used`), nE, b(e1, one) + b(e4, four, off) + b(e4g, four))}
       ${col("sup", T("Süper İçecek", "Super Drink"), T("Enerji tam dolar · +5 moral", "Full energy · +5 morale"), nS, b(s1, one) + b(s4, four, offS) + b(s10, ten, offT))}</div></section>`;

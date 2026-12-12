@@ -408,8 +408,66 @@
 
   /* ---------- 10) BAĞLAMA ---------- */
   const wrap = (name, after) => { const f = window[name]; if(typeof f !== "function") return; window[name] = function(){ const r0 = f.apply(this, arguments); try{ after.apply(this, arguments); }catch(err){ console.error("[arayuz] " + name, err); } return r0; }; };
+
+  /* ---------- 12 Ara 2026 (kullanıcı: "içecek dolabını tekrar yapalım, sütunlar yan yana; elmas sekmesini yeniden yapalım; aksesuarda ilk iki yer beyaz;
+     lükste ve hayatımda üstteki gri yerler beyaz; yaşamda ilişkilere kadar olan yukarıyı tekrar yapalım"): köşeli beyaz paneller ---------- */
+  const R = "#career.az-rt ";
+  const css2 = `
+  /* içecek dolabı: her içecek bir şerit, üç seçenek yan yana */
+  ${R}.mz-drs{grid-template-columns:1fr;gap:7px}
+  ${R}.mz-dr{padding:7px 8px 9px}
+  ${R}.mz-dh{min-height:0;align-items:center;gap:8px;margin-bottom:2px}
+  ${R}.mz-dh b{font-size:15px} ${R}.mz-dh p{font-size:11.5px;margin-top:2px}
+  ${R}.mz-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  ${R}.mz-opts .mz-db{margin-top:6px}
+  ${R}.mz-opts .mz-db .btn{flex-direction:column;justify-content:center;gap:0;padding:1px 0 2px;font-size:15px;line-height:1.15}
+  ${R}.mz-opts .mz-db .btn>span{font-size:10.5px;letter-spacing:.5px}
+  /* aksesuar: sandıklar ve tarzın */
+  ${R}.cz-panel.rt{border-image-source:url(assets/ui/pn-white.png);color:var(--ink)}
+  ${R}.cz-panel.rt h3{color:var(--ink)} ${R}.cz-panel.rt>p{color:var(--ink2)}
+  ${R}.cz-panel.rt .cz-c{background:#e9eefc;color:var(--ink);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 75%,#1b2550)}
+  ${R}.cz-panel.rt .cz-c span{background:#1b2550;color:#fff;border-radius:5px} ${R}.cz-panel.rt .cz-c.wait span{background:#c9d1ea;color:#5a648c}
+  ${R}.cz-panel.rt .cz-c.free span{color:#06321f;background:linear-gradient(180deg,#2ee59d,#0f9f63)}
+  ${R}.mz-style{border-image-source:url(assets/ui/pn-white.png)!important;color:var(--ink)}
+  ${R}.mz-style small{color:var(--ink2)} ${R}.mz-style>div>b{color:#c47a00;text-shadow:none} ${R}.mz-style>div>b span{color:var(--ink)} ${R}.mz-style p{color:var(--ink2)}
+  /* lüks ve yaşam: özet karoları ve bölüm seçici */
+  ${R}.mz-sum div,${R}.yz-week div{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:8px 8px 12px;border-image:url(assets/ui/pn-white.png) 40 40 56 fill/8px 8px 12px stretch;color:var(--ink);padding:1px 0 0}
+  ${R}.mz-sum small,${R}.yz-week small{color:var(--ink2)}
+  ${R}.mz-sum b,${R}.yz-week b.zero{color:var(--ink)} ${R}.mz-sum b.pos,${R}.yz-week b{color:#0c8a55} ${R}.mz-sum b.neg,${R}.yz-week b.neg{color:#c8452c}
+  ${R}.mz-seg{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:8px 8px 12px;border-image:url(assets/ui/pn-white.png) 40 40 56 fill/8px 8px 12px stretch;color:var(--ink);padding:0}
+  ${R}.mz-seg button{color:var(--ink2);border-radius:4px!important} ${R}.mz-seg button.on{color:#3a2600}
+  /* yaşam: üst sahne */
+  ${R}.yz-hero{border-image-source:url(assets/ui/pn-white.png)!important;color:var(--ink)}
+  ${R}.yz-hero>img.yz-sc,${R}.yz-hero>canvas{border-radius:6px!important;box-shadow:0 0 0 2px #1b2550}
+  ${R}.yz-cap{color:var(--ink);padding:10px 2px 0} ${R}.yz-cap b{text-shadow:none;color:var(--ink)} ${R}.yz-cap small{color:var(--ink2)}
+  ${R}.yz-cap span{border-radius:4px!important;box-shadow:0 2px 0 #a86a0a}
+  /* elmas sekmesi */
+  ${R}.gs-tab .gs-bal{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-white.png) 40 40 56 fill/12px 12px 17px stretch;color:var(--ink);justify-content:flex-start;gap:10px;margin:0 0 4px;padding:2px 6px;font-size:32px;color:var(--ink)}
+  ${R}.gs-tab .gs-bal img{width:46px;height:46px}
+  ${R}.gs-tab .gs-bal::after{content:"ELMASIN";margin-left:auto;font:800 11px/1 var(--ui);letter-spacing:1px;color:var(--ink2)}
+  ${R}.gs-tab .gs-h{display:inline-block;margin:14px 0 8px;padding:3px 10px 4px;background:#3355d8;color:#fff;border-radius:4px;box-shadow:0 2px 0 #1c2f8a,inset 0 0 0 2px rgba(255,255,255,.35);letter-spacing:1px}
+  ${R}.gs-tab .gs-row{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-white.png) 40 40 56 fill/12px 12px 17px stretch;color:var(--ink);padding:0 2px;margin:0 0 7px;gap:10px}
+  ${R}.gs-tab .gs-row b{color:var(--ink)} ${R}.gs-tab .gs-row small{color:var(--ink2)}
+  ${R}.gs-tab .gs-row em{border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.28);padding:7px 11px}
+  ${R}.gs-tab .gs-row em.p{background:linear-gradient(180deg,#ffd95e,#f0a400)} ${R}.gs-tab .gs-row em.g{background:linear-gradient(180deg,#b5f6ff,#5fd6f0)}
+  ${R}.gs-tab .gs-row .gs-x{border-radius:4px}
+  ${R}.gz-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:2px}
+  ${R}.gz-grid .gs-row{flex-direction:column;text-align:center;margin:0;gap:4px;padding:2px 0 0}
+  ${R}.gz-grid .gs-row>img{width:52px;height:52px}
+  ${R}.gz-grid .gs-row b{font-size:17px} ${R}.gz-grid .gs-row small{font-size:11px;min-height:28px}
+  ${R}.gz-grid .gs-row em{align-self:stretch;justify-content:center;margin-top:4px}
+  ${R}.gz-grid .gs-row:last-child:nth-child(odd){grid-column:1/-1;flex-direction:row;text-align:left;gap:10px;padding:0 2px}
+  ${R}.gz-grid .gs-row:last-child:nth-child(odd) small{min-height:0} ${R}.gz-grid .gs-row:last-child:nth-child(odd) em{align-self:center;margin-top:0}
+  `;
+  document.head.insertAdjacentHTML("beforeend", `<style id="azCss2">${css2}</style>`);
+  function paintGem(){   // elmas sekmesi: paketler ikişerli ızgarada
+    const t = document.querySelector("#vShop .gs-tab"); if(!t || !RETRO || t.querySelector(".gz-grid")) return;
+    let g = null; [...t.children].forEach(el => { const pk = el.classList.contains("gs-row") && /^buy:/.test(el.dataset.g || "");
+      if(pk){ if(!g){ g = document.createElement("div"); g.className = "gz-grid"; t.insertBefore(g, el); } g.appendChild(el); } else g = null; });
+  }
+
   wrap("renderTrain", paintTrain);
-  wrap("renderShop", () => { skin(); paintAcc(); });
+  wrap("renderShop", () => { skin(); paintAcc(); paintGem(); });
   wrap("renderCareer", skin);
   wrap("setTab", skin);
   wrap("renderDolap", dolapTag);
