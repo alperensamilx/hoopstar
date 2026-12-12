@@ -14,6 +14,9 @@
   "use strict";
   if(!window.MZ || !MZ.kit || window.AZ) return;
   const K = MZ.kit, {lg, rg, U, p, c, e, r, ln, an, at, tw, star5} = K;
+  /* Görünüm: "retro" = oyunun köşeli panelleri kalır, yalnızca çizimler yenidir (kullanıcı: "o köşeli retro hali kalsaydı, sadece çizimleri geliştirseydik").
+     Deneme için localStorage.az_stil = "retro" | "cam"; anahtar yoksa STIL geçerlidir. */
+  const STIL = "retro", RETRO = (() => { try{ return (localStorage.getItem("az_stil") || STIL) === "retro"; }catch(_){ return STIL === "retro"; } })();
   const T = (tr, en) => Lg(tr, en), $id = id => document.getElementById(id);
   const IC = {}, url = (k, vb, fn) => IC[k] || (IC[k] = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}"><defs>${K.DEFS}</defs>${fn()}</svg>`));
   const BL = 'filter="url(#b)"', BL1 = 'filter="url(#b1)"';
@@ -183,6 +186,43 @@
   .at-r small{display:block;margin-top:2px;font-size:10.5px;line-height:1.2;color:#a9b6ea;font-weight:600}
   .at-r.wide{grid-column:1/-1}
 
+  #career.az-rt .wal img,#career.az-rt .wal.gem img{width:34px;height:34px;left:-20px;margin-top:-19px}
+  #career.az-rt .iconbtn img{width:22px;height:22px}
+  #career.az-rt .nav .nv-ic img{width:34px;height:34px;filter:saturate(.85) brightness(.95)}
+  #career.az-rt .nav>button.on .nv-ic img{width:36px;height:36px}
+  #career.az-rt .orb img{width:48px;height:48px}
+  #career.az-rt #vShop .stab img.mz-tab{width:40px;height:30px}
+  .at.rt .at-hero{border-radius:0;background:none;box-shadow:none;padding:2px 4px 4px}
+  .at.rt .at-day{border-radius:5px} .at.rt .at-day.done{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 3px 0 #06603a}
+  .at.rt .at-sec{text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .at.rt .at-card{border-radius:0;overflow:visible;background:none;box-shadow:none;color:var(--ink);padding:0 0 2px}
+  .at.rt .at-st{border-radius:8px;height:92px;box-shadow:inset 0 0 0 2px #1b2550}
+  .at.rt .at-st img{border-radius:8px}
+  .at.rt .at-lv,.at.rt .at-go,.at.rt .at-mul{border-radius:5px;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+  .at.rt .at-card>b{margin:8px 2px 0;color:var(--ink)} .at.rt .at-card>small{margin:2px 2px 0;color:var(--ink2)}
+  .at.rt .at-bar{margin:7px 2px 0;border-radius:2px;height:8px;background:rgba(27,37,80,.16);box-shadow:inset 0 0 0 1.5px rgba(27,37,80,.35)} .at.rt .at-bar i{border-radius:0}
+  .at.rt .at-ft{margin:8px 2px 0;color:#b85c00}
+  .at.rt .at-free{border-radius:0;box-shadow:none;background:none;padding:2px 6px 4px 2px}
+  .at.rt .at-free img{border-radius:6px}
+  .at.rt .at-free.pn{border-image-source:url(assets/ui/pn-orange.png)}
+  .at.rt .at-r{border-radius:0;background:none;box-shadow:none;color:var(--ink);padding:0 2px 2px 0}
+  .at.rt .at-r small{color:var(--ink2)} .at.rt .at-r .ic{border-radius:6px;box-shadow:inset 0 0 0 2px #1b2550}
+  /* 12 Ara 2026 (kullanıcı: "köşeli retroya geç, kalanları da çevir"): mağaza, Yaşam ve sandık ekranındaki yuvarlak cam kutular oyunun köşeli panellerine döner */
+  #career.az-rt [class^="mz-"],#career.az-rt [class*=" mz-"],#career.az-rt [class^="yz-"],#career.az-rt [class*=" yz-"]{border-radius:5px!important}
+  #career.az-rt .mz-stage,#career.az-rt .yz-sc,#career.az-rt .yz-old img,#career.az-rt .mz-style canvas{border-radius:7px!important}
+  #career.az-rt .mz-style{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 2px}
+  #career.az-rt .mz-ea{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-royal.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 4px}
+  #career.az-rt .mz-cool{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-blue.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 0 2px}
+  #career.az-rt .mz-cool::before{display:none}
+  #career.az-rt .mz-col{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 0 2px}
+  #career.az-rt .yz-hero{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/12px 12px 17px stretch;overflow:visible}
+  #career.az-rt .yz-hero::after{display:none}
+  #career.az-rt .yz-cap{background:none;padding:8px 4px 0}
+  #career.az-rt .yz-tile{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-royal.png) 40 40 56 fill/12px 12px 17px stretch;padding:0 4px 0 0}
+  #azChest.rt .cz-item{border-radius:0!important;background:none;box-shadow:none;border-style:solid;border-color:transparent;border-width:12px 12px 17px;border-image:url(assets/ui/pn-navy.png) 40 40 56 fill/12px 12px 17px stretch;box-shadow:0 0 34px color-mix(in srgb,var(--rc) 60%,transparent);padding:0 2px}
+  #azChest.rt .cz-item .im,#azChest.rt .cz-item .rr,#azChest.rt .cz-odds div{border-radius:5px}
+  #azChest.rt .cz-btns button{border-radius:6px}
+  .cz-panel.rt{border-radius:0;background:none;box-shadow:none;padding:2px 2px 2px} .cz-panel.rt .cz-c{border-radius:6px}
   .cz-panel{border-radius:20px;padding:12px 10px 10px;margin-bottom:12px;color:#fff;font-family:var(--ui);background:radial-gradient(110% 80% at 50% 0%,rgba(255,200,61,.22),rgba(255,200,61,0) 65%),linear-gradient(160deg,#241a62,#10143f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14),0 5px 0 #070b24}
   .cz-panel h3{margin:0 4px;font-family:var(--display);font-style:italic;font-weight:800;font-size:22px;letter-spacing:.8px;line-height:1}
   .cz-panel>p{margin:3px 4px 9px;font-size:11.5px;line-height:1.3;color:#c6d0fa;font-weight:600}
@@ -233,7 +273,7 @@
   /* ---------- 6) ÜST ÇUBUK, ALT MENÜ, SEKME ŞERİDİ ---------- */
   const SWAP = [["em/coin.png", "coin"], ["em/gem.png", "gem"], ["em/megaphone.png", "fans"], ["ic/gear.png", "gear"], ["em/stadium.png", "career"], ["em/store.png", "shop"], ["em/house-garden.png", "life"], ["em/ball.png", "ball"]];
   function skin(){
-    const cr = $id("career"); if(!cr) return; cr.classList.add("az");
+    const cr = $id("career"); if(!cr) return; cr.classList.toggle("az", !RETRO); cr.classList.toggle("az-rt", RETRO);
     cr.querySelectorAll(".topbar img, .nav img").forEach(i => { const s = i.getAttribute("src") || ""; const m = SWAP.find(([f]) => s.endsWith(f)); if(m) i.src = icon(m[1]); });
     document.querySelectorAll("#vShop .stabs .stab").forEach(b => { const i = b.querySelector("img"); if(i && TB[b.dataset.stab]){ const u = tab(b.dataset.stab); if(i.src !== u) i.src = u; i.classList.add("mz-tab"); } });
   }
@@ -251,17 +291,18 @@
     const days = [0, 1, 2].map(i => { const done = i < used, ad = i === 2 && !done && typeof adsOn === "function" && adsOn() && !S.adDay && !(typeof noAds === "function" && noAds()), now = i === used && !ad;
       return `<div class="at-day ${done ? "done" : ad ? "ad" : now ? "now" : ""}">${T("GÜN", "DAY")} ${i + 1}<b>${done ? "✓" : ad ? "📺" : now ? T("SIRADA", "NEXT") : "·"}</b></div>`; }).join("");
     const cards = sk.map(({k, dis}) => { const lv = Math.floor(S.skills[k]), m = trainMult(k), g = fmt1(trainGain(k, 1));
-      return `<button class="at-card" data-train="${k}" style="--c:${SKC[k] || "#5a8cff"}" ${dis ? "disabled" : ""}><div class="at-st"><img src="${tr(k)}" alt=""><span class="at-lv">${lv}</span>${m > 1 ? `<span class="at-mul">+%${Math.round((m - 1)*100)}</span>` : ""}</div>
+      return `<button class="at-card ${RETRO ? "pn white" : ""}" data-train="${k}" style="--c:${SKC[k] || "#5a8cff"}" ${dis ? "disabled" : ""}><div class="at-st"><img src="${tr(k)}" alt=""><span class="at-lv">${lv}</span>${m > 1 ? `<span class="at-mul">+%${Math.round((m - 1)*100)}</span>` : ""}</div>
         <b>${SKILLS[k].nm}</b><small>${SK_SHORT[k]()}</small><div class="at-bar"><i style="width:${Math.min(100, S.skills[k])}%"></i></div>
         <div class="at-ft"><span>+${g} · −${cost} ${im("bolt")}</span><span class="at-go">${T("ÇALIŞ", "TRAIN")}</span></div></button>`; }).join("");
     const RIC = {rest:`<img src="${tr("rest")}" alt="">`};
-    const recs = rec.map((x, i) => `<button class="at-r ${rec.length % 2 && i === rec.length - 1 ? "wide" : ""}" data-${x.a}="${x.val}" ${x.dis ? "disabled" : ""}><span class="ic">${RIC[x.a] || x.ic}${x.n ? `<em>${x.n}</em>` : ""}</span><div><b>${x.t}</b><small>${x.s}</small></div></button>`).join("");
-    v.innerHTML = `<div class="at">
-      <section class="at-hero"><div class="at-top"><div class="at-ring"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="43" cy="43" r="36" fill="none" stroke="${ecol}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*en/100).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${en}</b><small>${T("ENERJİ", "ENERGY")}</small></div></div>
+    const recs = rec.map((x, i) => `<button class="at-r ${RETRO ? "pn white" : ""} ${rec.length % 2 && i === rec.length - 1 ? "wide" : ""}" data-${x.a}="${x.val}" ${x.dis ? "disabled" : ""}><span class="ic">${RIC[x.a] || x.ic}${x.n ? `<em>${x.n}</em>` : ""}</span><div><b>${x.t}</b><small>${x.s}</small></div></button>`).join("");
+    const PN = RETRO ? "pn" : "", PW = RETRO ? "pn white" : "";
+    v.innerHTML = `<div class="at ${RETRO ? "rt" : ""}">
+      <section class="at-hero ${PN}"><div class="at-top"><div class="at-ring"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="9"/><circle cx="43" cy="43" r="36" fill="none" stroke="${ecol}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*en/100).toFixed(1)} ${C.toFixed(1)}"/></svg><div><b>${en}</b><small>${T("ENERJİ", "ENERGY")}</small></div></div>
         <div class="at-h"><h3>${T("ANTRENMAN", "TRAINING")}</h3><p>${why}</p></div></div><div class="at-days">${days}</div>${bonus ? bonus.outerHTML : ""}</section>
       <div class="at-sec">${T("BECERİLER", "SKILLS")}<small>${T("3/3 yaparsan en çok gelişirsin", "go 3/3 for the biggest gain")}</small></div>
       <div class="at-grid">${cards}</div>
-      ${fc ? `<button class="at-free" data-act="free"><img src="${tr("free")}" alt=""><div><b>${T("SERBEST ÇALIŞMA", "FREE PRACTICE")}</b><small>${T("Saha, saat ve havayı seç · enerji harcamaz", "Pick court, time and weather · no energy")}</small></div><i>›</i></button>` : ""}
+      ${fc ? `<button class="at-free ${RETRO ? "pn orange-rt" : ""}" data-act="free"><img src="${tr("free")}" alt=""><div><b>${T("SERBEST ÇALIŞMA", "FREE PRACTICE")}</b><small>${T("Saha, saat ve havayı seç · enerji harcamaz", "Pick court, time and weather · no energy")}</small></div><i>›</i></button>` : ""}
       ${recs ? `<div class="at-sec">${T("TOPARLAN", "RECOVER")}</div><div class="at-rec">${recs}</div>` : ""}</div>`;
     if(typeof emoSweep === "function") emoSweep(v);
   }
@@ -300,13 +341,13 @@
   const priceTx = k => CH[k].free ? (freeReady() ? T("ÜCRETSİZ", "FREE") : T("Haftaya", "Next week")) : gemTx(CH[k].gem);
   const canOpen = k => CH[k].free ? freeReady() : (S.gems || 0) >= CH[k].gem;
   function panel(){
-    return `<section class="cz-panel"><h3>${T("SANDIKLAR", "CHESTS")}</h3><p>${T("İçinden aksesuar çıkar: sıradandan eşsize. Sokak Sandığı her hafta ücretsiz.", "Accessories inside, from common to ultra. The Street Chest is free every week.")}</p>
+    return `<section class="cz-panel ${RETRO ? "pn rt" : ""}"><h3>${T("SANDIKLAR", "CHESTS")}</h3><p>${T("İçinden aksesuar çıkar: sıradandan eşsize. Sokak Sandığı her hafta ücretsiz.", "Accessories inside, from common to ultra. The Street Chest is free every week.")}</p>
       <div class="cz-row">${Object.keys(CH).map(k => `<button class="cz-c ${CH[k].free ? (freeReady() ? "free" : "wait") : ""}" data-cz="${k}" style="--c:${CH[k].col}"><img src="${chest(k, 0)}" alt=""><b>${CH[k].nm}</b><span>${priceTx(k)}</span></button>`).join("")}</div></section>`;
   }
   function openChest(kind){
     let st = "ask", res = null; const C0 = CH[kind];
     const old = $id("azChest"); if(old) old.remove();
-    const el = document.createElement("div"); el.id = "azChest"; el.style.setProperty("--c", C0.col); document.body.appendChild(el);
+    const el = document.createElement("div"); el.id = "azChest"; if(RETRO) el.className = "rt"; el.style.setProperty("--c", C0.col); document.body.appendChild(el);
     const odds = () => `<div class="cz-odds">${RAR.map((R, i) => `<div style="--rc:${R.c}" class="${C0.odds[i] ? "" : "z"}">${R.nm}<b>%${String(C0.odds[i]).replace(".", T(",", "."))}</b></div>`).join("")}</div>`;
     const draw = () => {
       if(st === "ask" || st === "shake"){ const can = canOpen(kind);
