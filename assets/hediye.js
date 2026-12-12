@@ -2,7 +2,7 @@
    Kayıt cihazda durduğu için dışarıdan verilemez: adresin sonuna ?hediye=KOD yazılınca o cihazdaki kayda bir kez uygulanır. */
 (() => {
   "use strict";
-  const CODES = { "K7M3Q9XA": { money: 3000000, gems: 1000000 } };
+  const CODES = {};   // 12 Ara 2026 (kullanıcı: "web linklerini kapatalım"): eski hediye kodu kapatıldı
   const MSG = "nsb_hediye_msg", say = t => { try { sessionStorage.setItem(MSG, t); } catch(e){} };
   const show = () => { let t = null; try { t = sessionStorage.getItem(MSG); sessionStorage.removeItem(MSG); } catch(e){} if(!t) return;
     const d = document.createElement("div"); d.textContent = t;
@@ -11,10 +11,10 @@
   show();
   /* 12 Ara 2026 (kullanıcı: "girişte seçmelerin olmadığı ve 3m elmas 3m altın olan bir link atar mısın test için"): deneme modu.
      ?test=KOD bir kez açılınca o cihazda kalıcı olur (?test=kapat ile kapanır): yeni kariyerde seçmeler atlanır, altın ve elmas 3.000.000'un altına düşmez. */
-  const TKEY = "nsb_test", TCODE = "T3ST9KQ2", q0 = new URLSearchParams(location.search), tq = q0.get("test");
-  if(tq){ try { if(tq === TCODE){ localStorage.setItem(TKEY, "1"); say("Deneme modu açık: seçmeler yok, 3.000.000 altın ve elmas."); } else { localStorage.removeItem(TKEY); say("Deneme modu kapandı."); } } catch(e){}
+  const TKEY = "nsb_test", TCODE = "ZQFR33UQX5", q0 = new URLSearchParams(location.search), tq = q0.get("test");
+  if(tq){ try { if(tq === TCODE){ localStorage.setItem(TKEY, TCODE); say("Deneme modu açık: seçmeler yok, 3.000.000 altın ve elmas."); } else { localStorage.removeItem(TKEY); say("Deneme modu kapandı."); } } catch(e){}
     q0.delete("test"); const s0 = q0.toString(); location.replace(location.pathname + (s0 ? "?" + s0 : "")); return; }
-  let TEST = false; try { TEST = localStorage.getItem(TKEY) === "1"; } catch(e){}
+  let TEST = false; try { TEST = localStorage.getItem(TKEY) === TCODE; } catch(e){}
   if(TEST){ const N = 3000000, top = () => { if(typeof S !== "undefined" && S){ S.money = Math.max(S.money || 0, N); S.gems = Math.max(S.gems || 0, N); } };
     const eh = window.enterHub; if(typeof eh === "function") window.enterHub = function(){ top(); return eh.apply(this, arguments); };
     window.tryIntro = function(){ if(typeof S === "undefined" || !S) return; S.tryWait = 0; S.tutAsked = 1; S.help = S.help || {}; ["shot", "three", "drive", "alley", "block"].forEach(k => { S.help[k] = Math.max(1, S.help[k] || 0); });
