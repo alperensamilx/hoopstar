@@ -14,9 +14,11 @@
   const g = CODES[code], KEY = "potaYildizi_v1", FLAG = "nsb_hediye_" + code;
   try {
     if(!g) return clean();
-    if(localStorage.getItem(FLAG)){ say("Bu hediye bu cihazda zaten alındı."); return clean(); }
+    /* 12 Ara 2026 (kullanıcı: "elmas ve altın yüklenmemiş hâlâ web'e"): hediye bir kez alındıktan sonra yeni kariyer başlatılınca bağlantı "zaten alındı" deyip
+       hiçbir şey vermiyordu. Hediye bakiyeyi yalnızca tavana tamamladığı için (üstüne eklemez) tekrar kullanılabilir; "zaten alındı" engeli kalktı. */
     const raw = localStorage.getItem(KEY); if(!raw){ say("Önce bir kariyer başlat, sonra bu bağlantıyı yeniden aç."); return clean(); }
-    const s = JSON.parse(raw); s.money = Math.max(s.money || 0, g.money); s.gems = Math.max(s.gems || 0, g.gems);
+    const s = JSON.parse(raw); if((s.money || 0) >= g.money && (s.gems || 0) >= g.gems){ say("Altının ve elmasın zaten dolu."); return clean(); }
+    s.money = Math.max(s.money || 0, g.money); s.gems = Math.max(s.gems || 0, g.gems);
     localStorage.setItem(KEY, JSON.stringify(s)); localStorage.setItem(FLAG, "1");
     say("Hediye eklendi: 3.000.000 altın ve 1.000.000 elmas."); clean();
   } catch(e){ say("Hediye eklenemedi."); show(); }
