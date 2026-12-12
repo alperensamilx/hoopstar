@@ -479,6 +479,11 @@
   .mz-sum b{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font:800 19px/1 var(--display,var(--ui));color:#fff}
   .mz-sum b.pos{color:#7df0bd}.mz-sum b.neg{color:#ffb199}
   .mz-sum b img{width:15px;height:15px}
+  #vShop .stabs.mz-t3{grid-template-columns:repeat(3,1fr)}
+  .mz-own{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding:8px 9px;border-radius:12px;background:rgba(6,12,40,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.09)}
+  .mz-own>small{flex:0 0 100%;font:800 10.5px/1 var(--ui);letter-spacing:.6px;text-transform:uppercase;color:#aebcf2}
+  .mz-own>span{display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:10px;background:rgba(45,226,230,.1);box-shadow:inset 0 0 0 1.5px rgba(45,226,230,.45)}
+  .mz-own>span>img:first-child{width:30px;height:22px;object-fit:contain}.mz-own>span>b{font:800 11.5px/1 var(--ui);color:#fff}.mz-own .ck{width:13px;height:13px}
   .mz-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:10px;padding:3px;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1)}
   .mz-seg button{border:0;border-radius:11px;padding:8px 2px 7px;background:none;color:#b9c3ee;font:800 12.5px/1 var(--ui);letter-spacing:.4px;text-transform:uppercase;cursor:pointer}
   .mz-seg button.on{background:linear-gradient(180deg,#ffd95e,#f0a400);color:#3a2600;box-shadow:0 2px 0 #a86a0a}
@@ -613,7 +618,8 @@
   /* ---------- sekmeler ---------- */
   function perf(){
     return hint(T("Enerji, antrenman ve sağlık: maça hazır çık.", "Energy, training and health: be ready for game day.")) + cooler()
-      + PERF.map(([t, ids]) => sec(t()) + grid(ids, "t-perf")).join("");
+      + PERF.map(([t, ids]) => { const own = ids.filter(id => { const it = item(id); return it && state(it).owned; }), rest = ids.filter(id => !own.includes(id));
+          return sec(t()) + (rest.length ? grid(rest, "t-perf") : "") + (own.length ? `<div class="mz-own"><small>${T("Sahip oldukların", "You own")}</small>${own.map(id => `<span>${artImg(id)}<b>${item(id).nm}</b><img class="ck" src="assets/ui/check-on.png" alt=""></span>`).join("")}</div>` : ""); }).join("");
   }
   function ladder(title, ids){
     const its = ids.map(item).filter(Boolean); if(!its.length) return "";
@@ -675,15 +681,24 @@
   }
 
   /* ---------- boyama ---------- */
-  function tabIcons(v){ v.querySelectorAll(".stabs .stab").forEach(b => { const k = b.dataset.stab, i = b.querySelector("img"); if(T_ART[k] && i){ i.src = tabUrl(k); i.classList.add("mz-tab"); } }); }
+  /* 12 Ara 2026 (kullanıcı: "mağaza ve yaşamda neyin nerede olduğu ergonomik değil"; onaylanan yeni yerleşim): Mağaza üç sekme (Performans, Tarz, Elmas).
+     Lüks → Yaşam › Varlıklar ve Evim; Sosyal → Yaşam › İlişkiler. Eski bağlantılar (SHOP_TAB = "kendine" / "family") Yaşam'a yönlenir. */
+  function trimTabs(v){ const st = v.querySelector(".stabs"); if(!st) return;
+    st.querySelectorAll('[data-stab="kendine"], [data-stab="family"]').forEach(b => b.remove()); st.classList.add("mz-t3");
+    const a = st.querySelector('[data-stab="acc"]'); if(a){ const t = [...a.querySelectorAll("*")].find(x => !x.children.length && x.textContent.trim()); if(t) t.textContent = T("Tarz", "Style"); }
+    const go = v.querySelector(".gs-go"); if(go) go.remove();
+    v.querySelectorAll('.gs-row[data-g="balls"], .gs-row[data-g="drinks"], .gs-row[data-g="shoe"]').forEach(r => r.remove()); }
+  function tabIcons(v){ trimTabs(v); v.querySelectorAll(".stabs .stab").forEach(b => { const k = b.dataset.stab, i = b.querySelector("img"); if(T_ART[k] && i){ i.src = tabUrl(k); i.classList.add("mz-tab"); } }); }
   function paint(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
+    if(SHOP_TAB === "kendine" || SHOP_TAB === "family"){ const to = SHOP_TAB === "family" ? "ilis" : "var"; SHOP_TAB = "perf";
+      if(window.YZ && YZ.seg){ YZ.seg(to); setTab("vLife"); renderShop(); return; } }
     const tab = SHOP_TAB;
     if(tab === "gem"){ tabIcons(v); return; }
     const tabs = v.querySelector(".stabs"), go = v.querySelector(".gs-go");
-    const body = tab === "family" ? social(v) : tab === "kendine" ? lux() : tab === "acc" ? acc() : perf();
+    const body = tab === "acc" ? acc() : perf();
     if(body == null || !tabs) return;
-    v.innerHTML = `${tabs.outerHTML}<div class="mz">${body}</div>${go ? go.outerHTML : ""}`;
+    v.innerHTML = `${tabs.outerHTML}<div class="mz">${body}</div>`;
     tabIcons(v);
     v.querySelectorAll("canvas[data-can]").forEach(c => canArt(c, c.dataset.can));
     const pv = document.getElementById("mzPv"); if(pv && typeof drawPreview === "function") drawPreview(pv, S.acc);
@@ -714,5 +729,6 @@
   const sprite = (id, pre, x, y, w) => { FLAT = true; SID = 0; let f; try{ f = `<defs>${DEFS}</defs>${A[id]()}`; }finally{ FLAT = false; }
     return `<svg x="${x}" y="${y}" width="${w}" height="${w*.75}" viewBox="0 0 120 90">${f.replace(/id="(\w+)"/g, `id="${pre}$1"`).replace(/url\(#(\w+)\)/g, `url(#${pre}$1)`)}</svg>`; };
   const kit = {lg, rg, U, p, c, e, r, ln, an, at, tw, floor, bob, pulse, body, wheel, win, waves, star5, bowR, BL, BL1, DEFS, sprite, artImg, ok, add:(id, fn) => { A[id] = fn; }};
-  window.MZ = {paint, canArt, GONE, A, artUrl, tabUrl, T_ART, NEW, COLS, kit, seg:k => { SEG = k; }};
+  window.MZ = {paint, canArt, GONE, A, artUrl, tabUrl, T_ART, NEW, COLS, kit, seg:k => { SEG = k; },
+    ui:{ladder, grid, card, sec, hint, colPanel, state, item, gemTx, LADS, TOYS, DAILY}};   // 12 Ara 2026: Yaşam sekmeleri aynı kartları kullanır
 })();

@@ -370,7 +370,15 @@
   .yv-grid .yv-em{display:grid;place-items:center;width:100%;aspect-ratio:4/3}.yv-grid .yv-em img{width:54%;height:auto}
   .yv-grid i b{display:block;padding:2px 3px 4px;font:700 9.5px/1.1 var(--ui);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
   .yv-grid i.off{box-shadow:inset 0 0 0 1.5px #232b63;background:#0b1030}
-  .yv-grid i.off>:not(.yv-lk){filter:grayscale(.85) brightness(.5)}
+  .yv-grid i.off>:not(.yv-lk):not(.yv-pr){filter:grayscale(.85) brightness(.5)}
+  .yv-grid i.off{cursor:pointer}
+  .yv-grid i.off .yv-lk{top:26%;width:22px;height:22px}
+  .yv-grid .yv-pr{position:absolute;left:50%;top:44%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:2px;padding:1px 7px;border-radius:8px;background:#ffc83d;color:#3a2600;font:800 10.5px/1.5 var(--ui);font-style:normal;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .yv-grid .yv-pr.g{background:#dff3ff;color:#0b3a66}.yv-grid .yv-pr img{width:12px;height:12px}
+  .mz-seg.yz-s4{grid-template-columns:repeat(4,1fr)}.mz-seg.yz-s4 button{font-size:11.5px;letter-spacing:0;padding-left:0;padding-right:0}
+  .yz-mo{margin-top:8px;padding:10px 12px}.yz-moh{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--ui)}.yz-moh span{font-weight:800;font-size:12px;letter-spacing:.6px;text-transform:uppercase;color:#aebcf2}.yz-moh b{font-size:20px;color:#fff}
+  #career .yz-mo small{display:block;margin-top:6px;font-size:12px;line-height:1.35;color:#c9d2f5}#career .yz-mo small b{color:#ffd95e}.yz-bar.mo u{background:#3aa0ff}.yz-bar.mo.low u{background:#ff5a78}
+  .yz-pop .mz-card{margin:0 auto;max-width:230px}
   .yv-grid i.off b{filter:none!important;opacity:.6!important;color:#8f9bd6}
   .yv-grid .yv-lk{position:absolute;left:50%;top:38%;width:30px;height:30px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
   .yv-none{margin:8px 0 0;text-align:center;font-weight:600;font-size:12px;color:#aebcf2}
@@ -415,10 +423,12 @@
         <span class="yz-hearts">${"❤️".repeat(h)}<s>${"❤️".repeat(3 - h)}</s></span>`; }
     { const fg = w - R.famLast, left = SEASON_GAMES - fg, pc = Math.round(Math.max(0, left)/SEASON_GAMES*100);
       fam = `<div><b>${T("Ailen", "Family")}</b><small class="${left <= 2 ? "warn" : ""}">${left > 0 ? T(`${left} hafta içinde bir hediye bekliyorlar`, `They hope to hear from you within ${left} week${left > 1 ? "s" : ""}`) : T("Aranız açık: bir hediye arayı düzeltir", "You've drifted apart: a gift will fix it")}</small><i class="yz-bar fam ${left <= 2 ? "low" : ""}"><u style="width:${pc}%"></u></i></div>`; }
+    if(rel.parts) return {gf:`<section class="pn white yz-rel" style="--mzc:#7a2a66"><i>${img("y_kalp")}</i>${gf}</section>`, fam:`<section class="pn white yz-rel" style="--mzc:#6a5220"><i>${img("y_aile")}</i>${fam}</section>`};
     return sec(T("İLİŞKİLERİN", "RELATIONSHIPS")) + hint(cap < 100 ? T(`İhmal yüzünden moralin en fazla <b>${cap}</b> olabiliyor. İlgilenince tavan kalkar.`, `Neglect caps your morale at <b>${cap}</b>. Make time and the cap lifts.`) : T("İlgilendikçe moralin yüksek kalır; ihmal edersen moral tavanın düşer.", "Stay close and morale stays high; neglect lowers your morale cap."))
       + `<section class="pn white yz-rel" style="--mzc:#7a2a66"><i>${img("y_kalp")}</i>${gf}</section><section class="pn white yz-rel" style="--mzc:#6a5220"><i>${img("y_aile")}</i>${fam}</section>
       <button class="yz-tile" data-ys="social"><i>${img("kizHediye")}</i><span><b>${T("Hediye al", "Buy a gift")}</b><small>${T("Mağaza › Sosyal", "Shop › Social")}</small></span><u>›</u></button>`;
   }
+  const relParts = () => { rel.parts = true; try{ return rel(); }finally{ rel.parts = false; } };
   /* Hayat hedefleri (yeni): ulaşılan her hedefin ödülü bir kez alınır. */
   const GOALS = [
     {id:"araba", fans:100, ok:() => CARS.some(owns), tr:["İlk araban", "Kendi arabanla antrenmana git"], en:["First car", "Drive yourself to practice"]},
@@ -465,47 +475,69 @@
     const have = id => SHOP.some(x => x.id === id), cur = VTS.find(x => x[0] === VT) || VTS[0], ids = cur[2].filter(have), mine = ids.filter(owns);
     const all = VTS.reduce((a, x) => a.concat(x[2].filter(have)), []), tot = all.filter(owns).length;
     const cell = id => { const it = SHOP.find(x => x.id === id), on = owns(id), pic = MZ.A && MZ.A[id] ? img(id) : `<span class="yv-em">${it.img ? shopImg(it.img) : it.em ? im(it.em, "") : emo(it.ic, "")}</span>`;
-      return `<i class="${on ? "on" : "off"}">${pic}<b>${it.nm}</b>${on ? "" : `<img class="yv-lk" src="assets/em/lock.png" alt="">`}</i>`; };
+      const pr = on ? "" : `<em class="yv-pr${it.gem ? " g" : ""}">${it.gem ? MZ.ui.gemTx(it.gem) : fmt(MZ.ui.state(it).price)}</em>`;
+      return `<i class="${on ? "on" : "off"}" ${on ? "" : `data-ysitem="${id}" role="button"`}>${pic}<b>${it.nm}</b>${on ? "" : `<img class="yv-lk" src="assets/em/lock.png" alt="">`}${pr}</i>`; };
     return `<section class="yv"><div class="yv-top"><h3>${T("VİTRİNİM", "MY SHOWCASE")}</h3><span>${tot}/${all.length}</span></div>
       <div class="yv-tabs">${VTS.map(([k, t, l]) => { const a = l.filter(have); return `<button class="${k === VT ? "on" : ""}" data-ysvt="${k}">${t()}<small>${a.filter(owns).length}/${a.length}</small></button>`; }).join("")}</div>
       <div class="yv-grid">${ids.filter(owns).concat(ids.filter(id => !owns(id))).map(cell).join("")}</div>
-      ${mine.length ? "" : `<p class="yv-none">${T("Bu rafta henüz bir şeyin yok.", "Nothing on this shelf yet.")}</p>`}
-      <button class="yv-go" data-act="toluxury">${T("Mağaza › Lüks'e git", "Go to Shop › Luxury")} ›</button></section>`;
+      ${mine.length ? "" : `<p class="yv-none">${T("Bu rafta henüz bir şeyin yok.", "Nothing on this shelf yet.")}</p>`}</section>`;
   }
-  function hayat(){
-    return seg() + vitrin() + week() + rel() + goals()
-      + `<button class="yz-tile" data-act="album"><i>${img("y_album")}</i><span><b>${T("Kariyer albümü", "Career album")}</b><small>${T(`${(S.album || []).length} anı`, `${(S.album || []).length} memories`)}</small></span><u>›</u></button>`;
+  /* 12 Ara 2026 (onaylanan yeni yerleşim): Yaşam dört sekme. Her şey göründüğü yerde satın alınır; Mağaza'ya yönlendiren bağlantılar kalktı.
+     Evim = ev satın alma + geliştirme + hayat hedefleri · Varlıklar = vitrin + o rafın satın alınabilirleri · İlişkiler = durum + hediyeler · Mahalle. */
+  const MU = () => MZ.ui;
+  function varlik(){
+    const cur = VTS.find(x => x[0] === VT) || VTS[0], u = MU(), buy = u.TOYS.concat(u.DAILY).filter(id => cur[2].includes(id));
+    return seg() + week() + vitrin()
+      + (VT === "arac" ? u.LADS.filter((x, i) => i !== 1).map(([t, ids]) => u.ladder(t(), ids)).join("") : "")
+      + (buy.length ? sec(VT === "esya" ? T("EŞYALAR", "ITEMS") : VT === "arac" ? T("BÜYÜK OYUNCAKLAR", "BIG TOYS") : T("MÜLKLER", "PROPERTY")) + u.grid(buy, "t-lux") : "")
+      + (VT === "mulk" ? hint(T("Evler <b>Evim</b> sekmesinden alınır.", "Houses are bought in the <b>Home</b> tab.")) : "")
+      + (VT === "esya" ? sec(T("KOLEKSİYONLAR", "COLLECTIONS")) + hint(T("Yalnızca elmasla alınır; taraftar getirir. Parçaya iki kez dokunarak al.", "Gems only; they bring fans. Tap a piece twice to buy.")) + MZ.COLS.map(u.colPanel).join("") : "");
+  }
+  function iliski(){
+    const u = MU(), R = relInit(), wm = weeklyMorale(), cap = moraleCap(), mo = Math.round(S.morale);
+    const moral = `<section class="pn white yz-mo"><div class="yz-moh"><span>${T("Moralin", "Your morale")}</span><b>${mo}</b></div><i class="yz-bar mo ${mo < 35 ? "low" : ""}"><u style="width:${mo}%"></u></i>
+      <small>${T("Moralin yüksekken şutların daha isabetli, antrenmanların daha verimli olur.", "High morale means more accurate shots and better training.")}${wm ? T(` Her hafta <b>+${wm}</b> moral geliyor.`, ` You get <b>+${wm}</b> morale every week.`) : ""}${cap < 100 ? T(` İhmal yüzünden en fazla <b>${cap}</b> olabiliyor.`, ` Neglect caps it at <b>${cap}</b>.`) : ""}</small></section>`;
+    const parts = relParts();
+    return seg() + week() + moral
+      + parts.gf + (R.single ? "" : u.grid(SHOP_CAT.kiz, "t-soc"))
+      + parts.fam + u.grid(SHOP_CAT.aile, "t-soc")
+      + `<section class="pn white yz-rel" style="--mzc:#22508a"><i>${img("y_album")}</i><div><b>${T("Arkadaşların", "Friends")}</b><small>${T("Takım arkadaşlarınla vakit geçir: moralin ve takım uyumun artar.", "Spend time with your teammates: morale and chemistry go up.")}</small></div></section>` + u.grid(SHOP_CAT.dost, "t-soc");
   }
   function evim(){
-    const open = owns("ev");
-    return seg() + hero() + (open ? "" : `<button class="yz-tile" data-act="toluxury"><i>${img("ev")}</i><span><b>${T("Önce kendi evini al", "Buy your own house first")}</b><small>${T("Mağaza › Lüks › Varlıklar", "Shop › Luxury › Assets")}</small></span><u>›</u></button>`)
-      + ladder("home", T("EVİNİ GELİŞTİR", "UPGRADE YOUR HOME"), HOME_UP, homeLv(), open, "homeup", T("Kendi evini alınca açılır.", "Opens once you own a house."), T("Masraf", "Upkeep"));
+    const open = owns("ev"), u = MU();
+    return seg() + week() + hero() + u.ladder(u.LADS[1][0](), u.LADS[1][1])
+      + ladder("home", T("EVİNİ GELİŞTİR", "UPGRADE YOUR HOME"), HOME_UP, homeLv(), open, "homeup", T("Kendi evini alınca açılır.", "Opens once you own a house."), T("Masraf", "Upkeep"))
+      + goals()
+      + `<button class="yz-tile" data-act="album"><i>${img("y_album")}</i><span><b>${T("Kariyer albümü", "Career album")}</b><small>${T(`${(S.album || []).length} anı`, `${(S.album || []).length} memories`)}</small></span><u>›</u></button>`;
   }
   function mahalle(){
     const mus = flatMode() === "museum";
-    return seg() + `<section class="yz-hero" data-act="courtsee" role="button"><canvas id="mahCv" width="720" height="400"></canvas><span class="yz-live">${T("CANLI", "LIVE")}</span>
+    return seg() + week() + `<section class="yz-hero" data-act="courtsee" role="button"><canvas id="mahCv" width="720" height="400"></canvas><span class="yz-live">${T("CANLI", "LIVE")}</span>
       <div class="yz-cap"><div><b>${T("Mahalle sahası", "Street court")}</b><small>${T("Dokun, sahaya çık", "Tap to play")}</small></div><span>${T(`Tadilat ${courtLv()}/${COURT_UP.length}`, `Upgrades ${courtLv()}/${COURT_UP.length}`)}</span></div></section>`
       + ladder("court", T("SAHA TADİLATI", "COURT RENOVATION"), COURT_UP, courtLv(), true, "courtup", "", "", true)
       + ladder("acad", T("MAHALLE AKADEMİSİ", "STREET ACADEMY"), ACAD_UP, acLv(), courtLv() >= COURT_UP.length, "acup", T("Saha tamamen yenilenince açılır.", "Opens once the court is fully renovated."), T("İşletme", "Running"))
       + sec(owns("ev") ? (mus ? T("MAHALLENİN MÜZESİ", "THE BLOCK'S MUSEUM") : T("ESKİ SOKAĞIN", "YOUR OLD STREET")) : T("SOKAĞIN", "YOUR STREET"))
       + `<section class="pn white yz-old"><img src="${streetUrl()}" alt=""><small>${owns("ev") ? (mus ? T("Eski daireni mahalleli müze yaptı.", "The neighbours turned your old flat into a museum.") : T("Eski dairende artık başkası oturuyor.", "Someone else lives in your old flat now.")) : T("Her şeyin başladığı yer.", "Where it all began.")}</small></section>`;
   }
-  const seg = () => `<div class="mz-seg">${[["ev", T("Evim", "Home")], ["hayat", T("Hayatım", "My Life")], ["mah", T("Mahalle", "The Block")]].map(([k, t]) => `<button class="${SEG === k ? "on" : ""}" data-ysseg="${k}">${t}</button>`).join("")}</div>`;
+  const seg = () => `<div class="mz-seg yz-s4">${[["ev", T("Evim", "Home")], ["var", T("Varlıklar", "Assets")], ["ilis", T("İlişkiler", "People")], ["mah", T("Mahalle", "The Block")]].map(([k, t]) => `<button class="${SEG === k ? "on" : ""}" data-ysseg="${k}">${t}</button>`).join("")}</div>`;
 
   /* ---------- boyama ---------- */
   function paint(){
     const v = document.getElementById("vLife"); if(!v || !S) return;
-    v.innerHTML = `<div class="yz">${SEG === "mah" ? mahalle() : SEG === "ev" ? evim() : hayat()}</div>`;
+    if(SEG === "hayat") SEG = "var";
+    v.innerHTML = `<div class="yz">${SEG === "mah" ? mahalle() : SEG === "ev" ? evim() : SEG === "ilis" ? iliski() : varlik()}</div>`;
     const m = document.getElementById("mahCv"); if(m && typeof mahLoop === "function") mahLoop(m);
   }
   const orig = window.renderShop;
   window.renderShop = function(){ const x = orig.apply(this, arguments); try{ paint(); }catch(err){ console.error("[yasam]", err); } return x; };
   document.addEventListener("click", ev => {
-    const b = ev.target.closest("[data-ysseg], [data-ysstep], [data-ysgoal], [data-ys], [data-ysvt]"); if(!b) return; const tap = () => { try{ SFX.tap(); }catch(_){} };
-    if(b.dataset.ysvt){ if(VT !== b.dataset.ysvt){ tap(); VT = b.dataset.ysvt; renderShop(); } }
+    if(ev.target.closest("#modal [data-buy]")){ setTimeout(() => { try{ if(document.querySelector("#modal .yz-pop")) nextModal(); }catch(_){} }, 30); return; }   // vitrinden açılan kartta satın alınca pencere kapanır
+    const b = ev.target.closest("[data-ysseg], [data-ysstep], [data-ysgoal], [data-ys], [data-ysvt], [data-ysitem]"); if(!b) return; const tap = () => { try{ SFX.tap(); }catch(_){} };
+    if(b.dataset.ysitem){ tap(); showSheet(`<div class="yz-pop mz">${MZ.ui.card(b.dataset.ysitem, "t-lux")}</div>`, [{t:T("KAPAT", "CLOSE"), cls:"ghost"}]); }
+    else if(b.dataset.ysvt){ if(VT !== b.dataset.ysvt){ tap(); VT = b.dataset.ysvt; renderShop(); } }
     else if(b.dataset.ysseg){ if(SEG !== b.dataset.ysseg){ tap(); SEG = b.dataset.ysseg; renderShop(); } }
     else if(b.dataset.ysstep){ const [k, i] = b.dataset.ysstep.split(":"); tap(); PREV[k] = +i; renderShop(); }
-    else if(b.dataset.ys === "social"){ tap(); setTab("vShop"); SHOP_TAB = "family"; renderShop(); }
+    else if(b.dataset.ys === "social"){ tap(); SEG = "ilis"; renderShop(); }
     else if(b.dataset.ysgoal){ const g = GOALS.find(x => x.id === b.dataset.ysgoal); S.lifeGoals = S.lifeGoals || {};
       if(g && g.ok() && !S.lifeGoals[g.id]){ S.lifeGoals[g.id] = 1; S.fans += g.fans; S.morale = clamp(S.morale + 3, 0, 100);
         addNews("🎯", () => T(`Hayat hedefi: <b>${g.tr[0]}</b>. +${fmtN(g.fans)} taraftar.`, `Life goal: <b>${g.en[0]}</b>. +${fmtN(g.fans)} fans.`));
@@ -513,5 +545,5 @@
   });
   /* Bir adım satın alınınca seçim sıradaki adıma döner. */
   ["homeUp", "courtUp", "academyUp"].forEach((fn, i) => { const o = window[fn]; if(typeof o === "function") window[fn] = function(){ delete PREV[["home", "court", "acad"][i]]; return o.apply(this, arguments); }; });
-  window.YZ = {paint, sceneUrl, streetUrl, seg:k => { SEG = k; }, GOALS};
+  window.YZ = {paint, sceneUrl, streetUrl, seg:k => { SEG = k === "hayat" ? "var" : k; }, GOALS};
 })();
