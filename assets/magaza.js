@@ -461,6 +461,18 @@
   .mz-dots span img{width:22px;height:22px;object-fit:contain;opacity:.35;filter:grayscale(1)}
   .mz-dots span.on{background:rgba(46,229,157,.16);box-shadow:inset 0 0 0 2px rgba(46,229,157,.6)}
   .mz-dots span.on img{opacity:1;filter:none}
+  .mz-tier{display:flex;align-items:center;gap:8px;margin:16px 2px 0;padding-bottom:6px;border-bottom:2px solid var(--tc)}
+  .mz-tier i{flex:none;width:12px;height:12px;transform:rotate(45deg);background:var(--tc);box-shadow:0 0 10px var(--tc)}
+  .mz-tier b{font:800 italic 17px/1 var(--display,var(--ui));letter-spacing:1px;color:var(--tc)}
+  .mz-tier small{margin-left:auto;font:700 11.5px/1 var(--ui);color:#aebcf2}
+  .mz-sets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .mz-set{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 9px;border:0;cursor:pointer;font-family:var(--ui);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--tc) 22%,#141a44),#0d1330);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tc) 70%,#0d1330)}
+  .mz-set img{width:108px;height:72px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.5))}
+  .mz-set b{font:800 15px/1.1 var(--display,var(--ui));letter-spacing:.4px}
+  .mz-set small{font:700 11px/1.2 var(--ui);color:#aebcf2}
+  .mz-set em{margin-top:5px;padding:4px 10px;font:800 12.5px/1 var(--ui);font-style:normal;color:#0d1330;background:var(--tc);display:inline-flex;align-items:center;gap:3px}
+  .mz-set em img{width:14px;height:14px;filter:none}
+  .mz-set.full{box-shadow:inset 0 0 0 2px var(--tc),0 0 12px color-mix(in srgb,var(--tc) 55%,transparent)} .mz-set.full small{color:#8dffc4}
   .mz-ea{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin-top:12px;padding:10px 12px;border:0;border-radius:18px;text-align:left;cursor:pointer;font-family:var(--ui);color:#fff;
     background:radial-gradient(90% 140% at 0 50%,rgba(143,243,255,.26),rgba(143,243,255,0) 60%),linear-gradient(120deg,#2a1466,#161046 55%,#0c1238);
     box-shadow:inset 0 0 0 2px rgba(190,170,255,.5),0 5px 0 #070d28}
@@ -641,6 +653,18 @@
       <p class="mz-bn${done ? " done" : ""}">${done ? T(`Koleksiyon tamam: +${C.bonus} taraftar ödülü alındı.`, `Collection complete: +${C.bonus} fan reward claimed.`) : T(`Dördünü tamamla: bir kez +${C.bonus} taraftar ödülü.`, `Complete all four: a one-time +${C.bonus} fan reward.`)}</p>
       <div class="mz-grid">${cards}</div></section>`;
   }
+  /* 12 Ara 2026 (kullanıcı: "elmaslı koleksiyon yerine normal serinin devamı olsa olur mu" → "önerini uygula"): ayrı "Elmas Koleksiyonu" penceresi afişi kalktı.
+     Tarz sekmesi tek liste: SIRADAN (altınla) → NADİR → EPİK → MİTİK → EŞSİZ (elmasla). Takım kartına dokununca o takımın vitrini açılır. */
+  const TR0 = {get nm(){ return T("SIRADAN", "COMMON"); }, c:"#58b8ff"};
+  function tierHead(t, n, got){ const R = t ? window.EA.TIERS[t] : TR0;
+    return `<div class="mz-tier" style="--tc:${R.c}"><i></i><b>${R.nm}</b><small>${t ? T(`${got}/${n} parça senin · elmasla`, `${got}/${n} pieces owned · gems`) : T("Altınla alınır", "Bought with coins")}</small></div>`; }
+  function tierList(){
+    if(!(window.EA && window.EA.pOwns && typeof window.showGemShoes === "function")) return "";
+    const E = window.EA, ids = E.gemIds(), own = i => E.ALLP.filter(p => E.pOwns(p, SHOES[i].fx)).length;
+    return [1, 2, 3, 4].map(t => { const l = ids.filter(i => (SHOES[i].tier || 1) === t); if(!l.length) return "";
+      return tierHead(t, l.length*4, l.reduce((a, i) => a + own(i), 0)) + `<div class="mz-sets">${l.map(i => { const s = SHOES[i], n = own(i);
+        return `<button class="mz-set${n === 4 ? " full" : ""}" data-mzset="${i}" style="--tc:${E.TIERS[t].c}"><img src="${E.shoeThumb(i)}" alt=""><b>${s.nm}</b><small>${n === 4 ? T("✓ Takım tamam", "✓ Set complete") : n ? T(`${n}/4 parça`, `${n}/4 pieces`) : T("4 parçalı takım", "4-piece set")}</small><em>${n === 4 ? T("GİY", "WEAR") : gemTx(s.gem)}</em></button>`; }).join("")}</div>`; }).join("");
+  }
   function eaBanner(){
     if(!(window.EA && typeof window.showGemShoes === "function")) return "";
     const ids = window.EA.gemIds(), pick = [ids[ids.length - 1], ids[Math.floor(ids.length/2)], ids[0]].filter(x => x != null);
@@ -669,7 +693,7 @@
     return `<section class="mz-style"><canvas id="mzPv" width="300" height="330"></canvas><div><small>${T("TARZIN", "YOUR STYLE")}</small><b>+%${pct} <span>${T("taraftar", "fans")}</span></b>
       <p>${T("Üstündekiler maç sonu taraftar kazancını artırır ve maçta oyuncunda görünür.", "What you wear adds to the fans you win after a game and shows on your player.")}</p>
       <div class="mz-dots">${ACC.map(a => `<span class="${on(a) ? "on" : ""}">${artImg(a.id)}</span>`).join("")}</div></div></section>
-      ${eaBanner()}<div class="mz-grid">${cards}${ball}</div>`;
+      ${tierHead(0)}<div class="mz-grid">${cards}${ball}</div>${tierList()}`;
   }
   /* Sosyal: moral kartı ve ilişki metinleri oyunun çizdiğinden alınır (sevgili durumu, kavga uyarısı oradadır); kartlar vitrine çevrilir. */
   function social(v){
@@ -688,7 +712,28 @@
     const a = st.querySelector('[data-stab="acc"]'); if(a){ const t = [...a.querySelectorAll("*")].find(x => !x.children.length && x.textContent.trim()); if(t) t.textContent = T("Tarz", "Style"); }
     const go = v.querySelector(".gs-go"); if(go) go.remove();
     v.querySelectorAll('.gs-row[data-g="balls"], .gs-row[data-g="drinks"], .gs-row[data-g="shoe"]').forEach(r => r.remove()); }
-  function tabIcons(v){ trimTabs(v); v.querySelectorAll(".stabs .stab").forEach(b => { const k = b.dataset.stab, i = b.querySelector("img"); if(T_ART[k] && i){ i.src = tabUrl(k); i.classList.add("mz-tab"); } }); }
+  /* 12 Ara 2026 (kullanıcı: "Elmas sekmesinde Reklamsız'ın altındaki emojileri değiştirelim"): emoji resimleri yerine oyunun çizim dilinde simgeler */
+  const GI = (() => {
+    const W = b => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs>
+      <linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe9ff"/><stop offset="1" stop-color="#2a7be0"/></linearGradient>
+      <linearGradient id="o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset="1" stop-color="#f08a1d"/></linearGradient>
+      <linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3a86"/><stop offset="1" stop-color="#121a4a"/></linearGradient>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8dffc4"/><stop offset="1" stop-color="#16a868"/></linearGradient>
+      </defs><ellipse cx="32" cy="57" rx="20" ry="4" fill="#000" opacity=".22"/>${b}</svg>`;
+    const gem = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-10-4l5-7h10l5 7-10 13z" fill="url(#a)" stroke="#0d1b55" stroke-width="2" stroke-linejoin="round"/><path d="M-10-4h20M-5-11l5 7 5-7M0-4v13" stroke="#fff" stroke-opacity=".55" stroke-width="1.2" fill="none"/></g>`;
+    const tv = `<rect x="8" y="12" width="48" height="34" rx="7" fill="url(#n)" stroke="#0a0f33" stroke-width="3"/><rect x="13" y="17" width="38" height="24" rx="4" fill="url(#a)"/><path d="M13 21c10-5 26-5 38 0v-1a3 3 0 0 0-3-3H16a3 3 0 0 0-3 3z" fill="#fff" opacity=".35"/><path d="M24 50h16l3 5H21z" fill="#0a0f33"/>`;
+    return {
+      noads: W(`${tv}<path d="M27 23v12l11-6z" fill="#fff"/><circle cx="46" cy="42" r="13" fill="#ff4a5e" stroke="#0a0f33" stroke-width="3"/><path d="M38 34l16 16" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M12 8l1.6 4.4L18 14l-4.4 1.6L12 20l-1.6-4.4L6 14l4.4-1.6z" fill="#ffe27a"/>`),
+      ad: W(`${tv}<path d="M27 23v12l11-6z" fill="#fff"/>${gem(48, 44, 1.05)}`),
+      xag: W(`<path d="M24 16v-4a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" fill="none" stroke="#0a0f33" stroke-width="4"/><rect x="7" y="16" width="50" height="34" rx="7" fill="url(#o)" stroke="#0a0f33" stroke-width="3"/><path d="M7 30c14 7 36 7 50 0" fill="none" stroke="#a8560e" stroke-width="3"/><rect x="26" y="26" width="12" height="10" rx="3" fill="url(#n)" stroke="#0a0f33" stroke-width="2"/><path d="M10 20c12-3 32-3 44 0" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M50 4l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#fff3b0" stroke="#0a0f33" stroke-width="1.6" stroke-linejoin="round"/>`),
+      xtr: W(`<rect x="27" y="3" width="10" height="8" rx="2.5" fill="url(#o)" stroke="#0a0f33" stroke-width="2.5"/><path d="M47 13l5 5" stroke="#0a0f33" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="33" r="22" fill="url(#g)" stroke="#0a0f33" stroke-width="3"/><circle cx="32" cy="33" r="15.5" fill="#f4fff9" stroke="#0a0f33" stroke-width="2"/><path d="M32 21v3M32 42v3M20 33h3M41 33h3" stroke="#0a0f33" stroke-width="2" stroke-linecap="round"/><path d="M32 33l7-9" stroke="#ff4a5e" stroke-width="3.2" stroke-linecap="round"/><circle cx="32" cy="33" r="2.6" fill="#0a0f33"/><path d="M15 24c4-8 12-12 20-11" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round" fill="none"/>`),
+      energy: W(`<rect x="26" y="5" width="12" height="6" rx="2" fill="#0a0f33"/><rect x="15" y="9" width="34" height="46" rx="8" fill="url(#n)" stroke="#0a0f33" stroke-width="3"/><rect x="20" y="14" width="24" height="36" rx="5" fill="url(#g)"/><path d="M35 17L24 34h7l-3 14 12-18h-7z" fill="#fff8c8" stroke="#0a0f33" stroke-width="2" stroke-linejoin="round"/>`),
+      t3: W(`<rect x="24" y="27" width="16" height="8" fill="#9aa6d6" stroke="#0a0f33" stroke-width="2.5"/><rect x="12" y="16" width="10" height="30" rx="4" fill="url(#o)" stroke="#0a0f33" stroke-width="3"/><rect x="42" y="16" width="10" height="30" rx="4" fill="url(#o)" stroke="#0a0f33" stroke-width="3"/><rect x="5" y="22" width="7" height="18" rx="3" fill="url(#n)" stroke="#0a0f33" stroke-width="2.5"/><rect x="52" y="22" width="7" height="18" rx="3" fill="url(#n)" stroke="#0a0f33" stroke-width="2.5"/><circle cx="47" cy="14" r="10" fill="#ff4a5e" stroke="#0a0f33" stroke-width="2.5"/><text x="47" y="19" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="14" fill="#fff">3</text>`)
+    }; })();
+  const giUrl = k => "data:image/svg+xml," + encodeURIComponent(GI[k]);
+  function gemIcons(v){ [["buy:noads", "noads"], ["ad", "ad"], ["xag", "xag"], ["xtr", "xtr"], ["energy", "energy"], ["t3", "t3"]].forEach(([g, k]) => {
+    const r = v.querySelector(`.gs-row[data-g="${g}"]`), i = r && r.querySelector(":scope > img"); if(i && !i.dataset.gi){ i.src = giUrl(k); i.dataset.gi = 1; } }); }
+  function tabIcons(v){ trimTabs(v); gemIcons(v); v.querySelectorAll(".stabs .stab").forEach(b => { const k = b.dataset.stab, i = b.querySelector("img"); if(T_ART[k] && i){ i.src = tabUrl(k); i.classList.add("mz-tab"); } }); }
   function paint(){
     const v = document.getElementById("vShop"); if(!v || !S) return;
     if(SHOP_TAB === "kendine" || SHOP_TAB === "family"){ const to = SHOP_TAB === "family" ? "ilis" : "var"; SHOP_TAB = "perf";
@@ -710,8 +755,9 @@
     return r;
   };
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-mz], [data-mzseg], [data-mzbuy]"), tap = () => { try{ SFX.tap(); }catch(_){} };
+    const b = e.target.closest("[data-mz], [data-mzseg], [data-mzbuy], [data-mzset]"), tap = () => { try{ SFX.tap(); }catch(_){} };
     if(!b){ if(ARM && e.target.closest("#vShop")){ ARM = null; renderShop(); } return; }
+    if(b.dataset.mzset != null){ if(typeof window.showGemShoes === "function"){ tap(); window.showGemShoes(+b.dataset.mzset); } return; }
     if(b.dataset.mz === "ea"){ if(typeof window.showGemShoes === "function"){ tap(); window.showGemShoes(); } }
     else if(b.dataset.mzseg){ if(SEG !== b.dataset.mzseg){ tap(); SEG = b.dataset.mzseg; ARM = null; renderShop(); } }
     else if(b.dataset.mzbuy){ const id = b.dataset.mzbuy;

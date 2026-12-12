@@ -129,9 +129,14 @@
     c.fillStyle = sh("#6b4a2e"); c.fillRect(96, 388, 34, 2.4); c.fillRect(96, 382, 34, 2); c.fillStyle = sh("#2b2e38"); c.fillRect(99, 384, 1.8, 14); c.fillRect(125, 384, 1.8, 14);   // bank
     c.fillStyle = sh("#2f6b4a"); c.beginPath(); c.roundRect(302, 382, 11, 16, 2); c.fill(); c.fillStyle = sh("#245238"); c.fillRect(301, 381, 13, 2.6);   // çöp kutusu
     c.fillStyle = sh("#c8382c"); c.beginPath(); c.roundRect(352, 386, 6, 12, 2); c.fill(); c.fillRect(350, 390, 10, 2.4); c.beginPath(); c.arc(355, 386, 3, Math.PI, 0); c.fill();   // yangın musluğu
+    /* 12 Ara 2026 (kullanıcı: "arabanın geçtiği yerin yol olduğu belli olsun"): kaldırımın önünde asfalt yol, bordür ve kesik orta çizgi */
+    c.fillStyle = sh("#8b909b"); c.fillRect(-300, 398.4, 1000, 1.6);   // bordür taşı
+    c.fillStyle = sh("#26282f"); c.fillRect(-300, 400, 1000, 12);     // asfalt
+    c.fillStyle = `rgba(238,222,150,${.8 - dark*.35})`; for(let x = -300; x < 700; x += 24) c.fillRect(x, 405.4, 12, 1.2);   // kesik orta çizgi
+    c.fillStyle = "rgba(0,0,0,.25)"; c.fillRect(-300, 411, 1000, 1.2);
     /* geçen araba */
-    if(!M.kids){ const per = 17, q = ((t + 5) % per)/per, dirR = Math.floor((t + 5)/per) % 2 === 0;
-      if(q < .32){ const u = q/.32, cx = dirR ? -90 + u*580 : 490 - u*580, by = 401, cc = ["#b8433a", "#3a6fb8", "#d9d4c8", "#2e2f38"][Math.floor((t + 5)/per) % 4];
+    if(!M.kids){ const per = 80, win = .068, q = ((t + 5) % per)/per, dirR = Math.floor((t + 5)/per) % 2 === 0;   // 12 Ara 2026 (kullanıcı: "araba çok sık geçiyor"): 17 sn'de bir yerine 80 sn'de bir, aynı hızla
+      if(q < win){ const u = q/win, cx = dirR ? -90 + u*580 : 490 - u*580, by = dirR ? 410 : 405, cc = ["#b8433a", "#3a6fb8", "#d9d4c8", "#2e2f38"][Math.floor((t + 5)/per) % 4];
         c.save(); c.translate(cx, 0); if(!dirR) c.scale(-1, 1);
         if(dark > .3){ const g = c.createLinearGradient(22, 0, 96, 0); g.addColorStop(0, `rgba(255,238,180,${.5*dark})`); g.addColorStop(1, "rgba(255,238,180,0)"); c.fillStyle = g; c.beginPath(); c.moveTo(22, by - 9); c.lineTo(96, by - 16); c.lineTo(96, by + 1); c.closePath(); c.fill(); }
         c.fillStyle = sh(cc); c.beginPath(); c.roundRect(-24, by - 12, 48, 9, 3); c.fill(); c.beginPath(); c.moveTo(-15, by - 12); c.lineTo(-9, by - 20); c.lineTo(10, by - 20); c.lineTo(17, by - 12); c.closePath(); c.fill();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#060a17"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="NSB"><meta name="apple-mobile-web-app-title" content="NSB">
+<meta name="theme-color" content="#060a17"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="NSB">
 <title>Next Star Basketball</title>
 <link rel="preload" href="assets/fonts/Baloo2.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -442,7 +442,35 @@
   .dq{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:5px;border-radius:10px;background:rgba(6,12,40,.35)}.dq.got{opacity:.55}.dq-ic img{width:24px;height:24px}.dq-tx{flex:1;min-width:0}.dq-tx b{display:block;font-size:12.5px;color:#fff;margin-bottom:3px}
   .dq-n{font:800 13px 'Barlow Condensed',sans-serif;color:#c9d2ff;min-width:34px;text-align:right}.dq-ok{color:#18b86b;font-weight:800;min-width:34px;text-align:center}
   .hubrow{display:flex;gap:8px;margin:8px 0}.hubrow .btn{flex:1}.chemline{font-size:12px;color:#c9d2ff;text-align:center;margin:-2px 0 8px}
-  /* 10 Ara 2026: günlük ödül (yeni) */
+  /* 12 Ara 2026: günlük ödül, köşeli yeni düzen */
+  #modal .dr2{margin-top:2px;font-family:var(--ui)}
+  #modal .dr2-streak{position:relative;display:flex;align-items:baseline;justify-content:center;gap:7px;margin:0 0 10px;padding:6px 10px 12px;background:#0d1330;box-shadow:inset 0 0 0 2px #2a3470}
+  #modal .dr2-streak b{font:800 italic 30px/1 'Barlow Condensed',var(--ui);color:#ffcf40}
+  #modal .dr2-streak span{font:800 13px/1 'Barlow Condensed',var(--ui);letter-spacing:1.6px;color:#c9d0f5}
+  #modal .dr2-streak i{position:absolute;left:8px;right:8px;bottom:5px;height:4px;background:#232c63}
+  #modal .dr2-streak i::after{content:"";display:block;height:100%;width:calc(100%*var(--p));background:linear-gradient(90deg,#ff8a2a,#ffcf40)}
+  #modal .dr2-hero{display:flex;justify-content:center;gap:7px;margin:0 0 10px}
+  #modal .dr2-t{flex:1;max-width:104px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;background:linear-gradient(180deg,#3a2f0c,#1c1a2c);box-shadow:inset 0 0 0 2px #ffcf40,0 0 14px rgba(255,207,64,.35);animation:dr2pop .5s cubic-bezier(.2,1.6,.4,1) backwards}
+  #modal .dr2-t:nth-child(2){animation-delay:.1s} #modal .dr2-t:nth-child(3){animation-delay:.2s} #modal .dr2-t:nth-child(4){animation-delay:.3s}
+  #modal .dr2-t img,#modal .dr2-t svg,#modal .dr2-t canvas{width:46px;height:46px;display:block;object-fit:contain}
+  #modal .dr2-t b{font:800 21px/1 'Barlow Condensed',var(--ui);color:#fff;white-space:nowrap}
+  #modal .dr2-t small{font:800 9.5px/1 'Barlow Condensed',var(--ui);letter-spacing:1.4px;color:#ffcf40}
+  @keyframes dr2pop{from{transform:scale(.4);opacity:0}}
+  #modal .dr2-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 9px}
+  #modal .dr2-d{position:relative;min-width:0;padding:5px 2px 6px;background:#0d1330;box-shadow:inset 0 0 0 1.5px #2a3470;text-align:center}
+  #modal .dr2-d.big{grid-column:span 2;background:linear-gradient(180deg,#34155c,#160d36);box-shadow:inset 0 0 0 2px #b678ff}
+  #modal .dr2-d.now{box-shadow:inset 0 0 0 2px #ffcf40,0 0 10px rgba(255,207,64,.45);background:#2b2410}
+  #modal .dr2-d.past{opacity:.5}
+  #modal .dr2-d small{display:block;font:800 9.5px/1 'Barlow Condensed',var(--ui);letter-spacing:1px;color:#8f9ad0;margin-bottom:4px}
+  #modal .dr2-d.now small{color:#ffcf40} #modal .dr2-d.big small{color:#d9b8ff}
+  #modal .dr2-i{display:flex;justify-content:center;gap:5px}
+  #modal .dr2-i span{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+  #modal .dr2-i img,#modal .dr2-i svg,#modal .dr2-i canvas{width:24px;height:24px;display:block;object-fit:contain}
+  #modal .dr2-d.big .dr2-i img,#modal .dr2-d.big .dr2-i svg{width:30px;height:30px}
+  #modal .dr2-i em{font:800 11.5px/1 'Barlow Condensed',var(--ui);font-style:normal;color:#fff;white-space:nowrap}
+  #modal .dr2-ok{position:absolute;right:2px;top:2px;width:15px;height:15px;background:#2fbf71;color:#fff;font:900 9px/15px var(--ui);font-style:normal}
+  #modal .dr2-next{display:block;font-size:11.5px;line-height:1.35;color:#aab3e0}
+  /* 10 Ara 2026: günlük ödül (eski düzen) */
   #modal .dr{margin-top:2px}
   #modal .dr-hero{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:2px 0 10px}
   #modal .dr-chip{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:88px;padding:10px 12px 9px;border-radius:16px;background:linear-gradient(180deg,rgba(255,216,74,.22),rgba(255,216,74,.08));border:2px solid rgba(255,216,74,.55);box-shadow:0 0 18px rgba(255,200,60,.25) inset}
@@ -2508,7 +2536,7 @@ function renderHub(){
         : Lg(`MAÇA ÇIK<small>${daysLeft>0 ? `Maçtan önce ${daysLeft} antrenman hakkın var` : "Hazırsın!"} · ${isStarter() ? "ilk beştesin" : "yedekten başlıyorsun"}</small>`,
              `PLAY GAME<small>${daysLeft>0 ? `${daysLeft} training day${daysLeft > 1 ? "s" : ""} left before the game` : "You're ready!"} · ${isStarter() ? "you're starting" : "you start on the bench"}</small>`)}</button>
     </section>
-    ${inj ? `<div class="pn red injbox">${im("bandage","")}<div>${Lg(`<b>Sakatsın.</b> ${S.injured} hafta maç yok. Dinlenebilirsin ama antrenman yapamazsın.`, `<b>You're injured.</b> No games for ${S.injured} wk. You can rest but not train.`)}</div></div>` : ""}
+    ${inj ? `<div class="pn red injbox">${im("bandage","")}<div>${Lg(`<b>Sakatsın.</b> ${S.injured} hafta maç yok. Dinlenebilirsin ama antrenman yapamazsın.`, `<b>You're injured.</b> No games for ${S.injured} wk. You can rest but not train.`)}${(adAny() || noAds()) && S.adHealD !== today() ? `<button class="btn green sm" data-act="adheal" style="display:block;margin-top:8px">${noAds() ? "🎁" : "📺"} ${Lg("HIZLI İYİLEŞ · 1 hafta kısalır", "HEAL FASTER · 1 week off")}</button>` : ""}</div></div>` : ""}
     ${natCard()}
     ${dailyCard()}${ftCard()}${extras}
     <div class="rels">
@@ -2558,7 +2586,7 @@ function renderTrain(){
       <button class="pn white rcard" data-rest="1" ${daysLeft<=0?"disabled":""}><span class="r-ic">${im("sleep","")}</span><div><b>${Lg("Dinlen","Rest")}</b><small>${Lg(`+${restE} enerji · +3 moral · 1 gün`, `+${restE} energy · +3 morale · 1 day`)}</small></div></button>
       <button class="pn white rcard" data-drink="1" ${drinks<=0||S.energy>=100?"disabled":""}><span class="r-ic">${shopImg("drink")}${drinks?`<i>${drinks}</i>`:""}</span><div><b>${Lg("Enerji İçeceği","Energy Drink")}</b><small>${drinks ? Lg(`+${DRINK_E} enerji · gün harcamaz`,`+${DRINK_E} energy · no day used`) : Lg("Mağaza sekmesinden alabilirsin","Buy it in the Shop tab")}</small></div></button>
       ${S.items.super > 0 ? `<button class="pn white rcard adrest" data-super="1" ${S.energy>=100?"disabled":""}><span class="r-ic">${shopImg("superdrink")}<i>${S.items.super}</i></span><div><b>${Lg("Süper İçecek","Super Drink")}</b><small>${Lg("Enerji tam dolar, +5 moral · gün harcamaz","Full energy, +5 morale · no day used")}</small></div></button>` : ""}
-      ${adsOn() || noAds() ? `<button class="pn white rcard adrest" data-adrest="1" ${S.adRest||S.energy>=100?"disabled":""}><span class="r-ic">${noAds() ? "😴" : "📺"}</span><div><b>${noAds() ? Lg("Bonus Dinlenme","Bonus Rest") : Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${S.adRest ? Lg("Bu hafta kullandın","Used this week") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · haftada 1`,`Watch a short ad: +${AD_REST_E} energy · no day used · once a week`)}</small></div></button>` : ""}
+      ${adAny() || noAds() ? `<button class="pn white rcard adrest" data-adrest="1" ${!adRestLeft()||S.energy>=100?"disabled":""}><span class="r-ic">${noAds() ? "😴" : "📺"}</span><div><b>${noAds() ? Lg("Bonus Dinlenme","Bonus Rest") : Lg("Reklamla Dinlen","Rest with an Ad")}</b><small>${!adRestLeft() ? Lg("Bugünkü hakların bitti, yarın yine gel","Used up for today, come back tomorrow") : Lg(`Kısa reklam izle: +${AD_REST_E} enerji · gün harcamaz · bugün ${adRestLeft()} hak`,`Watch a short ad: +${AD_REST_E} energy · no day used · ${adRestLeft()} left today`)}</small></div></button>` : ""}
     </div>`;
 }
 
@@ -3202,7 +3230,25 @@ function drillCfg(k, i){
    (window.HoopAds.showRewarded) çıkar; yoksa 3. antrenman serbest, "Reklamla Dinlen" yok, örnek reklam ekranı da kaldırıldı.
    Reklam sonradan eklenirse 3. antrenmanı yeniden kilitlemek yerine ek ödül olarak vermek önerildi (oyuncudan bir şey geri alınmasın). */
 const adsOn = () => !!(window.HoopAds && window.HoopAds.showRewarded);
-const adLocked = () => adsOn() && !noAds() && S.dayUsed === 2 && !S.adDay;   // 12 Ara 2026: Reklamsız paketi alan için 3. antrenman serbest
+/* 12 Ara 2026 (kullanıcı: "reklamlar 2 saniye olsun şimdilik deneme için"): gerçek servis yokken 2 saniyelik deneme reklamı. Yayından önce AD_TEST = false yapılır.
+   12 Ara 2026 (kullanıcı: "2 antrenman reklamsız, 3. reklamlı olsun"): adLocked() de adAny() kullanır. */
+const AD_TEST = true, adAny = () => adsOn() || AD_TEST;
+function testAd(done){
+  const o = document.createElement("div"); o.id = "azAd";
+  o.style.cssText = "position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#05070f;color:#fff;font-family:var(--ui);text-align:center";
+  o.innerHTML = `<small style="font:800 12px/1 var(--ui);letter-spacing:3px;color:#8fa0d8">${Lg("DENEME REKLAMI", "TEST AD")}</small><b style="font:800 italic 34px/1 var(--display)">NEXT STAR BASKETBALL</b>
+    <span style="font:800 15px/1 var(--ui);color:#ffd95e">${Lg("Ödülün 2 saniye sonra geliyor", "Your reward arrives in 2 seconds")}</span>
+    <i style="display:block;width:62%;height:8px;border-radius:4px;background:rgba(255,255,255,.14);overflow:hidden"><u style="display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd95e,#f0a400);transition:width 2s linear"></u></i>`;
+  document.body.appendChild(o); requestAnimationFrame(() => requestAnimationFrame(() => { const b = o.querySelector("u"); if(b) b.style.width = "100%"; }));
+  setTimeout(() => { o.remove(); done(); }, 2000);
+}
+const AD_REST_MAX = 2, adRestN = () => S.adRestD === today() ? (S.adRestC | 0) : 0, adRestLeft = () => Math.max(0, AD_REST_MAX - adRestN());   // reklamla enerji: gerçek günde 2 kez
+function adHeal(){   // sakatlıkta hızlı iyileşme: gerçek günde bir kez, 1 hafta kısaltır
+  if(!(S.injured > 0) || S.adHealD === today()) return;
+  showAd(() => { S.injured = Math.max(0, S.injured - 1); S.adHealD = today(); save(); renderCareer(); SFX.levelup();
+    toast(S.injured > 0 ? Lg(`🩹 Tedavi hızlandı: ${S.injured} hafta kaldı`, `🩹 Faster recovery: ${S.injured} wk left`) : Lg("🩹 İyileştin! Sahalara dönebilirsin.", "🩹 You've recovered!"), "good"); });
+}
+const adLocked = () => adAny() && !noAds() && S.dayUsed === 2 && !S.adDay;   // 12 Ara 2026: Reklamsız paketi alan için 3. antrenman serbest
 function adTrainOffer(k){
   showModal(Lg("3. ANTRENMAN","3RD TRAINING"), "", Lg("Bu haftanın 2 ücretsiz antrenmanını yaptın. Kısa bir reklam izle, 3. antrenmanın açılsın!", "You've used this week's 2 free trainings. Watch a short ad to unlock the 3rd one!"),
     [{t:Lg("📺 REKLAM İZLE","📺 WATCH AD"), f:()=>showAd(() => { S.adDay = true; save(); renderCareer(); toast(Lg("✅ 3. antrenman açıldı!","✅ 3rd training unlocked!"), "good"); if(k) setTimeout(() => startDrill(k), 300); })},
@@ -3213,7 +3259,7 @@ function adTrainOffer(k){
    Servis yoksa reklam düğmeleri hiç gösterilmez (adsOn); örnek reklam ekranı 8 Aralık 2026'da kaldırıldı. */
 function showAd(done){
   if(noAds()){ done(); return; }   // 12 Ara 2026: Reklamsız paketi: ödül reklamsız gelir
-  if(!adsOn()) return;
+  if(!adsOn()){ if(AD_TEST) testAd(done); return; }
   try{ window.HoopAds.showRewarded(done, () => toast(Lg("Reklam yüklenemedi, sonra tekrar dene.","Ad failed to load, try again later."), "bad")); }catch(e){}
 }
 function startDrill(k){
@@ -3555,11 +3601,11 @@ function doRest(r){
   daysFullCheck();
 }
 // v2.0: haftada bir kez reklam izleyerek dinlen (gün harcamaz). S.adRest hafta başında sıfırlanır.
-const AD_REST_E = 30;
+const AD_REST_E = 25;
 function adRest(r){
-  if(!(adsOn() || noAds()) || S.adRest || S.energy >= 100) return;
+  if(!(adAny() || noAds()) || !adRestLeft() || S.energy >= 100) return;
   showAd(() => {
-    S.adRest = true; S.energy = clamp(S.energy + AD_REST_E, 0, 100); S.morale = clamp(S.morale + 2, 0, 100);
+    S.adRestC = adRestN() + 1; S.adRestD = today(); S.energy = clamp(S.energy + AD_REST_E, 0, 100); S.morale = clamp(S.morale + 2, 0, 100);
     save(); renderCareer(); if(r) floatText(r, `+${AD_REST_E} ⚡`); SFX.rest();
     toast(Lg(`😴 Reklam sonrası dinlendin: +${AD_REST_E} enerji!`, `😴 You rested after the ad: +${AD_REST_E} energy!`), "good");
   });
@@ -3579,7 +3625,7 @@ function energyMenu(r){
   if(drinks > 0) b.push({t:Lg(`🥤 İÇECEK İÇ (${drinks})`, `🥤 DRINK (${drinks})`), cls:full ? "grey" : "green", html:`<small>${Lg(`+${DRINK_E} enerji → ${Math.min(100, Math.round(S.energy) + DRINK_E)} · gün harcamaz`, `+${DRINK_E} energy → ${Math.min(100, Math.round(S.energy) + DRINK_E)} · no day used`)}</small>`, f:()=>{ if(!full) doDrink(r); }});
   else b.push({t:Lg("🥤 İÇECEK AL", "🥤 BUY A DRINK"), cls:"green", html:`<small>${Lg(`Mağazada ${fmt(priceOf(SHOP[0]))}`, `${fmt(priceOf(SHOP[0]))} in the shop`)}</small>`, f:()=>{ setTab("vShop"); SHOP_TAB = "perf"; renderShop(); }});   // 9 Ara: Yaşam sekmesi Evim ile açılır, içecek Performans'ta
   b.push({t:Lg("😴 DİNLEN", "😴 REST"), cls:daysLeft > 0 ? "primary" : "grey", html:`<small>${daysLeft > 0 ? Lg(`+${restE} enerji → ${Math.min(100, Math.round(S.energy) + restE)} · +3 moral · 1 gün (${daysLeft} kaldı)`, `+${restE} energy → ${Math.min(100, Math.round(S.energy) + restE)} · +3 morale · 1 day (${daysLeft} left)`) : Lg("Bu hafta gün kalmadı", "No days left this week")}</small>`, f:()=>{ if(daysLeft > 0) doRest(r); }});
-  if((adsOn() || noAds()) && !S.adRest && !full) b.push({t:noAds() ? Lg("😴 BONUS DİNLENME", "😴 BONUS REST") : Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · haftada 1`, `+${AD_REST_E} energy · no day used · once a week`)}</small>`, f:()=>adRest(r)});
+  if((adAny() || noAds()) && adRestLeft() && !full) b.push({t:noAds() ? Lg("😴 BONUS DİNLENME", "😴 BONUS REST") : Lg("📺 REKLAMLA DİNLEN", "📺 REST WITH AN AD"), cls:"green", html:`<small>${Lg(`+${AD_REST_E} enerji · gün harcamaz · bugün ${adRestLeft()} hak`, `+${AD_REST_E} energy · no day used · ${adRestLeft()} left today`)}</small>`, f:()=>adRest(r)});
   b.push({t:Lg("KAPAT","CLOSE"), cls:"ghost"});
   // 10 Ara 2026: durum cümlesi maç öncesi uyarısıyla aynı eşikler (40 / 30); altında ne işe yarar / artırır / düşürür
   const st = full ? Lg("Enerjin tam dolu!", "You're at full energy!")
@@ -3823,6 +3869,7 @@ document.addEventListener("click", e=>{
   else if(ds.num){ C.num = ((C.num - 1 + (+ds.num) + 99) % 99) + 1; SFX.tap(); renderCreate(); }
   else if(ds.skin){ C.skin = ds.skin; SFX.tap(); renderCreate(); }
   else if(ds.style){ C.style = ds.style; SFX.tap(); renderCreate(); }
+  else if(ds.quest2 != null){ const qi = +ds.quest2; showAd(() => claimQuest(qi, r, 2)); }
   else if(ds.quest != null) claimQuest(+ds.quest, r);
   else if(ds.tl != null) tblPick(+ds.tl);
   else if(ds.act) doAct(ds.act, r, ds);
@@ -3854,6 +3901,7 @@ function doAct(a, r, ds = {}){
   else if(a === "cstep"){ SFX.tap(); courtStepView(+ds.cs); }
   else if(a === "freequit"){ SFX.tap(); freeStop(); }
   else if(a === "album"){ SFX.tap(); showAlbum(); }
+  else if(a === "adheal") adHeal();
   else if(a === "rtbl" || a === "rfx"){ const el = $("resLg"); if(el){ SFX.tap(); const on = el.dataset.v === a; el.dataset.v = on ? "" : a; el.innerHTML = on ? tblAll() : a === "rtbl" ? tblHtml(S.league) : fxHtml(); resLgFocus();
     const fx = el.dataset.v === "rfx", box = el.closest(".res-lg"), hb = box && box.querySelector(".res-lgh b"), bt = box && box.querySelector('[data-act="rfx"]');   // 10 Ara 2026: başlık ve düğme gösterilene göre değişir
     if(hb) hb.textContent = fx ? Lg("FİKSTÜR","FIXTURES") : Lg("LİG DURUMU","LEAGUE TABLE"); if(bt) bt.innerHTML = fx ? `${im("trophy")} ${Lg("PUAN DURUMU","STANDINGS")}` : `${im("calendar")} ${Lg("FİKSTÜR","FIXTURES")}`; } }   // maç sonu: aynı kaydırmalı pencerede kısa tablo / tüm sütunlu tablo / fikstür
@@ -6649,7 +6697,7 @@ function drawPerson(x, y, jersey, skin, role, num, shorts, acc, ground, pose){
 /* --- Parke ve saha çizgileri: yandan, hafif yukarıdan bakış. Oyuncular potadan geçen eksende (z = 0) durur;
        z sahanın derinliği (1 m ≈ 28 birim), uzak yarı daha basık çizilir. Ölçüler gerçek sahaya göre:
        üçlük 6,75 m (köşede 6,6 m), serbest atış çizgisi potadan 4,2 m, boya alanı 4,9 m geniş, yarım saha 14 m. --- */
-const CM = 28.15, KN = 0.30, KF = 0.16, BASE_X = 384;
+const CM = 28.15, KN = 0.50, KF = 0.30, BASE_X = 384;   // 12 Ara 2026 (kullanıcı: "saha çok dar, ön tarafta gereksiz boşluk var" → "orantısız oldu"): saha derinliği iki yana dengeli büyüdü (eski 0.30 / 0.16)
 const COURT_K = 240/(6.75*CM);   // üçlük çizgisi gerçeğinden ne kadar uzak çizildiyse (THREE_DIST/6,75 m) orta saha da o kadar
 const fy = z => FLOOR + z*(z >= 0 ? KN : KF);
 function courtPath(pts, close){ ctx.beginPath(); pts.forEach(([x, z], i) => i ? ctx.lineTo(x, fy(z)) : ctx.moveTo(x, fy(z))); if(close) ctx.closePath(); }
@@ -7682,7 +7730,8 @@ function drawBleachers(ex, dark){   // tel örgünün arkasında üç basamaklı
    Tel örgüyle saha arasındaki asfaltta ve tel örgünün üstünde dolaşır: yürür, arada koşar, oturur, yalanır, gerinir, havlunun üstüne kıvrılıp uyur,
    havadaki topu başıyla izler, direğe tırmanıp tel örgünün üstünde yürür, oradan yere atlar; ara sıra kenardan çıkıp birkaç saniye sonra geri gelir. */
 const CAT_TOP = Math.round(296*STREET_BG) - 3, CAT_G0 = Math.round(432*STREET_BG) + 2,   // 11 Ara: arka plan ölçeğiyle birlikte kayar (eski: 293, 448)
-   CAT_G1 = 515, KIT_Y = 514, TOWEL_X = 52, BOTTLE_X = 24;
+   CAT_G1 = Math.round(fy(-7.5*CM)) - 3, KIT_Y = CAT_G1 - 1, TOWEL_X = 52, BOTTLE_X = 24;   // 12 Ara 2026 (kullanıcı: "kedi sahanın altında kalıyor"): saha derinleşti, kedinin yeri sahanın arka kenarına göre
+const catY = v => Math.round(CAT_G0 + 5 + clamp((v - 474)/41, 0, 1)*(CAT_G1 - CAT_G0 - 6));   // eski 474…515 aralığındaki yükseklikleri yeni asfalt şeridine taşır
 // 9 Aralık 2026 (kullanıcı: "üçlük antrenmanında kedi havlu üstünde başlamasın, tam oyuncunun arkasında kalıyor; tellerin üstündeyken pota hizasında gezmesin"):
 // oyuncu havluya yakınsa kedi havluya yatmaz; tel örgünün üstünde CAT_FMAX'ın sağına (pota tarafı) geçmez, tele hep soldan çıkar ve soldan iner.
 const CAT_FMAX = 270;
@@ -7703,11 +7752,11 @@ function catNew(ex){
     if(S && !S.catIntro && M && M.drill && !M.free){ S.catIntro = 1; save();
       Object.assign(c, {towel:false, on:"fence", y:CAT_TOP, act:"walk", x:L - 10, sp:12, dur:99, dir:1}); c.tx = rnd(L + 150, CAT_FMAX - 30); c.ty = CAT_TOP; return c; }
     const v = S ? ((S.dayUsed | 0) + (S.week | 0)*3 + (S.season | 0)) % 4 : 0;
-    if(v === 1){ Object.assign(c, {towel:false, act:"walk", x:R - 40, y:rnd(480, 505), dir:-1, tx:rnd(L + 90, L + 170), ty:rnd(482, 505), sp:16, dur:99}); return c; }
+    if(v === 1){ Object.assign(c, {towel:false, act:"walk", x:R - 40, y:rnd(catY(480), catY(505)), dir:-1, tx:rnd(L + 90, L + 170), ty:rnd(catY(482), catY(505)), sp:16, dur:99}); return c; }
     if(v === 2){ Object.assign(c, {towel:false, on:"fence", y:CAT_TOP, act:"walk", x:rnd(L + 40, CAT_FMAX - 60), sp:12, dur:99}); c.tx = clamp(c.x + rnd(60, 120), L, CAT_FMAX); c.ty = CAT_TOP; c.dir = 1; return c; }
-    if(v === 3 || !towelFree()){ Object.assign(c, {towel:false, act:"groom", x:rnd(L + 30, L + 110), y:rnd(478, 505), dur:rnd(8, 14)}); return c; }
+    if(v === 3 || !towelFree()){ Object.assign(c, {towel:false, act:"groom", x:rnd(L + 30, L + 110), y:rnd(catY(478), catY(505)), dur:rnd(8, 14)}); return c; }
     return c; }
-  const c = {last:0, t:0, at:0, dur:rnd(2.5, 5), x:rnd(L + 60, R - 60), y:rnd(474, 510), on:"ground", dir:Math.random() < 0.5 ? -1 : 1, act:"sit", ph:0, hd:0, flick:0, blink:rnd(2, 5), sc:false};
+  const c = {last:0, t:0, at:0, dur:rnd(2.5, 5), x:rnd(L + 60, R - 60), y:rnd(catY(474), catY(510)), on:"ground", dir:Math.random() < 0.5 ? -1 : 1, act:"sit", ph:0, hd:0, flick:0, blink:rnd(2, 5), sc:false};
   if(r < 0.4){ c.on = "fence"; c.y = CAT_TOP; c.act = "walk"; c.x = rnd(L + 20, CAT_FMAX - 10); c.tx = rnd(L, CAT_FMAX); c.ty = CAT_TOP; c.sp = 12; c.dir = c.tx >= c.x ? 1 : -1; }
   else if(r < 0.6 && towelFree()){ c.act = "loaf"; c.towel = true; c.x = TOWEL_X + 2; c.y = KIT_Y - 7; c.dur = rnd(6, 10); }
   return c;
@@ -7720,7 +7769,7 @@ function catPlan(c, ex){
     let x = rnd(lo, hi); for(let i = 0; i < 8 && Math.abs(x - px) < 56; i++) x = rnd(lo, hi); return x; };   // oyuncunun tam arkasında dinlenmesin
   const gy = () => rnd(CAT_G0 + 6, CAT_G1 - 3);
   const rest = (k, d0, d1) => { c.act = k; c.dur = rnd(d0, d1); };
-  const jumpDown = () => { if(c.x > CAT_FMAX - 50) c.dir = -1; c.act = "jump"; c.j = {x0:c.x, y0:c.y, x1:clamp(c.x + c.dir*rnd(24, 44), L, R), y1:rnd(458, 500), k:0}; };
+  const jumpDown = () => { if(c.x > CAT_FMAX - 50) c.dir = -1; c.act = "jump"; c.j = {x0:c.x, y0:c.y, x1:clamp(c.x + c.dir*rnd(24, 44), L, R), y1:rnd(catY(474), catY(500)), k:0}; };
   const stroll = () => { const r2 = Math.random();
     if(r2 < 0.2 && Math.abs(c.x - TOWEL_X) > 30 && towelFree()) go(TOWEL_X + 2, KIT_Y - 7, 16, () => { rest("loaf", 12, 22); c.towel = true; });   // havluya kıvrılır
     else if(r2 < 0.3) go(spot(true), gy(), 46);   // kısa koşu
@@ -9576,7 +9625,10 @@ function showResult(r){
       <div class="res-lgb"><button class="btn royal sm" data-act="rfx">📅 ${Lg("FİKSTÜR","FIXTURES")}</button></div></div>` : ""}
     ${r.natNote ? `<div class="pn res-note natnote"><div>${emoHtml(r.natNote)}</div></div>` : ""}
     ${r.inj ? `<div class="pn red res-note">${im("bandage","")}<div>${Lg(`Yorgun oynadın ve sakatlandın! <b>${r.inj} hafta</b> yoksun.`, `You played tired and got injured! Out for <b>${r.inj} wk</b>.`)}</div></div>` : ""}`;
-  showSheet(html, [{t:Lg("DEVAM","CONTINUE")}], {cls:"result", top, onShow: box => {
+  const dbl = (adAny() || noAds()) && r.pay > 0 ? [{t:noAds() ? Lg("🎁 KAZANCI 2'YE KATLA", "🎁 DOUBLE YOUR EARNINGS") : Lg("📺 KAZANCI 2'YE KATLA", "📺 DOUBLE EARNINGS"), cls:"green",
+    html:`<small>${Lg(`+${fmt(r.pay)} ve +${fmtN(r.newFans)} taraftar daha`, `+${fmt(r.pay)} and +${fmtN(r.newFans)} more fans`)}</small>`,
+    f:() => showAd(() => { S.money += r.pay; S.fans += r.newFans; save(); renderCareer(); SFX.coin(); toast(Lg(`Kazancın ikiye katlandı: +${fmt(r.pay)} · +${fmtN(r.newFans)} taraftar`, `Earnings doubled: +${fmt(r.pay)} · +${fmtN(r.newFans)} fans`), "good"); })}] : [];
+  showSheet(html, dbl.concat([{t:Lg("DEVAM","CONTINUE")}]), {cls:"result", top, onShow: box => {
     box.querySelectorAll("[data-count]").forEach(el=>{
       const to = +el.dataset.count, t0 = performance.now();
       (function step(now){ const k = Math.min(1, (now-t0)/900); el.textContent = Math.round(to*(1-Math.pow(1-k,3))); if(k < 1) requestAnimationFrame(step); })(t0);
@@ -9624,9 +9676,9 @@ function questAdd(k, v){
   d.q.forEach(q => { if(q.k !== k || q.got) return; q.p = QUESTS[k].max ? Math.max(q.p, v) : q.p + v; q.p = Math.min(q.p, q.n); });
 }
 const questRew = () => ({money:r10(Math.max(150, lgWage()*0.5)), fans:20*(1 + S.league)});
-function claimQuest(i, rect){
+function claimQuest(i, rect, mul){
   const d = ensureDaily(), q = d.q[i]; if(!q || q.got || q.p < q.n) return;
-  q.got = true; const w = questRew(); fx(w);
+  q.got = true; const w = questRew(); if(mul === 2){ w.money *= 2; w.fans *= 2; } fx(w);
   floatText(rect, `+${fmt(w.money)}`, "var(--gold)"); SFX.coin(); buzz(15);
   toast(Lg(`📋 Görev tamam! +${fmt(w.money)} · +${w.fans} taraftar`, `📋 Quest done! +${fmt(w.money)} · +${w.fans} fans`), "good");
   if(!d.bonus && d.q.every(x => x.got)){ d.bonus = true; S.morale = clamp(S.morale + 5, 5, 100); gemAdd(3);
@@ -9641,7 +9693,7 @@ function dailyCard(){
   return `<section class="pn blue daily"><div class="dq-h"><b>📋 ${Lg("GÜNLÜK GÖREVLER","DAILY QUESTS")}</b><small>${Lg(`Her biri +${fmt(w.money)} · üçü bitince`, `Each +${fmt(w.money)} · all three:`)} ${giftImg(20)}</small></div>
     ${d.q.map((q, i) => { const Q = QUESTS[q.k], done = q.p >= q.n;
       return `<div class="dq ${q.got ? "got" : ""}"><span class="dq-ic">${emo(Q.ic, "")}</span><div class="dq-tx"><b>${Q.t(q.n)}</b>${meter("dq" + i, 100*q.p/q.n, done ? "green thin" : "blue thin")}</div>
-        ${q.got ? `<span class="dq-ok">✔</span>` : done ? `<button class="btn green sm" data-quest="${i}">${Lg("AL","CLAIM")}</button>` : `<small class="dq-n">${q.p}/${q.n}</small>`}</div>`; }).join("")}</section>`;
+        ${q.got ? `<span class="dq-ok">✔</span>` : done ? `<span style="display:flex;gap:5px;flex:none">${adAny() || noAds() ? `<button class="btn royal sm" data-quest2="${i}">${noAds() ? "🎁" : "📺"} ×2</button>` : ""}<button class="btn green sm" data-quest="${i}">${Lg("AL","CLAIM")}</button></span>` : `<small class="dq-n">${q.p}/${q.n}</small>`}</div>`; }).join("")}</section>`;
 }
 // Giriş ödülü: her gün ilk açılışta; art arda gelinen günler 7'lik seriyi büyütür
 const LOGIN_REW = [{m:0.5}, {d:1}, {m:1}, {d:2}, {m:1.5}, {mo:15, d:1}, {m:4, f:1}];
@@ -9656,19 +9708,20 @@ function dailyCheck(){
   // 10 Ara 2026 (kullanıcı: "günlük ödül ekranını değiştirebiliriz"): üstte bugünün ödülü büyük (gerçek miktarlarla), altında 7 günlük yol:
   // geçen günler tikli, bugün parlayan halka, 7. gün büyük hediye. Her günün miktarı yazılı; seri sayısı ve yarının ödülü görünür.
   const dayMoney = R2 => R2.m ? r10(Math.max(100, lgWage()*R2.m)) : 0, dayFans = R2 => R2.f ? 100*(1 + S.league) : 0;
-  const chips = [money && [im("coin", ""), `+${fmt(money)}`], R.d && [im("drink", ""), Lg(`${R.d} içecek`, `${R.d} drink${R.d > 1 ? "s" : ""}`)],
-    R.mo && [im("grin", ""), Lg(`+${R.mo} moral`, `+${R.mo} morale`)], fans && [im("megaphone", ""), Lg(`+${fans} taraftar`, `+${fans} fans`)], gems && [im("gem", ""), Lg(`+${gems} elmas`, `+${gems} gems`)]].filter(Boolean);
-  const nodeIc = R2 => R2.f ? giftImg(30) : R2.m ? im("coin", "") : R2.mo ? im("grin", "") : im("drink", "");
-  const nodeTx = R2 => R2.f ? Lg("BÜYÜK", "BIG") : R2.m ? fmtM(dayMoney(R2)) : R2.mo ? `+${R2.mo}` : `×${R2.d}`;
-  const track = LOGIN_REW.map((x, i) => { const n = i + 1, cls = n < k ? "past" : n === k ? "now" : "next";
-    return `<div class="dr-d ${cls} ${x.f ? "big" : ""}"><span class="dr-c">${nodeIc(x)}${n < k ? `<i class="dr-ok">✔</i>` : ""}</span><small>${n === k ? Lg("BUGÜN", "TODAY") : Lg(`${n}. GÜN`, `DAY ${n}`)}</small><em>${nodeTx(x)}</em></div>`; }).join("");
-  const nk = k % 7 + 1, NR = LOGIN_REW[nk - 1], nxt = [NR.m && `+${fmt(dayMoney(NR))}`, NR.d && Lg(`${NR.d} içecek`, `${NR.d} drink${NR.d > 1 ? "s" : ""}`), NR.mo && Lg(`+${NR.mo} moral`, `+${NR.mo} morale`), NR.f && Lg("büyük hediye", "big prize")].filter(Boolean).join(" · ");
-  const html = `<div class="dr">
-    <div class="dr-hero">${chips.map(([ic, tx]) => `<div class="dr-chip">${ic}<b>${tx}</b></div>`).join("")}</div>
-    <div class="dr-streak">${im("fire", "")}<b>${Lg(`${k} günlük seri`, `${k}-day streak`)}</b></div>
-    <div class="dr-track" style="--dr-p:${(k - 1)/6}">${track}</div>
-    <small class="dr-next">${Lg(`Yarın: <b>${nk}. gün · ${nxt}</b>`, `Tomorrow: <b>day ${nk} · ${nxt}</b>`)}<br>${Lg("Bir gün kaçırırsan seri baştan başlar.", "Miss a day and the streak starts over.")}</small></div>`;
-  showModal(Lg("GÜNLÜK ÖDÜL","DAILY REWARD"), "", html, [{t:Lg("TOPLA","COLLECT"), f:() => { if(k === 7) confetti(80); }}], {iconHtml:k === 7 ? giftImg(78) : im("tear-off-calendar", ""), cls:"daily-rew", onShow:()=>{ SFX.coin(); }});
+  const drI = k => k === "drink" ? `<canvas data-can="ene" width="200" height="230"></canvas>`
+    : k === "mo" ? `<svg viewBox="0 0 96 96"><circle cx="48" cy="52" r="36" fill="#1b2550"/><circle cx="48" cy="48" r="36" fill="#ffcf40" stroke="#1b2550" stroke-width="5"/><ellipse cx="36" cy="30" rx="16" ry="8" fill="#fff" opacity=".35"/><circle cx="35" cy="42" r="5" fill="#1b2550"/><circle cx="61" cy="42" r="5" fill="#1b2550"/><path d="M28 56 Q48 78 68 56" fill="#fff" stroke="#1b2550" stroke-width="5" stroke-linejoin="round"/></svg>`
+    : window.AZ && AZ.icon ? `<img src="${AZ.icon(k)}" alt="">` : im(k === "fans" ? "megaphone" : k, "");
+  const dayItems = (R2, n) => [R2.m && ["coin", `+${fmtM(dayMoney(R2))}`], R2.d && ["drink", `×${R2.d}`], R2.mo && ["mo", `+${R2.mo}`], R2.f && ["fans", `+${dayFans(R2)}`], ["gem", `+${n === 7 ? 15 : 2}`]].filter(Boolean);
+  const lab = {coin:Lg("PARA", "CASH"), drink:Lg("İÇECEK", "DRINK"), mo:Lg("MORAL", "MORALE"), fans:Lg("TARAFTAR", "FANS"), gem:Lg("ELMAS", "GEMS")};
+  const hero = dayItems(R, k).map(([ic, tx]) => `<div class="dr2-t">${drI(ic)}<b>${ic === "coin" ? "+" + fmt(money) : tx}</b><small>${lab[ic]}</small></div>`).join("");
+  const cells = LOGIN_REW.map((x, i) => { const n = i + 1, cls = n < k ? "past" : n === k ? "now" : "next", it = dayItems(x, n);
+    return `<div class="dr2-d ${cls} ${n === 7 ? "big" : ""}"><small>${n === k ? Lg("BUGÜN", "TODAY") : Lg(`${n}. GÜN`, `DAY ${n}`)}</small><div class="dr2-i">${it.map(([ic, tx]) => `<span>${drI(ic)}<em>${tx}</em></span>`).join("")}</div>${n < k ? `<i class="dr2-ok">✔</i>` : ""}</div>`; }).join("");
+  const html = `<div class="dr2">
+    <div class="dr2-streak"><b>${k}</b><span>${Lg("GÜNLÜK SERİ", "DAY STREAK")}</span><i style="--p:${k/7}"></i></div>
+    <div class="dr2-hero">${hero}</div>
+    <div class="dr2-grid">${cells}</div>
+    <small class="dr2-next">${Lg("Her gün gir, ödül büyüsün. Bir gün kaçırırsan seri baştan başlar.", "Come back every day for bigger rewards. Miss a day and the streak starts over.")}</small></div>`;
+  showModal(Lg("GÜNLÜK ÖDÜL","DAILY REWARD"), "", html, [{t:Lg("TOPLA","COLLECT"), f:() => { if(k === 7) confetti(80); }}], {cls:"daily-rew", onShow:()=>{ SFX.coin(); if(window.MZ && MZ.canArt) document.querySelectorAll("#modal .dr2 canvas[data-can]").forEach(c => MZ.canArt(c, "ene")); }});
   renderTop && renderTop();
 }
 
@@ -9865,7 +9918,7 @@ function showBalls(){
   let ask = -1;   // 12 Ara 2026: elmaslı desen iki dokunuşla alınır (ilki fiyatı onaylatır)
   const html = () => `<div class="balls">${BALLS.map((b, i) => { const own = S.balls.own.includes(i), si = BALL_SEASON.indexOf(i), gb = !own && b.gem;
     return `<button class="ballopt ${S.balls.on === i ? "on" : ""} ${own ? "" : "lk"} ${gb ? "gemb" : ""} ${gb && ask === i ? "ask" : ""}" data-ball="${i}" ${own || gb ? "" : "disabled"}>${ballSvg(b, 40)}<b>${b.nm()}</b><small>${own ? (S.balls.on === i ? Lg("KULLANILIYOR","IN USE") : Lg("SEÇ","SELECT")) : gb ? (ask === i ? Lg(`ONAYLA · ${gemTx(b.gem)}`, `CONFIRM · ${gemTx(b.gem)}`) : gemTx(b.gem)) : b.how ? b.how() : Lg(`🔒 ${si + 1}. sezon sonu`, `🔒 After season ${si + 1}`)}</small></button>`; }).join("")}</div>`;
-  showSheet(`<h3>${Lg("TOP DESENLERİ","BALL SKINS")}</h3><div class="m-sub">${Lg("Her biten sezon yeni bir desen açar. Lav, Buz ve Galaksi elmasla alınır.","Every finished season unlocks a new skin. Lava, Ice and Galaxy cost gems.")}</div><div id="ballsel">${html()}</div>`,
+  showSheet(`<h3>${Lg("TOP DESENLERİ","BALL SKINS")}</h3><div class="m-sub">${Lg("Her topun kendi efekti, izi ve basket patlaması var. Her biten sezon yeni bir desen açar; Lav, Buz ve Galaksi elmasla alınır.","Every ball has its own effect, trail and score burst. Each finished season unlocks one; Lava, Ice and Galaxy cost gems.")}</div><div id="ballsel">${html()}</div>`,
     [{t:Lg("KAPAT","CLOSE"), cls:"ghost"}], {cls:"dolap", top:`<span class="tag yellow">${Lg("DOLAP","LOCKER")}</span>`,
       onShow: box => { const el = box.querySelector("#ballsel"); el.addEventListener("click", e => { const b = e.target.closest("[data-ball]"); if(!b || b.disabled) return; const i = +b.dataset.ball, B = BALLS[i];
         if(!S.balls.own.includes(i)){ if(!B.gem) return;
@@ -9894,7 +9947,7 @@ function gemLeague(){   // her yeni lig bir kez +20 (eski kayıtlarda da ulaşı
 }
 const iapOn = () => !!(window.HoopIAP && window.HoopIAP.buy);
 const noAds = () => !!(window.HoopIAP && window.HoopIAP.owned && window.HoopIAP.owned("noads"));
-const GEM_PACKS = [{id:"gems_100", n:100, p:"0,99 $"}, {id:"gems_550", n:550, p:"4,99 $", best:true}, {id:"gems_1200", n:1200, p:"9,99 $"}, {id:"gems_2600", n:2600, p:"19,99 $"}];
+const GEM_PACKS = [{id:"gems_100", n:100, p:"49,90 ₺"}, {id:"gems_550", n:550, p:"249,90 ₺", best:true}, {id:"gems_1200", n:1200, p:"499,90 ₺"}, {id:"gems_2600", n:2600, p:"999,90 ₺"}];   // 12 Ara 2026 (kullanıcı: "dolar olan ücretleri TL yapalım"): 1 $ = 51,21 TL
 const NOADS_GEMS = 300, GEM_AD = 3, GEM_E = 20, GEM_E_N = 50, GEM_T3 = 10;
 /* 12 Ara 2026 (kullanıcı: "uzman menajer ve antrenör"): elmasla tutulan, lig maçı sayısıyla süren sözleşmeler (S.xAg, S.xTr = kalan maç).
    Menajer: maç ücreti ve sponsor geliri +%20, normal menajer ücreti (%10) alınmaz. Antrenör: antrenman 20 yerine 15 enerji, maç sonu +8 enerji.
@@ -9915,7 +9968,7 @@ function iapBuy(id, done){
 /* 12 Ara 2026 (kullanıcı: "elmas satın alma sekmesi ekleyelim, 0,99 dolardan başlasın, altın da alınsın, reklamsız paket de"):
    Mağaza'da Elmas sekmesi (aynı içerik üstteki elmas cüzdanından pencere olarak da açılır). Altın paketleri oynadığın ligin maç ücretiyle ölçeklenir.
    Gerçek parayla satış yalnızca iOS'ta (window.HoopIAP); web'de paketler görünür ama "uygulamada" notu çıkar. */
-const GOLD_PACKS = [{id:"gold_1", k:8, p:"0,99 $"}, {id:"gold_2", k:50, p:"4,99 $", best:true}, {id:"gold_3", k:120, p:"9,99 $"}];
+const GOLD_PACKS = [{id:"gold_1", k:8, p:"49,90 ₺"}, {id:"gold_2", k:50, p:"249,90 ₺", best:true}, {id:"gold_3", k:120, p:"499,90 ₺"}];
 const goldOf = pk => r10(pk.k*LEAGUES[S.league].wage);
 const GEM_SHOES = [4, 5, 8, 6];
 const gsRow = (k, ic, t, sub, tag, cls, off) => `<button class="gs-row ${off ? "off" : ""}" data-g="${k}">${ic}<div><b>${t}</b><small>${sub}</small></div>${tag ? `<em class="${cls || ""}">${tag}</em>` : ""}</button>`;
@@ -9930,11 +9983,11 @@ function gemShopHtml(inTab){
   h += `<div class="gs-h">${Lg("Altın paketleri","Gold packs")}</div>`;
   GOLD_PACKS.forEach(pk => { h += row("buy:" + pk.id, im("coin", ""), `${fmtM(goldOf(pk))} ${Lg("altın","gold")}${pk.best ? `<span class="gs-x">${Lg("EN İYİ","BEST")}</span>` : ""}`, Lg(`${pk.k} maç ücreti kadar · ligin yükseldikçe artar`, `${pk.k} games' pay · grows with your league`), iapPrice(pk.id, pk.p), "p"); });
   if(!noAds()){ h += `<div class="gs-h">${Lg("Reklamsız","No ads")}</div>`;
-    h += row("buy:noads", im("sparkles", ""), Lg("Reklamsız + bonus","No ads + bonus"), Lg(`Reklamlar kalkar, ödüller reklamsız gelir · +${NOADS_GEMS} elmas`, `Ads removed, rewards come without ads · +${NOADS_GEMS} gems`), iapPrice("noads", "2,99 $"), "p"); }
+    h += row("buy:noads", im("sparkles", ""), Lg("Reklamsız + bonus","No ads + bonus"), Lg(`Reklamlar kalkar, ödüller reklamsız gelir · +${NOADS_GEMS} elmas`, `Ads removed, rewards come without ads · +${NOADS_GEMS} gems`), iapPrice("noads", "149,90 ₺"), "p"); }
   if(!iap) h += `<p class="gs-note">${Lg("Gerçek parayla satın alma iPhone uygulamasında açılır.","Real-money purchases open in the iPhone app.")}</p>`;
   else if(window.HoopIAP.restore) h += `<button class="gs-rest" data-g="restore">${Lg("Satın alımları geri yükle","Restore purchases")}</button>`;
   h += `<div class="gs-h">${Lg("Ücretsiz elmas","Free gems")}</div>`;
-  if(adsOn() || noAds()) h += row("ad", im("tv", ""), noAds() ? Lg("Günlük bonus","Daily bonus") : Lg("Reklam izle","Watch an ad"), adToday ? Lg("Bugün aldın, yarın yine gel","Claimed today, come back tomorrow") : Lg("Günde bir kez","Once a day"), adToday ? "✓" : `+${gemTx(GEM_AD)}`, "g", adToday);
+  if(adAny() || noAds()) h += row("ad", im("tv", ""), noAds() ? Lg("Günlük bonus","Daily bonus") : Lg("Reklam izle","Watch an ad"), adToday ? Lg("Bugün aldın, yarın yine gel","Claimed today, come back tomorrow") : Lg("Günde bir kez","Once a day"), adToday ? "✓" : `+${gemTx(GEM_AD)}`, "g", adToday);
   h += `<p class="gs-note">${Lg("Günlük giriş, günün üç görevi, rozetler, sezon ödülleri ve her yeni lig elmas getirir. 7 günlük girişin sonunda +15 elmas.","Daily logins, all three daily quests, badges, season awards and every new league give gems. Day 7 of your login streak gives +15.")}</p>`;
   h += `<div class="gs-h">${Lg("Elmasla al","Spend gems")}</div>`;
   h += row("balls", ballSvg(BALLS[BALLS.length - 1], 34), Lg("Özel top desenleri","Special ball skins"), Lg(`Lav, Buz, Galaksi · ${ownBalls}/${nGB} senin`, `Lava, Ice, Galaxy · ${ownBalls}/${nGB} owned`), "›", "p");
@@ -11048,5 +11101,6 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
 <script src="assets/giris.js"></script>
 <script src="assets/kariyer.js"></script>
 <script src="assets/gece.js"></script>
+<script src="assets/top.js"></script>
 </body>
 </html>

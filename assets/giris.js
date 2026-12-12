@@ -84,6 +84,49 @@
   #create.gz .styles button.on small{color:#fff3e4!important}
   </style>`);
 
+  /* ---------- kayıt: yeni tasarım (gün batımı) ---------- */
+  document.head.insertAdjacentHTML("beforeend", `<style id="gz4Css">
+  #create.gz.gz4{background:radial-gradient(120% 52% at 86% -6%,rgba(255,138,60,.5),transparent 62%),radial-gradient(90% 40% at 0% 100%,rgba(240,100,90,.22),transparent 70%),linear-gradient(180deg,#3d2259 0,#22163f 46%,#120d24 100%)!important}
+  #create.gz4 .chead{background:none!important;box-shadow:none!important;border:0!important}
+  #create.gz4 .content{padding-bottom:6px!important}
+  #create.gz4 .gz-hero.gz-h4{display:grid;grid-template-columns:104px 1fr;gap:0 13px;padding:13px 13px 11px!important;border:0!important;border-image:none!important;border-radius:20px!important;
+    background:linear-gradient(165deg,#fff8ea 0,#ffe9c8 100%)!important;color:#2a1a3e;box-shadow:0 6px 0 #c56a22,0 16px 28px rgba(0,0,0,.4)!important;position:relative;overflow:hidden;font-family:var(--ui)}
+  #create.gz4 .gz-h4::before{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(240,123,29,.28),transparent 70%)}
+  #create.gz4 .g4-photo{position:relative;height:124px;border-radius:15px;overflow:hidden;background:linear-gradient(180deg,#ffb45e 0,#f0645a 55%,#6b3d8c 100%);box-shadow:inset 0 0 0 3px #fff,0 0 0 2px #2a1a3e}
+  #create.gz4 .g4-photo .avatar{position:absolute;left:50%;bottom:-4px;width:112px;height:auto;transform:translateX(-50%);filter:drop-shadow(0 4px 6px rgba(40,10,40,.45))}
+  #create.gz4 .g4-photo i{position:absolute;left:8px;top:6px;font:800 italic 20px/1 var(--display);color:#fff;text-shadow:0 2px 0 rgba(60,20,40,.5)}
+  #create.gz4 .g4-info{min-width:0;display:flex;flex-direction:column;position:relative}
+  #create.gz4 .g4-kick{font:800 10.5px/1 var(--ui);letter-spacing:2px;color:#c56a22}
+  #create.gz4 .gz-h4 .gz-name{display:block;margin:5px 0 0;padding:0;font:800 italic 27px/1 var(--display);color:#2a1a3e!important;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none;background:none}
+  #create.gz4 .gz-h4 .gz-team{display:flex;align-items:center;gap:5px;margin-top:5px;font-weight:700;font-size:12.5px;color:#6b5a78!important}
+  #create.gz4 .gz-h4 .gz-team svg{width:20px;height:auto;flex:none}
+  #create.gz4 .g4-row{display:flex;align-items:center;gap:8px;margin-top:auto}
+  #create.gz4 .g4-ovr{display:flex;align-items:baseline;gap:5px;padding:5px 11px 4px;border-radius:12px;color:#fff;background:linear-gradient(180deg,#ff9a3c,#e8641a);box-shadow:0 3px 0 #a84a10}
+  #create.gz4 .g4-ovr b{font:800 italic 28px/1 var(--display)}#create.gz4 .g4-ovr small{font:800 9.5px/1 var(--display);letter-spacing:1.2px}
+  #create.gz4 .gz-h4 .gz-tags{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+  #create.gz4 .gz-h4 .gz-tags span{font:800 italic 12.5px/1 var(--display);letter-spacing:.8px;padding:5px 9px 4px;border-radius:9px!important;background:#2a1a3e!important;color:#fff!important;box-shadow:none!important;border:0!important;white-space:nowrap}
+  #create.gz4 .gz-h4 .gz-tags img{width:14px!important;height:14px!important;vertical-align:-3px!important;margin-right:3px}
+  #create.gz4 .g4-attrs{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:11px;padding-top:9px;border-top:2px dashed rgba(42,26,62,.18)}
+  #create.gz4 .g4-attrs div{text-align:center;padding:0 6px}#create.gz4 .g4-attrs div+div{border-left:1.5px solid rgba(42,26,62,.12)}
+  #create.gz4 .g4-attrs b{display:block;font:800 22px/1 var(--display);color:#2a1a3e}
+  #create.gz4 .g4-attrs small{display:block;margin-top:2px;font:800 9.5px/1 var(--display);letter-spacing:1.1px;color:#8a7a94}
+  #create.gz4 .g4-attrs i{display:block;height:4px;margin-top:5px;border-radius:2px;background:rgba(42,26,62,.12);overflow:hidden}#create.gz4 .g4-attrs u{display:block;height:100%;border-radius:2px;background:var(--bc)}
+  #create.gz4 .gz-form{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;color:#fff!important;margin-top:12px;padding:0 2px!important}
+  #create.gz4 .field label{color:#ffc58a!important;letter-spacing:1.6px}
+  #create.gz4 .inrow input,#create.gz4 .selw{border:0!important;border-radius:15px!important;background:rgba(255,255,255,.1)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.2)!important;color:#fff!important}
+  #create.gz4 .inrow input:focus,#create.gz4 .selw:focus-within{box-shadow:inset 0 0 0 2.5px #ff9a3c!important}
+  #create.gz4 .selw select{color:#fff!important}#create.gz4 .selw::after{border-color:#ffc58a!important}
+  #create.gz4 .stepper button{border:0!important;border-radius:50%!important;width:44px;color:#fff!important;background:linear-gradient(180deg,#ff9a3c,#e8641a)!important;box-shadow:0 3px 0 #a84a10!important}
+  #create.gz4 .stepper b{color:#fff!important}
+  #create.gz4 .swatches{gap:12px}
+  #create.gz4 .swatches button{width:42px!important;height:42px!important;border:0!important;border-radius:50%!important;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 2px rgba(255,255,255,.25)!important}
+  #create.gz4 .swatches button.on{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 3px #22163f,0 0 0 6px #ff9a3c!important}
+  #create.gz4 .styles button{border:0!important;border-radius:17px!important;background:rgba(255,255,255,.08)!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)!important;color:#fff!important}
+  #create.gz4 .styles button small{color:#cdbfe0!important}
+  #create.gz4 .styles button.on{background:linear-gradient(180deg,#ff9a3c,#e8641a)!important;box-shadow:0 4px 0 #a84a10,0 0 22px rgba(255,138,60,.5)!important}
+  #create.gz4 .styles button.on small{color:#fff3e2!important}
+  #create.gz4 .cfoot{background:none!important;box-shadow:none!important;border:0!important}
+  </style>`);
   /* ---------- giriş: canlı saha ---------- */
   let dummy = null, raf = 0, lastT = 0, sampled = false;
   const hex = d => "#" + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, "0")).join("");
@@ -135,10 +178,17 @@
       return `<div><small>${l}</small><b>${n}</b><i style="--v:${Math.max(3, Math.min(100, parseFloat(n) || 0))}%"></i></div>`; }).join("");
     const h = document.createElement("section"); h.className = "gz-hero"; h.style.setProperty("--tc", TIER[tier] || TIER.bronz);
     const edit = createMode === "edit" && S, col = edit ? teamColors(S.team) : ["#3a4157", "#f4f4f4"];
-    h.innerHTML = `<div class="gz-stage">${avatar(C.skin, col, C.num, edit ? S.acc : null)}<i class="gz-no">#${C.num}</i></div>
-      <div class="gz-id"><div class="gz-top"><div class="gz-ovr"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><div class="gz-tags">${tags}</div></div>
-        <b class="gz-name">${tx(".pc-name b")}</b><small class="gz-team">${team}</small></div>
-      <div class="gz-attrs">${attrs}</div>`;
+    /* 12 Ara 2026 (kullanıcı: "oyuncu oluşturmada genel renkleri, ekranı beğenmedim; sadece eski resim kalsın, tamamen yenile"):
+       lacivert-camgöbeği kutular yerine gün batımı tonları. Üstte krem rengi oyuncu kartı (eski portre), altında yuvarlak hatlı alanlar. */
+    $i("create").classList.add("gz4");
+    const cols = ["#f07b1d", "#8a5cf0", "#2f8fe8", "#22a866", "#d99a12"];
+    const cells = [...pc.querySelectorAll(".pc-attrs div")].map((d, i) => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;
+      return `<div style="--bc:${cols[i % 5]}"><b>${n}</b><small>${l}</small><i><u style="width:${Math.max(6, Math.min(100, parseFloat(n) || 0))}%"></u></i></div>`; }).join("");
+    h.classList.add("gz-h4");
+    h.innerHTML = `<div class="g4-photo">${avatar(C.skin, col, C.num, edit ? S.acc : null)}<i>#${C.num}</i></div>
+      <div class="g4-info"><small class="g4-kick">${LANG === "en" ? "PLAYER CARD" : "OYUNCU KARTI"}</small><b class="gz-name">${tx(".pc-name b")}</b><small class="gz-team">${team}</small>
+        <div class="g4-row"><div class="g4-ovr"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><div class="gz-tags">${tags}</div></div></div>
+      <div class="g4-attrs">${cells}</div>`;
     pv.appendChild(h);
   }
   const rC = window.renderCreate;

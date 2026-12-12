@@ -51,6 +51,21 @@
   ${R}.day span{opacity:.8} ${R}.dl{background:#c9d1ea;box-shadow:none} ${R}.dl.done{background:#1b2550;box-shadow:none}
   /* 12 Ara 2026 (kullanıcı: "maça çık butonunu kaldıralım kariyerden"): maça alt bardaki MAÇ düğmesinden çıkılır; burada hafta günleri ve durum notu kalır */
   ${R}.y-go .btn[data-act="play"]{display:none}
+  ${R}.kr-week{margin:10px 0 0}
+  ${R}.kw-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 2px 7px}
+  ${R}.kw-h b{font:800 italic 15px/1 var(--display);letter-spacing:1px;color:#fff}
+  ${R}.kw-h span{font:700 12px/1.25 var(--ui);color:#aebcf2;text-align:right}
+  ${R}.kw-r{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  ${R}.kw-d{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:62px;padding:0;border:0;background:#0d1330;box-shadow:inset 0 0 0 2px #2b3570;color:#fff;font:inherit}
+  ${R}.kw-d span{height:28px;display:grid;place-items:center} ${R}.kw-d span img{width:26px;height:26px} ${R}.kw-d span .gi{width:20px;height:20px;background:#ffd15c}
+  ${R}.kw-d small{font:800 10.5px/1 var(--ui);letter-spacing:1px;color:#8492cc!important}
+  ${R}.kw-d.todo span::before{content:"";width:8px;height:8px;border-radius:50%;background:#2b3570}
+  ${R}.kw-d.done{box-shadow:inset 0 0 0 2px #2de2e6,inset 0 -4px 0 #2de2e6} ${R}.kw-d.done small{color:#2de2e6!important}
+  ${R}.kw-d.cur{box-shadow:inset 0 0 0 2px #ffd15c,0 0 12px rgba(255,209,92,.45);cursor:pointer;animation:kwP 1.4s ease-in-out infinite} ${R}.kw-d.cur small{color:#ffd15c!important}
+  ${R}.kw-d.match{background:linear-gradient(180deg,#3a2414,#1c1220);box-shadow:inset 0 0 0 2px #7a4a1c} ${R}.kw-d.match small{color:#ff8a1a!important}
+  ${R}.kw-d.match.cur{box-shadow:inset 0 0 0 2px #ff8a1a,0 0 14px rgba(255,138,26,.6);cursor:default}
+  ${R}.kw-bar{display:block;height:4px;margin:7px 0 0;background:#2b3570} ${R}.kw-bar u{display:block;height:100%;background:#2de2e6;transition:width .4s}
+  @keyframes kwP{50%{transform:translateY(-2px)}}
   ${R}.y-go{gap:10px} ${R}.kr-note{flex:1;min-width:0;font:700 12.5px/1.3 var(--ui);color:var(--ink2);text-align:right}
   /* kısayol karoları, sandık, sponsor */
   ${R}.y-tile{border-image-source:url(assets/ui/pn-white.png);background:none;color:var(--ink)}
@@ -115,17 +130,40 @@
   ${R}.kr-attrs i{display:block;height:5px;margin-top:5px;background:#232c63} ${R}.kr-attrs i::after{background:var(--c);filter:brightness(1.35)}
   ${R}.kr-hero .tierbar{grid-column:1/-1;border:0!important;border-image:none!important;background:#0d1330!important;box-shadow:inset 0 0 0 1.5px #2a3470!important;margin:7px 0 0!important;padding:6px 9px!important;border-radius:0!important;width:100%;box-sizing:border-box}
   ${R}.kr-hero .tierbar img{width:26px;height:26px}
+  ${R}.kr-stage{box-shadow:0 0 0 1px #10142e,0 0 0 4px var(--tc),0 0 0 5px var(--t2),0 0 18px color-mix(in srgb,var(--tc) 75%,transparent);margin:3px 0 0 4px}
+  ${R}.kr-tier{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:4px 0 3px;text-align:center;font:800 italic 13px/1 var(--display);letter-spacing:3px;color:#10142e;background:linear-gradient(90deg,var(--t2),var(--t1) 50%,var(--t2));box-shadow:0 -1px 0 #10142e,inset 0 1px 0 rgba(255,255,255,.55)}
+  ${R}.kr-shine{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none}
+  ${R}.kr-shine::before{content:"";position:absolute;top:-20%;bottom:-20%;left:-70%;width:38%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--t1) 60%,transparent),transparent);animation:krshine 4.2s ease-in-out infinite}
+  @keyframes krshine{0%,58%{left:-70%}100%{left:140%}}
+  ${R}.kr-ovr{background:linear-gradient(170deg,var(--t1),var(--tc) 45%,var(--t2));color:#10142e;box-shadow:0 0 0 2px #10142e,0 0 0 4px var(--tc),0 0 14px color-mix(in srgb,var(--tc) 70%,transparent);margin:3px 0 0 3px}
+  ${R}.kr-ovr b{text-shadow:0 2px 0 rgba(255,255,255,.4)} ${R}.kr-ovr small{color:#10142e!important}
+  ${R}.kr-hero[data-tier] .kr-stage .avatar{bottom:10px}
+  /* 12 Ara 2026 (kullanıcı: "komple bütün dikdörtgeni bronz, gümüş, altın yapsak"): kartın tamamı seviyenin madeninden */
+  ${R}.kr-hero[data-tier]{position:relative;border:0!important;border-image:none!important;padding:11px 11px 10px!important;overflow:hidden;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 16px),linear-gradient(150deg,color-mix(in srgb,var(--t1) 70%,#10142e) 0%,color-mix(in srgb,var(--tc) 62%,#10142e) 28%,color-mix(in srgb,var(--t2) 55%,#0a0d22) 62%,color-mix(in srgb,var(--t2) 30%,#070918) 100%)!important;
+    box-shadow:inset 0 0 0 2px var(--t1),inset 0 0 0 4px var(--t2),inset 0 0 0 5px rgba(16,20,46,.55),0 4px 0 color-mix(in srgb,var(--t2) 60%,#000),0 0 18px color-mix(in srgb,var(--tc) 45%,transparent)}
+  ${R}.kr-hero[data-tier]::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-40%;width:22%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:krshine 5.5s ease-in-out infinite;pointer-events:none}
+  ${R}.kr-hero[data-tier] > *{position:relative;z-index:1}
+  ${R}.kr-hero[data-tier] .kr-stage{margin:0;box-shadow:0 0 0 2px #10142e,0 0 0 4px var(--t1)}
+  ${R}.kr-hero[data-tier] .kr-ovr{margin:0;box-shadow:0 0 0 2px #10142e,0 0 0 4px var(--t1)}
+  ${R}.kr-hero[data-tier] .kr-name{text-shadow:0 2px 0 rgba(16,20,46,.6)}
+  ${R}.kr-hero[data-tier] .kr-team{color:#fff!important;text-shadow:0 1px 0 rgba(16,20,46,.6)}
+  ${R}.kr-hero[data-tier] .kr-attrs div{background:rgba(13,19,48,.82);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 55%,#2a3470)}
+  ${R}.kr-hero[data-tier] .kr-sub span{background:rgba(13,19,48,.82);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 55%,#3a4680)}
   </style>`);
 
+  const TIERC = { bronz: ["#e0955f", "#ffc79a", "#a85f2c"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
   function paint(){
     const v = document.getElementById("vHub"), pc = v && v.querySelector(".pcard"); if(!pc || v.querySelector(".kr-hero")) return;
     const q = s => pc.querySelector(s), tx = s => (q(s) ? q(s).textContent.trim() : "");
-    const tier = pc.dataset.tier || "bronz", tags = q(".pc-tags") ? q(".pc-tags").innerHTML : "", team = q(".pc-name small") ? q(".pc-name small").innerHTML : "";
+    const tier = (typeof tierOf === "function" && typeof ovr === "function" && S ? tierOf(ovr())[0] : pc.dataset.tier) || "bronz", tags = q(".pc-tags") ? q(".pc-tags").innerHTML : "", team = q(".pc-name small") ? q(".pc-name small").innerHTML : "";
     const attrs = [...pc.querySelectorAll(".pc-attrs div")].map(d => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;
       return `<div><small>${l}</small><b>${n}</b><i style="--v:${Math.max(3, Math.min(100, parseFloat(n) || 0))}%"></i></div>`; }).join("");
-    const h = document.createElement("section"); h.className = "kr-hero"; h.style.setProperty("--tc", "#2de2e6");   // 12 Ara 2026: seviye (bronz, gümüş…) kalktı, çerçeve hep neon
+    const h = document.createElement("section"); h.className = "kr-hero";    // 12 Ara 2026 (kullanıcı: "oyuncu kartı çok sade, bronz gümüş altın sistemi iyi miydi, geri getirelim mi"): kart seviyenin madeniyle çerçevelenir
+    { const C = TIERC[tier] || TIERC.bronz; h.dataset.tier = tier; h.style.setProperty("--tc", C[0]); h.style.setProperty("--t1", C[1]); h.style.setProperty("--t2", C[2]); }
+    const tnm = (typeof TIERS !== "undefined" && (TIERS.find(x => x.id === tier) || TIERS[0]).nm) || "";
     const av = q("svg.avatar"), lg = (typeof LEAGUES !== "undefined" && S && LEAGUES[S.league]) ? LEAGUES[S.league].name : "";
-    h.innerHTML = `<div class="kr-stage">${av ? av.outerHTML : ""}<i class="kr-no">#${tx(".pc-num")}</i></div>
+    h.innerHTML = `<div class="kr-stage">${av ? av.outerHTML : ""}<i class="kr-no">#${tx(".pc-num")}</i><i class="kr-shine"></i><em class="kr-tier">${tnm}</em></div>
       <div class="kr-id"><div class="kr-top"><div class="kr-ovr" data-act="skillhelp" role="button"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><div class="kr-tags">${tags}</div></div>
         <b class="kr-name">${tx(".pc-name b")}</b><small class="kr-team">${team}</small>
         <div class="kr-sub">${lg ? `<span>${lg}</span>` : ""}${S ? `<span>${T("Sezon", "Season")} <b>${S.season}</b> · ${T("Hafta", "Week")} <b>${S.week}</b></span>` : ""}</div></div>
@@ -133,11 +171,23 @@
     pc.parentNode.insertBefore(h, pc);
     { const tb = v.querySelector(".tierbar"); if(tb) h.appendChild(tb); }   // seviye ilerlemesi kartın içine taşınır (dokununca seviye listesi yine açılır)
     { const go = v.querySelector(".y-go"), pb = go && go.querySelector('.btn[data-act="play"]'), sm = pb && pb.querySelector("small");
-      if(go && sm && sm.textContent.trim()){ const n = document.createElement("span"); n.className = "kr-note"; n.textContent = sm.textContent.trim(); go.appendChild(n); } }
+      if(go && sm && sm.textContent.trim()){ const n = document.createElement("span"); n.className = "kr-note"; n.textContent = sm.textContent.trim(); go.appendChild(n); }
+      /* 12 Ara 2026 (kullanıcı: "Pzt Salı Çar kısmı köşede kaldı, maça çık'ı kaldırınca orayı tekrar tasarla"): hafta şeridi kartın tam genişliğinde.
+         Üstte başlık ve durum notu, altta üç eşit gün kutusu (kullanıcı: "maç olmasın yine orda"); sıradaki güne dokununca Antrenman sekmesi açılır. */
+      if(go && S){ const used = S.dayUsed || 0, inj = S.injured > 0, old = [...go.querySelectorAll(".days .day span")].map(x => x.innerHTML),
+          nm = T(["PZT", "SAL", "ÇAR"], ["MON", "TUE", "WED"]), note = go.querySelector(".kr-note"), ball = `<img src="assets/em/${inj ? "bandage" : "ball"}.png" alt="">`;
+        const cells = nm.map((d, i) => { const st = i < used ? "done" : i === used && !inj ? "cur" : "todo";
+          return `<button class="kw-d ${st}" ${st === "cur" ? `data-kw="train"` : "disabled"}><span>${st === "todo" ? "" : old[i] || ""}</span><small>${d}</small></button>`; }).join("");
+        const w = document.createElement("div"); w.className = "kr-week";
+        w.innerHTML = `<div class="kw-h"><b>${T("BU HAFTA", "THIS WEEK")}</b><span>${note ? note.textContent : ""}</span></div>
+          <div class="kw-r">${cells}</div>
+          <i class="kw-bar"><u style="width:${Math.round(100*Math.min(3, used)/3)}%"></u></i>`;
+        w.addEventListener("click", ev => { if(ev.target.closest("[data-kw]") && typeof setTab === "function"){ try{ SFX.tap(); }catch(_){} setTab("vTrain"); } });
+        go.replaceWith(w); } }
     /* ücretsiz sandık hazırsa kısayol */
     try { const k = Object.keys(AZ.CH).find(x => AZ.CH[x].free), tiles = v.querySelector(".y-tiles");
       if(k && tiles && AZ.freeReady()){ const b = document.createElement("button"); b.className = "kr-chest";
-        b.innerHTML = `<img src="${AZ.chest(k, 0)}" alt=""><div><b>${AZ.CH[k].nm}</b><small>${T("Bu haftaki ücretsiz kutun hazır", "Your free box this week is ready")}</small></div><em>${T("AÇ", "OPEN")}</em>`;
+        b.innerHTML = `<img src="${AZ.chest(k, 0)}" alt=""><div><b>${AZ.CH[k].nm}</b><small>${T("Bugünkü ücretsiz kutun hazır", "Today's free box is ready")}</small></div><em>${T("AÇ", "OPEN")}</em>`;
         b.addEventListener("click", () => AZ.openChest(k)); tiles.parentNode.insertBefore(b, tiles.nextSibling); } } catch(e){ console.error("[kariyer] sandık", e); }
   }
   const f = window.renderHub;

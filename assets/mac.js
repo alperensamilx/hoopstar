@@ -39,7 +39,10 @@
     if(typeof METER_STYLE !== "undefined" && METER_STYLE) return OLD.drawMeter();
     const c = ctx, v = meterValue(), hw = greenWidth()/2, mid = SHOT_TUNE.gC, q = releaseQuality(v).grade;
     c.save(); unzoom();
-    const R = 60, cx = zx(M.player.x) + 6, cy = zy(FLOOR) - 84, left = cx >= R + 16, SP = 1.9;   // solda yer yoksa (oyuncu ekranın kenarında) gösterge oyuncunun sağına geçer
+    /* 12 Ara 2026 (kullanıcı: "şut barı arkada, diğerleri önde; önüne al"): gösterge artık sürüş barı gibi oyuncunun önünde (potaya bakan yanda); kenarda yer yoksa öbür yana geçer */
+    const R = 60, SP = 1.9, OFFS = 34, px0 = M.mirror ? W - zx(M.player.x) : zx(M.player.x);
+    let right = !M.mirror; if(right && px0 + OFFS + R + 14 > W) right = false; else if(!right && px0 - OFFS - R - 14 < 0) right = true;
+    const cx = px0 + (right ? OFFS : -OFFS), cy = zy(FLOOR) - 84, left = !right;
     const A = u => { const k = Math.max(0, Math.min(1, u)); return left ? Math.PI - 0.95 + SP*k : 0.95 - SP*k; };
     const g0 = mid - hw, g1 = mid + hw, o0 = Math.max(0.01, g0 - hw*1.6), o1 = Math.min(0.99, g1 + hw*0.8), perf = q === "perfect";
     const seg = (u0, u1, col, w, cap) => { if(u1 <= u0) return; c.strokeStyle = col; c.lineWidth = w; c.lineCap = cap || "butt"; c.beginPath(); c.arc(cx, cy, R, A(u0), A(u1), !left); c.stroke(); };
