@@ -35,14 +35,30 @@
     ["kanat", "Altın Kanat", "Gold Wing", 1100, 3, ["#ffffff", "#ffc83d"], "Sıçrayınca çırpan altın kanatlar", "Golden wings that beat when you jump"],
     ["kraliyet", "Kraliyet", "Royal", 1300, 3, ["#c77dff", "#ffd86b"], "Mor kadife, kürk yaka, yakut ve taç", "Purple velvet, fur collar, ruby and crown"],
     ["karaelmas", "Kara Elmas", "Black Diamond", 2000, 4, ["#bff6ff", "#ffffff"], "Kesme siyah saya, pırlanta dizili, ışıklı taban", "Faceted black upper set with diamonds, lit sole"],
+    // 12 Ara 2026 (kullanıcı: "elmas koleksiyonuna yeni şeyler ekleyelim"): dört yeni takım. Sona eklenir: kayıtlar ayakkabıyı dizinle tuttuğu için sıra değişmez.
+    ["okyanus", "Okyanus", "Ocean", 500, 1, ["#8ff5e6", "#1f8fd6"], "Dalgalanan turkuaz saya, yükselen kabarcıklar", "Rolling turquoise upper, rising bubbles"],
+    ["simsek", "Şimşek", "Thunder", 600, 2, ["#ffe84a", "#7fd4ff"], "Gece laciverti saya, üstünde çakan şimşek", "Midnight upper with a flashing bolt"],
+    ["sakura", "Sakura", "Sakura", 700, 2, ["#ffd3e4", "#ff7fb0"], "Açan kiraz dalı, süzülen yapraklar", "A cherry branch in bloom, drifting petals"],
+    ["neon", "Neon Gece", "Neon Night", 1000, 3, ["#ff3df0", "#3df5ff"], "Siyah saya, yanıp sönen pembe ve mavi neon", "Black upper, pulsing pink and cyan neon"],
+  ];
+  // 12 Ara 2026 (kullanıcı: "normal sıradan olarak da bir şeyler ekleyelim"): parayla alınan sıradan desenli modeller. [çizim, ad TR, ad EN, para, [renkler], tanıtım]
+  // fm: taraftar kademesi (Neon ile aynı: 3). Işıltı, iz ve parlama yok.
+  const STD_DEFS = [
+    ["kot", "Kot", "Denim", 500, ["#3f6fb5", "#ffb347"], "Kot kumaş, turuncu dikiş, beyaz burun", "Denim cloth, orange stitching, white toe"],
+    ["kamuflaj", "Kamuflaj", "Camo", 600, ["#5d6b3f", "#b5a878"], "Yeşil ve kum rengi kamuflaj", "Green and sand camouflage"],
+    ["damali", "Damalı", "Checker", 700, ["#ffffff", "#17181f"], "Siyah beyaz dama, kırmızı topuk", "Black and white checks, red heel"],
+    ["grafiti", "Grafiti", "Graffiti", 800, ["#ffffff", "#ff4d6a"], "Beyaz saya üstünde renkli boya sıçramaları", "Paint splashes on a white upper"],
   ];
   const FIRST = 9;   // yeni modellerin ilk dizini
   if(SHOES.length !== FIRST && !SHOES.some(s => s.fx)) console.warn("elmas ayakkabı: SHOES uzunluğu beklenenden farklı (" + SHOES.length + "); yeni modeller dizin " + SHOES.length + " ve sonrasına eklendi");
   DEFS.forEach(([fx, tr, en, gem, tier, c, dtr, den]) => { if(SHOES.some(s => s.fx === fx)) return;
     SHOES.push({get nm(){ return L(tr, en); }, price:0, gem, c, fx, tier, get ds(){ return L(dtr, den); }}); });
+  STD_DEFS.forEach(([fx, tr, en, price, c, dtr, den]) => { if(SHOES.some(s => s.fx === fx)) return;
+    SHOES.push({get nm(){ return L(tr, en); }, price, c, fx, std:true, fm:3, get ds(){ return L(dtr, den); }}); });
+  const isCol = s => !!(s && s.fx && !s.std);   // koleksiyon modeli (elmaslı); std: parayla alınan desenli sıradan model
   const gemIds = () => SHOES.map((s, i) => s.gem && s.fx ? i : -1).filter(i => i >= 0);
   // maç içi ışıltı (ana betikteki shoeSparkle): yeni modeller de koşarken ve sıçrarken kendi renginde ışıltı saçar
-  if(typeof SHOE_FX === "object" && SHOE_FX) SHOES.forEach((s, i) => { if(s.fx && !SHOE_FX[i]) SHOE_FX[i] = [s.c[0], s.c[1], "#ffffff"]; });
+  if(typeof SHOE_FX === "object" && SHOE_FX) SHOES.forEach((s, i) => { if(s.fx && !s.std && !SHOE_FX[i]) SHOE_FX[i] = [s.c[0], s.c[1], "#ffffff"]; });
 
   /* ---------- 2) ÇİZİM ----------
      Koordinatlar ayak bileğine göredir (çağıran fx, fy'ye taşır); burun +x yönünde, zemin y ≈ +5,6. Bir birim sahada yaklaşık bir pikseldir.
@@ -59,6 +75,11 @@
     if(r < 0.08) return; const k = r*0.2; c.fillStyle = col; c.beginPath();
     c.moveTo(x, y - r); c.lineTo(x + k, y - k); c.lineTo(x + r, y); c.lineTo(x + k, y + k); c.lineTo(x, y + r); c.lineTo(x - k, y + k); c.lineTo(x - r, y); c.lineTo(x - k, y - k); c.closePath(); c.fill(); }
   function star5(c, x, y, r, col){ c.fillStyle = col; c.beginPath(); for(let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*0.44 : r; c.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); } c.closePath(); c.fill(); }
+  function blossom(c, x, y, r, rot, pet, mid){   // beş yapraklı çiçek
+    c.save(); c.translate(x, y); c.rotate(rot || 0); c.fillStyle = pet;
+    for(let k = 0; k < 5; k++){ c.rotate(Math.PI*2/5); c.beginPath(); c.ellipse(0, -r*0.56, r*0.36, r*0.52, 0, 0, Math.PI*2); c.fill(); }
+    c.restore(); dot(c, x, y, r*0.26, mid); }
+  const glowLine = (c, pts, col, w, a) => { c.globalAlpha = a*0.4; line(c, pts, col, w*3.2); c.globalAlpha = a; line(c, pts, col, w*1.5); line(c, pts, "rgba(255,255,255,.92)", w*0.55); c.globalAlpha = 1; };
   function stone(c, x, y, r, body, table){   // kesme taş: üstte tabla, altta sivri uç
     poly(c, [[x - r, y - r*0.2], [x - r*0.55, y - r*0.78], [x + r*0.55, y - r*0.78], [x + r, y - r*0.2], [x, y + r]], body);
     poly(c, [[x - r*0.55, y - r*0.78], [x + r*0.55, y - r*0.78], [x + r*0.32, y - r*0.2], [x - r*0.32, y - r*0.2]], table);
@@ -241,6 +262,99 @@
         STUDS.forEach(([x, y], i) => { dot(c, x, y, big ? 0.34 : 0.42, "#eafcff"); spark(c, x, y, 2.5*TW(t*1.15, i*1.7 + li*2), i % 3 ? "#ffffff" : `hsl(${(i*70 + Math.round(t*40)) % 360},100%,86%)`); });
         spark(c, -5, -3.6, 3*TW(t, 4.1 + li), "#ffffff");
         for(let k = 0; k < 3; k++){ const q = (t*0.3 + k/3 + li*0.2) % 1; mote(c, -6 + ((k*9.1 + li*5) % 22), -4 - q*12, 0.45, "190,245,255", Math.sin(q*Math.PI)); } } },
+
+    okyanus: { shd:"0,60,90", lin:"rgba(10,90,130,.55)", gl:"#5fe0e6", tr:["#e0fffb", "#1fa7d6"], out:"#0c5c86", lace:"#ffffff", heel:"rgba(8,84,140,.8)", toe:"rgba(255,255,255,.55)",
+      up: c => grad(c, 0, -11, 0, 2, ["#9af7ea", "#2bb7d9", "#0d6fb0"]),
+      mid: c => grad(c, 0, 1, 0, 4.4, ["#ffffff", "#c8f4f0"]),
+      pat(c, t, li, big){   // sayada yürüyen dalgalar, köpük noktaları
+        for(let r = 0; r < 5; r++){ c.beginPath(); for(let x = -9; x <= 19; x += 0.8){ const y = -9.6 + r*2.7 + Math.sin(x*0.78 + t*2 + r*1.3 + li)*0.72; x === -9 ? c.moveTo(x, y) : c.lineTo(x, y); }
+          c.strokeStyle = `rgba(255,255,255,${0.9 - r*0.13})`; c.lineWidth = big ? 0.26 : 0.42; c.stroke(); }
+        [[-3, -6.4], [2.2, -3.2], [7, -0.4], [11, -2], [-1, 1], [14, 0.6]].forEach(([x, y], i) => dot(c, x + Math.sin(t*1.4 + i)*0.4, y, big ? 0.24 : 0.32, "rgba(255,255,255,.9)")); },
+      midFx(c, t, li){ c.beginPath(); for(let x = -8.5; x <= 18; x += 0.8){ const y = 2.9 + Math.sin(x*1.1 + t*3 + li)*0.36; x === -8.5 ? c.moveTo(x, y) : c.lineTo(x, y); } c.strokeStyle = "#2bb7d9"; c.lineWidth = 0.5; c.stroke(); },
+      emb(c, t, big){ dot(c, 4.5, -2.1, 2.5, "#0d6fb0"); dot(c, 4.5, -2.1, 2.15, "#ffffff");
+        c.strokeStyle = "#1f8fd6"; c.lineWidth = big ? 0.5 : 0.62; c.beginPath(); c.moveTo(2.8, -1.5); c.quadraticCurveTo(3.7, -3.6, 4.7, -2); c.quadraticCurveTo(5.4, -0.9, 6.2, -2.3); c.stroke(); },
+      front(c, t, li){   // yükselen kabarcıklar
+        for(let k = 0; k < 4; k++){ const q = (t*0.4 + k/4 + li*0.2) % 1, x = -6 + ((k*7.3 + li*4) % 22) + Math.sin(t*2 + k)*0.8, y = 3 - q*17, a = Math.sin(q*Math.PI);
+          c.strokeStyle = `rgba(255,255,255,${0.85*a})`; c.lineWidth = 0.3; c.beginPath(); c.arc(x, y, 0.55 + (k % 2)*0.35, 0, Math.PI*2); c.stroke(); dot(c, x - 0.2, y - 0.2, 0.16, `rgba(255,255,255,${a})`); } } },
+
+    simsek: { shd:"0,0,30", lin:"rgba(255,232,74,.6)", gl:(t, li) => Math.sin(t*9 + li*3) > 0.55 ? "#ffffff" : "#ffe84a", tr:["#fff9c4", "#ffd21f"], out:"#0b0e2a", lace:"#ffe84a", heel:"#ffd21f", toe:"rgba(255,255,255,.1)", hl:0.3,
+      up: c => grad(c, 0, -11, 0, 2, ["#3f4f96", "#1a2152", "#0b0e2a"]),
+      mid: c => grad(c, 0, 1, 0, 4.4, ["#fff6a8", "#ffd21f"]),
+      pat(c, t, li, big){   // sayada çakan iki şimşek
+        const a = 0.5 + 0.5*(Math.sin(t*11 + li*2) > 0.1 ? 1 : 0.35), w = big ? 0.3 : 0.44;
+        glowLine(c, [[-3, -9.4], [0.6, -5.6], [-1.2, -4.7], [3.4, -1.2], [2, -0.7], [6.6, 2.2]], "#8fd8ff", w, a);
+        glowLine(c, [[6.2, -5], [8.7, -2.8], [7.6, -2.4], [11.6, 0.8]], "#ffe84a", w*0.85, 0.5 + 0.5*(Math.sin(t*13 + li*3 + 2) > 0.2 ? 1 : 0.3)); },
+      midFx(c, t, li){ c.fillStyle = "#1a2152"; c.fillRect(-8.5, 2.5, 27, 0.6); const x = -9 + ((t*14 + li*7) % 32); halo(c, x, 2.8, 3.2, "rgba(255,255,255,.95)", "rgba(255,255,255,0)"); },
+      back(c, t, li, air, big){ halo(c, 4.5, -3, 14.5, `rgba(120,200,255,${0.16 + 0.1*Math.sin(t*3 + li)})`, "rgba(120,200,255,0)");
+        if(TW(t*1.9, li*2 + 0.7) > 0.4) glowLine(c, [[-7, -6.4], [-9.6, -8.2], [-8.6, -9.3], [-11.6, -11.8]], "#8fd8ff", 0.3, 0.9);
+        if(TW(t*1.6, li*2 + 2.9) > 0.5) glowLine(c, [[14.5, -1.5], [17.2, -3.4], [16.4, -4.4], [19, -6.4]], "#ffe84a", 0.28, 0.9); },
+      emb(c){ dot(c, 4.5, -2.1, 2.6, "#ffd21f"); dot(c, 4.5, -2.1, 2.2, "#0b0e2a"); poly(c, [[5.2, -4.1], [3.3, -1.8], [4.4, -1.8], [3.8, 0], [5.8, -2.6], [4.7, -2.6]], "#ffe84a"); },
+      front(c, t, li){ [[-4.6, -8.6, 0], [10, -4.4, 1.4], [15, -0.6, 2.7], [1.6, -1.6, 3.9]].forEach(([x, y, p], i) => spark(c, x, y, 2.5*TW(t*1.5, p + li), i % 2 ? "#ffffff" : "#fff3a0")); } },
+
+    sakura: { shd:"120,20,60", lin:"rgba(190,60,110,.5)", gl:"#ffb3d1", tr:["#ffffff", "#ff8fba"], out:"#b8456f", lace:"#ffffff", heel:"rgba(214,84,138,.85)", toe:"rgba(255,255,255,.6)",
+      up: c => grad(c, 0, -11, 0, 2, ["#fff5f9", "#ffc6dc", "#ff8fba"]),
+      mid: c => grad(c, 0, 1, 0, 4.4, ["#ffffff", "#ffe3ee"]),
+      pat(c, t, li, big){   // kiraz dalı ve çiçekler
+        const w = big ? 0.42 : 0.6; line(c, [[-7.4, 0.6], [-2.4, -2.8], [3.4, -2.2], [8.6, -0.8], [13.6, -1.2]], "#7a4a3a", w); line(c, [[-2.4, -2.8], [-1, -6.2], [1.2, -7.8]], "#7a4a3a", w*0.8); line(c, [[3.4, -2.2], [5.6, 0.4]], "#7a4a3a", w*0.7);
+        [[-4.6, -1.4, 1.5, 0.3], [1.2, -7.8, 1.7, 0.9], [-1.2, -5, 1.2, 0.2], [6.2, -1.6, 1.6, 1.4], [11.4, -1.2, 1.35, 0.6], [5.6, 0.7, 1.1, 0.1], [13.8, -0.4, 1, 1.1]].forEach(([x, y, r, ro]) => blossom(c, x, y, r, ro, "#ffffff", "#ff5c98"));
+        if(big) [[-6, -6.4], [8.4, -3.2], [0.4, 0.8]].forEach(([x, y]) => dot(c, x, y, 0.3, "rgba(255,255,255,.85)")); },
+      midFx(c){ c.fillStyle = "#ff8fba"; c.fillRect(-8.5, 2.7, 27, 0.55); },
+      emb(c){ dot(c, 4.5, -2.1, 2.55, "#d6548a"); blossom(c, 4.5, -2.1, 2.3, 0.3, "#fff5f9", "#ffc83d"); },
+      front(c, t, li){   // süzülen yapraklar
+        for(let k = 0; k < 4; k++){ const q = (t*0.26 + k/4 + li*0.21) % 1, x = -9 + ((k*8.3 + li*5) % 26) + Math.sin(t*1.6 + k*2)*2, y = -16 + q*21, a = Math.sin(q*Math.PI);
+          c.save(); c.translate(x, y); c.rotate(t*1.8 + k*1.7); c.fillStyle = `rgba(255,${170 + k*12},${205 + k*8},${0.95*a})`; c.beginPath(); c.ellipse(0, 0, 1.05, 0.55, 0, 0, Math.PI*2); c.fill(); c.restore(); } } },
+
+    neon: { shd:"0,0,0", lin:"rgba(61,245,255,.7)", gl:(t, li) => Math.sin(t*3 + li) > 0 ? "#ff3df0" : "#3df5ff", midGlow:1, tr:["#ff3df0", "#3df5ff"], out:"#050508", lace:"#3df5ff", heel:"rgba(255,61,240,.16)", toe:"rgba(61,245,255,.13)", hl:0.22,
+      up: c => grad(c, 0, -11, 0, 2, ["#2c2c3e", "#15151f", "#08080d"]),
+      mid: c => grad(c, -8, 0, 17, 0, ["#ff3df0", "#b678ff", "#3df5ff"]),
+      pat(c, t, li, big){   // neon tüpler: topuk çerçevesi, boğaz çizgisi, yanda üç ok
+        const w = big ? 0.3 : 0.42, p = 0.72 + 0.28*Math.sin(t*4 + li), q = 0.72 + 0.28*Math.sin(t*4 + li + 2.2);
+        glowLine(c, [[-7, -4.8], [-2.6, -4.8], [-1.8, 1.4]], "#ff3df0", w, p);
+        glowLine(c, [[3.6, -7.6], [5.3, -4.5], [9, -2.9], [12.8, -1.7]], "#3df5ff", w, q);
+        for(let k = 0; k < 3; k++){ const on = Math.floor(t*3 + li) % 3 === k ? 1 : 0.45; glowLine(c, [[0.4 + k*3.1, 0.3], [2 + k*3.1, -1.5], [0.4 + k*3.1, -3.3]], k % 2 ? "#ff3df0" : "#3df5ff", w*0.85, on); } },
+      midFx(c, t, li){ const x = -9 + ((t*11 + li*7) % 32); halo(c, x, 2.8, 3.4, "rgba(255,255,255,.95)", "rgba(255,255,255,0)"); },
+      back(c, t, li){ halo(c, -1, 4.6, 11, `rgba(255,61,240,${0.24 + 0.08*Math.sin(t*4 + li)})`, "rgba(255,61,240,0)"); halo(c, 11, 4.6, 11, `rgba(61,245,255,${0.24 + 0.08*Math.sin(t*4 + li + 2)})`, "rgba(61,245,255,0)"); },
+      emb(c, t, big){ dot(c, 4.5, -2.1, 2.6, "#08080d"); c.lineJoin = "round"; glowLine(c, [[4.5, -4.1], [6.3, -0.9], [2.7, -0.9], [4.5, -4.1]], "#3df5ff", big ? 0.22 : 0.3, 1); dot(c, 4.5, -1.9, 0.5, "#ff3df0"); },
+      front(c, t, li){ [[-5.4, -9.2, 0, "#ff9af7"], [15.4, -0.4, 1.7, "#b8fbff"], [8.6, -4.6, 3.1, "#ffffff"]].forEach(([x, y, p, col]) => spark(c, x, y, 2.4*TW(t*1.3, p + li), col)); } },
+
+    /* sıradan desenli modeller: ışıltı ve parlama yok */
+    kot: { plain:1, shd:"10,20,60", lin:"rgba(255,255,255,.5)", gl:"rgba(0,0,0,0)", tr:["#ffffff", "#3f6fb5"], out:"#1f3562", lace:"#ffffff", heel:"rgba(31,53,98,.55)", toe:"rgba(255,255,255,.9)", stitch:"rgba(255,179,71,.9)",
+      up: c => grad(c, 0, -11, 0, 2, ["#7aa6de", "#3f6fb5", "#2b4f8c"]),
+      mid: c => grad(c, 0, 1, 0, 4.4, ["#ffffff", "#dfe5f2"]),
+      pat(c, t, li, big){   // kot dokusu, turuncu dikiş, perçinler
+        c.strokeStyle = "rgba(255,255,255,.13)"; c.lineWidth = big ? 0.16 : 0.26; c.beginPath(); for(let x = -24; x < 20; x += big ? 0.8 : 1.3){ c.moveTo(x, 2.4); c.lineTo(x + 9, -12.6); } c.stroke();
+        c.setLineDash(big ? [0.6, 0.45] : [0.9, 0.7]); c.strokeStyle = "#ffb347"; c.lineWidth = big ? 0.24 : 0.36;
+        c.beginPath(); c.moveTo(-7.2, -5.2); c.quadraticCurveTo(-3, -5, -2.2, 1.7); c.moveTo(3.4, -8.1); c.bezierCurveTo(4.8, -4.4, 8.8, -2.9, 12.6, -1.7); c.moveTo(-1.2, 0.9); c.lineTo(9.6, 0.9); c.stroke(); c.setLineDash([]);
+        [[-4.6, -6.4], [1.2, -0.6]].forEach(([x, y]) => { dot(c, x, y, 0.5, "#c9793a"); dot(c, x - 0.12, y - 0.12, 0.2, "#ffd9a8"); }); },
+      emb(c){ c.fillStyle = "#c9793a"; c.beginPath(); c.roundRect(3, -3.3, 3.1, 2.3, 0.3); c.fill(); c.fillStyle = "#ffe2bd"; c.fillRect(3.5, -2.5, 2.1, 0.3); c.fillRect(3.5, -1.9, 1.4, 0.3); } },
+
+    kamuflaj: { plain:1, shd:"20,30,0", lin:"rgba(0,0,0,.3)", gl:"rgba(0,0,0,0)", tr:["#b5a878", "#5d6b3f"], out:"#3a3324", lace:"#f1ead6", heel:"rgba(47,58,31,.8)", toe:"rgba(0,0,0,.12)", hl:0.3,
+      up: c => grad(c, 0, -11, 0, 2, ["#8b9a66", "#5d6b3f", "#46522e"]),
+      mid: c => grad(c, 0, 1, 0, 4.4, ["#f1ead6", "#cfc5a5"]),
+      pat(c){   // kamuflaj lekeleri
+        [[-4, -7.4, 2.7, 1.5, 0.4, "#2f3a1f"], [2.2, -3.2, 3.1, 1.6, -0.3, "#2f3a1f"], [9.4, -1.4, 2.7, 1.2, 0.2, "#2f3a1f"], [-5.4, 0.4, 2.4, 1.3, 0.1, "#2f3a1f"], [14.6, 0.8, 2, 1, -0.2, "#2f3a1f"],
+         [-1.6, -0.8, 2.2, 1.3, 0.6, "#b5a878"], [6.2, -4.6, 1.9, 1.1, -0.5, "#b5a878"], [12.4, -1.6, 1.7, 0.9, 0.3, "#b5a878"], [-6, -4, 1.4, 2.1, 0, "#b5a878"], [4.6, 0.9, 2.1, 0.9, 0.1, "#b5a878"],
+         [0.4, -6.2, 1.5, 0.9, 0.9, "#73603f"], [8, 0.6, 1.5, 0.8, -0.4, "#73603f"], [-3.2, -3.6, 1.2, 0.8, 0.2, "#73603f"]].forEach(([x, y, a, b, r, col]) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, a, b, r, 0, Math.PI*2); c.ellipse(x + a*0.55, y + b*0.5, a*0.55, b*0.7, r + 0.8, 0, Math.PI*2); c.fill(); }); },
+      emb(c){ star5(c, 4.5, -2.1, 1.9, "#f1ead6"); } },
+
+    damali: { plain:1, shd:"0,0,0", lin:"rgba(0,0,0,.35)", gl:"rgba(0,0,0,0)", tr:["#ffffff", "#17181f"], out:"#17181f", lace:"#17181f", heel:"#e63946", toe:"rgba(255,255,255,.96)", hl:0.35,
+      up: c => grad(c, 0, -11, 0, 2, ["#ffffff", "#eef0f6", "#d9dde8"]),
+      mid: c => grad(c, 0, 1, 0, 4.4, ["#ffffff", "#dfe3ee"]),
+      pat(c){ const s = 2.15; c.fillStyle = "#17181f"; for(let i = -5; i < 13; i++) for(let j = -7; j < 2; j++) if((i + j) & 1) c.fillRect(i*s, j*s + 0.3, s, s); },
+      midFx(c){ c.fillStyle = "#e63946"; c.fillRect(-8.5, 2.6, 27, 0.6); },
+      emb(c){ dot(c, 4.5, -2.1, 2.3, "#e63946"); dot(c, 4.5, -2.1, 1.5, "#ffffff"); } },
+
+    grafiti: { plain:1, shd:"0,0,0", lin:"rgba(0,0,0,.28)", gl:"rgba(0,0,0,0)", tr:["#ffffff", "#ff4d6a"], out:"#17181f", lace:"#17181f", heel:"rgba(61,165,255,.92)", toe:"rgba(255,200,61,.95)", hl:0.4,
+      up: c => grad(c, 0, -11, 0, 2, ["#ffffff", "#f4f4f8", "#e2e2ec"]),
+      mid: c => grad(c, 0, 1, 0, 4.4, ["#ffffff", "#e4e4ee"]),
+      pat(c, t, li, big){   // boya sıçramaları ve akan damlalar
+        [[-3.2, -6.6, 1.9, "#ff4d6a", 2.6], [3, -2.4, 2.3, "#2ee59d", 3], [8.6, -0.8, 1.6, "#b678ff", 1.6], [-5.4, -1, 1.5, "#ffc83d", 1.8], [0.4, 0.2, 1.2, "#3da5ff", 1.2], [6, -4.6, 1.1, "#ff4d6a", 0]].forEach(([x, y, r, col, dr], i) => {
+          c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill();
+          for(let k = 0; k < 6; k++){ const a = k*1.05 + i, d = r*(1.25 + rnd(i*7 + k)*0.7); dot(c, x + Math.cos(a)*d, y + Math.sin(a)*d, r*(0.12 + rnd(i*3 + k)*0.2), col); }
+          if(dr){ c.beginPath(); c.roundRect(x - r*0.22, y, r*0.44, r + dr, r*0.22); c.fill(); }
+          dot(c, x - r*0.3, y - r*0.35, r*0.22, "rgba(255,255,255,.55)"); }); },
+      midFx(c){ ["#ff4d6a", "#ffc83d", "#2ee59d", "#3da5ff", "#b678ff"].forEach((col, i) => { c.fillStyle = col; c.fillRect(-8.5 + i*5.4, 2.6, 5.4, 0.6); }); },
+      emb(c){ dot(c, 4.5, -2.1, 2.3, "#17181f"); star5(c, 4.5, -2.1, 1.7, "#ffc83d"); } },
   };
 
   /* Bir ayakkabıyı çizer. ctx bilek noktasına taşınmış (gerekirse çevrilmiş) olmalıdır.
@@ -250,7 +364,7 @@
     const c = ctx, t = o.t || 0, li = o.li || 0, air = o.air || 0, big = !!o.big, gl = typeof F.gl === "function" ? F.gl(t, li) : F.gl, fill = v => typeof v === "function" ? v(c) : v;
     c.save(); c.lineJoin = "round"; c.lineCap = "round";
     if(F.back) F.back(c, t, li, air, big);
-    if(air > 18 && o.role !== "pose" && !big){ const h = Math.min(70, air*0.45);   // sıçrayış izi
+    if(air > 18 && o.role !== "pose" && !big && !F.plain){ const h = Math.min(70, air*0.45);   // sıçrayış izi
       c.save(); c.globalAlpha = 0.6; c.fillStyle = grad(c, 0, 0, 0, h, F.tr.concat("rgba(0,0,0,0)")); c.fillRect(-5, 0, 14, h); c.restore(); }
     outs(c); c.fillStyle = F.out; c.fill();
     c.save(); if(F.midGlow && !big){ c.shadowColor = gl; c.shadowBlur = 5 + Math.sin(t*4 + li)*2; } mids(c); c.fillStyle = F.mid(c, t, li); c.fill(); c.restore();
@@ -259,7 +373,7 @@
     c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(-8.5, 1.1, 27, 0.45);
     if(big){ c.strokeStyle = "rgba(0,0,0,.16)"; c.lineWidth = 0.18; c.beginPath(); for(let x = -6.4; x < 17; x += 1.15){ c.moveTo(x, 3.75); c.lineTo(x, 4.5); } c.stroke(); }
     c.restore();
-    c.save(); if(!big){ c.shadowColor = gl; c.shadowBlur = 8 + Math.sin(t*5 + li)*3; } upper(c); c.fillStyle = F.up(c, t, li); c.fill(); c.restore();   // saya
+    c.save(); if(!big && !F.plain){ c.shadowColor = gl; c.shadowBlur = 8 + Math.sin(t*5 + li)*3; } upper(c); c.fillStyle = F.up(c, t, li); c.fill(); c.restore();   // saya
     c.save(); upper(c); c.clip();
     F.pat(c, t, li, big);
     if(F.heel){ heelP(c); c.fillStyle = fill(F.heel); c.fill(); }
@@ -315,6 +429,10 @@
     kanat: {b:"#f6f0e0", a:"#ffc83e", g:["#ffffff", "#f6f0e0", "#e2d4b0"], tr:"#e0a92e", ds:["Krem kumaş, altın biye, tüy arması", "Cream cloth, gold piping, feather crest"]},
     kraliyet: {b:"#5b199b", a:"#ffd86d", g:["#8f3ade", "#5b199b", "#370a63"], tr:"#ffd86d", fur:1, ds:["Mor kadife, kürk kenar, taç arması", "Purple velvet, fur trim, crown crest"]},
     karaelmas: {b:"#17171e", a:"#bff6fe", g:["#30303f", "#17171e", "#08080c"], tr:"#8ff3ff", ds:["Kesme siyah kumaş, pırlanta dizisi", "Faceted black cloth, a row of diamonds"]},
+    okyanus: {b:"#2bb6d8", a:"#fffffc", g:["#9af7ea", "#2bb6d8", "#0d6fb0"], tr:"#fffffc", ds:["Dalga deseni, köpük kenar, dalga arması", "Wave pattern, foam trim, wave crest"]},
+    simsek: {b:"#1b2254", a:"#ffe84b", g:["#3f4f96", "#1b2254", "#0b0e2a"], tr:"#ffe84b", ds:["Gece laciverti kumaş, çakan şimşekler", "Midnight cloth with flashing bolts"]},
+    sakura: {b:"#ffc5db", a:"#fffffd", g:["#fff5f9", "#ffc5db", "#ff8fba"], tr:"#d6548a", ds:["Açan kiraz çiçekleri, çiçek arması", "Cherry blossoms in bloom, blossom crest"]},
+    neon: {b:"#16161f", a:"#ff3df1", g:["#2c2c3e", "#16161f", "#08080d"], tr:"#3df5fe", ds:["Siyah kumaş, pembe ve mavi neon şeritler", "Black cloth, pink and cyan neon stripes"]},
   };
   if(typeof ACC_COLS === "object" && ACC_COLS) Object.keys(KIT).forEach(fx => { ACC_COLS["ea:" + fx] = KIT[fx].b; });   // dizi uzunluğu değişmez: renk seçicide görünmez
   const kitOf = st => st && typeof st.c === "string" && st.c.indexOf("ea:") === 0 && KIT[st.c.slice(3)] ? st.c.slice(3) : null;
@@ -360,6 +478,21 @@
       const hz = w >= h, n = Math.max(1, Math.floor(Math.max(w, h)/2.7)); for(let i = 0; i < n; i++){ const u = (i + 0.5)/n*Math.max(w, h), x = hz ? u : w*0.5, y = hz ? h*0.5 : u;
         dot(c, x, y, big ? 0.34 : 0.42, "#eafcff"); spark(c, x, y, 1.9*TW(t*1.15, i*1.7), i % 3 ? "#ffffff" : `hsl(${(i*70 + Math.round(t*40)) % 360},100%,86%)`); } },
   };
+  KP.okyanus = (c, w, h, t, big) => { const hz = w >= h, L0 = hz ? w : h, S0 = hz ? h : w;
+    for(let r = 0; (r + 0.5)*2.5 < S0 + 1; r++){ c.beginPath(); for(let u = 0; u <= L0; u += 0.7){ const v = 1.1 + r*2.5 + Math.sin(u*0.8 + t*2 + r*1.3)*0.6; const x = hz ? u : v, y = hz ? v : u; u ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.strokeStyle = `rgba(255,255,255,${0.9 - r*0.14})`; c.lineWidth = big ? 0.24 : 0.4; c.stroke(); }
+    const n = Math.ceil(w*h/26); for(let i = 0; i < n; i++) dot(c, rnd(i + 3)*w, rnd(i + 51)*h, big ? 0.22 : 0.3, "rgba(255,255,255,.85)"); };
+  KP.simsek = (c, w, h, t, big) => { const hz = w >= h, L0 = hz ? w : h, S0 = hz ? h : w, n = Math.max(1, Math.round(L0/7));
+    for(let i = 0; i < n; i++){ const u = (i + 0.5)/n*L0, a = 0.45 + 0.55*(Math.sin(t*11 + i*2.4) > 0.1 ? 1 : 0.3), j = k => (rnd(i*5 + k) - 0.5)*1.6;
+      const P = [[u - 1.4 + j(0), 0], [u + 0.6 + j(1), S0*0.4], [u - 0.7 + j(2), S0*0.52], [u + 1.5 + j(3), S0]].map(([a0, b0]) => hz ? [a0, b0] : [b0, a0]);
+      glowLine(c, P, i % 2 ? "#ffe84a" : "#8fd8ff", big ? 0.24 : 0.36, a); } };
+  KP.sakura = (c, w, h, t, big) => { const n = Math.max(2, Math.ceil(w*h/20));
+    for(let i = 0; i < n; i++){ const x = (i + 0.5)/n*w + (rnd(i) - 0.5)*1.6, y = 1.3 + rnd(i + 23)*(h - 2.6); blossom(c, x, y, 1 + rnd(i + 8)*0.5, rnd(i + 5)*3, "#ffffff", "#ff5c98"); }
+    for(let i = 0; i < n; i++) dot(c, rnd(i + 70)*w, rnd(i + 90)*h, big ? 0.2 : 0.28, "rgba(255,255,255,.8)"); };
+  KP.neon = (c, w, h, t, big) => { const hz = w >= h, L0 = hz ? w : h, S0 = hz ? h : w, lw = big ? 0.26 : 0.38;
+    const ln = (v, col, a) => glowLine(c, hz ? [[0, v], [L0, v]] : [[v, 0], [v, L0]], col, lw, a);
+    ln(S0*0.3, "#ff3df0", 0.72 + 0.28*Math.sin(t*4)); ln(S0*0.7, "#3df5ff", 0.72 + 0.28*Math.sin(t*4 + 2.2));
+    const u = ((t*0.5) % 1.3)*L0; halo(c, hz ? u : S0*0.5, hz ? S0*0.5 : u, S0*0.7, "rgba(255,255,255,.55)", "rgba(255,255,255,0)"); };
   // kumaş: geçerli kırpma bölgesine tema rengini ve dokusunu doldurur
   function cloth(c, fx, x, y, w, h, t, big){ const K = KIT[fx];
     c.fillStyle = fx === "prizma" ? hueG(c, x, y, x + w, y + h, t) : grad(c, 0, y, 0, y + h, K.g); c.fillRect(x, y, w, h);
@@ -461,6 +594,7 @@
   #dolap .dol-ch.ea-gem::-webkit-scrollbar{display:none}
   #dolap .dol-ch.ea-gem button{flex:0 0 78px;min-width:0;padding:5px 2px 5px;gap:1px;box-shadow:inset 0 0 0 1.5px var(--tc);background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03));white-space:nowrap}
   #dolap .dol-ch.ea-gem button.on{box-shadow:inset 0 0 0 2.5px #ffc83d,0 0 10px var(--tc);background:rgba(255,200,61,.14)}
+  #dolap .dol-ch:not(.ea-gem) i.ea-th{width:46px;height:31px;border-radius:0;background:center/contain no-repeat}
   #dolap .dol-ch.ea-gem i.ea-th{width:66px;height:44px;border-radius:0;background:center/contain no-repeat}
   #dolap .dol-ch.ea-gem em{color:var(--tc);letter-spacing:.5px}
   #dolap .ea-bal{margin:-2px 0 7px;text-align:center;font:700 12px/1.2 var(--ui,inherit);color:#b9c3ee}
@@ -621,15 +755,15 @@
   }
   function dolapShoes(el){
     const ch = el.querySelector(".dol-ch"); if(!ch) return;
-    const cur = SHOES[DOL.m], inGem = !!(cur && cur.fx);
+    const cur = SHOES[DOL.m], inGem = isCol(cur);
     if(!DOL.g || (DOL.m >= 0 && inGem !== (DOL.g === "gem"))) DOL.g = inGem ? "gem" : "std";   // seçili model öbür gruptaysa grup onu izler; Sokak (-1) iki grupta da durur
     const gem = DOL.g === "gem";
     el.classList.toggle("ea-std", !gem);
     ch.insertAdjacentHTML("beforebegin", grpHtml(gem));
     ch.classList.toggle("ea-gem", gem); ch.classList.toggle("y-sh", !gem);
-    [...ch.querySelectorAll("button")].forEach(b => { const i = +b.dataset.dm, sh = i >= 0 ? SHOES[i] : null, col = !!(sh && sh.fx);   // koleksiyon: kendi çizimi olan modeller
+    [...ch.querySelectorAll("button")].forEach(b => { const i = +b.dataset.dm, sh = i >= 0 ? SHOES[i] : null, col = isCol(sh);   // koleksiyon: kendi çizimi olan elmaslı modeller
       if(col !== gem){ b.remove(); return; }
-      if(!col){ if(sh && sh.gem && !owns(i) && DOL.m !== i) b.remove(); return; }   // 12 Ara 2026 (kullanıcı: "mağazadaki ayakkabılar sıradan olsun, parıldayanları çıkaralım"): elmaslı parlak modeller (Altın, Elmas, Efsane, Kristal) artık satılmaz; alan oyuncuda kalır
+      if(!col){ if(sh && sh.gem && !owns(i) && DOL.m !== i) b.remove(); else if(sh && sh.std){ const ic = b.querySelector("i"); if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url(${shoeThumb(i)})`; } } return; }   // 12 Ara 2026 (kullanıcı: "mağazadaki ayakkabılar sıradan olsun, parıldayanları çıkaralım"): elmaslı parlak modeller (Altın, Elmas, Efsane, Kristal) artık satılmaz; alan oyuncuda kalır
       const ic = b.querySelector("i"), em = b.querySelector("em"), T = TIERS[sh.tier || 1];
       if(ic){ ic.className = "ea-th"; ic.style.cssText = `background-image:url(${shoeThumb(i)})`; }
       if(em) em.textContent = T.nm; else b.insertAdjacentHTML("beforeend", `<em>${T.nm}</em>`);
@@ -640,7 +774,7 @@
     strip(ch);
     const act = el.querySelector(".dol-act"), buy = el.querySelector('[data-dact="buy"]');
     if(act && !inGem) act.innerHTML = `<button class="btn grey" disabled>${L("BİR MODEL SEÇ", "PICK A MODEL")}</button>`;   // çıkarınca seçim boşalır: Sokak'ın düğmesi burada anlamsız
-    if(act && cur && cur.fx && !owns(DOL.m)){
+    if(act && isCol(cur) && !owns(DOL.m)){
       if(buy && DOL.ask === DOL.m){ buy.classList.add("ea-ask"); buy.innerHTML = emoH(`${L("ONAYLA", "CONFIRM")} · ${gemTx(cur.gem)}`); }
       act.insertAdjacentHTML("beforebegin", balHtml(cur.gem, buy && DOL.ask === DOL.m)); }
     ch.insertAdjacentHTML("afterend", vitHtml());
@@ -659,7 +793,7 @@
           if(g !== DOL.g){ DOL.g = g; DOL.m = g === "gem" ? (ids.includes(w) ? w : ids.find(i => !owns(i)) ?? ids[0]) : (ids.includes(w) ? -1 : w); DOL.off = false; }
           DOL.ask = -1; DOL.sx = null; SFX.tap(); renderDolap(el); }
         else if(vb){ stop(); SFX.tap(); closeModalNow(); showGemShoes(DOL.m); }
-        else if(bb && sh && sh.fx){ stop();
+        else if(bb && isCol(sh)){ stop();
           if(DOL.ask !== DOL.m){ DOL.ask = DOL.m; SFX.tap(); } else { DOL.ask = -1; if(!buyGemShoe(DOL.m)) noGems(); }
           renderDolap(el); }
         else if(q("[data-dm]")) DOL.ask = -1;
@@ -702,7 +836,7 @@
         <div class="ea-nm"><b>${set ? L(`${sh.nm} Takımı`, `${sh.nm} Set`) : pName(part, fx)}</b><small>${ds}</small></div>
         <div class="ea-act ${set ? "one" : ""}">${btn}${set ? "" : `<button class="btn ghost" data-ea="try">${L("DOLAPTA DENE", "TRY IT ON")}</button>`}</div>
         <div class="ea-grid">${ids.map(i => { const s = SHOES[i], n = 4 - setLeft(s.fx).length; return `<button class="${i === sel ? "on" : ""}" data-eas="${i}" style="--tc:${TIERS[s.tier || 1].c}"><img src="${shoeThumb(i)}" alt=""><b>${s.nm}</b><small class="${n === 4 ? "o" : ""}">${n ? `${n}/4 ${L("parça", "pieces")}` : gemTx(s.gem)}</small></button>`; }).join("")}</div>`; };
-    showSheet(`<h3>${L("ELMAS KOLEKSİYONU", "GEM COLLECTION")}</h3><div class="m-sub">${L("Dokuz takım: ayakkabı, bandana, bileklik, çorap · elmasın", "Nine sets: sneakers, headband, wristbands, socks · your gems")}: <span id="eabal"></span></div><div id="eashoes"></div>`,
+    showSheet(`<h3>${L("ELMAS KOLEKSİYONU", "GEM COLLECTION")}</h3><div class="m-sub">${L(`${gemIds().length} takım: ayakkabı, bandana, bileklik, çorap · elmasın`, `${gemIds().length} sets: sneakers, headband, wristbands, socks · your gems`)}: <span id="eabal"></span></div><div id="eashoes"></div>`,
       [{t:L("KAPAT", "CLOSE"), cls:"ghost"}], {cls:"dolap ea", top:`<span class="tag yellow">${L("VİTRİN", "SHOWCASE")}</span>`, onShow: box => {
         const el = box.querySelector("#eashoes"), bal = box.querySelector("#eabal");
         const draw = () => { el.innerHTML = emoH(html()); bal.innerHTML = emoH(gemTx(S.gems || 0)); cancelAnimationFrame(raf2);

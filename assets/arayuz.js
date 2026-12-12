@@ -83,7 +83,7 @@
     corap: () => fl("#9fb0ff") + [[34, 0], [70, .4]].map(([x, b]) => `<g>${at("rotate", `-3 ${x + 10} 10;3 ${x + 10} 10;-3 ${x + 10} 10`, 3, b)}${p(`M${x} 8 h20 v44 q0 4 6 6 l10 4 q6 3 4 8 q-2 4 -8 4 h-24 q-8 0 -8 -8z`, "#ffffff")}${r(x, 8, 20, 6, 2, "#dfe6ff")}${r(x, 20, 20, 4, 0, "#ff4d6a")}${r(x, 27, 20, 4, 0, "#2b6bff")}${p(`M${x + 14} 66 q10 0 16 4 q-2 4 -8 4 h-10z`, "#dfe6ff")}${p(`M${x} 8 h6 v60 q-6 -2 -6 -8z`, "#000", 'opacity=".08"')}</g>`).join(""),
   };
   const ord = k => url("o_" + k, "0 0 120 90", OR[k]);
-  const ordShoe = m => { const cc = SHOES[m].c === "team" ? teamColors(S.team) : SHOES[m].c; return url("os_" + m + cc.join(""), "0 0 120 90", () => shoeArt(cc[0], cc[1])); };
+  const ordShoe = m => { if(SHOES[m].fx && window.EA && EA.shoeThumb) return EA.shoeThumb(m); const cc = SHOES[m].c === "team" ? teamColors(S.team) : SHOES[m].c; return url("os_" + m + cc.join(""), "0 0 120 90", () => shoeArt(cc[0], cc[1])); };
 
   /* ---------- 4) SANDIK ÇİZİMİ ---------- */
   const CH = {
@@ -330,6 +330,7 @@
   const DUP = [0, 40, 70, 130, 260], EAOK = !!(window.EA && EA.pGrant);
   const wkKey = () => S.season + ":" + S.week, freeReady = () => !(S.chest && S.chest.free === wkKey());
   const ORD = [{o:"bandana"}, {o:"bileklik"}, {o:"corap"}, {o:"shoe", m:0}, {o:"shoe", m:1}, {o:"shoe", m:2}, {o:"shoe", m:3}];
+  if(typeof SHOES !== "undefined") SHOES.forEach((sh, i) => { if(sh.std) ORD.push({o:"shoe", m:i}); });   // 12 Ara 2026: sıradan desenli modeller de sandıktan çıkar
   const ordOwn = x => x.o === "shoe" ? !!(S.acc.ayakkabi && S.acc.ayakkabi.own && S.acc.ayakkabi.own.includes(x.m)) : !!S.acc[x.o];
   const ordNm = x => x.o === "shoe" ? `${SHOES[x.m].nm} ${T("Ayakkabı", "Sneakers")}` : ACC.find(a => a.id === x.o).nm;
   const pick = l => l[Math.floor(Math.random()*l.length)];
@@ -473,5 +474,5 @@
   wrap("renderDolap", dolapTag);
   document.addEventListener("click", ev => { const b = ev.target.closest("[data-cz]"); if(!b) return; try{ SFX.tap(); }catch(_){} openChest(b.dataset.cz); });
   skin();
-  window.AZ = {skin, paintTrain, paintAcc, openChest, roll, CH, RAR, icon, tab, tr, ord, chest};
+  window.AZ = {skin, paintTrain, paintAcc, openChest, roll, CH, RAR, icon, tab, tr, ord, chest, freeReady, RETRO};
 })();

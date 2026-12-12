@@ -1692,7 +1692,7 @@ const ACC_LV = [{get nm(){ return Lg("STANDART","STANDARD"); }, cols:9, fans:0.0
 const accNeed = c => 1;   // 8 Aralık 2026: seviye kalktı, her renk baştan açık
 const accLv = id => Math.min(ACC_LV.length, (S && S.acc && S.acc[id] && S.acc[id].lv) || 1);
 const gadgetFans = () => (owns("telefon") ? 0.03 : 0) + (owns("kamera") ? 0.05 : 0);   // 12 Ara 2026: telefon ve kameranın kalıcı etkisi
-const accFans = () => ACC.reduce((t, a) => t + (accOn(a.id) ? (a.shoes ? 0.06 + Math.max(0, (Math.min(6, S.acc.ayakkabi.m || 0) - 2))*0.02 : ACC_LV[accLv(a.id) - 1].fans) : 0), 0);
+const accFans = () => ACC.reduce((t, a) => t + (accOn(a.id) ? (a.shoes ? 0.06 + Math.max(0, ((SHOES[S.acc.ayakkabi.m || 0] && SHOES[S.acc.ayakkabi.m || 0].fm != null ? SHOES[S.acc.ayakkabi.m || 0].fm : Math.min(6, S.acc.ayakkabi.m || 0)) - 2))*0.02 : ACC_LV[accLv(a.id) - 1].fans) : 0), 0);
 const accCol = (c, team) => ACC_COLS[c] === "team" ? teamColors(team || S.team)[0] : ACC_COLS[c];
 const accOn = id => !!(S && S.acc && S.acc[id] && S.acc[id].on);
 const accCount = () => ACC.filter(a => accOn(a.id)).length;
@@ -10880,7 +10880,7 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
         if(i < 0){ if(sm) sm.textContent = Lg("Senin", "Owned"); b.insertAdjacentHTML("beforeend", `<em>${Lg("Varsayılan", "Default")}</em>`); return; }
         const own = !!(st && st.own && st.own.includes(i));
         if(sm) sm.innerHTML = own ? Lg("Senin", "Owned") : SHOES[i].sig ? Lg("🔒 Markan", "🔒 Brand") : SHOES[i].gem ? gemTx(SHOES[i].gem) : (b.classList.contains("lk") ? "🔒 " : "") + fmt(SHOES[i].price);
-        b.insertAdjacentHTML("beforeend", `<em>+%${Math.round((0.06 + Math.max(0, Math.min(6, i) - 2)*0.02)*100)} ${Lg("taraftar", "fans")}</em>`); }); } }
+        b.insertAdjacentHTML("beforeend", `<em>+%${Math.round((0.06 + Math.max(0, (SHOES[i] && SHOES[i].fm != null ? SHOES[i].fm : Math.min(6, i)) - 2)*0.02)*100)} ${Lg("taraftar", "fans")}</em>`); }); } }
     const buy = $q('[data-dact="buy"]', box), pr = a.shoes ? (SHOES[DOL.m] || {price:0}).price : a.price;
     if(buy && buy.disabled && !(a.shoes && SHOES[DOL.m] && SHOES[DOL.m].gem)){ const p = Math.min(100, Math.round(S.money/pr*100));
       $q(".dol-act", box).insertAdjacentHTML("beforebegin", `<div class="y-dneed"><div class="y-pr"><b>${Lg("Fiyat", "Price")} ${fmt(pr)}</b></div><div class="meter thin gold"><span><i style="width:${p}%"></i></span></div></div>`); }
@@ -10969,5 +10969,6 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
 <script src="assets/magaza.js"></script>
 <script src="assets/yasam.js"></script>
 <script src="assets/arayuz.js"></script>
+<script src="assets/kariyer.js"></script>
 </body>
 </html>
