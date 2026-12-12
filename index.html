@@ -1637,7 +1637,7 @@ const SHOP_FANS = {motor:90, tablo:220, at:400, heli:900, motoryat:2000, ada:400
 const houseLv = () => owns("villa") ? {m:6, e:15} : owns("buyukev") ? {m:4, e:10} : owns("ev") ? {m:2, e:6} : {m:0, e:0};
 const weeklyMorale = () => (owns("suv") ? 5 : owns("sporaraba") ? 3 : owns("araba") ? 1 : 0) + houseLv().m + (owns("kulaklik") ? 1 : 0) + (owns("aileAraba") ? 1 : 0) + (owns("aileEv") ? 3 : 0) + academyMorale() + homeMorale()
   + (owns("evsinema") ? 2 : 0) + (owns("kiyafet") ? 1 : 0) + (owns("motoryat") ? 7 : owns("yat") ? 4 : 0) + (owns("jet") ? 6 : 0) + (owns("kizKolye") ? 2 : 0)
-  + (owns("motor") ? 1 : 0) + (owns("tablo") ? 2 : 0) + (owns("at") ? 3 : 0) + (owns("heli") ? 4 : 0) + (owns("ada") ? 8 : 0) + (owns("altinAraba") ? 2 : 0) + (owns("elmasSaat") ? 1 : 0);   // 12 Ara 2026 yeni lüksler   // 10 Ara 2026 yeni Lüks ve Sosyal eşyalar
+  + (owns("motor") ? 1 : 0) + (owns("tablo") ? 2 : 0) + (owns("at") ? 3 : 0) + (owns("heli") ? 4 : 0) + (owns("ada") ? 8 : 0) + (owns("altinAraba") ? 2 : 0) + (owns("elmasSaat") ? 1 : 0) + (window.MZ_MORALE ? window.MZ_MORALE() : 0);   // 12 Ara 2026 yeni lüksler   // 10 Ara 2026 yeni Lüks ve Sosyal eşyalar
 // 12 Ara 2026 (kullanıcı: "haftalık hediyeler üst üste alınınca etkisi azalsın"): art arda haftalarda moral %100 → %60 → %35 → %20; bir hafta ara verince tazelenir
 const GIFT_RUN = [1, 0.6, 0.35, 0.2];
 const giftRun = it => { const G = S.giftRun && S.giftRun[it.id]; return G && G.w === absW() - 1 ? G.n : 0; };
