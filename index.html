@@ -9713,7 +9713,7 @@ function dailyCheck(){
     : window.AZ && AZ.icon ? `<img src="${AZ.icon(k)}" alt="">` : im(k === "fans" ? "megaphone" : k, "");
   const dayItems = (R2, n) => [R2.m && ["coin", `+${fmtM(dayMoney(R2))}`], R2.d && ["drink", `×${R2.d}`], R2.mo && ["mo", `+${R2.mo}`], R2.f && ["fans", `+${dayFans(R2)}`], ["gem", `+${n === 7 ? 15 : 2}`]].filter(Boolean);
   const lab = {coin:Lg("PARA", "CASH"), drink:Lg("İÇECEK", "DRINK"), mo:Lg("MORAL", "MORALE"), fans:Lg("TARAFTAR", "FANS"), gem:Lg("ELMAS", "GEMS")};
-  const hero = dayItems(R, k).map(([ic, tx]) => `<div class="dr2-t">${drI(ic)}<b>${ic === "coin" ? "+" + fmt(money) : tx}</b><small>${lab[ic]}</small></div>`).join("");
+  const hero = dayItems(R, k).map(([ic, tx]) => `<div class="dr2-t">${drI(ic)}<b>${ic === "coin" ? "+" + Number(money).toLocaleString(LANG === "en" ? "en-US" : "tr-TR") : tx}</b><small>${lab[ic]}</small></div>`).join("");
   const cells = LOGIN_REW.map((x, i) => { const n = i + 1, cls = n < k ? "past" : n === k ? "now" : "next", it = dayItems(x, n);
     return `<div class="dr2-d ${cls} ${n === 7 ? "big" : ""}"><small>${n === k ? Lg("BUGÜN", "TODAY") : Lg(`${n}. GÜN`, `DAY ${n}`)}</small><div class="dr2-i">${it.map(([ic, tx]) => `<span>${drI(ic)}<em>${tx}</em></span>`).join("")}</div>${n < k ? `<i class="dr2-ok">✔</i>` : ""}</div>`; }).join("");
   const html = `<div class="dr2">
@@ -11090,17 +11090,17 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
   wrap("renderCreate", () => emoSweep($("create")));
 })();
 </script>
-<script src="assets/oyuncu.js?v=39"></script>
-<script src="assets/saha.js?v=39"></script>
-<script src="assets/mac.js?v=39"></script>
-<script src="assets/hediye.js?v=39"></script>
-<script src="assets/elmas_ayakkabi.js?v=39"></script>
-<script src="assets/magaza.js?v=39"></script>
-<script src="assets/yasam.js?v=39"></script>
-<script src="assets/arayuz.js?v=39"></script>
-<script src="assets/giris.js?v=39"></script>
-<script src="assets/kariyer.js?v=39"></script>
-<script src="assets/gece.js?v=39"></script>
-<script src="assets/top.js?v=39"></script>
+<script src="assets/oyuncu.js?v=40"></script>
+<script src="assets/saha.js?v=40"></script>
+<script src="assets/mac.js?v=40"></script>
+<script src="assets/hediye.js?v=40"></script>
+<script src="assets/elmas_ayakkabi.js?v=40"></script>
+<script src="assets/magaza.js?v=40"></script>
+<script src="assets/yasam.js?v=40"></script>
+<script src="assets/arayuz.js?v=40"></script>
+<script src="assets/giris.js?v=40"></script>
+<script src="assets/kariyer.js?v=40"></script>
+<script src="assets/gece.js?v=40"></script>
+<script src="assets/top.js?v=40"></script>
 </body>
 </html>

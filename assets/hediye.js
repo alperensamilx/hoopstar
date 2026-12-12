@@ -9,6 +9,17 @@
     d.style.cssText = "position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99999;max-width:86vw;padding:10px 16px;background:#fff;color:#141b3c;border:3px solid #141b3c;box-shadow:0 4px 0 #141b3c;font:800 15px/1.3 system-ui,sans-serif;text-align:center";
     document.body.appendChild(d); setTimeout(() => d.remove(), 5000); };
   show();
+  /* 12 Ara 2026 (kullanıcı: "girişte seçmelerin olmadığı ve 3m elmas 3m altın olan bir link atar mısın test için"): deneme modu.
+     ?test=KOD bir kez açılınca o cihazda kalıcı olur (?test=kapat ile kapanır): yeni kariyerde seçmeler atlanır, altın ve elmas 3.000.000'un altına düşmez. */
+  const TKEY = "nsb_test", TCODE = "T3ST9KQ2", q0 = new URLSearchParams(location.search), tq = q0.get("test");
+  if(tq){ try { if(tq === TCODE){ localStorage.setItem(TKEY, "1"); say("Deneme modu açık: seçmeler yok, 3.000.000 altın ve elmas."); } else { localStorage.removeItem(TKEY); say("Deneme modu kapandı."); } } catch(e){}
+    q0.delete("test"); const s0 = q0.toString(); location.replace(location.pathname + (s0 ? "?" + s0 : "")); return; }
+  let TEST = false; try { TEST = localStorage.getItem(TKEY) === "1"; } catch(e){}
+  if(TEST){ const N = 3000000, top = () => { if(typeof S !== "undefined" && S){ S.money = Math.max(S.money || 0, N); S.gems = Math.max(S.gems || 0, N); } };
+    const eh = window.enterHub; if(typeof eh === "function") window.enterHub = function(){ top(); return eh.apply(this, arguments); };
+    window.tryIntro = function(){ if(typeof S === "undefined" || !S) return; S.tryWait = 0; S.tutAsked = 1; S.help = S.help || {}; ["shot", "three", "drive", "alley", "block"].forEach(k => { S.help[k] = Math.max(1, S.help[k] || 0); });
+      top(); try { save(); renderCareer(); } catch(e){} };
+    try { top(); if(typeof S !== "undefined" && S){ save(); if(typeof renderTop === "function") renderTop(); } } catch(e){} }
   const q = new URLSearchParams(location.search), code = q.get("hediye"); if(!code) return;
   const clean = () => { q.delete("hediye"); const s = q.toString(); location.replace(location.pathname + (s ? "?" + s : "")); };
   const g = CODES[code], KEY = "potaYildizi_v1", FLAG = "nsb_hediye_" + code;
