@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100">
+<defs>
+<linearGradient id="can" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0b1730"/><stop offset=".22" stop-color="#2a4da0"/><stop offset=".38" stop-color="#5f86e8"/><stop offset=".55" stop-color="#1d3478"/><stop offset="1" stop-color="#070f22"/></linearGradient>
+<linearGradient id="top" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6d7482"/><stop offset=".4" stop-color="#f1f3f7"/><stop offset=".7" stop-color="#a4abb8"/><stop offset="1" stop-color="#4c5260"/></linearGradient>
+<linearGradient id="bolt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff59a"/><stop offset="1" stop-color="#ffb000"/></linearGradient>
+<radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".4"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs>
+<ellipse cx="50" cy="94" rx="40" ry="4" fill="#000" opacity=".25"/>
+<defs><g id="c">
+
+<path d="M30 16 L70 16 L72 22 L72 84 L69 90 L31 90 L28 84 L28 22Z" fill="url(#can)"/>
+<path d="M30 16 L70 16 L72 22 L28 22Z" fill="url(#top)"/>
+<ellipse cx="50" cy="14" rx="19" ry="3.2" fill="url(#top)"/>
+<ellipse cx="50" cy="14" rx="15" ry="2.2" fill="#8a909c"/>
+<rect x="44" y="11.6" width="10" height="3.6" rx="1.8" fill="#d7dbe3" stroke="#6d7482" stroke-width=".6"/>
+<path d="M28 84 L72 84 L69 90 L31 90Z" fill="url(#top)"/>
+<path d="M28 30 L72 30" stroke="#ffd21f" stroke-width="2"/>
+<path d="M28 76 L72 76" stroke="#ffd21f" stroke-width="2"/>
+<path d="M54 34 L40 56 L49 56 L44 72 L61 47 L52 47 L57 34Z" fill="url(#bolt)" stroke="#a05a00" stroke-width="1"/>
+<text x="50" y="69.5" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="9" fill="#fff" text-anchor="middle" letter-spacing=".5" opacity=".95" dy="0" transform="translate(0 -1)"> </text>
+<rect x="33" y="22" width="5" height="62" fill="#fff" opacity=".22"/>
+<g fill="#ffffff" opacity=".7"><circle cx="61" cy="40" r="1.3"/><circle cx="64" cy="58" r="1"/><circle cx="36" cy="64" r="1.2"/><circle cx="59" cy="70" r=".9"/><circle cx="40" cy="44" r=".8"/><ellipse cx="66" cy="49" rx=".9" ry="1.6"/></g>
+</g></defs>
+<use href="#c" xlink:href="#c" transform="translate(-2 -6) scale(.62) translate(0 40)"/>
+<use href="#c" xlink:href="#c" transform="translate(30 -6) scale(.62) translate(0 40)"/>
+<use href="#c" xlink:href="#c" transform="translate(10 6) scale(.62) translate(0 40)"/>
+<use href="#c" xlink:href="#c" transform="translate(42 6) scale(.62) translate(0 40)"/>
+</svg>
