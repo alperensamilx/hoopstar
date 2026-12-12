@@ -1575,9 +1575,9 @@ const SOUND_KEY = "potaYildizi_sound";
 /* v1.5 mağaza büyüdü: önce normal araba, o alınınca spor araba açılır; ev → büyük ev → villa (en iyisi geçerli).
    Yeni: kulaklık, fizyoterapist (sakatlık riski yarıya), lüks saat (taraftar, sponsor +%10). need: önce alınması gereken. */
 const SHOP = [
-  {id:"icecek",  ic:"🥤", img:"drink", get nm(){ return Lg("Enerji İçeceği", "Energy Drink"); },  price:300,   use:true, get desc(){ return Lg("+45 enerji (tek kullanımlık)", "+45 energy (single use)"); }},   // 10 Ara 2026 (kullanıcı): daha çok enerji, daha pahalı (eskisi +25 / 120)
+  {id:"icecek",  lsc:1, ic:"🥤", img:"drink", get nm(){ return Lg("Enerji İçeceği", "Energy Drink"); },  price:300,   use:true, get desc(){ return Lg("+45 enerji (tek kullanımlık)", "+45 energy (single use)"); }},   // 10 Ara 2026 (kullanıcı): daha çok enerji, daha pahalı (eskisi +25 / 120)
   // 12 Ara 2026 (kullanıcı: "enerji içeceği için 4'lü paketler olsun, elmasla da alınabilsin, farklı bir çeşit içecek daha"): pack = çantaya giden içecek ve adet
-  {id:"icecek4", ic:"🥤", img:"drinkpack", use:true, pack:{id:"icecek", n:4}, get nm(){ return Lg("4'lü İçecek Paketi", "Energy Drink 4-Pack"); }, price:1000, get desc(){ return Lg("4 enerji içeceği (her biri +45) · tanesi 250", "4 energy drinks (+45 each) · 250 apiece"); }},
+  {id:"icecek4", lsc:1, ic:"🥤", img:"drinkpack", use:true, pack:{id:"icecek", n:4}, get nm(){ return Lg("4'lü İçecek Paketi", "Energy Drink 4-Pack"); }, price:1000, get desc(){ return Lg("4 enerji içeceği (her biri +45) · tek tek almaktan ucuz", "4 energy drinks (+45 each) · cheaper than singles"); }},
   {id:"icecek4g", ic:"🥤", img:"drinkpack", ice:true, use:true, pack:{id:"icecek", n:4}, gem:12, price:0, get nm(){ return Lg("4'lü Paket · Elmas", "4-Pack · Gems"); }, get desc(){ return Lg("4 enerji içeceği, elmasla", "4 energy drinks, for gems"); }},
   {id:"super", ic:"⚡", img:"superdrink", use:true, gem:6, price:0, get nm(){ return Lg("Süper Enerji İçeceği", "Super Energy Drink"); }, get desc(){ return Lg("Enerjini tam doldurur, +5 moral · gün harcamaz", "Fills your energy to full, +5 morale · no day used"); }},
   {id:"super4", ic:"⚡", img:"superpack", use:true, pack:{id:"super", n:4}, gem:20, price:0, get nm(){ return Lg("4'lü Süper Paket", "Super 4-Pack"); }, get desc(){ return Lg("4 süper içecek · tanesi 5 elmas", "4 super drinks · 5 gems apiece"); }},
@@ -1589,14 +1589,14 @@ const SHOP = [
   {id:"araba",   ic:"🚗", img:"beetle", get nm(){ return Lg("Araba", "Car"); },      price:5000, get desc(){ return Lg("+40 taraftar, her hafta +1 moral", "+40 fans, +1 morale every week"); }},
   {id:"sporaraba", ic:"🏎️", img:"car", need:"araba", get nm(){ return Lg("Spor Araba", "Sports Car"); }, price:22000, get desc(){ return Lg("+150 taraftar, her hafta +3 moral", "+150 fans, +3 morale every week"); }},
   {id:"suv",     ic:"🚙", img:"suv", need:"sporaraba", get nm(){ return Lg("Arazi Aracı", "Off-Roader"); }, price:55000, get desc(){ return Lg("+350 taraftar, her hafta +5 moral", "+350 fans, +5 morale every week"); }},
-  {id:"saat",    ic:"⌚", img:"watch", get nm(){ return Lg("Lüks Saat", "Luxury Watch"); }, price:12000, get desc(){ return Lg("+250 taraftar, sponsorlar %10 fazla öder", "+250 fans, sponsors pay 10% more"); }},
+  {id:"saat",    ic:"⌚", img:"watch", get nm(){ return Lg("Lüks Saat", "Luxury Watch"); }, price:12000, get desc(){ return Lg("+250 taraftar, sponsorlar %20 fazla öder, bakım yok", "+250 fans, sponsors pay 20% more, no upkeep"); }},   // 12 Ara 2026: eskisi %10 + 100 bakım (başta zarar ettiriyordu),
   {id:"ev",      ic:"🏠", img:"house", get nm(){ return Lg("Kendi Evin", "Your Own House"); },      price:20000, get desc(){ return Lg("Her hafta +2 moral ve +6 enerji", "+2 morale and +6 energy every week"); }},
   {id:"buyukev", ic:"🏡", img:"bighouse", need:"ev", get nm(){ return Lg("Büyük Ev", "Big House"); }, price:60000, get desc(){ return Lg("Her hafta +4 moral ve +10 enerji", "+4 morale and +10 energy every week"); }},
   {id:"villa",   ic:"🏖️", img:"villa", need:"buyukev", get nm(){ return Lg("Havuzlu Villa", "Villa with Pool"); }, price:150000, get desc(){ return Lg("Her hafta +6 moral, +15 enerji, +500 taraftar", "+6 morale, +15 energy every week, +500 fans"); }},
   // v2.0 (kullanıcı: "ailene ev, ailene araba al gibi moral verici şeyler olsun, ekstra moral versin"): ailene hediyeler. Alınca hemen moral verir;
   // çiçek haftada bir, tatil sezonda bir alınabilir; araba ve ev bir kez alınır ve her hafta da moral verir.
-  {id:"anneCicek", ic:"💐", img:"flowers", gift:{mo:5, cool:"week", get msg(){ return Lg("Annen çok sevindi!", "Mom loved them!"); }}, get nm(){ return Lg("Annene Çiçek", "Flowers for Mom"); }, price:250, get desc(){ return Lg("+5 moral · haftada bir", "+5 morale · once a week"); }},
-  {id:"aileTatil", ic:"🏝️", img:"vacation", gift:{mo:12, cool:"season", get msg(){ return Lg("Ailen tatilin tadını çıkarıyor!", "Your family is loving the vacation!"); }}, get nm(){ return Lg("Ailene Tatil", "Family Vacation"); }, price:3000, get desc(){ return Lg("+12 moral · sezonda bir", "+12 morale · once a season"); }},
+  {id:"anneCicek", lsc:1, ic:"💐", img:"flowers", gift:{mo:5, cool:"week", get msg(){ return Lg("Annen çok sevindi!", "Mom loved them!"); }}, get nm(){ return Lg("Annene Çiçek", "Flowers for Mom"); }, price:250, get desc(){ return Lg(`+${giftMo(this)} moral · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale · once a week${giftTail(this)}`); }},
+  {id:"aileTatil", lsc:1, ic:"🏝️", img:"vacation", gift:{mo:12, cool:"season", get msg(){ return Lg("Ailen tatilin tadını çıkarıyor!", "Your family is loving the vacation!"); }}, get nm(){ return Lg("Ailene Tatil", "Family Vacation"); }, price:3000, get desc(){ return Lg("+12 moral · sezonda bir", "+12 morale · once a season"); }},
   {id:"aileAraba", ic:"🚗", img:"familycar", gift:{mo:15, get msg(){ return Lg("Babanın gözleri doldu!", "Dad got teary-eyed!"); }}, get nm(){ return Lg("Ailene Araba", "A Car for Your Family"); }, price:9000, get desc(){ return Lg("Hemen +15 moral, her hafta +1 moral, +80 taraftar", "+15 morale now, +1 morale every week, +80 fans"); }},
   {id:"aileEv", ic:"🏡", img:"familyhouse", gift:{mo:25, get msg(){ return Lg("Annen sana sarılıp ağladı!", "Mom hugged you in tears!"); }}, get nm(){ return Lg("Ailene Ev", "A House for Your Family"); }, price:40000, get desc(){ return Lg("Hemen +25 moral, her hafta +3 moral, +300 taraftar", "+25 morale now, +3 morale every week, +300 fans"); }},
   // 10 Ara 2026 (kullanıcı: "lüks mağazasında daha çok eşya, performansta daha çok seçenek, aile yerine sosyal olsun, kız arkadaş da olsun onu yemeğe çıkar"):
@@ -1606,12 +1606,12 @@ const SHOP = [
   {id:"agirlik", ic:"🏋", em:"lifter", get nm(){ return Lg("Ağırlık Seti", "Weight Set"); }, price:2500, get desc(){ return Lg("Savunma antrenmanı %10 daha verimli", "Defense drills 10% more effective"); }},
   {id:"buz",     ic:"🧊", em:"ice", get nm(){ return Lg("Buz Küveti", "Ice Bath"); }, price:2200, get desc(){ return Lg("Sakatlık riski %30 azalır", "30% lower injury risk"); }},
   {id:"video",   ic:"🎬", em:"clapper", get nm(){ return Lg("Video Analizi", "Video Analysis"); }, price:5000, get desc(){ return Lg("Tüm antrenmanlar %10 daha verimli", "All training 10% more effective"); }},
-  {id:"telefon", ic:"📱", em:"phone", get nm(){ return Lg("Yeni Telefon", "New Phone"); }, price:900, get desc(){ return Lg("+30 taraftar", "+30 fans"); }},
-  {id:"kamera",  ic:"📷", em:"camera", get nm(){ return Lg("Vlog Kamerası", "Vlog Camera"); }, price:2500, get desc(){ return Lg("Maç günlerini paylaş: +120 taraftar", "Share game days: +120 fans"); }},
-  {id:"evsinema", ic:"📺", em:"tv", get nm(){ return Lg("Ev Sineması", "Home Theater"); }, price:2800, get desc(){ return Lg("Her hafta +1 moral", "+1 morale every week"); }},
+  {id:"telefon", ic:"📱", em:"phone", get nm(){ return Lg("Yeni Telefon", "New Phone"); }, price:900, get desc(){ return Lg("+30 taraftar, maçlarda taraftar kazancı +%3", "+30 fans, +3% fans from every game"); }},
+  {id:"kamera",  ic:"📷", em:"camera", get nm(){ return Lg("Vlog Kamerası", "Vlog Camera"); }, price:2500, get desc(){ return Lg("Maç günlerini paylaş: +120 taraftar, maçlarda taraftar kazancı +%5", "Share game days: +120 fans, +5% fans from every game"); }},
+  {id:"evsinema", ic:"📺", em:"tv", get nm(){ return Lg("Ev Sineması", "Home Theater"); }, price:2800, get desc(){ return Lg("Her hafta +2 moral ve +3 enerji", "+2 morale and +3 energy every week"); }},
   {id:"kiyafet", ic:"🛍", em:"bags", get nm(){ return Lg("Tasarım Kıyafetler", "Designer Clothes"); }, price:3500, get desc(){ return Lg("+100 taraftar, her hafta +1 moral", "+100 fans, +1 morale every week"); }},
-  {id:"yat",     ic:"⛵", em:"sailboat", get nm(){ return Lg("Yat", "Yacht"); }, price:120000, get desc(){ return Lg("+600 taraftar, her hafta +4 moral", "+600 fans, +4 morale every week"); }},
-  {id:"jet",     ic:"✈", em:"airplane", get nm(){ return Lg("Özel Jet", "Private Jet"); }, price:320000, get desc(){ return Lg("+1.500 taraftar, her hafta +6 moral", "+1,500 fans, +6 morale every week"); }},
+  {id:"yat",     ic:"⛵", em:"sailboat", get nm(){ return Lg("Yat", "Yacht"); }, price:120000, get desc(){ return Lg("+600 taraftar, her hafta +4 moral, sezon arası yat tatili +10 moral", "+600 fans, +4 morale every week, off-season yacht trip +10 morale"); }},
+  {id:"jet",     ic:"✈", em:"airplane", get nm(){ return Lg("Özel Jet", "Private Jet"); }, price:320000, get desc(){ return Lg("+1.500 taraftar, her hafta +6 moral, deplasman dönüşü +10 enerji", "+1,500 fans, +6 morale every week, +10 energy after away games"); }},
   // 12 Ara 2026 (kullanıcı: "lükste helikopter de olsun, yat lüks motoryat gibi bir şey olsun, daha çok lüks ekleyelim")
   {id:"motor",   ic:"🏍", img:"motorcycle", get nm(){ return Lg("Motosiklet", "Motorcycle"); }, price:9000, get desc(){ return Lg("+90 taraftar, her hafta +1 moral", "+90 fans, +1 morale every week"); }},
   {id:"tablo",   ic:"🖼", img:"painting", get nm(){ return Lg("Sanat Koleksiyonu", "Art Collection"); }, price:30000, get desc(){ return Lg("+220 taraftar, her hafta +2 moral", "+220 fans, +2 morale every week"); }},
@@ -1623,21 +1623,26 @@ const SHOP = [
   {id:"altinAraba", ic:"🏎️", img:"car", gold:true, gem:400, price:0, get nm(){ return Lg("Altın Spor Araba", "Gold Sports Car"); }, get desc(){ return Lg("Altın kaplama: +300 taraftar, her hafta +2 moral", "Gold-plated: +300 fans, +2 morale every week"); }},
   {id:"elmasSaat",  ic:"⌚", img:"watch", ice:true, gem:250, price:0, get nm(){ return Lg("Elmas Saat", "Diamond Watch"); }, get desc(){ return Lg("Taşlı özel saat: +150 taraftar, her hafta +1 moral", "Iced-out watch: +150 fans, +1 morale every week"); }},
   // Sosyal › Kız arkadaşın
-  {id:"kizYemek", ic:"🍽", img:"dinner", gift:{mo:6, cool:"week", get msg(){ return Lg("Harika bir akşamdı!", "What a lovely evening!"); }, get done(){ return Lg("BU HAFTA ÇIKTINIZ", "WENT THIS WEEK"); }}, get nm(){ return Lg("Yemeğe Çıkar", "Dinner Date"); }, price:350, get desc(){ return Lg("Kız arkadaşınla akşam yemeği · +6 moral · haftada bir", "Dinner with your girlfriend · +6 morale · once a week"); }},
-  {id:"kizSinema", ic:"🎟", em:"tickets", gift:{mo:4, cool:"week", get msg(){ return Lg("Film de akşam da çok güzeldi!", "Great movie, even better company!"); }, get done(){ return Lg("BU HAFTA GİTTİNİZ", "WENT THIS WEEK"); }}, get nm(){ return Lg("Sinemaya Götür", "Movie Night"); }, price:200, get desc(){ return Lg("+4 moral · haftada bir", "+4 morale · once a week"); }},
-  {id:"kizHediye", ic:"💐", em:"bouquet", gift:{mo:9, cool:"season", get msg(){ return Lg("Kız arkadaşın çok mutlu oldu!", "Your girlfriend loved it!"); }, get done(){ return Lg("BU SEZON ALDIN", "GIVEN THIS SEASON"); }}, get nm(){ return Lg("Sürpriz Hediye", "Surprise Gift"); }, price:1500, get desc(){ return Lg("Çiçek ve hediye · +9 moral · sezonda bir", "Flowers and a gift · +9 morale · once a season"); }},
-  {id:"kizTatil", ic:"🏖", em:"beach", gift:{mo:14, cool:"season", get msg(){ return Lg("Deniz, güneş, ikiniz: tam dinlendin!", "Sun, sea and the two of you!"); }, get done(){ return Lg("BU SEZON GİTTİNİZ", "WENT THIS SEASON"); }}, get nm(){ return Lg("Hafta Sonu Kaçamağı", "Weekend Getaway"); }, price:6000, get desc(){ return Lg("+14 moral · sezonda bir", "+14 morale · once a season"); }},
+  {id:"kizYemek", lsc:1, ic:"🍽", img:"dinner", gift:{mo:6, cool:"week", get msg(){ return Lg("Harika bir akşamdı!", "What a lovely evening!"); }, get done(){ return Lg("BU HAFTA ÇIKTINIZ", "WENT THIS WEEK"); }}, get nm(){ return Lg("Yemeğe Çıkar", "Dinner Date"); }, price:350, get desc(){ return Lg(`Kız arkadaşınla akşam yemeği · +${giftMo(this)} moral${giftTail(this)}`, `Dinner with your girlfriend · +${giftMo(this)} morale${giftTail(this)}`); }},
+  {id:"kizSinema", lsc:1, ic:"🎟", em:"tickets", gift:{mo:4, cool:"week", get msg(){ return Lg("Film de akşam da çok güzeldi!", "Great movie, even better company!"); }, get done(){ return Lg("BU HAFTA GİTTİNİZ", "WENT THIS WEEK"); }}, get nm(){ return Lg("Sinemaya Götür", "Movie Night"); }, price:200, get desc(){ return Lg(`+${giftMo(this)} moral · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale · once a week${giftTail(this)}`); }},
+  {id:"kizHediye", lsc:1, ic:"💐", em:"bouquet", gift:{mo:9, cool:"season", get msg(){ return Lg("Kız arkadaşın çok mutlu oldu!", "Your girlfriend loved it!"); }, get done(){ return Lg("BU SEZON ALDIN", "GIVEN THIS SEASON"); }}, get nm(){ return Lg("Sürpriz Hediye", "Surprise Gift"); }, price:1500, get desc(){ return Lg("Çiçek ve hediye · +9 moral · sezonda bir", "Flowers and a gift · +9 morale · once a season"); }},
+  {id:"kizTatil", lsc:1, ic:"🏖", em:"beach", gift:{mo:14, cool:"season", get msg(){ return Lg("Deniz, güneş, ikiniz: tam dinlendin!", "Sun, sea and the two of you!"); }, get done(){ return Lg("BU SEZON GİTTİNİZ", "WENT THIS SEASON"); }}, get nm(){ return Lg("Hafta Sonu Kaçamağı", "Weekend Getaway"); }, price:6000, get desc(){ return Lg("+14 moral · sezonda bir", "+14 morale · once a season"); }},
   {id:"kizKolye", ic:"💎", em:"gem", gift:{mo:20, get msg(){ return Lg("Gözleri parladı!", "Her eyes lit up!"); }}, get nm(){ return Lg("Pırlanta Kolye", "Diamond Necklace"); }, price:30000, get desc(){ return Lg("Hemen +20 moral, her hafta +2 moral, +150 taraftar", "+20 morale now, +2 morale every week, +150 fans"); }},
   // Sosyal › Arkadaşların (takım uyumu da artar)
-  {id:"dostYemek", ic:"🥗", em:"salad", gift:{mo:3, mates:5, cool:"week", get msg(){ return Lg("Takım bir masada: uyum arttı!", "The whole team at one table!"); }, get done(){ return Lg("BU HAFTA ISMARLADIN", "TREATED THIS WEEK"); }}, get nm(){ return Lg("Takıma Yemek Ismarla", "Team Dinner"); }, price:500, get desc(){ return Lg("+3 moral, +5 uyum · haftada bir", "+3 morale, +5 team chemistry · once a week"); }},
-  {id:"dostParti", ic:"🎉", em:"party", gift:{mo:8, mates:8, cool:"season", get msg(){ return Lg("Parti efsaneydi!", "Legendary party!"); }, get done(){ return Lg("BU SEZON YAPTIN", "THROWN THIS SEASON"); }}, get nm(){ return Lg("Parti Ver", "Throw a Party"); }, price:2500, get desc(){ return Lg("+8 moral, +8 uyum · sezonda bir", "+8 morale, +8 team chemistry · once a season"); }},
+  {id:"dostYemek", lsc:1, ic:"🥗", em:"salad", gift:{mo:3, mates:5, cool:"week", get msg(){ return Lg("Takım bir masada: uyum arttı!", "The whole team at one table!"); }, get done(){ return Lg("BU HAFTA ISMARLADIN", "TREATED THIS WEEK"); }}, get nm(){ return Lg("Takıma Yemek Ismarla", "Team Dinner"); }, price:500, get desc(){ return Lg(`+${giftMo(this)} moral, +5 uyum · haftada bir${giftTail(this)}`, `+${giftMo(this)} morale, +5 team chemistry · once a week${giftTail(this)}`); }},
+  {id:"dostParti", lsc:1, ic:"🎉", em:"party", gift:{mo:8, mates:8, cool:"season", get msg(){ return Lg("Parti efsaneydi!", "Legendary party!"); }, get done(){ return Lg("BU SEZON YAPTIN", "THROWN THIS SEASON"); }}, get nm(){ return Lg("Parti Ver", "Throw a Party"); }, price:2500, get desc(){ return Lg("+8 moral, +8 uyum · sezonda bir", "+8 morale, +8 team chemistry · once a season"); }},
   {id:"dostForma", ic:"👕", em:"jersey", gift:{mo:6, get msg(){ return Lg("Mahalle çocukları formalarını giydi!", "The neighborhood kids love their jerseys!"); }}, get nm(){ return Lg("Mahalleye Forma Dağıt", "Jerseys for the Kids"); }, price:4000, get desc(){ return Lg("Hemen +6 moral, +200 taraftar", "+6 morale now, +200 fans"); }},
 ];
 const SHOP_FANS = {motor:90, tablo:220, at:400, heli:900, motoryat:2000, ada:4000, altinAraba:300, elmasSaat:150, araba:40, sporaraba:150, suv:350, saat:250, villa:500, aileAraba:80, aileEv:300, telefon:30, kamera:120, kiyafet:100, yat:600, jet:1500, kizKolye:150, dostForma:200};
 const houseLv = () => owns("villa") ? {m:6, e:15} : owns("buyukev") ? {m:4, e:10} : owns("ev") ? {m:2, e:6} : {m:0, e:0};
 const weeklyMorale = () => (owns("suv") ? 5 : owns("sporaraba") ? 3 : owns("araba") ? 1 : 0) + houseLv().m + (owns("kulaklik") ? 1 : 0) + (owns("aileAraba") ? 1 : 0) + (owns("aileEv") ? 3 : 0) + academyMorale() + homeMorale()
-  + (owns("evsinema") ? 1 : 0) + (owns("kiyafet") ? 1 : 0) + (owns("motoryat") ? 7 : owns("yat") ? 4 : 0) + (owns("jet") ? 6 : 0) + (owns("kizKolye") ? 2 : 0)
+  + (owns("evsinema") ? 2 : 0) + (owns("kiyafet") ? 1 : 0) + (owns("motoryat") ? 7 : owns("yat") ? 4 : 0) + (owns("jet") ? 6 : 0) + (owns("kizKolye") ? 2 : 0)
   + (owns("motor") ? 1 : 0) + (owns("tablo") ? 2 : 0) + (owns("at") ? 3 : 0) + (owns("heli") ? 4 : 0) + (owns("ada") ? 8 : 0) + (owns("altinAraba") ? 2 : 0) + (owns("elmasSaat") ? 1 : 0);   // 12 Ara 2026 yeni lüksler   // 10 Ara 2026 yeni Lüks ve Sosyal eşyalar
+// 12 Ara 2026 (kullanıcı: "haftalık hediyeler üst üste alınınca etkisi azalsın"): art arda haftalarda moral %100 → %60 → %35 → %20; bir hafta ara verince tazelenir
+const GIFT_RUN = [1, 0.6, 0.35, 0.2];
+const giftRun = it => { const G = S.giftRun && S.giftRun[it.id]; return G && G.w === absW() - 1 ? G.n : 0; };
+const giftMo = it => !it.gift ? 0 : it.gift.cool !== "week" ? it.gift.mo : Math.max(1, Math.round(it.gift.mo*GIFT_RUN[Math.min(giftRun(it), 3)]));
+const giftTail = it => giftRun(it) ? Lg(" · üst üste: etkisi azaldı", " · in a row: weaker") : Lg(" · üst üste alırsan azalır", " · weaker if repeated weekly");
 const giftStamp = it => it.gift.cool === "week" ? `${S.season}-${S.week}` : `${S.season}`;
 const giftUsed = it => !!(it.gift && it.gift.cool && S.gifts && S.gifts[it.id] === giftStamp(it));   // bu hafta / bu sezon verildi
 const owns = id => !!(S.owned && S.owned[id]), ownsIt = id => owns(id);
@@ -1686,16 +1691,18 @@ const ACC_COLS = ["#ffffff", "#17181f", "team", "#ffc83d", "#ff4d6a", "#2ee59d",
 const ACC_LV = [{get nm(){ return Lg("STANDART","STANDARD"); }, cols:9, fans:0.06, k:1}];   // 8 Aralık 2026 (kullanıcı: "pro ve yıldız kısımları kalksın"): tek seviye, 9 rengin hepsi açık; eski yükseltmeler load'da iade edilir
 const accNeed = c => 1;   // 8 Aralık 2026: seviye kalktı, her renk baştan açık
 const accLv = id => Math.min(ACC_LV.length, (S && S.acc && S.acc[id] && S.acc[id].lv) || 1);
+const gadgetFans = () => (owns("telefon") ? 0.03 : 0) + (owns("kamera") ? 0.05 : 0);   // 12 Ara 2026: telefon ve kameranın kalıcı etkisi
 const accFans = () => ACC.reduce((t, a) => t + (accOn(a.id) ? (a.shoes ? 0.06 + Math.max(0, (Math.min(6, S.acc.ayakkabi.m || 0) - 2))*0.02 : ACC_LV[accLv(a.id) - 1].fans) : 0), 0);
 const accCol = (c, team) => ACC_COLS[c] === "team" ? teamColors(team || S.team)[0] : ACC_COLS[c];
 const accOn = id => !!(S && S.acc && S.acc[id] && S.acc[id].on);
 const accCount = () => ACC.filter(a => accOn(a.id)).length;
 // Fiyat: "lig" alanı olan eşya, oynadığın ligin maç ücretiyle orantılıdır (üst liglerde bozuk para olup her şutta kullanılmasın).
 // (v0.10-v0.13'teki Şut Asistanı 0,8 maç ücretiydi; v0.14'te kaldırıldı, bkz. load.)
-const priceOf = it => it.lig ? Math.round(LEAGUES[S.league].wage*it.lig/5)*5 : it.price;
+const LG_PRICE = [1, 1.5, 2.5, 4, 6, 9];   // 12 Ara 2026 (kullanıcı: "içecek ve haftalık hediyeler lige göre artsın"): it.lsc olanlar ligle pahalanır
+const priceOf = it => it.lig ? Math.round(LEAGUES[S.league].wage*it.lig/5)*5 : it.lsc && S ? Math.round(it.price*(LG_PRICE[S.league] || 1)/10)*10 : it.price;
 const bagFull = it => !!(it.use && it.max && (S.items[it.id]||0) >= it.max);   // tek kullanımlık eşyada çanta sınırı
 const hizEff = () => S.skills.hiz + (owns("ayakkabi") ? 8 : 0);
-function weeklyRecovery(){ return 15 + (owns("diyet")?10:0) + (owns("yatak")?5:0) + houseLv().e + homeEnergy() + (owns("heli")?5:0) + (owns("ada")?5:0); }
+function weeklyRecovery(){ return 15 + (owns("diyet")?10:0) + (owns("yatak")?5:0) + houseLv().e + homeEnergy() + (owns("heli")?5:0) + (owns("ada")?5:0) + (owns("evsinema")?3:0); }
 function trainMult(k){ return homeTrain() * (acLv() >= 3 ? 1.1 : 1) * (owns("hoca")?1.2:1) * (owns("top") && (k==="sut"||k==="ucluk") ? 1.1 : 1)
   * (owns("video") ? 1.1 : 1) * (owns("kosu") && k === "hiz" ? 1.1 : 1) * (owns("agirlik") && k === "savunma" ? 1.1 : 1); }   // 11 Ara 2026 (kullanıcı: "%20 çok, %10 artırsın")
 
@@ -2320,11 +2327,11 @@ function oppStrength(){ if(S.oppStr == null){ S.oppStr = Math.random(); save(); 
 /* 9 Aralık 2026 HAFTALIK GİDERLER (kullanıcı: "para çok birikiyor, 1. lige çıkınca alınacak her şey bitmiş"):
    Bölgesel Ligden itibaren menajer sözleşme maaşının %10'unu alır; araba ve evlerin haftalık bakım-vergi masrafı vardır
    (zincirde yalnızca en üstteki sayılır: villan varsa evin ayrıca ödenmez). Akademinin de işletme gideri vardır. Para yetmezse kasa sıfırlanır, moral düşer. */
-const UPKEEP = {araba:60, sporaraba:250, suv:550, saat:100, ev:150, buyukev:500, villa:1400, yat:1500, jet:4000, motor:50, at:700, heli:2500, motoryat:3500, ada:6000};
+const UPKEEP = {araba:60, sporaraba:250, suv:550, ev:150, buyukev:500, villa:1400, yat:1500, jet:4000, motor:50, at:700, heli:2500, motoryat:3500, ada:6000};
 const upkeepOf = id => owns(id) && !SHOP.some(x => x.need === id && owns(x.id)) ? (UPKEEP[id] || 0) : 0;
 const agentFee = () => S.league >= 1 && !xAg() ? Math.round(LEAGUES[S.league].wage*(S.wageMult||1)*0.1) : 0;
 function weeklyCosts(){ const car = id => ["araba", "sporaraba", "suv"].includes(id) && homeLv() >= 5 ? 0.7 : 1; const up = Math.round(Object.keys(UPKEEP).reduce((a, id) => a + upkeepOf(id)*car(id), 0)) + homeCost(); const ac = academyCost(); return {agent:agentFee(), up, ac, all:agentFee() + up + ac}; }   // garaj araba bakımını %30 düşürür; ev geliştirme bakımı da burada
-const sponsorWeekly = () => Math.round(S.sponsors.reduce((a,id)=>a+SPONSORS.find(s=>s.id===id).pay, 0)*(owns("saat") ? 1.1 : 1)*(acLv() >= 5 ? 1.1 : 1)*(xAg() ? 1.2 : 1)) + brandWeekly();
+const sponsorWeekly = () => Math.round(S.sponsors.reduce((a,id)=>a+SPONSORS.find(s=>s.id===id).pay, 0)*(owns("saat") ? 1.2 : 1)*(acLv() >= 5 ? 1.1 : 1)*(xAg() ? 1.2 : 1)) + brandWeekly();
 const rtCls = v => v >= 7 ? "hi" : v >= 5.5 ? "mid" : "lo";
 
 /* --- Küçük arayüz yardımcıları --- */
@@ -3055,9 +3062,14 @@ function scenePreview(c, o){
   ctx = g; M = pm; if(o.lv != null) S.court = o.lv;
   try{
     // 8 Aralık 2026 (kullanıcı: "potanın gerisi görünmesin"): sağ kenar potanın hemen arkasında biter, taşma payı yalnız solda
-    const y0 = o.y0 || 205, y1 = 600, sc = c.height/(y1 - y0), xr = BOARD_X + 34, ex = Math.max(0, c.width/sc - xr);
+    let y0 = o.y0 || 205, y1 = 600, sc = c.height/(y1 - y0), xr = BOARD_X + 34, ex = Math.max(0, c.width/sc - xr);
+    // 12 Ara 2026 (kullanıcı: "mahalle sahası sahnesinde sahanın tamamı görünsün, karşıda da pota olsun"): o.full = tam saha, orta çizgiye göre aynalı ikinci pota
+    const midX = BASE_X - 14*CM*COURT_K;
+    if(o.full){ const xl = 2*midX - xr; sc = c.width/(xr - xl); ex = -xl; y0 = y1 - c.height/sc; }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(sc, 0, 0, sc, ex*sc, -y0*sc);
     drawCrowd(ex, 0); drawFloor(ex, 0); if(street && pm.wx !== "clear") drawGroundWx(ex, 0);
+    if(o.full){ g.save(); g.beginPath(); g.rect(-ex - 10, 0, midX + ex + 10, y1 + 10); g.clip(); g.translate(2*midX, 0); g.scale(-1, 1);
+      drawFloor(ex, 0); drawHoopRig(); drawRim("back"); drawNet("back"); drawNet("front"); drawRim("front"); g.restore(); }
     drawHoopRig(); drawRim("back"); drawNet("back");   // 8 Aralık 2026: önizlemede file de görünür (yeni file adımı dahil)
     if(o.kids) drawKidsGame(pm.kt ?? performance.now()/1000);   // 11 Ara 2026 (kullanıcı: "çocuklar yerlerine ışınlanıyor"): saat duvar saatinden; kart yeniden çizilince oyun baştan başlamaz
     else { const px = FT_X - 20; drawPerson(px, FLOOR, pm.tc[0], S.skin, "me", String(S.num), pm.tc[1], S.acc); drawBall({x:px + 14, y:FLOOR - HAND_Y, ang:pm.t*0.5}); }
@@ -3565,15 +3577,17 @@ function doBuy(id, r){
   const price = it ? priceOf(it) : 0;
   const cool = !!(it && it.gift && it.gift.cool);
   if(!it || (it.gem ? (S.gems || 0) < it.gem : S.money < price) || (!it.use && !cool && owns(id)) || giftUsed(it) || bagFull(it) || (it.need && !owns(it.need))) return;
+  const gmo = giftMo(it);
+  if(it.gift && it.gift.cool === "week"){ S.giftRun = S.giftRun || {}; S.giftRun[id] = {w:absW(), n:giftRun(it) + 1}; }
   if(it.gem) gemSpend(it.gem); else S.money -= price;
   if(it.use){ const P = it.pack || {id, n:1}; S.items[P.id] = (S.items[P.id]||0) + P.n; }
   else if(cool){ S.gifts = S.gifts || {}; S.gifts[id] = giftStamp(it); }
   if(it.gift) relCare(id);
   else { S.owned[id] = true; S.fans += SHOP_FANS[id] || 0; if(!it.gift) addNews(it.ic, () => Lg(`${it.nm} satın aldın.`, `You bought ${it.nm}.`)); }
-  if(it.gift){ const g = it.gift; S.morale = clamp(S.morale + g.mo, 5, 100); if(g.mates) S.mates = clamp((S.mates || 0) + g.mates, 0, 100); addNews(it.ic, () => `${it.nm}: ${g.msg} +${g.mo} ${Lg("moral","morale")}`);
+  if(it.gift){ const g = Object.assign({}, it.gift, {mo:gmo, msg:it.gift.msg}); S.morale = clamp(S.morale + g.mo, 5, 100); if(g.mates) S.mates = clamp((S.mates || 0) + g.mates, 0, 100); addNews(it.ic, () => `${it.nm}: ${g.msg} +${g.mo} ${Lg("moral","morale")}`);
     if(!cool) confetti(g.mo >= 20 ? 90 : 50); setTimeout(() => floatText(r, `+${g.mo} 🙂`), 380); }
   save(); renderCareer(); floatText(r, it.gem ? `−${it.gem} 💎` : `−${fmt(price)}`, "var(--gold)"); SFX.buy(); buzz(15); if(it.gem) confetti(60);
-  toast(it.gift ? `${it.ic} <b>${it.gift.msg}</b> +${it.gift.mo} ${Lg("moral","morale")}` : `${it.ic} <b>${it.nm}</b> ${it.use ? Lg("çantana eklendi", "added to your bag") : Lg("artık senin!", "is yours!")}`, "good");
+  toast(it.gift ? `${it.ic} <b>${it.gift.msg}</b> +${gmo} ${Lg("moral","morale")}` : `${it.ic} <b>${it.nm}</b> ${it.use ? Lg("çantana eklendi", "added to your bag") : Lg("artık senin!", "is yours!")}`, "good");
 }
 /* v0.15: dolap. Aksesuara dokununca açılır: oyuncunun boydan önizlemesi (takılı her şeyle), model ve renk seçenekleri, al / tak / çıkar.
    Alınmamış bir şey seçilince önizlemede denenir; parası ödenince takılır. */
@@ -6692,7 +6706,7 @@ const homeMorale = () => { const l = homeLv(); return (l >= 1) + (l >= 2) + (l >
 const homeEnergy = () => (homeLv() >= 6 ? 8 : 0) + (homeLv() >= 10 ? 5 : 0);
 const homeTrain = () => (homeLv() >= 4 ? 1.05 : 1)*(homeLv() >= 9 ? 1.1 : 1);
 const LIFE_IMG = {};
-function lifeImg(n){ if(!LIFE_IMG[n]){ const i = new Image(); i.onload = () => { const c = document.getElementById("lifeCv"); if(c) drawLife(c); }; i.src = `assets/shop/${n}.svg`; LIFE_IMG[n] = i; } return LIFE_IMG[n]; }
+function lifeImg(n){ if(!LIFE_IMG[n]){ const i = new Image(); i.onload = () => { const c = document.getElementById("lifeCv"); if(c) drawLife(c); }; i.src = n.startsWith("em:") ? `assets/em/${n.slice(3)}.png` : `assets/shop/${n}.svg`; LIFE_IMG[n] = i; } return LIFE_IMG[n]; }
 function lifeCard(mode){
   if(mode === "mah" && owns("ev")){ const mus = flatMode() === "museum";
     return `<section class="pn white life-card"><canvas id="lifeCv" data-mode="mah" width="720" height="380"></canvas>
@@ -6710,7 +6724,7 @@ function mahCard(){
     <div class="life-tx"><b>${Lg("Mahalle sahası","Street court")}</b><small>${Lg(`Tadilat ${lv}/${COURT_UP.length} · dokun, sahaya çık`, `Upgrades ${lv}/${COURT_UP.length} · tap to play`)}</small></div></section>`;
 }
 function mahLoop(c){
-  const lit = courtLv() >= 4, o = {v:0, wx:"clear", lv:courtLv(), fans:true, y0:126, hour:lit ? 20.1 : 18.6, tod:lit ? "night" : "evening", kids:true, dt:0.066};
+  const lit = courtLv() >= 4, o = {v:0, wx:"clear", lv:courtLv(), fans:true, y0:126, full:true, hour:lit ? 20.1 : 18.6, tod:lit ? "night" : "evening", kids:true, dt:0.066};
   // 11 Ara 2026: çocuklar oynadığı için sahne 30 kare/sn canlı; ekran görünmüyorsa çizmez, sekme kapanınca durur
   const paint = () => { if(c.isConnected && !document.hidden && c.offsetParent) scenePreview(c, o); };
   scenePreview(c, o); if(c._mahT) clearInterval(c._mahT);
@@ -7100,6 +7114,14 @@ function drawLife(c){
   g.fillStyle = sk; g.fillRect(0, 0, W2, 150);
   if(night){ g.fillStyle = "rgba(255,255,255,.8)"; for(let i = 0; i < 26; i++) g.fillRect((i*73) % W2, (i*37) % 70, 1.2, 1.2); g.fillStyle = "#fff4c8"; g.beginPath(); g.arc(318, 26, 9, 0, 7); g.fill(); }
   else { g.fillStyle = "#fff6b0"; g.beginPath(); g.arc(320, 28, 12, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.9)"; [[60, 30], [200, 20]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 22, 7, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + 14, y - 4, 13, 8, 0, 0, 7); g.fill(); }); }
+  // 12 Ara 2026 (kullanıcı: "yat ve jet Yaşam sahnesinde görünsün"): jet gökyüzünde iz bırakarak geçer; yat ufuktaki denizde
+  if(owns("jet")){ const ji = lifeImg("em:airplane"), t = (Date.now()/9000) % 1, jx = -40 + t*440, jy = 46 - t*14;
+    g.strokeStyle = night ? "rgba(255,255,255,.25)" : "rgba(255,255,255,.8)"; g.lineWidth = 2; g.beginPath(); g.moveTo(jx - 70, jy + 16); g.lineTo(jx + 2, jy + 9); g.stroke();
+    if(ji.complete && ji.naturalWidth){ g.save(); g.translate(jx + 12, jy); g.rotate(0.62); g.drawImage(ji, -12, -12, 24, 24); g.restore(); }
+    if(!c._jetT) c._jetT = setInterval(() => { if(!c.isConnected){ clearInterval(c._jetT); c._jetT = 0; return; } if(!document.hidden && c.offsetParent) drawLife(c); }, 120); }
+  if(owns("yat") || owns("motoryat")){ g.fillStyle = night ? "#23306a" : "#4fa9e6"; g.fillRect(0, 96, W2, 40); g.fillStyle = night ? "rgba(255,255,255,.12)" : "rgba(255,255,255,.45)"; for(let i = 0; i < 9; i++) g.fillRect((i*47 + 13) % W2, 100 + (i % 3)*3, 14, 1);
+    const my = owns("motoryat"), yi = lifeImg(my ? "motoryacht" : "em:sailboat"), bob = Math.sin(Date.now()/700)*0.8;
+    if(yi.complete && yi.naturalWidth){ if(my) g.drawImage(yi, 18, 76 + bob, 54, 36); else g.drawImage(yi, 26, 80 + bob, 28, 28); } }
   g.fillStyle = night ? "#2e3266" : "#8cc7a0"; g.beginPath(); g.moveTo(0, 130); [[50, 108], [120, 124], [190, 102], [260, 122], [330, 104], [360, 116]].forEach(([x, y]) => g.lineTo(x, y)); g.lineTo(360, 150); g.lineTo(0, 150); g.fill();
   g.fillStyle = !owns("ev") ? (night ? "#4a4c58" : "#aeb1ba") : lv >= 1 ? (night ? "#2f6b3a" : "#62b84a") : (night ? "#6b5d48" : "#c9b48a"); g.fillRect(0, 140, W2, 50);   // kirada: şehir kaldırımı   // bahçe: çim ya da toprak
   if(owns("ev")){ g.fillStyle = night ? "#3a3d48" : "#5b5f6b"; g.fillRect(0, 146, 150, 44); }   // otopark (kiradayken yok: sokak boyu apartman)
@@ -9416,12 +9438,14 @@ function endMatch(){
   const L = LEAGUES[S.league];
   const bonus = Math.round(L.wage * (win?0.5:0) + (M.myPts + M.ast) * L.wage*0.05);
   const pay = Math.round((L.wage*(S.wageMult||1) + bonus) * (1 + tierBonus()) * (xAg() ? 1.2 : 1));   // 12 Ara 2026: uzman menajer +%20   // sözleşme (transfer) maaşı + seviye bonusu (Gümüş %5 … Elmas %35)
-  const newFans = Math.round(Math.max(0, Math.round(M.myPts*3 + M.dunks*8 + (M.alleys||0)*20 + (M.heaveMade||0)*25 + (M.swishes||0)*SWISH_FANS + (rating-5)*8 + (win?10:0)) * (1 + S.league*0.8) * (1 + accFans()) * (1 + tierBonus())));
+  const newFans = Math.round(Math.max(0, Math.round(M.myPts*3 + M.dunks*8 + (M.alleys||0)*20 + (M.heaveMade||0)*25 + (M.swishes||0)*SWISH_FANS + (rating-5)*8 + (win?10:0)) * (1 + S.league*0.8) * (1 + accFans() + gadgetFans()) * (1 + tierBonus())));
 
   S.money += pay;
   S.fans += newFans;
   const lowEnergy = M.energyStart < 30;
-  S.energy = clamp(S.energy - EFFORT_E[effortLv()] + (xTr() ? XTR_BACK : 0), 0, 100);   // v2.0: maç planındaki efora göre; uzman antrenör toparlar
+  const jetBack = owns("jet") && S.seasonStats.g % 2 === 1 ? JET_BACK : 0;   // 12 Ara 2026: her iki maçtan biri deplasman; özel jetle dönüş enerji kazandırır
+  if(jetBack) addNews("✈", () => Lg(`Deplasmandan özel jetle döndün: +${JET_BACK} enerji`, `Flew home from the away game by private jet: +${JET_BACK} energy`));
+  S.energy = clamp(S.energy - EFFORT_E[effortLv()] + (xTr() ? XTR_BACK : 0) + jetBack, 0, 100);   // v2.0: maç planındaki efora göre; uzman antrenör toparlar
   xTick();
   S.morale = clamp(S.morale + (rating-6)*3 + (win?3:-4), 5, 100);   // 11 Ara 2026: galibiyet morali biraz daha az (eski 4/4)
   S.coach = clamp(S.coach + (rating-5.5)*3 + (win?1:-1), 0, 100);
@@ -9822,7 +9846,7 @@ const NOADS_GEMS = 300, GEM_AD = 3, GEM_E = 20, GEM_E_N = 50, GEM_T3 = 10;
 /* 12 Ara 2026 (kullanıcı: "uzman menajer ve antrenör"): elmasla tutulan, lig maçı sayısıyla süren sözleşmeler (S.xAg, S.xTr = kalan maç).
    Menajer: maç ücreti ve sponsor geliri +%20, normal menajer ücreti (%10) alınmaz. Antrenör: antrenman 20 yerine 15 enerji, maç sonu +8 enerji.
    Maç kazandırmaz; hız ve rahatlık verir. Sözleşme sürerken yeniden alınırsa süre uzar. */
-const XAG_G = 250, XTR_G = 200, X_MATCH = 24, XTR_BACK = 8;
+const XAG_G = 250, XTR_G = 200, X_MATCH = 24, XTR_BACK = 8, JET_BACK = 10;
 const xAg = () => !!(S && S.xAg > 0), xTr = () => !!(S && S.xTr > 0);
 const drillE = () => xTr() ? 15 : 20;
 function xTick(){   // her lig maçından sonra
@@ -10360,6 +10384,8 @@ function lgMoves(){
 }
 function seasonEnd(){
   academySeason();
+  if(owns("yat") || owns("motoryat")){ const ym = owns("motoryat") ? 15 : 10; S.morale = clamp(S.morale + ym, 5, 100);   // 12 Ara 2026: sezon arası yat tatili
+    addNews(owns("motoryat") ? "🛥" : "⛵", () => Lg(`Sezon arası ${owns("motoryat") ? "motoryatla" : "yatla"} tatile çıktın: +${ym} moral`, `Off-season trip on your ${owns("motoryat") ? "motor yacht" : "yacht"}: +${ym} morale`)); }
   const aw = seasonAwards();
   const ss = S.seasonStats;
   const avg = ss.g ? ss.ratingSum/ss.g : 5;
@@ -10803,10 +10829,10 @@ HN.post({t:"hello"}); setTimeout(cloudOffer, 600);
     villa:[[Lg("+6 moral","+6 morale"),1],[Lg("+15 enerji","+15 energy"),1],[Lg("+500 taraftar","+500 fans"),0]],
     araba:[[Lg("+40 taraftar","+40 fans"),0],[Lg("+1 moral","+1 morale"),1]], sporaraba:[[Lg("+150 taraftar","+150 fans"),0],[Lg("+3 moral","+3 morale"),1]], suv:[[Lg("+350 taraftar","+350 fans"),0],[Lg("+5 moral","+5 morale"),1]],
     // 10 Ara 2026 yeni Lüks eşyalar da aynı etiketleri alır
-    telefon:[[Lg("+30 taraftar","+30 fans"),0]], kamera:[[Lg("+120 taraftar","+120 fans"),0]], evsinema:[[Lg("+1 moral","+1 morale"),1]],
+    telefon:[[Lg("+30 taraftar","+30 fans"),0],[Lg("Maç taraftarı +%3","Game fans +3%"),1]], kamera:[[Lg("+120 taraftar","+120 fans"),0],[Lg("Maç taraftarı +%5","Game fans +5%"),1]], evsinema:[[Lg("+2 moral","+2 morale"),1],[Lg("+3 enerji","+3 energy"),1]],
     kiyafet:[[Lg("+100 taraftar","+100 fans"),0],[Lg("+1 moral","+1 morale"),1]], kulaklik:[[Lg("+1 moral","+1 morale"),1]],
-    saat:[[Lg("+250 taraftar","+250 fans"),0],[Lg("Sponsor +%10","Sponsors +10%"),0]],
-    yat:[[Lg("+600 taraftar","+600 fans"),0],[Lg("+4 moral","+4 morale"),1]], jet:[[Lg("+1.500 taraftar","+1,500 fans"),0],[Lg("+6 moral","+6 morale"),1]],
+    saat:[[Lg("+250 taraftar","+250 fans"),0],[Lg("Sponsor +%20","Sponsors +20%"),0]],
+    yat:[[Lg("+600 taraftar","+600 fans"),0],[Lg("+4 moral","+4 morale"),1],[Lg("Sezon arası +10 moral","Off-season +10 morale"),1]], jet:[[Lg("+1.500 taraftar","+1,500 fans"),0],[Lg("+6 moral","+6 morale"),1],[Lg("Deplasman +10 enerji","Away games +10 energy"),1]],
     motor:[[Lg("+90 taraftar","+90 fans"),0],[Lg("+1 moral","+1 morale"),1]], tablo:[[Lg("+220 taraftar","+220 fans"),0],[Lg("+2 moral","+2 morale"),1]],
     at:[[Lg("+400 taraftar","+400 fans"),0],[Lg("+3 moral","+3 morale"),1]], heli:[[Lg("+900 taraftar","+900 fans"),0],[Lg("+4 moral","+4 morale"),1],[Lg("+5 enerji","+5 energy"),1]],
     motoryat:[[Lg("+2.000 taraftar","+2,000 fans"),0],[Lg("+7 moral","+7 morale"),1]], ada:[[Lg("+4.000 taraftar","+4,000 fans"),0],[Lg("+8 moral","+8 morale"),1],[Lg("+5 enerji","+5 energy"),1]],
