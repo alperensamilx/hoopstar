@@ -434,16 +434,17 @@
   .mz-db>em{position:absolute;right:-5px;top:-7px;z-index:2;padding:0 5px;border-radius:7px;background:#ff4d6a;color:#fff;font:800 10px/1.5 var(--ui);font-style:normal;box-shadow:0 2px 0 rgba(0,0,0,.25);transform:rotate(4deg)}
   .mz-db .mz-need>i{background:rgba(255,255,255,.14)}
   .mz-db .mz-ok{color:#7df0bd;padding:6px 0}
-  /* 12 Ara 2026 (kullanıcı: "içecekler biraz daha büyük gözüksün, dikey insin aşağı"): iki içecek yan yana değil alt alta; kutu iki kat büyük, seçenekler yanında tek sırada */
-  .mz-drs{grid-template-columns:1fr;gap:9px}
-  #career #vShop .mz-dr{position:relative;padding:10px 9px 10px 106px;min-height:120px;justify-content:center}
-  .mz-dh{min-height:0;margin-bottom:3px}
-  .mz-can{position:absolute;left:9px;top:50%;width:88px;height:101px;margin-top:-51px}
-  .mz-can canvas{width:88px;height:101px}
-  .mz-can>i{left:-3px;top:-2px;padding:0 7px;font-size:14px}
-  .mz-dh b{font-size:16px} .mz-dh p{font-size:12px}
-  .mz-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .mz-db .btn{flex-direction:column;justify-content:center;gap:1px;border-width:7px 6px 11px;border-image-width:8px 10px 11px;padding:1px 0;font-size:13px;line-height:1.1}
+  /* 12 Ara 2026 (kullanıcı: "içecekler biraz daha büyük gözüksün, dikey insin aşağı"; sonra: "içecekler yan yana olsun alt alta değil"):
+     iki içecek yan yana iki sütun; her sütunda büyük kutu üstte ortada, altında ad ve etki, en altta seçenekler alt alta */
+  #career #vShop .mz-drs{grid-template-columns:1fr 1fr;gap:8px}
+  #career #vShop .mz-dr{padding:10px 8px 9px}
+  #career #vShop .mz-dh{flex-direction:column;gap:4px;min-height:0;margin-bottom:2px;text-align:center}
+  #career #vShop .mz-can{width:84px;height:97px}
+  #career #vShop .mz-can canvas{width:84px;height:97px}
+  #career #vShop .mz-can>i{left:-8px;top:-2px;padding:0 7px;font-size:14px}
+  #career #vShop .mz-dh b{font-size:15px} #career #vShop .mz-dh p{font-size:11px}
+  #career #vShop .mz-opts{display:flex;flex-direction:column;gap:0}
+  #career #vShop .mz-opts .mz-db .btn{flex-direction:row;justify-content:space-between;gap:4px;padding:2px 4px;font-size:15px}
   .mz-db .btn>span{font-size:10px}
 
   /* Aksesuar: üstündekiler */
