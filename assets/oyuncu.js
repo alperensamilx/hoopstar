@@ -15,6 +15,7 @@
   const mix = (c, k, to) => { if(!HEX.test(c || "")) return c; const t = to == null ? 0 : to, v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)).map(n => Math.round(n + (t - n)*k)); return `rgb(${v[0]},${v[1]},${v[2]})`; };
   const lum = c => { if(!HEX.test(c || "")) return 128; const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return v[0]*.299 + v[1]*.587 + v[2]*.114; };
   const HAIR = ["#1c1c22", "#2e1d12", "#4a2e16", "#0f0f12"];
+  const FL = {t:-1e9};   // son şut takibinin anı
   /* eklem: a'dan b'ye iki eşit parça; sgn hangi yana kıvrılacağını seçer */
   const joint = (ax, ay, bx, by, l, sgn) => { const dx = bx - ax, dy = by - ay, D = Math.hypot(dx, dy) || 0.01; if(D >= l*2) return [(ax + bx)/2, (ay + by)/2];
     const h = Math.sqrt(Math.max(0, l*l - D*D/4)); return [(ax + bx)/2 - dy/D*h*sgn, (ay + by)/2 + dx/D*h*sgn]; };
@@ -90,31 +91,45 @@
     /* kollar: omuz → dirsek → el */
     let arms0 = pose ? poseArms(pose, x, y) : null, flick = false;
     if(arms0){}
-    else if(role === "def") arms0 = [[x - 8, y - 88, x - 6, y - 118], [x + 8, y - 88, x + 12, y - 112]];
+    else if(role === "def"){ const bb = Math.sin(T*2.2 + (hs % 9))*1.6;   // savunma: eller başın iki yanında açık, hafifçe oynar (el başın arkasında kaybolmaz)
+      arms0 = [[x - 8, y - 88, x - 14, y - 115 + bb], [x + 8, y - 88, x + 15, y - 112 - bb]]; }
     else if(role === "pose") arms0 = [[x - 9, y - 88, x - 14, y - 58], [x + 9, y - 88, x + 14, y - 58]];
     else {
-      const holding = role === "me" ? (M && M.ball && M.ball.held && !M.stolen && !M.picked && M.phase !== "driveAnim" && M.phase !== "pass" && M.type !== "defend") : (M && M.phase === "mateWait");
+      const holding = role === "me" ? !M || (M && M.ball && M.ball.held && !M.stolen && !M.picked && M.phase !== "driveAnim" && M.phase !== "pass" && M.type !== "defend") : (M && M.phase === "mateWait");
       const dunking = role === "me" && M && M.phase === "driveAnim" && air > 20;
       flick = role === "me" && M && M.phase === "flight" && M.shooter === "me" && !M.dunk && !M.heave && M.t < 1;
+      /* 12 Ara 2026 (kullanıcı: "kol kırık kalmalarına göz at"): top elde değilken kollar havada asılı kalmaz.
+         Boşta: kollar yanda, koşarken sallanır. Şuttan sonra: bilek takibi kısa sürer, sonra kol yumuşakça iner. */
+      const now = performance.now(), sv = sw*ra;
+      const rest = [[x + 8, y - 88, x + 11 - sv*10, y - 59 - Math.abs(sv)*3], [x - 8, y - 88, x - 11 + sv*10, y - 59 - Math.abs(sv)*3]];
+      const up = [[x + 8, y - 88, x + 17, y - 126], [x - 8, y - 88, x + 11, y - 119]];
+      if(flick) FL.t = now;
+      const q0 = role === "me" ? Math.min(1, Math.max(0, (now - FL.t)/420)) : 1, q = q0*q0*(3 - 2*q0);
       arms0 = dunking ? [[x + 8, y - 88, x + 18, y - 124], [x - 8, y - 88, x + 8, y - 122]]
         : holding ? [[x + 8, y - 88, x + 14, y - 96], [x - 8, y - 88, x + 6, y - 98]]
-        : flick ? [[x + 8, y - 88, x + 17, y - 126], [x - 8, y - 88, x + 4, y - 118]]
-        : role === "mate" && ra > 0.35 ? [[x + 8, y - 88, x + 8 - sw*10, y - 63], [x - 8, y - 88, x - 8 + sw*10, y - 63]]
-        : [[x + 8, y - 88, x + 18, y - 118], [x - 8, y - 88, x - 2, y - 114]];
+        : q < 1 ? up.map((a, i) => a.map((v, j) => v + (rest[i][j] - v)*q))
+        : rest;
+      flick = q < 0.5;
     }
-    const elbows = arms0.map(a => { const D = Math.hypot(a[2] - a[0], a[3] - a[1]), l = Math.max(15.5, D/2*1.035), side = a[0] < x ? -1 : 1;
-      const p = joint(a[0], a[1], a[2], a[3], l, 1), q = joint(a[0], a[1], a[2], a[3], l, -1), sp = p[1] + (p[0] - x)*side*.55, sq = q[1] + (q[0] - x)*side*.55; return sp >= sq ? p : q; });
+    /* el başın arkasında kaybolmasın: başın içine düşen el, baş çevresine itilir (ağza giden düdük eli hariç) */
+    arms0 = arms0.map(a => { const dx = a[2] - x, dy = a[3] - (y - 106), d = Math.hypot(dx, dy), k = Math.min(1, Math.max(0, (2 - dy)/6));
+      return d < 14.5 && d > 0.01 && k > 0 ? [a[0], a[1], a[2] + dx/d*(14.5 - d)*k, a[3] + dy/d*(14.5 - d)*k] : a; });
+    /* dirsek: el omuza yakınken kol kısalmış görünür (dirsek en çok 8 piksel açılır, göğsün içine ya da dışarı sivri kıvrılmaz);
+       kıvrılma yönü dışa ve aşağıya doğrudur, yön değişirken kol düzleşerek geçer (kare arası sıçrama olmaz) */
+    const elbows = arms0.map(a => { const dx = a[2] - a[0], dy = a[3] - a[1], D = Math.hypot(dx, dy) || 0.01, l = Math.max(15.5, D/2*1.035), side = a[0] < x ? -1 : 1;
+      const h = Math.min(8, Math.sqrt(Math.max(0, l*l - D*D/4))), nx = -dy/D, ny = dx/D, k = Math.max(-1, Math.min(1, (nx*side*.55 + ny)/.3));
+      return [(a[0] + a[2])/2 + nx*h*k, (a[1] + a[3])/2 + ny*h*k]; });
     const arms = arms0.map((a, i) => { const e = elbows[i]; return [a[2] - (a[2] - e[0])/0.55, a[3] - (a[3] - e[1])/0.55, a[2], a[3]]; });   // sanal parça: 0,45 = dirsek, 1 = el (bileklik buna göre)
     arms0.forEach((a, i) => { const e = elbows[i], back = (a[0] < x) === (dir > 0);
       c.strokeStyle = back ? skinD : skin; c.lineWidth = 6.6; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke();
       c.lineWidth = 5.4; c.beginPath(); c.moveTo(e[0], e[1]); c.lineTo(a[2], a[3]); c.stroke(); });
     c.strokeStyle = skin;
-    if(flick){ c.lineWidth = 5; c.beginPath(); c.moveTo(x + 17, y - 126); c.lineTo(x + 22, y - 120); c.stroke(); }
+
     if(ac("bileklik")){ const m = acc.bileklik.m || 0, t0 = m === 1 ? 0.7 : 0.78, t1 = 0.9, bc = ac("bileklik"), w = m === 1 ? 8 : 7.4;   // genişlikler eskisiyle aynı: Elmas Koleksiyonu bilekliği bu fırçayı yakalar
       part(arms, t0, t1, bc, w);
       part(arms, t0, t0 + 0.025, "rgba(0,0,0,.2)", w); part(arms, t1 - 0.025, t1, "rgba(255,255,255,.35)", w);
       if(m === 2) part(arms, (t0 + t1)/2 - 0.015, (t0 + t1)/2 + 0.015, ac2("bileklik"), w); }
-    arms0.forEach((a, i) => { const e = elbows[i], D = Math.hypot(a[2] - e[0], a[3] - e[1]) || 1, ux = (a[2] - e[0])/D, uy = (a[3] - e[1])/D, hx = a[2] + ux*1.6, hy = a[3] + uy*1.6;   // el: avuç ve başparmak
+    arms0.forEach((a, i) => { const e = elbows[i], D = Math.hypot(a[2] - e[0], a[3] - e[1]) || 1, fl = flick && i === 0 && role === "me", ux = fl ? .8 : (a[2] - e[0])/D, uy = fl ? .6 : (a[3] - e[1])/D, hx = a[2] + ux*(fl ? 2.6 : 1.6), hy = a[3] + uy*(fl ? 2.6 : 1.6);   // el: avuç ve başparmak (şuttan sonra bilek öne eğik)
       c.fillStyle = (a[0] < x) === (dir > 0) ? skinD : skin; c.beginPath(); c.ellipse(hx, hy, 3.7, 3.1, Math.atan2(uy, ux), 0, Math.PI*2); c.fill();
       c.beginPath(); c.arc(hx - uy*2.6*dir - ux*.6, hy + ux*2.6*dir - uy*.6, 1.5, 0, Math.PI*2); c.fill(); });
     /* baş: kulak, yüz, saç */
