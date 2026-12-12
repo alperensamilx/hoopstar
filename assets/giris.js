@@ -109,6 +109,22 @@
   #create.gz4 .g4-attrs{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:11px;padding-top:9px;border-top:2px dashed rgba(42,26,62,.18)}
   #create.gz4 .g4-attrs div{text-align:center;padding:0 6px}#create.gz4 .g4-attrs div+div{border-left:1.5px solid rgba(42,26,62,.12)}
   #create.gz4 .g4-attrs b{display:block;font:800 22px/1 var(--display);color:#2a1a3e}
+  #create.gz4 .gz-hero.gz-metal{border-radius:0!important;color:#fff;
+    background:repeating-linear-gradient(115deg,rgba(255,255,255,.07) 0 2px,transparent 2px 16px),linear-gradient(150deg,color-mix(in srgb,var(--t1) 70%,#10142e) 0%,color-mix(in srgb,var(--tc) 62%,#10142e) 28%,color-mix(in srgb,var(--t2) 55%,#0a0d22) 62%,color-mix(in srgb,var(--t2) 30%,#070918) 100%)!important;
+    box-shadow:inset 0 0 0 2px var(--t1),inset 0 0 0 4px var(--t2),inset 0 0 0 5px rgba(16,20,46,.55),0 4px 0 color-mix(in srgb,var(--t2) 60%,#000),0 0 18px color-mix(in srgb,var(--tc) 45%,transparent)!important}
+  #create.gz4 .gz-metal::before{right:auto;top:-10%;bottom:-10%;left:-40%;width:22%;height:auto;border-radius:0;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);animation:gzshine 5.5s ease-in-out infinite}
+  @keyframes gzshine{0%,58%{left:-40%}100%{left:140%}}
+  #create.gz4 .gz-metal .g4-photo{border-radius:0;background:radial-gradient(ellipse 80% 70% at 50% 8%,color-mix(in srgb,var(--tc) 75%,#fff 0%),transparent 68%),linear-gradient(180deg,#0a0f2c,#161d52);box-shadow:0 0 0 2px #10142e,0 0 0 4px var(--t1)}
+  #create.gz4 .gz-metal .g4-photo .avatar{bottom:12px}
+  #create.gz4 .g4-tier{position:absolute;left:0;right:0;bottom:0;padding:4px 0 3px;text-align:center;font:800 italic 13px/1 var(--display);letter-spacing:3px;color:#10142e;background:linear-gradient(90deg,var(--t2),var(--t1) 50%,var(--t2));box-shadow:0 -1px 0 #10142e,inset 0 1px 0 rgba(255,255,255,.55)}
+  #create.gz4 .gz-metal .g4-kick{color:var(--t1)}
+  #create.gz4 .gz-metal .gz-name{color:#fff!important;text-shadow:0 2px 0 rgba(16,20,46,.6)}
+  #create.gz4 .gz-metal .gz-team{color:#fff!important}
+  #create.gz4 .gz-metal .g4-ovr{border-radius:0;color:#10142e;background:linear-gradient(170deg,var(--t1),var(--tc) 45%,var(--t2));box-shadow:0 0 0 2px #10142e,0 0 0 4px var(--t1)}
+  #create.gz4 .gz-metal .gz-tags span{border-radius:0!important;background:rgba(13,19,48,.85)!important}
+  #create.gz4 .gz-metal .g4-attrs{gap:5px;border-top:0;padding-top:0}
+  #create.gz4 .gz-metal .g4-attrs div{padding:5px 4px 6px;background:rgba(13,19,48,.82);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--t1) 55%,#2a3470);border-left:0!important}
+  #create.gz4 .gz-metal .g4-attrs b{color:var(--bc);filter:brightness(1.35)} #create.gz4 .gz-metal .g4-attrs small{color:#c9d0f5}
   #create.gz4 .g4-attrs small{display:block;margin-top:2px;font:800 9.5px/1 var(--display);letter-spacing:1.1px;color:#8a7a94}
   #create.gz4 .g4-attrs i{display:block;height:4px;margin-top:5px;border-radius:2px;background:rgba(42,26,62,.12);overflow:hidden}#create.gz4 .g4-attrs u{display:block;height:100%;border-radius:2px;background:var(--bc)}
   #create.gz4 .gz-form{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;color:#fff!important;margin-top:12px;padding:0 2px!important}
@@ -185,7 +201,11 @@
     const cells = [...pc.querySelectorAll(".pc-attrs div")].map((d, i) => { const n = d.querySelector("b").textContent, l = d.querySelector("small").textContent;
       return `<div style="--bc:${cols[i % 5]}"><b>${n}</b><small>${l}</small><i><u style="width:${Math.max(6, Math.min(100, parseFloat(n) || 0))}%"></u></i></div>`; }).join("");
     h.classList.add("gz-h4");
-    h.innerHTML = `<div class="g4-photo">${avatar(C.skin, col, C.num, edit ? S.acc : null)}<i>#${C.num}</i></div>
+    /* 12 Ara 2026 (kullanıcı: "oyuncu kurmada hâlâ eski kart gözüküyor"): Kariyer'deki gibi kartın tamamı seviyenin madeninden (yeni oyuncu bronz) */
+    const TC = { bronz: ["#e0955f", "#ffc79a", "#a85f2c"], gumus: ["#dfe7f2", "#ffffff", "#93a0bd"], altin: ["#ffcf40", "#fff1a8", "#d1930c"], platin: ["#5fe0d8", "#c8fff8", "#1f9a96"], elmas: ["#8fa2ff", "#dfe6ff", "#5a5cf0"], efsane: ["#ff6a4a", "#ffc0a0", "#c8281a"] };
+    const tr = typeof tierOf === "function" ? tierOf(parseFloat(tx(".ovr")) || 0) : ["bronz", "BRONZ"], MC = TC[tr[0]] || TC.bronz;
+    h.classList.add("gz-metal"); h.style.setProperty("--tc", MC[0]); h.style.setProperty("--t1", MC[1]); h.style.setProperty("--t2", MC[2]);
+    h.innerHTML = `<div class="g4-photo">${avatar(C.skin, col, C.num, edit ? S.acc : null)}<i>#${C.num}</i><em class="g4-tier">${tr[1]}</em></div>
       <div class="g4-info"><small class="g4-kick">${LANG === "en" ? "PLAYER CARD" : "OYUNCU KARTI"}</small><b class="gz-name">${tx(".pc-name b")}</b><small class="gz-team">${team}</small>
         <div class="g4-row"><div class="g4-ovr"><b>${tx(".ovr")}</b><small>${tx(".pc-left > small")}</small></div><div class="gz-tags">${tags}</div></div></div>
       <div class="g4-attrs">${cells}</div>`;
